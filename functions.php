@@ -1146,6 +1146,10 @@ function luxureat_static_seo_head() {
     $schema = array_filter($schema, function ($value) { return $value !== null; });
     echo '<script type="application/ld+json">' . wp_json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . '</script>' . "
 ";
+    if ($route === 'zh') {
+        echo '<script type="application/ld+json">' . wp_json_encode(array('@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => 'LuxurEat', 'alternateName' => array('LuxurEat China', '露意膳'), 'url' => luxureat_static_url('zh')), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . '</script>' . "
+";
+    }
     $parent_slugs = array('Article' => 'blog', 'NewsArticle' => 'brand', 'Product' => 'product', 'Event' => 'brand', 'Recipe' => 'recipe');
     if (isset($parent_slugs[$content_type])) {
         $is_zh = $meta['lang'] === 'zh';
@@ -1978,7 +1982,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '3535607f87bb50d69dc8ea17baf37089b281e6bf')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), 'bc02d96eea318d4f0fe4d01b03b45cc71fe658a6')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }

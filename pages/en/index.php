@@ -41,6 +41,7 @@ img,video{display:block;max-width:100%}
 .lux-home-hero-mark{width:clamp(82px,8vw,112px);height:auto;margin:0 auto 22px;filter:invert(1);opacity:.88}
 .lux-hero-kicker{display:block;margin-bottom:24px;color:#9df5ec;font-size:14px;line-height:20px;letter-spacing:4.2px;text-transform:uppercase}
 .lux-home-hero h1{margin:0 0 32px;font-family:var(--lux-zh-headline,var(--lux-page-heading));font-size:clamp(64px,8.4vw,120px);font-weight:700;line-height:.92}
+.lux-home-hero h1 .lux-hero-brand-name{display:block;margin-bottom:18px;color:#fff;font-family:var(--lux-en-body);font-size:clamp(16px,1.5vw,20px);font-weight:500;letter-spacing:.08em;line-height:1.3}
 .lux-home-hero h1 .text-secondary{color:#9df5ec}
 .lux-hero-support{max-width:672px;margin:0 auto 48px;color:#fff;font-family:var(--lux-zh-body,var(--lux-en-body));font-size:18px;line-height:1.75;font-weight:700}
 .lux-home-hero-actions{display:flex;align-items:center;justify-content:center;gap:24px}
@@ -125,7 +126,7 @@ html[lang^="en"] .lux-hero-support{font-family:"Spectral";font-weight:400;line-h
 <img width="144" height="144" decoding="async" fetchpriority="high" class="lux-home-hero-mark" src="<?php echo esc_url(get_template_directory_uri() . '/assets/media/brand/luxureat-logo-144.webp'); ?>" alt="LuxurEat (露意膳)"/>
 <span class="lux-hero-kicker">Born in Italy. Made in Italy, admired worldwide</span>
 <h1 class="zh-display-title text-on-surface mb-8">
-            The Art of<br/><span class="text-secondary">Italian Excellence</span>
+            <span class="lux-hero-brand-name">LuxurEat</span>The Art of<br/><span class="text-secondary">Italian Excellence</span>
 </h1>
 <p class="lux-page-hero-subtitle lux-hero-support mb-12 max-w-2xl mx-auto">
             Welcome to LuxurEat (露意膳), where Italian excellence meets refined taste. Discover authentic flavors and experience genuine Made in Italy quality.<br/>
