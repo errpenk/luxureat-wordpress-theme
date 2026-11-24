@@ -3,7 +3,7 @@
 <html class="dark lux-home-root" lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <!-- lux:seo:start -->
 <title><?php echo esc_html(luxureat_static_seo_value('title', 'LuxurEat（露意膳） | 意大利高端美食与品牌合作')); ?></title>
-<meta name="description" content="<?php echo esc_attr(luxureat_static_seo_value('description', 'LuxurEat（露意膳）连接意大利高端美食与中国市场。探索松露、鱼子酱、意式食谱、品牌故事与展会动态，了解产品供应、品牌合作及进出口市场服务。')); ?>">
+<meta name="description" content="<?php echo esc_attr(luxureat_static_seo_value('description', 'LuxurEat（露意膳）专注于意大利高端食品在中国市场的供应与品牌推广，主营松露、松露制品、鱼子酱、意大利面、特色调味品及橄榄油，为餐饮企业、酒店、进口商、经销商及零售渠道提供产品采购、进出口贸易及中国市场拓展服务。')); ?>">
 <!-- lux:seo:end -->
 <link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/media/brand/home-hero-truffle-poster-lite-v2.webp'); ?>" as="image" type="image/webp" fetchpriority="high">
 <!-- lux:fonts:start -->

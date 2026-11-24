@@ -611,7 +611,7 @@ add_action('template_redirect', 'luxureat_baidu_site_verification', -100);
 
 function luxureat_static_seo_catalog() {
     return array(
-        'zh' => array('title' => 'LuxurEat（露意膳） | 意大利高端美食与品牌合作', 'description' => 'LuxurEat（露意膳）连接意大利高端美食与中国市场。探索松露、鱼子酱、意式食谱、品牌故事与展会动态，了解产品供应、品牌合作及进出口市场服务。', 'lang' => 'zh', 'alternate' => 'en', 'indexable' => true, 'type' => 'WebPage', 'cms_kind' => 'page', 'cms_source' => 'zh', 'image' => 'media/brand/home-hero-truffle-poster.webp'),
+        'zh' => array('title' => 'LuxurEat（露意膳） | 意大利高端美食与品牌合作', 'description' => 'LuxurEat（露意膳）专注于意大利高端食品在中国市场的供应与品牌推广，主营松露、松露制品、鱼子酱、意大利面、特色调味品及橄榄油，为餐饮企业、酒店、进口商、经销商及零售渠道提供产品采购、进出口贸易及中国市场拓展服务。', 'lang' => 'zh', 'alternate' => 'en', 'indexable' => true, 'type' => 'WebPage', 'cms_kind' => 'page', 'cms_source' => 'zh', 'image' => 'media/brand/home-hero-truffle-poster.webp'),
         'zh/about-us' => array('title' => '关于我们 | LuxurEat（露意膳）', 'description' => '认识 LuxurEat（露意膳）的品牌传承与意大利产地故事。了解我们如何甄选松露、鱼子酱等高端食材，以品质、安全和真实风味连接意大利生产者与中国市场。', 'lang' => 'zh', 'alternate' => 'en/about-us', 'indexable' => true, 'type' => 'WebPage', 'cms_kind' => 'page', 'cms_source' => 'zh/about-us', 'image' => 'media/brand/home-hero-truffle-poster.webp'),
         'zh/product' => array('title' => '我们的产品 | LuxurEat（露意膳）', 'description' => '探索 LuxurEat（露意膳）精选意大利高端食材，浏览松露、鱼子酱及意式美食系列。按产品分类了解风味、规格与使用场景，为餐饮选品和品牌合作寻找灵感。', 'lang' => 'zh', 'alternate' => 'en/product', 'indexable' => true, 'type' => 'WebPage', 'cms_kind' => 'page', 'cms_source' => 'zh/product', 'image' => 'media/brand/home-hero-truffle-poster.webp'),
         'zh/new' => array('title' => '热门新品 | LuxurEat（露意膳）', 'description' => '发现 LuxurEat（露意膳）的意大利橄榄油、披萨与意式手工冰淇淋等热门新品。', 'lang' => 'zh', 'alternate' => 'en/new', 'indexable' => true, 'type' => 'WebPage', 'cms_kind' => 'page', 'cms_source' => 'zh/new', 'image' => 'media/brand/home-hero-truffle-poster.webp'),
@@ -1982,7 +1982,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), 'b928fd78cb1722b28548f1812bf5455a318a6455')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), 'ab3c545252c683c466ce0ee19478a12d97c9b11c')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }
