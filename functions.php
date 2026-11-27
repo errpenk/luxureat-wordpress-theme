@@ -1220,7 +1220,7 @@ function luxureat_static_assets() {
         'brand' => array('src' => 'assets/js/brand.js', 'dependencies' => array('brand-data')),
     );
     $assets_by_path = array(
-        'zh' => array('image-variants', 'core', 'home-interactions', 'buy-soon'),
+        'zh' => array('image-variants', 'core', 'chat', 'home-interactions', 'buy-soon'),
         'zh/about-us' => array('image-variants', 'core', 'chat', 'journal-data', 'journal'),
         'zh/product' => array('image-variants', 'core', 'chat', 'product-data', 'products', 'buy-soon'),
         'zh/new' => array('image-variants', 'core', 'chat', 'journal-data', 'journal', 'new-arrivals'),
@@ -1233,7 +1233,7 @@ function luxureat_static_assets() {
         'zh/china-market-insights' => array('image-variants', 'core', 'chat', 'market-insights-ui'),
         'zh/import-export-services' => array('image-variants', 'core', 'chat', 'import-export-ui'),
         'zh/contact' => array('image-variants', 'core', 'chat', 'brand-data', 'brand'),
-        'en' => array('image-variants', 'core', 'home-interactions', 'buy-soon'),
+        'en' => array('image-variants', 'core', 'chat', 'home-interactions', 'buy-soon'),
         'en/about-us' => array('image-variants', 'core', 'chat', 'journal-data', 'journal'),
         'en/product' => array('image-variants', 'core', 'chat', 'product-data', 'products', 'buy-soon'),
         'en/new' => array('image-variants', 'core', 'chat', 'journal-data', 'journal', 'new-arrivals'),
@@ -1982,7 +1982,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '69f782f6790cff7fd708b5e491bd5d2dff6f3196')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '7f513af80ad6907fa20baef40df8ce454254b3f6')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }
