@@ -73,6 +73,34 @@ function luxureat_migration_pages() {
     return $result;
 }
 
+function luxureat_migration_refresh_partnership() {
+    if (get_option('luxureat_partnership_content_version') === '20261130') return;
+    $pages = luxureat_migration_pages();
+    foreach (array('zh', 'en') as $route) {
+        if (!isset($pages[$route])) return;
+        $file = __DIR__ . '/pages/' . $route . '/index.php';
+        if (!is_readable($file)) return;
+        $source = luxureat_migration_extract(file_get_contents($file));
+        if (is_wp_error($source)) return;
+        $content = $pages[$route]->post_content;
+        foreach (array(
+            array('<section class="lux-home-why"', '<div class="lux-partnership-parallax lux-partnership-parallax-real"'),
+            array('<section class="lux-home-partnership-manufacturing"', '<div class="lux-home-partnership-process"'),
+        ) as $markers) {
+            $from = strpos($content, $markers[0]);
+            $to = $from === false ? false : strpos($content, $markers[1], $from);
+            $source_from = strpos($source, $markers[0]);
+            $source_to = $source_from === false ? false : strpos($source, $markers[1], $source_from);
+            if ($from === false || $to === false || $source_from === false || $source_to === false) return;
+            $content = substr_replace($content, substr($source, $source_from, $source_to - $source_from), $from, $to - $from);
+        }
+        if ($content !== $pages[$route]->post_content && is_wp_error(wp_update_post(wp_slash(array('ID' => $pages[$route]->ID, 'post_content' => $content)), true))) return;
+        luxureat_migration_purge($route);
+    }
+    update_option('luxureat_partnership_content_version', '20261130', false);
+}
+add_action('admin_init', 'luxureat_migration_refresh_partnership');
+
 function luxureat_migration_preview_url($route, $id) {
     return wp_nonce_url(add_query_arg('luxureat_migration_preview', $id, luxureat_static_url($route)), 'luxureat-migration-preview-' . $id);
 }
