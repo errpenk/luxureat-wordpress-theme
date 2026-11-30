@@ -591,6 +591,49 @@ html[lang^="en"] .lux-nav > :is(a, .lux-nav-item) > a { letter-spacing: .1em !im
   line-height: 1;
   font-variation-settings: 'FILL' 0, 'wght' 250, 'GRAD' 0, 'opsz' 24;
 }
+@font-face {
+  font-family: "KingHwa Search";
+  src: url("assets/fonts/KingHwaOldSong-site.woff2?v=search-font1") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ZhiSong Search";
+  src: url("assets/fonts/LuxurEatZhiSong-site.woff2?v=search-font1") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+.lux-search-dialog {
+  width: min(760px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(86vh, 900px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid #d7d9d5;
+  overflow: hidden;
+  background: #fff;
+  color: #17201e;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, .35);
+}
+html[lang^="zh"] .lux-search-dialog { --lux-page-heading: "KingHwa Search"; font-family: "ZhiSong Search"; }
+.lux-search-dialog::backdrop { background: rgba(3, 14, 13, .72); }
+html:has(.lux-search-dialog[open]) { overflow: hidden; }
+.lux-search-panel { box-sizing: border-box; max-height: min(86vh, 900px); overflow-y: auto; padding: clamp(22px, 4vw, 38px); }
+.lux-search-panel header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.lux-search-panel h2 { margin: 0; font: 600 clamp(26px, 3vw, 36px)/1.2 var(--lux-page-heading); }
+.lux-search-close { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border: 0; background: transparent; color: #17201e; cursor: pointer; }
+.lux-search-close svg { width: 22px; height: 22px; }
+.lux-search-close:focus-visible, .lux-search-field input:focus-visible, .lux-search-result:focus-visible { outline: 2px solid #087f78; outline-offset: 3px; }
+.lux-search-field { display: flex; align-items: center; gap: 14px; margin-top: 24px; padding: 0 16px; border: 1px solid #afb9b5; }
+.lux-search-field svg { width: 22px; height: 22px; flex: 0 0 22px; color: #087f78; }
+.lux-search-field input { width: 100%; min-height: 54px; border: 0; outline: 0; background: transparent; color: #17201e; font: 400 18px/1.4 var(--lux-page-heading); }
+.lux-search-status { margin: 18px 0 8px; color: #5c6662; font-size: 14px; }
+.lux-search-results { display: grid; }
+.lux-search-result { display: grid; gap: 6px; padding: 18px 4px; border-bottom: 1px solid #e3e8e5; color: #17201e; text-decoration: none; }
+.lux-search-result:hover { background: #f3f8f6; }
+.lux-search-result-meta { color: #087f78; font-size: 12px; }
+.lux-search-result strong { font: 600 19px/1.35 var(--lux-page-heading); }
+.lux-search-result-excerpt { color: #5c6662; font-size: 14px; line-height: 1.55; }
 .lux-menu {
   display: none;
   border: 1px solid rgba(233,195,73,.35);

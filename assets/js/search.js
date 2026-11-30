@@ -1,0 +1,82 @@
+(() => {
+  const trigger = document.querySelector("[data-global-search-open]");
+  if (!trigger) return;
+  const zh = document.documentElement.lang.startsWith("zh");
+  const labels = zh ? {
+    title: "全站搜索", placeholder: "搜索网页、产品、文章与展会…", close: "关闭搜索",
+    start: "输入关键词搜索全站内容。", empty: "没有找到相关内容。", error: "搜索内容暂时无法加载，请稍后重试。",
+    count: (n) => `找到 ${n} 条结果`,
+    types: { page: "网页", blog: "知识博客", recipe: "食谱", article: "文章", product: "产品", news: "品牌新闻", event: "展会", gallery: "画廊" },
+  } : {
+    title: "Search LuxurEat", placeholder: "Search pages, products, articles and events…", close: "Close search",
+    start: "Enter a keyword to search the whole site.", empty: "No matching content found.", error: "Search is temporarily unavailable. Please try again.",
+    count: (n) => `${n} results`,
+    types: { page: "Page", blog: "Knowledge Blog", recipe: "Recipe", article: "Article", product: "Product", news: "Brand News", event: "Event", gallery: "Gallery" },
+  };
+  const indexUrl = new URL(`../data/search-index-${zh ? "zh" : "en"}.json`, document.currentScript.src);
+  const dialog = document.createElement("dialog");
+  dialog.className = "lux-search-dialog";
+  dialog.id = "lux-global-search";
+  dialog.innerHTML = `<div class="lux-search-panel"><header><h2 id="lux-search-title">${labels.title}</h2><button type="button" class="lux-search-close" aria-label="${labels.close}"><svg class="lux-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header><div class="lux-search-field"><svg class="lux-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input type="search" autocomplete="off" aria-label="${labels.title}" placeholder="${labels.placeholder}"></div><p class="lux-search-status" role="status" aria-live="polite">${labels.start}</p><div class="lux-search-results"></div></div>`;
+  dialog.setAttribute("aria-labelledby", "lux-search-title");
+  document.body.append(dialog);
+  trigger.setAttribute("aria-controls", dialog.id);
+  const input = dialog.querySelector("input");
+  const status = dialog.querySelector(".lux-search-status");
+  const results = dialog.querySelector(".lux-search-results");
+  const hrefFor = (item) => {
+    if (location.pathname.endsWith(".html")) return item.href;
+    const prefix = zh ? "" : "/en";
+    const detail = item.href.match(/^(blog|recipe|product)\.html\?(?:article|recipe|product)=([^&#]+)/);
+    if (detail) return `${prefix}/${detail[1]}/${detail[2]}/`;
+    const news = item.href.match(/^brand\.html#news-(.+)$/);
+    if (news) return `${prefix}/news/${news[1]}/`;
+    const [page, suffix = ""] = item.href.split(/(?=[#?])/);
+    return `${prefix}/${page === "index.html" ? "" : `${page.replace(/\.html$/, "")}/`}${suffix}`;
+  };
+  const normalize = (value) => value.normalize("NFKC").toLocaleLowerCase();
+  let records;
+  let loading;
+  const render = () => {
+    results.replaceChildren();
+    const terms = normalize(input.value.trim()).split(/\s+/).filter(Boolean);
+    if (!terms.length) { status.textContent = labels.start; return; }
+    if (!records) return;
+    const matches = records.filter((item) => terms.every((term) => item.searchText.includes(term)))
+      .sort((a, b) => b.date.localeCompare(a.date));
+    status.textContent = matches.length ? labels.count(matches.length) : labels.empty;
+    const fragment = document.createDocumentFragment();
+    for (const item of matches) {
+      const link = document.createElement("a");
+      link.className = "lux-search-result";
+      link.href = hrefFor(item);
+      const meta = document.createElement("span");
+      meta.className = "lux-search-result-meta";
+      meta.textContent = [labels.types[item.type], item.date].filter(Boolean).join(" · ");
+      const title = document.createElement("strong");
+      title.textContent = item.title;
+      const excerpt = document.createElement("span");
+      excerpt.className = "lux-search-result-excerpt";
+      const at = normalize(item.text).indexOf(terms[0]);
+      const from = Math.max(0, at - 45);
+      excerpt.textContent = `${from ? "…" : ""}${item.text.slice(from, from + 145)}${item.text.length > from + 145 ? "…" : ""}`;
+      link.append(meta, title, excerpt);
+      fragment.append(link);
+    }
+    results.append(fragment);
+  };
+  trigger.addEventListener("click", async () => {
+    dialog.showModal();
+    input.focus();
+    if (records) return;
+    status.textContent = labels.start;
+    loading ||= fetch(indexUrl).then((response) => {
+      if (!response.ok) throw new Error(`Search index: ${response.status}`);
+      return response.json();
+    }).then((items) => { records = items.map((item) => ({ ...item, searchText: normalize(`${item.title} ${item.text}`) })); render(); });
+    try { await loading; } catch { loading = undefined; status.textContent = labels.error; }
+  });
+  input.addEventListener("input", render);
+  dialog.querySelector(".lux-search-close").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+})();
