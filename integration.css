@@ -591,18 +591,6 @@ html[lang^="en"] .lux-nav > :is(a, .lux-nav-item) > a { letter-spacing: .1em !im
   line-height: 1;
   font-variation-settings: 'FILL' 0, 'wght' 250, 'GRAD' 0, 'opsz' 24;
 }
-@font-face {
-  font-family: "KingHwa Search";
-  src: url("assets/fonts/KingHwaOldSong-site.woff2?v=search-font1") format("woff2");
-  font-weight: 700;
-  font-display: swap;
-}
-@font-face {
-  font-family: "ZhiSong Search";
-  src: url("assets/fonts/LuxurEatZhiSong-site.woff2?v=search-font1") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
 .lux-search-dialog {
   width: min(760px, calc(100vw - 32px));
   max-width: none;
@@ -616,7 +604,7 @@ html[lang^="en"] .lux-nav > :is(a, .lux-nav-item) > a { letter-spacing: .1em !im
   box-shadow: 0 28px 80px rgba(0, 0, 0, .35);
 }
 .lux-search-dialog:focus { outline: none; }
-html[lang^="zh"] .lux-search-dialog { --lux-page-heading: "KingHwa Search"; font-family: "ZhiSong Search"; }
+html[lang^="zh"] .lux-search-dialog { --lux-page-heading: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; font-family: var(--lux-page-heading); }
 .lux-search-dialog::backdrop { background: rgba(3, 14, 13, .72); }
 html:has(.lux-search-dialog[open]) { overflow: hidden; }
 .lux-search-panel { box-sizing: border-box; max-height: min(86vh, 900px); overflow-y: auto; padding: clamp(22px, 4vw, 38px); }
@@ -628,7 +616,7 @@ html:has(.lux-search-dialog[open]) { overflow: hidden; }
 .lux-search-field { display: flex; align-items: center; gap: 14px; margin-top: 24px; padding: 0 16px; border: 1px solid #afb9b5; }
 .lux-search-field svg { width: 22px; height: 22px; flex: 0 0 22px; color: #087f78; }
 .lux-search-field input { width: 100%; min-height: 54px; border: 0; outline: 0; background: transparent; color: #17201e; font: 400 18px/1.4 var(--lux-page-heading); }
-html[lang^="zh"] .lux-search-field input { font-family: "ZhiSong Search"; }
+.baiduseo_linkhh_box { display: none !important; }
 .lux-search-field input::placeholder { color: #68736e; opacity: 1; }
 .lux-search-status { margin: 18px 0 8px; color: #5c6662; font-size: 14px; }
 .lux-search-results { display: grid; }

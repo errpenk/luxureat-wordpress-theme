@@ -245,12 +245,11 @@
 .lux-home-page .lux-home-partnership-videos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 14px auto 0; }
 .lux-home-page .lux-home-partnership-videos figure { margin: 0; }
 .lux-home-page .lux-home-partnership-videos :is(video, img) { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; background: #111; }
-.lux-home-page .lux-home-partnership-videos figcaption { margin-top: 10px; color: #615d57; font: 400 16px/1.5 var(--lux-page-heading); text-align: center; }
 .lux-home-page .lux-home-partnership-manufacturing-advantages > div { text-align: center; }
 .lux-home-page .lux-home-partnership-manufacturing-advantages dt { justify-content: center; }
 .lux-home-page .lux-home-partnership-manufacturing-advantages dd { font-size: 16px; }
 @media (max-width: 600px) {
-  .lux-home-page .lux-home-partnership-videos { grid-template-columns: 1fr; gap: 22px; margin-top: 12px; }
+  .lux-home-page .lux-home-partnership-videos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -78,7 +78,7 @@
       return response.json();
     }), blogDates()]).then(([items, dates]) => { records = items.map((item) => {
       const slug = item.type === "blog" && item.href.match(/^blog\.html\?article=([^&#]+)/)?.[1];
-      const published = slug && dates[`${zh ? "zh" : "en"}-academy-${slug}`];
+      const published = slug ? dates[`${zh ? "zh" : "en"}-academy-${slug}`] : undefined;
       return { ...item, date: published?.slice(0, 10) || item.date, sortDate: published || item.date, searchText: normalize(`${item.title} ${item.text}`) };
     }); render(); });
     try { await loading; } catch { loading = undefined; status.textContent = labels.error; }

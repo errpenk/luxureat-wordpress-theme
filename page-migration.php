@@ -74,7 +74,7 @@ function luxureat_migration_pages() {
 }
 
 function luxureat_migration_refresh_partnership() {
-    if (get_option('luxureat_partnership_content_version') === '20261130') return;
+    if (get_option('luxureat_partnership_content_version') === '20261130b') return;
     $pages = luxureat_migration_pages();
     foreach (array('zh', 'en') as $route) {
         if (!isset($pages[$route])) return;
@@ -97,7 +97,7 @@ function luxureat_migration_refresh_partnership() {
         if ($content !== $pages[$route]->post_content && is_wp_error(wp_update_post(wp_slash(array('ID' => $pages[$route]->ID, 'post_content' => $content)), true))) return;
         luxureat_migration_purge($route);
     }
-    update_option('luxureat_partnership_content_version', '20261130', false);
+    update_option('luxureat_partnership_content_version', '20261130b', false);
 }
 add_action('admin_init', 'luxureat_migration_refresh_partnership');
 
