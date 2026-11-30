@@ -79,7 +79,8 @@ function luxureat_cms_payload($kind) {
         if ($kind !== 'blog') {
             $record['cmsHtml'] = apply_filters('the_content', $post->post_content);
         }
-        if ($kind === 'blog' || $kind === 'news') $record['date'] = get_the_date('Y-m-d', $post);
+        if ($kind === 'blog') $record['date'] = get_the_date('Y-m-d H:i:s', $post);
+        if ($kind === 'news') $record['date'] = get_the_date('Y-m-d', $post);
         if ($kind === 'news') $record['category'] = get_post_meta($post->ID, '_luxureat_news_category', true);
         if ($kind === 'gallery') {
             $video_id = (int) get_post_meta($post->ID, '_luxureat_video_attachment_id', true);
@@ -575,6 +576,21 @@ function luxureat_static_search_metadata_endpoint() {
     exit;
 }
 add_action('init', 'luxureat_static_search_metadata_endpoint', -100);
+
+function luxureat_static_search_dates_endpoint() {
+    $request_uri = isset($_SERVER['REQUEST_URI']) ? wp_unslash($_SERVER['REQUEST_URI']) : '';
+    if (parse_url($request_uri, PHP_URL_PATH) !== '/luxureat-search-dates.json') return;
+    $dates = array();
+    foreach (luxureat_cms_posts('blog') as $post) {
+        $id = get_post_meta($post->ID, '_luxureat_source_id', true);
+        if ($id) $dates[$id] = get_the_date('Y-m-d H:i:s', $post);
+    }
+    header('Content-Type: application/json; charset=UTF-8');
+    header('Cache-Control: public, max-age=300, stale-while-revalidate=300');
+    echo wp_json_encode($dates);
+    exit;
+}
+add_action('init', 'luxureat_static_search_dates_endpoint', -99);
 
 function luxureat_sogou_site_verification() {
     $request_uri = isset($_SERVER['REQUEST_URI']) ? wp_unslash($_SERVER['REQUEST_URI']) : '';
@@ -1983,7 +1999,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '56a83a08d1b08d5385cec44c785e029256601bab')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '8e478d282d7a76ff542ba0618ce9800bffd92dae')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }

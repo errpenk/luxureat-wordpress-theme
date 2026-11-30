@@ -615,6 +615,7 @@ html[lang^="en"] .lux-nav > :is(a, .lux-nav-item) > a { letter-spacing: .1em !im
   color: #17201e;
   box-shadow: 0 28px 80px rgba(0, 0, 0, .35);
 }
+.lux-search-dialog:focus { outline: none; }
 html[lang^="zh"] .lux-search-dialog { --lux-page-heading: "KingHwa Search"; font-family: "ZhiSong Search"; }
 .lux-search-dialog::backdrop { background: rgba(3, 14, 13, .72); }
 html:has(.lux-search-dialog[open]) { overflow: hidden; }
@@ -627,6 +628,8 @@ html:has(.lux-search-dialog[open]) { overflow: hidden; }
 .lux-search-field { display: flex; align-items: center; gap: 14px; margin-top: 24px; padding: 0 16px; border: 1px solid #afb9b5; }
 .lux-search-field svg { width: 22px; height: 22px; flex: 0 0 22px; color: #087f78; }
 .lux-search-field input { width: 100%; min-height: 54px; border: 0; outline: 0; background: transparent; color: #17201e; font: 400 18px/1.4 var(--lux-page-heading); }
+html[lang^="zh"] .lux-search-field input { font-family: "ZhiSong Search"; }
+.lux-search-field input::placeholder { color: #68736e; opacity: 1; }
 .lux-search-status { margin: 18px 0 8px; color: #5c6662; font-size: 14px; }
 .lux-search-results { display: grid; }
 .lux-search-result { display: grid; gap: 6px; padding: 18px 4px; border-bottom: 1px solid #e3e8e5; color: #17201e; text-decoration: none; }

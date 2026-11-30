@@ -150,6 +150,7 @@ window.LUXUREAT_IMAGE_VARIANTS = {
   "media/brand/home-partnership-fair.webp": "media/brand/home-partnership-fair-mobile.webp",
   "media/brand/home-partnership-italy-fair.webp": "media/brand/home-partnership-italy-fair-mobile.webp",
   "media/brand/home-partnership-italy-pavilion.webp": "media/brand/home-partnership-italy-pavilion-mobile.webp",
+  "media/brand/home-partnership-luxureat-team.webp": "media/brand/home-partnership-luxureat-team-720.webp",
   "media/brand/home-partnership-parallax.webp": "media/brand/home-partnership-parallax-720.webp",
   "media/brand/home-partnership-process.webp": "media/brand/home-partnership-process-mobile.webp",
   "media/brand/home-partnership-real-parallax.webp": "media/brand/home-partnership-real-parallax-720.webp",

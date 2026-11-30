@@ -18,7 +18,7 @@ const applyAcademyCms = () => {
   for (const [key, cms] of Object.entries(window.LUXUREAT_CMS?.blog || {})) {
     const id = key.split(":")[0];
     for (const articles of [window.LUXUREAT_ACADEMY_DATA?.articles, window.LUXUREAT_ARTICLE_DATA?.articles]) {
-      if (articles && Object.hasOwn(articles, id)) Object.assign(articles[id], { title: cms.title, intro: cms.intro, ...(cms.cmsHtml !== undefined ? { cmsHtml: cms.cmsHtml } : {}), ...(cms.image ? { image: cms.image } : {}) });
+      if (articles && Object.hasOwn(articles, id)) Object.assign(articles[id], { title: cms.title, intro: cms.intro, ...(cms.date ? { date: cms.date } : {}), ...(cms.cmsHtml !== undefined ? { cmsHtml: cms.cmsHtml } : {}), ...(cms.image ? { image: cms.image } : {}) });
     }
   }
 };
@@ -119,7 +119,8 @@ function initCaviarAcademy() {
   const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
   }[char]));
-  const articles = data.order.map((slug) => data.articles[`${lang}-academy-${slug}`]).filter(Boolean);
+  const articles = data.order.map((slug) => data.articles[`${lang}-academy-${slug}`]).filter(Boolean)
+    .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   const articleHref = (article) => location.pathname.endsWith(".html")
     ? `blog.html?article=${encodeURIComponent(article.slug)}`
     : `${encodeURIComponent(article.slug)}/`;

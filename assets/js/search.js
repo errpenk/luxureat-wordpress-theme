@@ -17,6 +17,7 @@
   const dialog = document.createElement("dialog");
   dialog.className = "lux-search-dialog";
   dialog.id = "lux-global-search";
+  dialog.tabIndex = -1;
   dialog.innerHTML = `<div class="lux-search-panel"><header><h2 id="lux-search-title">${labels.title}</h2><button type="button" class="lux-search-close" aria-label="${labels.close}"><svg class="lux-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header><div class="lux-search-field"><svg class="lux-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input type="search" autocomplete="off" aria-label="${labels.title}" placeholder="${labels.placeholder}"></div><p class="lux-search-status" role="status" aria-live="polite">${labels.start}</p><div class="lux-search-results"></div></div>`;
   dialog.setAttribute("aria-labelledby", "lux-search-title");
   document.body.append(dialog);
@@ -35,6 +36,8 @@
     return `${prefix}/${page === "index.html" ? "" : `${page.replace(/\.html$/, "")}/`}${suffix}`;
   };
   const normalize = (value) => value.normalize("NFKC").toLocaleLowerCase();
+  const blogDates = () => location.pathname.endsWith(".html") ? Promise.resolve({}) : fetch("/luxureat-search-dates.json")
+    .then((response) => response.ok ? response.json() : {}).catch(() => ({}));
   let records;
   let loading;
   const render = () => {
@@ -43,7 +46,7 @@
     if (!terms.length) { status.textContent = labels.start; return; }
     if (!records) return;
     const matches = records.filter((item) => terms.every((term) => item.searchText.includes(term)))
-      .sort((a, b) => b.date.localeCompare(a.date));
+      .sort((a, b) => b.sortDate.localeCompare(a.sortDate));
     status.textContent = matches.length ? labels.count(matches.length) : labels.empty;
     const fragment = document.createDocumentFragment();
     for (const item of matches) {
@@ -67,13 +70,17 @@
   };
   trigger.addEventListener("click", async () => {
     dialog.showModal();
-    input.focus();
+    dialog.focus();
     if (records) return;
     status.textContent = labels.start;
-    loading ||= fetch(indexUrl).then((response) => {
+    loading ||= Promise.all([fetch(indexUrl).then((response) => {
       if (!response.ok) throw new Error(`Search index: ${response.status}`);
       return response.json();
-    }).then((items) => { records = items.map((item) => ({ ...item, searchText: normalize(`${item.title} ${item.text}`) })); render(); });
+    }), blogDates()]).then(([items, dates]) => { records = items.map((item) => {
+      const slug = item.type === "blog" && item.href.match(/^blog\.html\?article=([^&#]+)/)?.[1];
+      const published = slug && dates[`${zh ? "zh" : "en"}-academy-${slug}`];
+      return { ...item, date: published?.slice(0, 10) || item.date, sortDate: published || item.date, searchText: normalize(`${item.title} ${item.text}`) };
+    }); render(); });
     try { await loading; } catch { loading = undefined; status.textContent = labels.error; }
   });
   input.addEventListener("input", render);
