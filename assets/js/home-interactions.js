@@ -1,4 +1,10 @@
 const market = document.querySelector('.lux-home-page .lux-home-market-system');
+const testimonialSet = document.querySelector('.lux-home-testimonials-set');
+if (testimonialSet) {
+  const copy = testimonialSet.cloneNode(true);
+  copy.setAttribute('aria-hidden', 'true');
+  testimonialSet.after(copy);
+}
 if (market) {
   const slides = [...market.querySelectorAll('.lux-market-slide')];
   const controls = [...market.querySelectorAll('[data-market-slide-to]')];

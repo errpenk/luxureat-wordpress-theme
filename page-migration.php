@@ -74,7 +74,7 @@ function luxureat_migration_pages() {
 }
 
 function luxureat_migration_refresh_partnership() {
-    if (get_option('luxureat_partnership_content_version') === '20261130b') return;
+    if (get_option('luxureat_partnership_content_version') === '20261201-reviews') return;
     $pages = luxureat_migration_pages();
     foreach (array('zh', 'en') as $route) {
         if (!isset($pages[$route])) return;
@@ -94,10 +94,17 @@ function luxureat_migration_refresh_partnership() {
             if ($from === false || $to === false || $source_from === false || $source_to === false) return;
             $content = substr_replace($content, substr($source, $source_from, $source_to - $source_from), $from, $to - $from);
         }
+        $reviews_from = strpos($source, '<section class="lux-home-testimonials"');
+        $reviews_to = $reviews_from === false ? false : strpos($source, '<!-- 5. Footer (Unified) -->', $reviews_from);
+        $insert_at = strpos($content, '<!-- 5. Footer (Unified) -->');
+        if ($reviews_from === false || $reviews_to === false || $insert_at === false) return;
+        if (strpos($content, 'lux-home-testimonials') === false) {
+            $content = substr_replace($content, substr($source, $reviews_from, $reviews_to - $reviews_from), $insert_at, 0);
+        }
         if ($content !== $pages[$route]->post_content && is_wp_error(wp_update_post(wp_slash(array('ID' => $pages[$route]->ID, 'post_content' => $content)), true))) return;
         luxureat_migration_purge($route);
     }
-    update_option('luxureat_partnership_content_version', '20261130b', false);
+    update_option('luxureat_partnership_content_version', '20261201-reviews', false);
 }
 add_action('admin_init', 'luxureat_migration_refresh_partnership');
 

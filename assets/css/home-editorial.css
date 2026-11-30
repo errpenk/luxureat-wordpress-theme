@@ -248,13 +248,31 @@
 .lux-home-page .lux-home-partnership-manufacturing-advantages > div { text-align: center; }
 .lux-home-page .lux-home-partnership-manufacturing-advantages dt { justify-content: center; }
 .lux-home-page .lux-home-partnership-manufacturing-advantages dd { font-size: 16px; }
+.lux-home-page .lux-home-testimonials { overflow: hidden; padding: clamp(36px, 5vw, 72px) 0; border-top: 1px solid #ececec; background: #fff; }
+.lux-home-page .lux-home-testimonials-track { display: flex; width: max-content; animation: lux-home-reviews-scroll 90s linear infinite; }
+.lux-home-page .lux-home-testimonials-set { display: flex; flex: none; gap: 16px; padding-right: 16px; }
+.lux-home-page .lux-home-testimonial-card { box-sizing: border-box; display: flex; flex: none; flex-direction: column; width: 310px; min-height: 320px; padding: 26px; border-radius: 20px; background: #f5f5f5; color: #171717; }
+.lux-home-page .lux-home-testimonial-card.is-dark { background: #171717; color: #fff; }
+.lux-home-page .lux-home-testimonial-quote { height: 45px; font: 800 62px/.9 Georgia, serif; }
+.lux-home-page .lux-home-testimonial-card p { flex: 1; margin: 0; color: inherit !important; font-size: 18px !important; line-height: 1.48 !important; }
+.lux-home-page .lux-home-testimonial-meta { display: grid; gap: 7px; padding-top: 24px; }
+.lux-home-page .lux-home-testimonial-stars { color: #dfab40; font-size: 16px; letter-spacing: 3px; }
+.lux-home-page .lux-home-testimonial-role { font-size: 13px; opacity: .7; }
+.lux-home-page .lux-home-testimonials .lux-home-testimonial-card :is(p, .lux-home-testimonial-role, .lux-home-testimonial-stars) { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif !important; }
+.lux-home-page .lux-home-testimonials:hover .lux-home-testimonials-track { animation-play-state: paused; }
+@keyframes lux-home-reviews-scroll { to { transform: translateX(-50%); } }
 @media (max-width: 600px) {
   .lux-home-page .lux-home-partnership-videos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+  .lux-home-page .lux-home-testimonials-set { gap: 10px; padding-right: 10px; }
+  .lux-home-page .lux-home-testimonial-card { width: 260px; min-height: 280px; padding: 22px; }
+  .lux-home-page .lux-home-testimonial-card p { font-size: 16px !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .lux-home-page .lux-market-slide,
   .lux-home-page .lux-advantage-flip-inner { transition: none; }
+  .lux-home-page .lux-home-testimonials { overflow-x: auto; }
+  .lux-home-page .lux-home-testimonials-track { animation: none; }
 }
 
 @media (max-width: 900px) {

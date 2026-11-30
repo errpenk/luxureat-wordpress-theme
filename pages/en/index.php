@@ -97,7 +97,7 @@ html[lang^="en"] .lux-hero-support{font-family:"Spectral";font-weight:400;line-h
 
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/home-watermarks-lock.css?v=20261121-durian-services1'); ?>">
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/newsletter.css?v=20261121-durian-services1'); ?>">
-<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/home-editorial.css?v=20261121-durian-services1-ugolini20-topic-layout7-partnership2'); ?>">
+<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/home-editorial.css?v=20261121-durian-services1-ugolini20-topic-layout7-partnership3-reviews2'); ?>">
 <link rel="icon" type="image/png" href="<?php echo esc_url(get_template_directory_uri() . '/assets/media/brand/luxureat-logo.png'); ?>">
 <link rel="ard" href="https://luxureat.cn/.well-known/ard.json">
 <?php wp_head(); ?>
@@ -349,6 +349,20 @@ Please enter a valid email address."></p>
 </div>
 </section>
 </div>
+<section class="lux-home-testimonials" aria-label="Illustrative reviews">
+<div class="lux-home-testimonials-track"><div class="lux-home-testimonials-set">
+<article class="lux-home-testimonial-card is-dark"><span class="lux-home-testimonial-quote" aria-hidden="true">“</span><p>Product details, formats and storage needs are easy to understand, making it simpler to choose for a restaurant team.</p><div class="lux-home-testimonial-meta"><span class="lux-home-testimonial-stars" aria-label="Five-star illustration">★★★★★</span><span class="lux-home-testimonial-role">Food buyer · Illustrative review</span></div></article>
+<article class="lux-home-testimonial-card"><span class="lux-home-testimonial-quote" aria-hidden="true">“</span><p>Sample discussions connect origin with practical use, which helps when planning a new menu.</p><div class="lux-home-testimonial-meta"><span class="lux-home-testimonial-stars" aria-label="Five-star illustration">★★★★★</span><span class="lux-home-testimonial-role">Hotel chef · Illustrative review</span></div></article>
+<article class="lux-home-testimonial-card"><span class="lux-home-testimonial-quote" aria-hidden="true">“</span><p>Product pairings and display ideas are explained promptly, with useful detail for ongoing foodservice supply.</p><div class="lux-home-testimonial-meta"><span class="lux-home-testimonial-stars" aria-label="Five-star illustration">★★★★★</span><span class="lux-home-testimonial-role">Channel partner · Illustrative review</span></div></article>
+<article class="lux-home-testimonial-card"><span class="lux-home-testimonial-quote" aria-hidden="true">“</span><p>The caviar notes explain flavour, salinity and serving ideas clearly enough to guide a tasting session.</p><div class="lux-home-testimonial-meta"><span class="lux-home-testimonial-stars" aria-label="Five-star illustration">★★★★★</span><span class="lux-home-testimonial-role">Menu developer · Illustrative review</span></div></article>
+<article class="lux-home-testimonial-card"><span class="lux-home-testimonial-quote" aria-hidden="true">“</span><p>Differences between truffle products are laid out clearly, so purchasing and kitchen teams can work from the same information.</p><div class="lux-home-testimonial-meta"><span class="lux-home-testimonial-stars" aria-label="Five-star illustration">★★★★★</span><span class="lux-home-testimonial-role">Professional buyer · Illustrative review</span></div></article>
+<article class="lux-home-testimonial-card"><span class="lux-home-testimonial-quote" aria-hidden="true">“</span><p>The process is transparent: documents, formats and delivery milestones can be aligned early.</p><div class="lux-home-testimonial-meta"><span class="lux-home-testimonial-stars" aria-label="Five-star illustration">★★★★★</span><span class="lux-home-testimonial-role">Project manager · Illustrative review</span></div></article>
+<article class="lux-home-testimonial-card"><span class="lux-home-testimonial-quote" aria-hidden="true">“</span><p>The team connects Italian origin stories with practical ways to use each ingredient.</p><div class="lux-home-testimonial-meta"><span class="lux-home-testimonial-stars" aria-label="Five-star illustration">★★★★★</span><span class="lux-home-testimonial-role">Restaurant team · Illustrative review</span></div></article>
+<article class="lux-home-testimonial-card"><span class="lux-home-testimonial-quote" aria-hidden="true">“</span><p>The product presentation makes the position of each range easy to understand in a short visit.</p><div class="lux-home-testimonial-meta"><span class="lux-home-testimonial-stars" aria-label="Five-star illustration">★★★★★</span><span class="lux-home-testimonial-role">Trade fair visitor · Illustrative review</span></div></article>
+<article class="lux-home-testimonial-card"><span class="lux-home-testimonial-quote" aria-hidden="true">“</span><p>Packaging and product information are straightforward to explain to a retail team.</p><div class="lux-home-testimonial-meta"><span class="lux-home-testimonial-stars" aria-label="Five-star illustration">★★★★★</span><span class="lux-home-testimonial-role">Retail partner · Illustrative review</span></div></article>
+<article class="lux-home-testimonial-card"><span class="lux-home-testimonial-quote" aria-hidden="true">“</span><p>Follow-up after a trial is attentive, and small details can be confirmed quickly.</p><div class="lux-home-testimonial-meta"><span class="lux-home-testimonial-stars" aria-label="Five-star illustration">★★★★★</span><span class="lux-home-testimonial-role">Business partner · Illustrative review</span></div></article>
+</div></div>
+</section>
 <!-- 5. Footer (Unified) -->
 
 
