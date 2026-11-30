@@ -14,17 +14,19 @@
     types: { page: "Page", blog: "Knowledge Blog", recipe: "Recipe", article: "Article", product: "Product", news: "Brand News", event: "Event", gallery: "Gallery" },
   };
   const indexUrl = new URL(`../data/search-index-${zh ? "zh" : "en"}.json`, document.currentScript.src);
+  indexUrl.search = new URL(document.currentScript.src).search;
   const dialog = document.createElement("dialog");
   dialog.className = "lux-search-dialog";
   dialog.id = "lux-global-search";
   dialog.tabIndex = -1;
-  dialog.innerHTML = `<div class="lux-search-panel"><header><h2 id="lux-search-title">${labels.title}</h2><button type="button" class="lux-search-close" aria-label="${labels.close}"><svg class="lux-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header><div class="lux-search-field"><svg class="lux-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input type="search" autocomplete="off" aria-label="${labels.title}" placeholder="${labels.placeholder}"></div><p class="lux-search-status" role="status" aria-live="polite">${labels.start}</p><div class="lux-search-results"></div></div>`;
+  dialog.innerHTML = `<div class="lux-search-panel"><header><h2 id="lux-search-title">${labels.title}</h2><button type="button" class="lux-search-close" aria-label="${labels.close}"><svg class="lux-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header><div class="lux-search-field"><svg class="lux-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input type="search" autocomplete="off" aria-label="${labels.title}" placeholder="${labels.placeholder}"></div><p class="lux-search-status" role="status" aria-live="polite">${labels.start}</p><div class="lux-search-results"></div><nav class="lux-search-pages" hidden></nav></div>`;
   dialog.setAttribute("aria-labelledby", "lux-search-title");
   document.body.append(dialog);
   trigger.setAttribute("aria-controls", dialog.id);
   const input = dialog.querySelector("input");
   const status = dialog.querySelector(".lux-search-status");
   const results = dialog.querySelector(".lux-search-results");
+  const pages = dialog.querySelector('.lux-search-pages');
   const hrefFor = (item) => {
     if (location.pathname.endsWith(".html")) return item.href;
     const prefix = zh ? "" : "/en";
@@ -40,16 +42,12 @@
     .then((response) => response.ok ? response.json() : {}).catch(() => ({}));
   let records;
   let loading;
-  const render = () => {
+  let matches = [];
+  const renderPage = (page, size) => {
     results.replaceChildren();
-    const terms = normalize(input.value.trim()).split(/\s+/).filter(Boolean);
-    if (!terms.length) { status.textContent = labels.start; return; }
-    if (!records) return;
-    const matches = records.filter((item) => terms.every((term) => item.searchText.includes(term)))
-      .sort((a, b) => b.sortDate.localeCompare(a.sortDate));
-    status.textContent = matches.length ? labels.count(matches.length) : labels.empty;
     const fragment = document.createDocumentFragment();
-    for (const item of matches) {
+    const terms = normalize(input.value.trim()).split(/\s+/).filter(Boolean);
+    for (const item of matches.slice((page - 1) * size, page * size)) {
       const link = document.createElement("a");
       link.className = "lux-search-result";
       link.href = hrefFor(item);
@@ -67,6 +65,15 @@
       fragment.append(link);
     }
     results.append(fragment);
+  };
+  const pagination = luxCreatePagination(pages, { total: () => matches.length, pageSize: 10, adjustable: false, scrollTarget: results, onChange: renderPage });
+  const render = () => {
+    const terms = normalize(input.value.trim()).split(/\s+/).filter(Boolean);
+    matches = terms.length && records ? records.filter((item) => terms.every((term) => item.searchText.includes(term)))
+      .sort((a, b) => b.sortDate.localeCompare(a.sortDate)) : [];
+    status.textContent = !terms.length ? labels.start : !records ? labels.start : matches.length ? labels.count(matches.length) : labels.empty;
+    pages.hidden = matches.length <= 10;
+    pagination.reset();
   };
   trigger.addEventListener("click", async () => {
     dialog.showModal();

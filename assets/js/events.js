@@ -3,12 +3,9 @@
   const assetBase = new URL("../", document.currentScript?.src || location.href);
   const asset = (path) => new URL(path, assetBase).href;
   const section = document.querySelector("[data-latest-event]");
-  const events = window.LUXUREAT_EVENT_UTILS?.getHomeEvents(window.LUXUREAT_EVENT_DATA?.events || []) || [];
+  const allEvents = window.LUXUREAT_EVENT_DATA?.events || [];
+  const events = window.LUXUREAT_EVENT_UTILS?.getHomeEvents(allEvents) || [];
   if (!section) return;
-  if (!events.length) {
-    section.hidden = true;
-    return;
-  }
 
   const lang = document.documentElement.lang?.startsWith("zh") ? "zh" : "en";
   const newsIndexHref = location.protocol === "file:" || location.pathname.endsWith(".html")
@@ -23,6 +20,20 @@
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>'"]/g, (char) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;",
   }[char]));
+  const strip = document.querySelector('[data-recent-exhibition-strip]');
+  if (strip) {
+    const recent = [...allEvents].filter((event) => event[lang]?.title)
+      .sort((a, b) => b.startDate.localeCompare(a.startDate) || a.id.localeCompare(b.id)).slice(0, 5);
+    if (!recent.length) strip.hidden = true;
+    else {
+      strip.innerHTML = `<div class="lux-home-exhibitions-track"><div class="lux-home-exhibitions-set" data-marquee-set>${recent.map((event) => `<a class="lux-home-exhibition-card" draggable="false" href="${escapeHtml(`${newsIndexHref}#event-${encodeURIComponent(event.id)}`)}"><img loading="lazy" decoding="async" draggable="false" src="${escapeHtml(event.brandCardImage || event.cardImage || event.image)}" alt=""><span><strong>${escapeHtml(event[lang].cardTitle || event[lang].articleTitle || event[lang].title)}</strong><time datetime="${escapeHtml(event.startDate)}">${escapeHtml(event[lang].date || event[lang].dateIso || event.startDate)}</time></span></a>`).join('')}</div></div>`;
+      strip.dispatchEvent(new Event('lux:exhibitions-ready', { bubbles: true }));
+    }
+  }
+  if (!events.length) {
+    section.hidden = true;
+    return;
+  }
   const formatEmphasis = (value) => escapeHtml(value).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   const icons = {
     location: '<svg class="lux-lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg>',

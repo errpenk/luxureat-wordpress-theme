@@ -1,10 +1,53 @@
 const market = document.querySelector('.lux-home-page .lux-home-market-system');
-const testimonialSet = document.querySelector('.lux-home-testimonials-set');
-if (testimonialSet) {
-  const copy = testimonialSet.cloneNode(true);
+const initHomeMarquee = (section) => {
+  const set = section.querySelector('[data-marquee-set], .lux-home-testimonials-set');
+  if (!set) return;
+  const copy = set.cloneNode(true);
   copy.setAttribute('aria-hidden', 'true');
-  testimonialSet.after(copy);
-}
+  copy.querySelectorAll('a, button').forEach((item) => { item.tabIndex = -1; });
+  set.after(copy);
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let last = 0;
+  let dragging = false;
+  let startX = 0;
+  let startScroll = 0;
+  let moved = false;
+  let resumeAt = 0;
+  const tick = (now) => {
+    if (last && !reducedMotion.matches && !document.hidden && !dragging && !section.matches(':hover, :focus-within') && now > resumeAt) {
+      section.scrollLeft += Math.min(now - last, 50) * .045;
+    }
+    const width = set.getBoundingClientRect().width;
+    if (width && section.scrollLeft >= width) section.scrollLeft -= width;
+    last = now;
+    requestAnimationFrame(tick);
+  };
+  section.addEventListener('pointerdown', (event) => {
+    resumeAt = performance.now() + 2500;
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    dragging = true;
+    moved = false;
+    startX = event.clientX;
+    startScroll = section.scrollLeft;
+    section.setPointerCapture(event.pointerId);
+  });
+  section.addEventListener('pointermove', (event) => {
+    if (!dragging) return;
+    const distance = event.clientX - startX;
+    moved ||= Math.abs(distance) > 5;
+    section.scrollLeft = startScroll - distance;
+  });
+  section.addEventListener('pointerup', () => { dragging = false; });
+  section.addEventListener('pointercancel', () => { dragging = false; });
+  section.addEventListener('click', (event) => {
+    if (!moved) return;
+    event.preventDefault();
+    moved = false;
+  }, true);
+  requestAnimationFrame(tick);
+};
+document.querySelectorAll('.lux-home-testimonials').forEach(initHomeMarquee);
+document.addEventListener('lux:exhibitions-ready', (event) => initHomeMarquee(event.target));
 if (market) {
   const slides = [...market.querySelectorAll('.lux-market-slide')];
   const controls = [...market.querySelectorAll('[data-market-slide-to]')];

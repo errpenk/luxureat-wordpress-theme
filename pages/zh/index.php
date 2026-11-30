@@ -78,7 +78,7 @@ html[lang^="en"] .lux-hero-support{font-family:"Spectral";font-weight:400;line-h
 
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/home-watermarks-lock.css?v=20261121-durian-services1'); ?>">
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/newsletter.css?v=20261121-durian-services1'); ?>">
-<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/home-editorial.css?v=20261121-durian-services1-ugolini20-topic-layout7-partnership3-reviews2'); ?>">
+<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/home-editorial.css?v=20261121-durian-services1-ugolini20-topic-layout7-partnership3-marquee2'); ?>">
 <link rel="icon" type="image/png" href="<?php echo esc_url(get_template_directory_uri() . '/assets/media/brand/luxureat-logo.png'); ?>">
 <link rel="ard" href="https://luxureat.cn/.well-known/ard.json">
 <?php wp_head(); ?>
@@ -125,6 +125,7 @@ html[lang^="en"] .lux-hero-support{font-family:"Spectral";font-weight:400;line-h
 </div>
 </header>
 <section class="lux-latest-event" id="meet-us" data-latest-event></section>
+<section class="lux-home-exhibitions" data-recent-exhibition-strip aria-label="最近展览"></section>
 <section class="lux-home-services" id="services-overview" aria-labelledby="services-title-zh">
 <div class="lux-home-services-inner">
 <header><span>EXPLORE LUXUREAT / 探索露意膳</span><h2 id="services-title-zh">从产品发现到<em>专业合作</em></h2></header>

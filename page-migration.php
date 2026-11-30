@@ -74,7 +74,7 @@ function luxureat_migration_pages() {
 }
 
 function luxureat_migration_refresh_partnership() {
-    if (get_option('luxureat_partnership_content_version') === '20261201-reviews2') return;
+    if (get_option('luxureat_partnership_content_version') === '20261201-exhibitions1') return;
     $pages = luxureat_migration_pages();
     foreach (array('zh', 'en') as $route) {
         if (!isset($pages[$route])) return;
@@ -94,6 +94,12 @@ function luxureat_migration_refresh_partnership() {
             if ($from === false || $to === false || $source_from === false || $source_to === false) return;
             $content = substr_replace($content, substr($source, $source_from, $source_to - $source_from), $from, $to - $from);
         }
+        $exhibitions_from = strpos($source, '<section class="lux-home-exhibitions"');
+        $exhibitions_to = $exhibitions_from === false ? false : strpos($source, '<section class="lux-home-services"', $exhibitions_from);
+        $existing_exhibitions = strpos($content, '<section class="lux-home-exhibitions"');
+        $existing_services = strpos($content, '<section class="lux-home-services"');
+        if ($exhibitions_from === false || $exhibitions_to === false || $existing_services === false) return;
+        $content = substr_replace($content, substr($source, $exhibitions_from, $exhibitions_to - $exhibitions_from), $existing_exhibitions === false ? $existing_services : $existing_exhibitions, $existing_exhibitions === false ? 0 : $existing_services - $existing_exhibitions);
         $reviews_from = strpos($source, '<section class="lux-home-testimonials"');
         $reviews_to = $reviews_from === false ? false : strpos($source, '<!-- 5. Footer (Unified) -->', $reviews_from);
         $current_from = strpos($content, '<section class="lux-home-testimonials"');
@@ -104,7 +110,7 @@ function luxureat_migration_refresh_partnership() {
         if ($content !== $pages[$route]->post_content && is_wp_error(wp_update_post(wp_slash(array('ID' => $pages[$route]->ID, 'post_content' => $content)), true))) return;
         luxureat_migration_purge($route);
     }
-    update_option('luxureat_partnership_content_version', '20261201-reviews2', false);
+    update_option('luxureat_partnership_content_version', '20261201-exhibitions1', false);
 }
 add_action('admin_init', 'luxureat_migration_refresh_partnership');
 
