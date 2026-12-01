@@ -121,7 +121,6 @@ html[lang^="zh"] .lux-catalogue-toggle::after { content: "单击即可在线浏�
 }
 
 .lux-catalogue-row:nth-child(1) .lux-catalogue-copy { background: #111514; }
-.lux-catalogue-row:nth-child(1) .lux-catalogue-logo { mix-blend-mode: screen; mask-image: url("../media/brand/tin-caviar-logo.png"); mask-mode: luminance; -webkit-mask-image: url("../media/brand/tin-caviar-logo.png"); }
 .lux-catalogue-row:nth-child(1) :is(h3, p, .lux-catalogue-pages) { color: #fff; }
 
 .lux-catalogue-logo-link { display: inline-flex; align-items: center; justify-content: center; }

@@ -14332,3 +14332,8 @@ html[lang^="zh"] .lux-cert-quote-slides [data-cert-quote] {
 @media (max-width: 600px) { .lux-search-dialog .lux-pagination { padding-inline: 0; } .lux-search-dialog .lux-pagination-pages { gap: 2px; font-size: 12px; } .lux-search-dialog .lux-pagination-pages button { min-height: 30px; padding: 4px 5px; } }
 
 .lux-footer nav a[aria-current="page"] { color: #9df5ec !important; }
+
+.lux-product-catalog [data-caviar-item] img { object-fit: contain !important; }
+.lux-product-seo-page.is-caviar .lux-reader-cover img { width: 100%; height: 100%; object-fit: contain; }
+.lux-product-story p + p { margin-top: 1em; }
+.lux-product-seo-page.is-caviar .lux-reader-section p + p { margin-top: 1em; }

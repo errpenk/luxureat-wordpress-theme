@@ -18,10 +18,10 @@ function luxureat_migration_extract($source) {
 }
 
 function luxureat_migration_replace($html, $content) {
-    preg_match_all('~<section class="lux-newsletter".*?</section>~s', $html, $newsletters);
+    preg_match_all('~<section class="lux-newsletter(?: [^"]*)?".*?</section>~s', $html, $newsletters);
     foreach ($newsletters[0] as $newsletter) {
         if (!preg_match('~aria-labelledby="([^"]+)"~', $newsletter, $id)) continue;
-        $content = preg_replace_callback('~<section class="lux-newsletter"[^>]*aria-labelledby="' . preg_quote($id[1], '~') . '".*?</section>~s', function () use ($newsletter) { return $newsletter; }, $content);
+        $content = preg_replace_callback('~<section class="lux-newsletter(?: [^"]*)?"[^>]*aria-labelledby="' . preg_quote($id[1], '~') . '".*?</section>~s', function () use ($newsletter) { return $newsletter; }, $content);
     }
     $sources_by_poster = array();
     preg_match_all('~<video\b[^>]*>.*?</video>~si', $html, $theme_videos);
@@ -92,7 +92,7 @@ function luxureat_migration_pages() {
 }
 
 function luxureat_migration_refresh_partnership() {
-    if (get_option('luxureat_partnership_content_version') === '20261201-content7') return;
+    if (get_option('luxureat_partnership_content_version') === '20261201-content8') return;
     $pages = luxureat_migration_pages();
     foreach (array('zh', 'en') as $route) {
         if (!isset($pages[$route])) return;
@@ -161,7 +161,7 @@ function luxureat_migration_refresh_partnership() {
             luxureat_migration_purge($route);
         }
     }
-    update_option('luxureat_partnership_content_version', '20261201-content7', false);
+    update_option('luxureat_partnership_content_version', '20261201-content8', false);
 }
 add_action('admin_init', 'luxureat_migration_refresh_partnership');
 
