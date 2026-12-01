@@ -14343,3 +14343,12 @@ html[lang^="zh"] .lux-cert-quote-slides [data-cert-quote] {
 html[lang^="zh"] body #lux-search-title { font-family: "KingHwa Search" !important; }
 
 html[lang] body .lux-brand-news-reader .lux-brand-news-source { font-size: var(--lux-type-body) !important; line-height: 1.5 !important; }
+
+.lux-product-nutrition { grid-column: 1 / -1; }
+.lux-product-facts-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 24px; margin: 14px 0 0; padding: 0; list-style: none; font-weight: 400; }
+.lux-caviar-description { display: grid; gap: 28px; }
+.lux-caviar-description > section { margin: 0 !important; padding-top: 20px; border-top: 1px solid rgba(0,84,78,.15); }
+html[lang] body .lux-caviar-description :is(h3,h4) { margin: 0 0 12px; color: #00544e; font-size: 20px !important; line-height: 1.4 !important; font-weight: 700 !important; }
+.lux-caviar-description ul { margin: 0; padding-left: 1.25em; list-style: disc; }
+.lux-caviar-description li { margin: 0 0 10px; padding-left: 4px; color: #3e4947; font-weight: 400; line-height: 1.75 !important; }
+@media (max-width: 600px) { .lux-product-facts-list { grid-template-columns: 1fr; } }

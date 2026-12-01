@@ -149,7 +149,7 @@
       relatedLinks: [
         { zh: "探索六款风味糖浆", en: "Explore the Six Syrups", zhHref: "/product/?category=truffelixir#product-catalogue", enHref: "/en/product/?category=truffelixir#product-catalogue" },
         { zh: "松露提拉米苏：甜点搭配灵感", en: "Truffle Tiramisu: Dessert Inspiration", zhHref: "/recipe/truffle-tiramisu/", enHref: "/en/recipe/truffle-tiramisu/" },
-        { zh: "悠哈奶糖：更多甜食搭配灵感", en: "UHA Candy: More Sweet Pairing Ideas", zhHref: "http://www.uha-uha.cn", enHref: "http://www.uha-uha.cn" },
+        { zh: "悠哈软糖：更多甜食搭配灵感", en: "UHA Soft Candy: More Sweet Pairing Ideas", zhHref: "http://www.uha-uha.cn", enHref: "http://www.uha-uha.cn" },
       ],
       relatedNewsId: "fhc-shanghai-2026-new-products",
       date: "2026-11-10",
@@ -161,7 +161,7 @@
         opening: [
           "我们的创意从早餐开始。只需在华夫饼上淋上一些 TrufflElixir，代替传统的枫糖浆，就能以一种新奇而愉悦的方式，让年轻一代也有机会探索松露的独特风味。",
           "TrufflElixir 拥有丰富的搭配可能：无论是冰淇淋、鲜奶油、提拉米苏，还是各种烘焙甜点，都能与之巧妙融合。对于热爱创意料理的人来说，适量添加几滴 TrufflElixir，甚至可以为意式烩饭增添一抹别具一格的风味。",
-          "糖浆也可以搭配各类甜食使用，例如悠哈奶糖，让熟悉的甜味多一层松露香气。",
+          "糖浆也可以搭配各类甜食使用，例如悠哈软糖，让熟悉的甜味多一层松露香气。",
           "TrufflElixir 系列包含六种口味：黑巧克力、草莓、香辣芒果、开心果、罗望子和马达加斯加香草。六种不同的风味演绎，共同呈现甜蜜滋味与松露香气的独特交融。",
           "通过 TrufflElixir，我们希望让松露变得更加亲切、触手可及，邀请每一个人，包括年轻一代，在熟悉的日常时刻发现它的魅力：无论是早餐、下午茶，还是餐后甜点。",
           "原来，松露也能在甜蜜世界中带来惊喜。",

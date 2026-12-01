@@ -149,8 +149,8 @@
   const caviarDocument = [
   {
     "slug": "beluga",
-    "zh": "意大利养殖鳇鱼（Huso huso）鱼子酱，鱼卵硕大细腻，珍珠灰色至近黑色，带大理石纹理光泽。\n\n产地与等级：鲟鱼养殖于意大利，使用意大利盐。Beluga 选自鳇鱼；Beluga Imperial 为最高品质精选，底色为灰色，色泽从近黑至近白。产品评分为 5 分（满分 5 分）。\n\n感官特点：浅灰至深灰色，带大理石纹理；具有鱼子酱典型气味与风味。\n\n微生物指标：中温菌总数低于 1,000,000 CFU/克；肠杆菌科低于 100 CFU/克；凝固酶阳性葡萄球菌低于 100 CFU/克；大肠杆菌低于 10 CFU/克；每 25 克不得检出单核细胞增生李斯特菌。pH 为 5.5–6，水分活度 aw 为 0.92–0.95。\n\n每 100 克平均营养值：能量 1042 kJ / 250 kcal；脂肪 14.8 克，其中饱和脂肪 3.4 克；碳水化合物 4.1 克，其中糖 3.4 克；蛋白质 25 克；盐 3.1 克。\n\n易开罐：拉环金属罐，封口前机械排气，可装新鲜或轻度巴氏杀菌鱼子酱。规格为 50、100、200 克。\n\nPrestige 罐：硬币开启式金属罐，机械排气后密封。规格为 30、50、100、200、250、500 克。\n\n玻璃罐：真空密封并经巴氏杀菌。旋盖规格为 18、28、50 克；俄罗斯式夹盖规格为 28.4、56.8 克。\n\n传统罐：弹性密封金属罐，以传统方式手工排气。规格为 50、125、250、500 克。\n\n储存与加工：0 至 +4°C 冷藏，提供新鲜及轻度巴氏杀菌产品。轻度巴氏杀菌产品自包装日起保质期 180 天；未巴氏杀菌产品为 90 天；开封后为 5 天。",
-    "en": "Beluga caviar (Huso huso) from Italian farms features large, delicate eggs in pearly grey shades, from light grey to almost black, with marbled reflections.\n\nOrigin and selection: sturgeon farmed in Italy, with Italian salt. Beluga is roe from Huso huso; Beluga Imperial is the highest-quality selection, with a grey base ranging from nearly black to almost white. Rated 5 out of 5.\n\nOrganoleptic characteristics: light to dark grey with marbled hues, characteristic odour and typical flavour.\n\nMicrobiological characteristics: mesophilic bacterial load < 1,000,000 CFU/g; Enterobacteriaceae < 100 CFU/g; coagulase-positive staphylococci < 100 CFU/g; Escherichia coli < 10 CFU/g; Listeria monocytogenes absent in 25 g. pH 5.5–6; water activity aw 0.92–0.95.\n\nAverage nutritional values per 100 g: energy 1042 kJ / 250 kcal; fat 14.8 g, including saturates 3.4 g; carbohydrates 4.1 g, including sugars 3.4 g; protein 25 g; salt 3.1 g.\n\nEasy Open tin: metal tin with a pull-tab lid; mechanically evacuated before sealing. Available fresh or lightly pasteurized. Sizes: 50, 100 and 200 g.\n\nPrestige tin: coin-opening metal tin; mechanically evacuated and hermetically sealed. Sizes: 30, 50, 100, 200, 250 and 500 g.\n\nGlass jar: vacuum-sealed and pasteurized. Twist-off sizes: 18, 28 and 50 g. Russian clipped-lid sizes: 28.4 and 56.8 g.\n\nTraditional tin: metal tin with an elastic closure, manually evacuated using the traditional method. Sizes: 50, 125, 250 and 500 g.\n\nStorage and processing: keep at 0 to +4°C. Available fresh or lightly pasteurized. Shelf life from packaging: 180 days for lightly pasteurized caviar; 90 days for non-pasteurized caviar; 5 days after opening.",
+    "zh": "意大利养殖鳇鱼（Huso huso）鱼子酱，鱼卵硕大细腻，珍珠灰色至近黑色，带大理石纹理光泽。",
+    "en": "Beluga caviar (Huso huso) from Italian farms features large, delicate eggs in pearly grey shades, from light grey to almost black, with marbled reflections.",
     "details": {
       "zh": [
         "3.3–3.5 毫米",
@@ -162,12 +162,124 @@
         "Sturgeon eggs, salt, preservative E285",
         "Fish and fish-based products"
       ]
+    },
+    "sections": {
+      "zh": [
+        {
+          "title": "产地与等级",
+          "items": [
+            "鲟鱼养殖于意大利，使用意大利盐",
+            "Beluga 选自鳇鱼",
+            "Beluga Imperial 为最高品质精选，底色为灰色，色泽从近黑至近白",
+            "产品评分为 5 分（满分 5 分）"
+          ]
+        },
+        {
+          "title": "感官特点",
+          "items": [
+            "浅灰至深灰色，带大理石纹理",
+            "具有鱼子酱典型气味与风味。"
+          ]
+        },
+        {
+          "title": "包装与规格",
+          "items": [
+            "易开罐：拉环金属罐，封口前机械排气，可装新鲜或轻度巴氏杀菌鱼子酱。规格为 50、100、200 克。",
+            "Prestige 罐：硬币开启式金属罐，机械排气后密封。规格为 30、50、100、200、250、500 克。",
+            "玻璃罐：真空密封并经巴氏杀菌。旋盖规格为 18、28、50 克；俄罗斯式夹盖规格为 28.4、56.8 克。",
+            "传统罐：弹性密封金属罐，以传统方式手工排气。规格为 50、125、250、500 克。"
+          ]
+        },
+        {
+          "title": "储存与加工",
+          "items": [
+            "0 至 +4°C 冷藏，提供新鲜及轻度巴氏杀菌产品",
+            "轻度巴氏杀菌产品自包装日起保质期 180 天",
+            "未巴氏杀菌产品为 90 天",
+            "开封后为 5 天"
+          ]
+        },
+        {
+          "title": "微生物指标",
+          "items": [
+            "中温菌总数低于 1,000,000 CFU/克",
+            "肠杆菌科低于 100 CFU/克",
+            "凝固酶阳性葡萄球菌低于 100 CFU/克",
+            "大肠杆菌低于 10 CFU/克",
+            "每 25 克不得检出单核细胞增生李斯特菌",
+            "pH 为 5.5–6，水分活度 aw 为 0.92–0.95。"
+          ]
+        }
+      ],
+      "en": [
+        {
+          "title": "Origin and selection",
+          "items": [
+            "sturgeon farmed in Italy, with Italian salt",
+            "Beluga is roe from Huso huso",
+            "Beluga Imperial is the highest-quality selection, with a grey base ranging from nearly black to almost white",
+            "Rated 5 out of 5."
+          ]
+        },
+        {
+          "title": "Organoleptic characteristics",
+          "items": [
+            "light to dark grey with marbled hues, characteristic odour and typical flavour."
+          ]
+        },
+        {
+          "title": "Packaging and sizes",
+          "items": [
+            "Easy Open tin: metal tin with a pull-tab lid; mechanically evacuated before sealing. Available fresh or lightly pasteurized. Sizes: 50, 100 and 200 g.",
+            "Prestige tin: coin-opening metal tin; mechanically evacuated and hermetically sealed. Sizes: 30, 50, 100, 200, 250 and 500 g.",
+            "Glass jar: vacuum-sealed and pasteurized. Twist-off sizes: 18, 28 and 50 g. Russian clipped-lid sizes: 28.4 and 56.8 g.",
+            "Traditional tin: metal tin with an elastic closure, manually evacuated using the traditional method. Sizes: 50, 125, 250 and 500 g."
+          ]
+        },
+        {
+          "title": "Storage and processing",
+          "items": [
+            "keep at 0 to +4°C",
+            "Available fresh or lightly pasteurized",
+            "Shelf life from packaging: 180 days for lightly pasteurized caviar",
+            "90 days for non-pasteurized caviar",
+            "5 days after opening."
+          ]
+        },
+        {
+          "title": "Microbiological characteristics",
+          "items": [
+            "mesophilic bacterial load < 1,000,000 CFU/g",
+            "Enterobacteriaceae < 100 CFU/g",
+            "coagulase-positive staphylococci < 100 CFU/g",
+            "Escherichia coli < 10 CFU/g",
+            "Listeria monocytogenes absent in 25 g. pH 5.5–6",
+            "water activity aw 0.92–0.95."
+          ]
+        }
+      ]
+    },
+    "nutrition": {
+      "zh": [
+        "能量 1042 kJ / 250 kcal",
+        "脂肪 14.8 克，其中饱和脂肪 3.4 克",
+        "碳水化合物 4.1 克，其中糖 3.4 克",
+        "蛋白质 25 克",
+        "盐 3.1 克"
+      ],
+      "en": [
+        "energy 1042 kJ / 250 kcal",
+        "fat 14.8 g, including saturates 3.4 g",
+        "carbohydrates 4.1 g, including sugars 3.4 g",
+        "protein 25 g",
+        "salt 3.1 g"
+      ]
     }
   },
   {
     "slug": "amur",
-    "zh": "阿穆尔鱼子酱来自卡露伽鲟与阿穆尔鲟杂交品种（Huso dauricus × Acipenser schrenkii），选自水产养殖至少 12 年的成熟鲟鱼，是珍贵的高品质鱼子酱。\n\n等级与风味：精选大颗粒，质地柔软，口感优雅，奶油风味由温和的轻盐工艺带出悠长尾韵。\n\n色泽：金色、灰色、棕色、灰黑色、灰棕色至金棕色。保质期为 6 个月。",
-    "en": "Amur caviar comes from aquaculture-farmed Kaluga × Amur hybrid sturgeon (Huso dauricus × Acipenser schrenkii), selected from mature fish aged at least 12 years. It is a rare, prestigious and highly prized variety.\n\nPremium Selection: large grains with a soft texture and an elegant, slightly buttery taste. Gentle sweet salting enhances the finish.\n\nColour ranges from gold, grey and brown through grey-black and greyish brown to golden brown. Shelf life: 6 months.",
+    "zh": "阿穆尔鱼子酱来自卡露伽鲟与阿穆尔鲟杂交品种（Huso dauricus × Acipenser schrenkii），选自水产养殖至少 12 年的成熟鲟鱼，是珍贵的高品质鱼子酱。",
+    "en": "Amur caviar comes from aquaculture-farmed Kaluga × Amur hybrid sturgeon (Huso dauricus × Acipenser schrenkii), selected from mature fish aged at least 12 years. It is a rare, prestigious and highly prized variety.",
     "details": {
       "zh": [
         "约 3.0–3.3 毫米，大颗粒",
@@ -179,12 +291,43 @@
         "Sturgeon eggs (Huso dauricus × Acipenser schrenkii), salt",
         "Fish and fish-based products"
       ]
-    }
+    },
+    "sections": {
+      "zh": [
+        {
+          "title": "等级与风味",
+          "items": [
+            "精选大颗粒，质地柔软，口感优雅，奶油风味由温和的轻盐工艺带出悠长尾韵。"
+          ]
+        },
+        {
+          "title": "色泽",
+          "items": [
+            "金色、灰色、棕色、灰黑色、灰棕色至金棕色。保质期为 6 个月。"
+          ]
+        }
+      ],
+      "en": [
+        {
+          "title": "Premium Selection",
+          "items": [
+            "large grains with a soft texture and an elegant, slightly buttery taste. Gentle sweet salting enhances the finish."
+          ]
+        },
+        {
+          "title": "Colour ranges from gold, grey and brown through grey-black and greyish brown to golden brown. Shelf life",
+          "items": [
+            "6 months."
+          ]
+        }
+      ]
+    },
+    "nutrition": {}
   },
   {
     "slug": "royal-baerii",
-    "zh": "皇家西伯利亚鲟鱼子酱来自西伯利亚鲟（Acipenser baerii），采用受控水产养殖，选自 7 年以上成熟鲟鱼。西伯利亚鲟属于体型较小的鲟鱼品种，通常体重不超过 10 公斤。\n\n经典精选：质地柔软，色泽为黑色与灰色。风味浓郁而均衡，融合奶油与坚果香，并带轻微香辛气息。\n\n保质期：6 个月。",
-    "en": "Royal Baerii caviar comes from Siberian sturgeon (Acipenser baerii) raised in controlled aquaculture and harvested after more than 7 years of maturation. This is one of the smaller sturgeon species, generally weighing no more than 10 kg.\n\nClassic Selection: soft black and grey eggs with an intense yet balanced flavour, combining buttery and nutty notes with a delicate spicy aroma.\n\nShelf life: 6 months.",
+    "zh": "皇家西伯利亚鲟鱼子酱来自西伯利亚鲟（Acipenser baerii），采用受控水产养殖，选自 7 年以上成熟鲟鱼。西伯利亚鲟属于体型较小的鲟鱼品种，通常体重不超过 10 公斤。",
+    "en": "Royal Baerii caviar comes from Siberian sturgeon (Acipenser baerii) raised in controlled aquaculture and harvested after more than 7 years of maturation. This is one of the smaller sturgeon species, generally weighing no more than 10 kg.",
     "details": {
       "zh": [
         "约 2.7–2.8 毫米，中小颗粒",
@@ -196,12 +339,43 @@
         "Siberian sturgeon eggs (Acipenser baerii), salt",
         "Fish and fish-based products"
       ]
-    }
+    },
+    "sections": {
+      "zh": [
+        {
+          "title": "经典精选",
+          "items": [
+            "质地柔软，色泽为黑色与灰色。风味浓郁而均衡，融合奶油与坚果香，并带轻微香辛气息。"
+          ]
+        },
+        {
+          "title": "保质期",
+          "items": [
+            "6 个月。"
+          ]
+        }
+      ],
+      "en": [
+        {
+          "title": "Classic Selection",
+          "items": [
+            "soft black and grey eggs with an intense yet balanced flavour, combining buttery and nutty notes with a delicate spicy aroma."
+          ]
+        },
+        {
+          "title": "Shelf life",
+          "items": [
+            "6 months."
+          ]
+        }
+      ]
+    },
+    "nutrition": {}
   },
   {
     "slug": "russian-oscetra",
-    "zh": "俄罗斯奥西特拉鱼子酱来自俄罗斯鲟（Acipenser gueldenstaedtii）。这一珍贵品种原生于里海与黑海，约经 10 年成熟后采卵，形成优雅而持久的风味。\n\n色泽与质地：金棕色至深灰色，鱼卵光泽鲜明，紧实而绵密。\n\n风味：融合榛子、干果、奶油与轻微海洋气息，适合精致餐桌与特别场合。保质期为 6 个月。",
-    "en": "Russian Oscetra caviar comes from Russian sturgeon (Acipenser gueldenstaedtii), a prized species native to the Caspian and Black Seas. Harvested after about 10 years of maturation, it develops a rich, elegant and persistent flavour.\n\nColour and texture: golden brown to dark grey, with brilliant eggs that are firm and creamy.\n\nFlavour: hazelnut, dried fruit and butter, with light marine notes. Particularly appreciated by connoisseurs and suited to special occasions. Shelf life: 6 months.",
+    "zh": "俄罗斯奥西特拉鱼子酱来自俄罗斯鲟（Acipenser gueldenstaedtii）。这一珍贵品种原生于里海与黑海，约经 10 年成熟后采卵，形成优雅而持久的风味。",
+    "en": "Russian Oscetra caviar comes from Russian sturgeon (Acipenser gueldenstaedtii), a prized species native to the Caspian and Black Seas. Harvested after about 10 years of maturation, it develops a rich, elegant and persistent flavour.",
     "details": {
       "zh": [
         "约 2.9–3.1 毫米，中等颗粒",
@@ -213,12 +387,43 @@
         "Russian sturgeon eggs (Acipenser gueldenstaedtii), salt, preservative E285 (sodium borate)",
         "Fish and fish-based products"
       ]
-    }
+    },
+    "sections": {
+      "zh": [
+        {
+          "title": "色泽与质地",
+          "items": [
+            "金棕色至深灰色，鱼卵光泽鲜明，紧实而绵密。"
+          ]
+        },
+        {
+          "title": "风味",
+          "items": [
+            "融合榛子、干果、奶油与轻微海洋气息，适合精致餐桌与特别场合。保质期为 6 个月。"
+          ]
+        }
+      ],
+      "en": [
+        {
+          "title": "Colour and texture",
+          "items": [
+            "golden brown to dark grey, with brilliant eggs that are firm and creamy."
+          ]
+        },
+        {
+          "title": "Flavour",
+          "items": [
+            "hazelnut, dried fruit and butter, with light marine notes. Particularly appreciated by connoisseurs and suited to special occasions. Shelf life: 6 months."
+          ]
+        }
+      ]
+    },
+    "nutrition": {}
   },
   {
     "slug": "royal-kaluga",
-    "zh": "皇家卡露伽鱼子酱来自水产养殖的卡露伽鲟与阿穆尔鲟杂交品种（Huso dauricus × Acipenser schrenkii），选自养殖至少 12 年的成熟鲟鱼。\n\n精选特点：大颗粒，质地柔软，风味优雅而细腻。Malossol 轻盐工艺带出浓郁的奶油香与悠长尾韵。\n\n色泽：金色、灰色、棕色、灰黑色、灰棕色至金棕色。保质期为 6 个月。",
-    "en": "Royal Kaluga caviar comes from aquaculture-farmed Kaluga × Amur hybrid sturgeon (Huso dauricus × Acipenser schrenkii), harvested from mature fish aged at least 12 years.\n\nSelection: large, soft grains with an elegant, delicate taste. Refined Malossol salting enhances the exceptionally buttery flavour and lingering finish.\n\nColour ranges from gold, grey and brown through grey-black and greyish brown to golden brown. Shelf life: 6 months.",
+    "zh": "皇家卡露伽鱼子酱来自水产养殖的卡露伽鲟与阿穆尔鲟杂交品种（Huso dauricus × Acipenser schrenkii），选自养殖至少 12 年的成熟鲟鱼。",
+    "en": "Royal Kaluga caviar comes from aquaculture-farmed Kaluga × Amur hybrid sturgeon (Huso dauricus × Acipenser schrenkii), harvested from mature fish aged at least 12 years.",
     "details": {
       "zh": [
         "约 3.0–3.3 毫米，大颗粒",
@@ -230,12 +435,43 @@
         "Sturgeon eggs (Huso dauricus × Acipenser schrenkii), salt",
         "Fish and fish-based products"
       ]
-    }
+    },
+    "sections": {
+      "zh": [
+        {
+          "title": "精选特点",
+          "items": [
+            "大颗粒，质地柔软，风味优雅而细腻。Malossol 轻盐工艺带出浓郁的奶油香与悠长尾韵。"
+          ]
+        },
+        {
+          "title": "色泽",
+          "items": [
+            "金色、灰色、棕色、灰黑色、灰棕色至金棕色。保质期为 6 个月。"
+          ]
+        }
+      ],
+      "en": [
+        {
+          "title": "Selection",
+          "items": [
+            "large, soft grains with an elegant, delicate taste. Refined Malossol salting enhances the exceptionally buttery flavour and lingering finish."
+          ]
+        },
+        {
+          "title": "Colour ranges from gold, grey and brown through grey-black and greyish brown to golden brown. Shelf life",
+          "items": [
+            "6 months."
+          ]
+        }
+      ]
+    },
+    "nutrition": {}
   },
   {
     "slug": "royal-oscetra",
-    "zh": "皇家奥西特拉鱼子酱选自至少 12 年的成熟鲟鱼，是精致的鱼子酱品种。鱼卵质地柔软，如丝般细滑，入口轻柔。\n\n色泽与风味：灰色、棕色至金黄色。Malossol 轻盐工艺呈现纯净而柔和的味道，带有轻微肉豆蔻香气与细腻融化的口感。\n\n保质期：6 个月。",
-    "en": "Royal Oscetra caviar is a refined variety harvested from mature sturgeon aged at least 12 years. Its eggs are soft and velvety, melting delicately in the mouth.\n\nColour and flavour: grey and brown to golden yellow. Delicate Malossol salting produces a clean, smooth taste with a hint of nutmeg.\n\nShelf life: 6 months.",
+    "zh": "皇家奥西特拉鱼子酱选自至少 12 年的成熟鲟鱼，是精致的鱼子酱品种。鱼卵质地柔软，如丝般细滑，入口轻柔。",
+    "en": "Royal Oscetra caviar is a refined variety harvested from mature sturgeon aged at least 12 years. Its eggs are soft and velvety, melting delicately in the mouth.",
     "details": {
       "zh": [
         "约 2.9–3.1 毫米，大颗粒",
@@ -247,7 +483,38 @@
         null,
         "Fish and fish-based products"
       ]
-    }
+    },
+    "sections": {
+      "zh": [
+        {
+          "title": "色泽与风味",
+          "items": [
+            "灰色、棕色至金黄色。Malossol 轻盐工艺呈现纯净而柔和的味道，带有轻微肉豆蔻香气与细腻融化的口感。"
+          ]
+        },
+        {
+          "title": "保质期",
+          "items": [
+            "6 个月。"
+          ]
+        }
+      ],
+      "en": [
+        {
+          "title": "Colour and flavour",
+          "items": [
+            "grey and brown to golden yellow. Delicate Malossol salting produces a clean, smooth taste with a hint of nutmeg."
+          ]
+        },
+        {
+          "title": "Shelf life",
+          "items": [
+            "6 months."
+          ]
+        }
+      ]
+    },
+    "nutrition": {}
   }
 ];
   caviarRows.forEach(([slug, english, chinese], index) => {
@@ -255,10 +522,12 @@
     const common = { id: slug, sku: slug, category: "caviar", categories: ["caviar"], typeKey: "caviar", image, gallery: [image, asset(`media/products/caviar/${slug}.webp`)], catalogOnly: true, amount: 0, currency: "", brochure: asset("documents/luxureat-brochure.pdf") };
     for (const lang of ["zh", "en"]) {
       const entry = caviarDocument[index];
-      const [intro, ...paragraphs] = entry[lang].split("\n\n");
+      const intro = entry[lang];
+      const descriptionSections = entry.sections[lang];
       const labels = lang === "zh" ? ["鱼卵直径", "配料", "过敏原"] : ["Egg diameter", "Ingredients", "Allergens"];
       const details = entry.details[lang].flatMap((value, i) => value ? [{ label: labels[i], value }] : []);
-      products[`${lang}-${slug}`] = { ...common, title: lang === "zh" ? chinese : english, eyebrow: lang === "zh" ? "鱼子酱" : "Caviar", subtitle: "", unit: lang === "zh" ? "产品目录" : "Product catalogue", priceLabel: lang === "zh" ? "价格请咨询" : "Price on request", desc: intro, cardDesc: intro, detailDescription: paragraphs.join("\n\n"), details };
+      if (entry.nutrition[lang]) details.push({ label: lang === "zh" ? "每 100 克平均营养值" : "Average nutritional values per 100 g", values: entry.nutrition[lang] });
+      products[`${lang}-${slug}`] = { ...common, title: lang === "zh" ? chinese : english, eyebrow: lang === "zh" ? "鱼子酱" : "Caviar", subtitle: "", unit: lang === "zh" ? "产品目录" : "Product catalogue", priceLabel: lang === "zh" ? "价格请咨询" : "Price on request", desc: intro, cardDesc: intro, detailDescription: descriptionSections.map((section) => `${section.title}: ${section.items.join("; ")}`).join("\n\n"), descriptionSections, details };
     }
   });
   rows.forEach(([slug, italian, chinese, unit, category, registration, hsCode, validUntil], index) => {
