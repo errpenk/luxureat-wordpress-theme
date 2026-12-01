@@ -200,7 +200,7 @@ html[lang^="en"] .lux-hero-support{font-family:"Spectral";font-weight:400;line-h
 <header class="lux-home-maison-head">
 <div>
 <h2 id="section-5">从意大利经验，<br/>到全球美食集团</h2>
-<p>集团旗下业务涵盖 TrufflEat、CaviarEat、LuxurEat 及 Ugolini Group 等品牌和产品线。</p><p>从产地、产品研发到中国市场合作，我们让意大利食材与更多餐桌相遇。</p><a href="<?php echo esc_url(luxureat_static_url('zh/about-us', '')); ?>">了解我们的故事</a>
+<p>集团旗下业务涵盖TrufflEat、CaviarEat、LuxurEat及Ugolini Group等品牌和产品线。</p><p>从产地、产品研发到中国市场合作，我们让意大利食材与更多餐桌相遇。</p><a href="<?php echo esc_url(luxureat_static_url('zh/about-us', '')); ?>">了解我们的故事</a>
 <a href="<?php echo esc_url(luxureat_static_url('zh/import-export-services', '#faq')); ?>">常见问题</a>
 <div class="lux-home-brand-logos" aria-label="集团品牌"><img width="173" height="136" src="<?php echo esc_url(get_template_directory_uri() . '/assets/media/brand/portfolio/caviareat-logo-white.webp'); ?>" alt="CaviarEat" loading="lazy"><img width="140" height="85" src="<?php echo esc_url(get_template_directory_uri() . '/assets/media/brand/portfolio/truffleat-logo.avif'); ?>" alt="TrufflEat" loading="lazy"><img width="150" height="150" src="<?php echo esc_url(get_template_directory_uri() . '/assets/media/brand/portfolio/luxureat-logo-white.png'); ?>" alt="LuxurEat" loading="lazy"><img width="490" height="184" src="<?php echo esc_url(get_template_directory_uri() . '/assets/media/brand/tin-caviar-logo.png'); ?>" alt="TinCaviar" loading="lazy"><img width="300" height="113" src="<?php echo esc_url(get_template_directory_uri() . '/assets/media/brand/portfolio/ugolini-logo-white.webp'); ?>" alt="Ugolini Group" loading="lazy"></div>
 </div>

@@ -65,7 +65,9 @@ add_action('admin_post_luxureat_news_migration', function () {
         $existing = $matches ? $matches[0] : null;
         $body = $item['body'];
         if (!$existing) {
-            $id = wp_insert_post(wp_slash(array('post_type' => 'post', 'post_status' => 'publish', 'post_title' => $item['title'], 'post_excerpt' => $item['intro'], 'post_content' => $body, 'post_date' => $item['date'] . ' 12:00:00', 'post_category' => array($category->term_id))), true);
+            $post_date = $item['date'] . ' 12:00:00';
+            if ($post_date > current_time('mysql')) $post_date = current_time('mysql');
+            $id = wp_insert_post(wp_slash(array('post_type' => 'post', 'post_status' => 'publish', 'post_title' => $item['title'], 'post_excerpt' => $item['intro'], 'post_content' => $body, 'post_date' => $post_date, 'post_category' => array($category->term_id))), true);
             if (is_wp_error($id)) wp_die(esc_html($id->get_error_message()));
         } else {
             $id = $existing->ID;
