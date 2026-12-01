@@ -357,3 +357,5 @@
 .lux-home-page .lux-home-why { padding-block: 48px; row-gap: 22px; }
 .lux-home-page .lux-home-why-actions { grid-column: 2; }
 @media (max-width: 900px) { .lux-home-page .lux-home-why-actions { grid-column: 1 / -1; } }
+
+.lux-home-page .lux-home-why-copy .lux-home-why-actions { margin-top: 20px; }

@@ -1,7 +1,8 @@
 const market = document.querySelector('.lux-home-page .lux-home-market-system');
 const initHomeMarquee = (section) => {
   const set = section.querySelector('[data-marquee-set], .lux-home-testimonials-set');
-  if (!set) return;
+  if (!set || section.dataset.marqueeReady) return;
+  section.dataset.marqueeReady = 'true';
   const clone = () => {
     const copy = set.cloneNode(true);
     copy.setAttribute('aria-hidden', 'true');
@@ -64,7 +65,7 @@ const initHomeMarquee = (section) => {
   }, true);
   requestAnimationFrame(tick);
 };
-document.querySelectorAll('.lux-home-testimonials').forEach(initHomeMarquee);
+document.querySelectorAll('.lux-home-testimonials, .lux-home-exhibitions').forEach(initHomeMarquee);
 document.addEventListener('lux:exhibitions-ready', (event) => initHomeMarquee(event.target));
 if (market) {
   const slides = [...market.querySelectorAll('.lux-market-slide')];

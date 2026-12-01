@@ -319,9 +319,9 @@ Please enter a valid email address."></p>
 <div><strong data-count-up="4">4</strong><span>Global Offices</span></div>
 <div><strong data-count-up="7" data-count-suffix="K+">7K+</strong><span>Satisfied Clients</span></div>
 </div>
-
-</div>
 <nav class="lux-home-why-actions" aria-label="Partnership Cases · Partnership Gallery"><a href="<?php echo esc_url(luxureat_static_url('en/cooperation', '#partnership-cases')); ?>">Partnership Cases</a><a href="<?php echo esc_url(luxureat_static_url('en/certification', '#partnership-gallery')); ?>">Partnership Gallery</a></nav>
+</div>
+
 </section>
 <div class="lux-partnership-parallax lux-partnership-parallax-real" data-lux-home-bg="<?php echo esc_url(get_template_directory_uri() . '/assets/media/brand/home-partnership-real-parallax.webp'); ?>" aria-hidden="true"></div>
 <section class="lux-home-partnership-manufacturing" aria-labelledby="partnership-manufacturing-title-en">

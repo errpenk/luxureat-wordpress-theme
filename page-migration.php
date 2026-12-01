@@ -92,7 +92,7 @@ function luxureat_migration_pages() {
 }
 
 function luxureat_migration_refresh_partnership() {
-    if (get_option('luxureat_partnership_content_version') === '20261201-content6') return;
+    if (get_option('luxureat_partnership_content_version') === '20261201-content7') return;
     $pages = luxureat_migration_pages();
     foreach (array('zh', 'en') as $route) {
         if (!isset($pages[$route])) return;
@@ -161,7 +161,7 @@ function luxureat_migration_refresh_partnership() {
             luxureat_migration_purge($route);
         }
     }
-    update_option('luxureat_partnership_content_version', '20261201-content6', false);
+    update_option('luxureat_partnership_content_version', '20261201-content7', false);
 }
 add_action('admin_init', 'luxureat_migration_refresh_partnership');
 
