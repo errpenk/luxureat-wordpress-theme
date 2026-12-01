@@ -18,6 +18,19 @@ function luxureat_migration_extract($source) {
 }
 
 function luxureat_migration_replace($html, $content) {
+    $sources_by_poster = array();
+    preg_match_all('~<video\b[^>]*>.*?</video>~si', $html, $theme_videos);
+    foreach ($theme_videos[0] as $video) {
+        if (!preg_match('~\bposter="([^"]+)"~i', $video, $poster)) continue;
+        preg_match_all('~<source\b[^>]*>~i', $video, $sources);
+        if ($sources[0]) $sources_by_poster[$poster[1]] = implode('', $sources[0]);
+    }
+    $content = preg_replace_callback('~<video\b[^>]*>.*?</video>~si', function ($match) use ($sources_by_poster) {
+        $video = $match[0];
+        if (stripos($video, '<source') !== false || !preg_match('~\bposter="([^"]+)"~i', $video, $poster)) return $video;
+        if (!isset($sources_by_poster[$poster[1]])) return $video;
+        return preg_replace('~</video>~i', $sources_by_poster[$poster[1]] . '</video>', $video, 1);
+    }, $content);
     return preg_replace_callback('~(<!-- lux:header:end -->).*?(<!-- lux:footer:start -->)~s', function ($match) use ($content) {
         return $match[1] . $content . $match[2];
     }, $html, 1);
