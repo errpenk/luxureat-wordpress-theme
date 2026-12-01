@@ -16,7 +16,7 @@ function luxureat_news_posts() {
 }
 
 function luxureat_news_media($name, $post_id) {
-    if (!preg_match('~^media/brand-news/[a-zA-Z0-9._-]+\.(?:webp|png|jpe?g|mp4)$~', $name)) return new WP_Error('bad_media', 'Invalid news media path.');
+    if (!preg_match('~^media/brand-news/[a-zA-Z0-9._-]+\.(?:webp|png|jpe?g|mp4|pdf)$~', $name)) return new WP_Error('bad_media', 'Invalid news media path.');
     $existing = get_posts(array('post_type' => 'attachment', 'post_status' => 'inherit', 'numberposts' => 1, 'meta_key' => '_luxureat_news_asset', 'meta_value' => $name));
     if ($existing) return wp_get_attachment_url($existing[0]->ID);
     $source = get_template_directory() . '/assets/' . $name;
@@ -75,6 +75,8 @@ add_action('admin_post_luxureat_news_migration', function () {
         update_post_meta($id, '_luxureat_source_id', $item['id']);
         update_post_meta($id, '_luxureat_lang', $item['lang']);
         update_post_meta($id, '_luxureat_news_category', $item['category']);
+        update_post_meta($id, '_yoast_wpseo_title', $item['title'] . ' | LuxurEat');
+        update_post_meta($id, '_yoast_wpseo_metadesc', $item['intro']);
         $names = array($item['cover']);
         if (preg_match_all('/__LUX_MEDIA__(media\/brand-news\/[a-zA-Z0-9._-]+)/', $body, $found)) $names = array_merge($names, $found[1]);
         $urls = array();

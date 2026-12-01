@@ -13152,16 +13152,16 @@ html[lang^="zh"] .lux-cert-awards h2 {
 }
 .lux-home-process-card-link:focus-visible { outline: 2px solid #9df5ec; outline-offset: -5px; }
 .lux-home-process-card-link::after {
-  content: "View Details  →";
+  content: "View Details";
   position: absolute;
   right: 30px;
   bottom: 22px;
   color: var(--lux-partnership-gold);
-  font: 700 13px/1.4 var(--lux-page-heading);
-  letter-spacing: .1em;
+  font: 600 16px/1.4 var(--lux-page-heading);
+  letter-spacing: .06em;
   transition: color .25s ease, transform .25s ease;
 }
-html[lang^="zh"] .lux-home-process-card-link::after { content: "查看详情  →"; }
+html[lang^="zh"] .lux-home-process-card-link::after { content: "查看详情"; }
 .lux-home-process-card-link:hover::after,
 .lux-home-process-card-link:focus-visible::after { color: #9df5ec; transform: translateX(5px); }
 .lux-home-partnership-process li:hover,
@@ -14628,3 +14628,9 @@ html[lang^="zh"] .lux-cert-quote-slides [data-cert-quote] {
 .lux-buy-soon-dialog :is(a, button):focus-visible { outline: 2px solid #006a64; outline-offset: 3px; }
 .lux-buy-soon-dialog button { display: block; margin: 22px auto 0; padding: 10px 24px; border: 1px solid #006a64; background: transparent; color: #006a64; cursor: pointer; }
 .lux-buy-soon-dialog button:hover { background: #006a64; color: #fff; }
+
+.lux-search-dialog .lux-pagination { flex-wrap: nowrap; overflow: hidden; }
+.lux-search-dialog .lux-pagination-pages { flex-wrap: nowrap; justify-content: center; gap: 4px; width: 100%; white-space: nowrap; }
+.lux-search-dialog .lux-pagination-pages button { min-height: 34px; padding: 5px 8px; white-space: nowrap; }
+.lux-search-dialog .lux-pagination-ellipsis { align-self: center; padding-inline: 2px; }
+@media (max-width: 600px) { .lux-search-dialog .lux-pagination { padding-inline: 0; } .lux-search-dialog .lux-pagination-pages { gap: 2px; font-size: 12px; } .lux-search-dialog .lux-pagination-pages button { min-height: 30px; padding: 4px 5px; } }

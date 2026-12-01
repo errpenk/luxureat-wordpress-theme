@@ -74,7 +74,7 @@ function luxureat_migration_pages() {
 }
 
 function luxureat_migration_refresh_partnership() {
-    if (get_option('luxureat_partnership_content_version') === '20261201-layout2') return;
+    if (get_option('luxureat_partnership_content_version') === '20261201-content3') return;
     $pages = luxureat_migration_pages();
     foreach (array('zh', 'en') as $route) {
         if (!isset($pages[$route])) return;
@@ -87,6 +87,7 @@ function luxureat_migration_refresh_partnership() {
             array('<section class="lux-home-why"', '<div class="lux-partnership-parallax lux-partnership-parallax-real"'),
             array('<section class="lux-home-partnership-manufacturing"', '<div class="lux-home-partnership-process"'),
             array('<section class="lux-home-services"', '<section class="lux-home-topic-preview"'),
+            array('<section class="lux-home-maison"', '<section class="lux-home-market-system"'),
         ) as $markers) {
             $from = strpos($content, $markers[0]);
             $to = $from === false ? false : strpos($content, $markers[1], $from);
@@ -123,6 +124,7 @@ function luxureat_migration_refresh_partnership() {
             $source = luxureat_migration_extract(file_get_contents($file));
             if (is_wp_error($source)) return;
             $content = $pages[$route]->post_content;
+            if ($section[0] === 'about-us') $content = str_replace('Ugolini Gourmet', 'Ugolini Group', $content);
             $start = strpos($content, $section[1]);
             $end = $start === false ? false : strpos($content, $section[2], $start + strlen($section[1]));
             $source_start = strpos($source, $section[1]);
@@ -140,7 +142,7 @@ function luxureat_migration_refresh_partnership() {
             luxureat_migration_purge($route);
         }
     }
-    update_option('luxureat_partnership_content_version', '20261201-layout2', false);
+    update_option('luxureat_partnership_content_version', '20261201-content3', false);
 }
 add_action('admin_init', 'luxureat_migration_refresh_partnership');
 

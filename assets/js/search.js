@@ -66,7 +66,7 @@
     }
     results.append(fragment);
   };
-  const pagination = luxCreatePagination(pages, { total: () => matches.length, pageSize: 10, adjustable: false, scrollTarget: results, onChange: renderPage });
+  const pagination = luxCreatePagination(pages, { total: () => matches.length, pageSize: 10, adjustable: false, compact: true, scrollTarget: results, onChange: renderPage });
   const render = () => {
     const terms = normalize(input.value.trim()).split(/\s+/).filter(Boolean);
     matches = terms.length && records ? records.filter((item) => terms.every((term) => item.searchText.includes(term)))

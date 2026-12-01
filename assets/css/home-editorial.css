@@ -46,7 +46,7 @@
 .lux-home-page .lux-home-selected-products > div:first-of-type { flex-direction: column; align-items: center; text-align: center; }
 .lux-home-page .lux-home-selected-products > div:first-of-type > div { margin-inline: auto; }
 .lux-home-page .lux-home-selected-products > div:first-of-type p { margin-inline: auto; }
-.lux-home-page .lux-home-selected-products > div:first-of-type > a { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 14px; padding: 10px 22px; border: 1px solid #fff; border-bottom: 1px solid #fff !important; color: #fff; }
+.lux-home-page .lux-home-selected-products > div:first-of-type > a { font-size: 16px; font-weight: 400; display: inline-flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 14px; padding: 10px 22px; border: 1px solid #fff; border-bottom: 1px solid #fff !important; color: #fff; }
 .lux-home-page .lux-home-selected-products > div:first-of-type > a:is(:hover, :focus-visible) { background: #fff; color: #004b47; }
 
 .lux-home-page .lux-home-topic-preview { padding: clamp(80px, 8vw, 120px) clamp(22px, 5vw, 80px); background: #f8f7f4; }
@@ -266,7 +266,7 @@
 .lux-home-page .lux-home-testimonial-stars { color: #dfab40; font-size: 16px; letter-spacing: 3px; }
 .lux-home-page .lux-home-testimonial-role { font-size: 13px; opacity: .7; }
 .lux-home-page .lux-home-testimonials .lux-home-testimonial-card :is(p, .lux-home-testimonial-role, .lux-home-testimonial-stars) { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif !important; }
-.lux-home-page .lux-home-exhibitions { padding: clamp(30px, 4vw, 56px) 0; background: #f5f5f3; }
+.lux-home-page .lux-home-exhibitions { padding: clamp(30px, 4vw, 56px) 0; background: linear-gradient(to bottom, #090d0d 0 50%, #f5f5f3 50%); }
 .lux-home-page .lux-home-exhibitions-track, .lux-home-page .lux-home-exhibitions-set { display: flex; width: max-content; }
 .lux-home-page .lux-home-exhibitions-set { flex: none; gap: 16px; padding-right: 16px; }
 .lux-home-page .lux-home-exhibition-card { box-sizing: border-box; display: block; flex: none; width: 300px; background: #fff; color: #171717; text-decoration: none; }
@@ -311,6 +311,7 @@
   .lux-home-page .lux-home-selected-products > div:first-of-type { align-items: center; text-align: center; }
   .lux-home-page .lux-home-selected-products > div:first-of-type p { font-size: 15px; line-height: 1.6; }
   .lux-home-page #selected-products > .grid > .group { min-width: 0; aspect-ratio: 3 / 4 !important; }
+  .lux-home-page #selected-products > .grid > .group:last-child:nth-child(odd) { aspect-ratio: 3 / 2 !important; }
   .lux-home-page #selected-products > .grid > .group > div:last-child > h3 { left: 10px; bottom: 12px; width: calc(100% - 56px); font-size: 17px !important; }
   .lux-home-page #selected-products > .grid > .group > div:last-child > p { left: 10px; bottom: 12px; display: -webkit-box; width: calc(100% - 56px); overflow: hidden; font-size: 15px !important; line-height: 1.35 !important; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
   .lux-home-page .lux-partnership-parallax { height: 180px; background-image: linear-gradient(rgba(0, 0, 0, .56), rgba(0, 0, 0, .56)), var(--lux-home-bg, none); background-attachment: scroll; }
@@ -332,5 +333,13 @@
 }
 
 .lux-home-page .lux-home-why-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; margin: 32px auto 0; }
-.lux-home-page .lux-home-why-links a { display: inline-flex; justify-content: center; align-items: center; gap: 10px; min-width: 154px; min-height: 50px; padding: 10px 20px; border: 1px solid #004b47; background: #004b47; color: #fff; text-decoration: none; }
-.lux-home-page .lux-home-why-links a:is(:hover, :focus-visible) { background: #006d67; border-color: #006d67; }
+.lux-home-page .lux-home-why-links a { display: inline-flex; justify-content: center; align-items: center; min-width: 154px; min-height: 50px; padding: 10px 20px; border: 1px solid #004b47; background: transparent; color: #004b47; font-size: 16px; text-decoration: none; }
+.lux-home-page .lux-home-why-links a:is(:hover, :focus-visible) { background: #004b47; color: #fff; }
+
+.lux-home-page .lux-home-partnership-process-inner > a { width: auto; min-height: 44px; padding: 10px 22px; font-size: 16px; line-height: 1.4; letter-spacing: .08em; }
+.lux-home-page :is(.lux-home-selected-products > div:first-of-type > a, .lux-home-why-links a, .lux-home-service-card b, .lux-feature-intro a, .lux-home-maison-head a) { font-size: 16px; }
+.lux-home-page :is(.lux-home-service-card b i, .lux-home-link-arrow, .lux-home-selected-products [data-icon="arrow_forward"]) { display: none !important; }
+.lux-home-page .lux-home-brand-logos { display: grid; width: min(840px, 100%); grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; gap: clamp(8px, 2vw, 24px); margin-top: 24px; }
+.lux-home-page .lux-home-brand-logos img { display: block; width: 100%; max-height: 72px; object-fit: contain; mix-blend-mode: screen; }
+.lux-home-page .lux-home-brand-logos img:nth-child(4) { filter: invert(1); }
+@media (max-width: 600px) { .lux-home-page .lux-home-brand-logos { gap: 6px; } .lux-home-page .lux-home-brand-logos img { max-height: 44px; } }

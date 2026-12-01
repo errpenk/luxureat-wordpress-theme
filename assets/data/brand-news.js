@@ -35,9 +35,80 @@
     marcaItaPoster: image("marca-italian-pavilion-poster.webp", "意大利国家展团海报", "Italian National Pavilion poster"),
     marcaCountdown: image("marca-countdown-products.webp", "Marca China 2026 热门产品预览", "Marca China 2026 featured product preview"),
     marcaProfile: image("marca-exhibitor-profile.webp", "Marca China 展商风采", "Marca China exhibitor profile"),
+    fuyuanFarm: { ...image("fuyuan-sturgeon-farm-xinhua.webp", "黑龙江抚远鲟鱼养殖工厂", "Sturgeon cultivation facility in Fuyuan, Heilongjiang"), sourceUrl: "https://english.news.cn/20260821/b38f39454d614ec7b16eb05e6319f4cc/c.html", sourceName: { zh: "新华社 / Na Yuqi", en: "Xinhua / Na Yuqi" } },
+    fuyuanCaviar: { ...image("fuyuan-caviar-products-xinhua.webp", "抚远产业园展示的鱼子酱产品", "Caviar products displayed in Fuyuan"), sourceUrl: "https://english.news.cn/20260821/b38f39454d614ec7b16eb05e6319f4cc/c.html", sourceName: { zh: "新华社 / Na Yuqi", en: "Xinhua / Na Yuqi" } },
+    tinCaviar: image("tincaviar-tins.webp", "TinCaviar 鱼子酱金属罐和产品手册", "TinCaviar metal tins and product brochure"),
   };
 
   window.LUXUREAT_BRAND_NEWS = [
+    {
+      id: "fuyuan-sturgeon-caviar-origin",
+      date: "2026-12-01",
+      cardImage: media.fuyuanFarm.src,
+      relatedLinks: [
+        { zh: "阅读鱼子酱加工工艺", en: "Read About Caviar Processing", zhHref: "/blog/caviar-processing/", enHref: "/en/blog/caviar-processing/" },
+        { zh: "了解鱼子酱主要种类与产地", en: "Explore Caviar Types and Origins", zhHref: "/blog/main-types-of-caviar/", enHref: "/en/blog/main-types-of-caviar/" },
+      ],
+      zh: {
+        date: "2026年12月1日", author: "LuxurEat", category: "原料产地",
+        title: "从抚远鲟鱼养殖看鱼子酱原料来源与可追溯供应链",
+        intro: "新华社镜头记录黑龙江抚远鲟鱼养殖与鱼子酱产品。以这一产地报道为起点，了解 LuxurEat 鱼子酱原料来源相关的养殖、加工与批次追溯。",
+        source: "查看新华社原始报道", sourceUrl: "https://english.news.cn/20260821/b38f39454d614ec7b16eb05e6319f4cc/c.html",
+        opening: ["2026年8月21日，新华社发布黑龙江抚远渔业图片报道，拍摄了鲟鱼鱼苗、现代产业园中的养殖设施，以及当地展示的鱼子酱产品。抚远是我们关注的鱼子酱原料产地之一；具体产品来源应以对应批次文件和标签为准。"],
+        sections: [
+          ["从鱼苗到养殖场：产地可见", ["新华社在抚远现代产业园拍摄的鲟鱼鱼苗与养殖工厂，呈现了鱼子酱原料形成之前的养殖环节。鱼子酱的品质讨论，应从鲟鱼品种、养殖环境和成熟周期开始，而不只看成品外观。", "报道介绍当地正推动渔业高质量发展；它展示区域产业背景，并未披露 LuxurEat 与任何特定养殖企业之间的供货合同。"], [media.fuyuanFarm]],
+          ["从原料到成品：核对批次与文件", ["鱼子酱原料进入加工和销售环节时，品种、产地、加工及储运记录需要与具体批次相互对应。对于受 CITES 管理的鲟鱼制品，合法来源和相关贸易文件同样重要。", "新华社镜头中的鱼子酱产品展示，是理解抚远产业链的另一环。消费者和专业采购方仍应以所购产品的正式标签、批次记录及适用文件判断实际来源。"], [media.fuyuanCaviar]],
+          ["延伸阅读：产量、品种和加工", ["中国是全球鱼子酱生产的重要地区。产量数据会随统计口径与年份变化；认识产业规模之后，还应了解不同鲟鱼品种及鱼子酱加工如何影响成品风味。下方相关阅读连接站内鱼子酱知识博客。"]],
+        ],
+      },
+      en: {
+        date: "December 1, 2026", author: "LuxurEat", category: "Ingredient Origins",
+        title: "Fuyuan Sturgeon Farming and Caviar Origins",
+        intro: "Xinhua's images document sturgeon cultivation and caviar products in Fuyuan, Heilongjiang. The report offers a useful view of the region connected with caviar ingredient sourcing and traceability.",
+        source: "Read the original Xinhua report", sourceUrl: "https://english.news.cn/20260821/b38f39454d614ec7b16eb05e6319f4cc/c.html",
+        opening: ["On August 21, 2026, Xinhua published a photo report from Fuyuan showing sturgeon fry, cultivation facilities and caviar products. Fuyuan is among the caviar sourcing regions relevant to our supply chain; the origin of any particular product must be checked against its batch documentation and label."],
+        sections: [
+          ["From fry to farm: a visible place of origin", ["Xinhua's images of sturgeon fry and a cultivation facility show the farming stages that precede caviar production. Species, farming conditions and maturation matter as much as the appearance of the finished roe.", "The report describes Fuyuan's fishing industry; it does not identify a supply contract between LuxurEat and any named farm."], [media.fuyuanFarm]],
+          ["From ingredient to tin: records matter", ["As caviar moves into processing and trade, species, origin, processing and cold-chain records should be traceable to a specific batch. Legal origin and applicable CITES documentation matter for regulated sturgeon products.", "The caviar photographed in Fuyuan illustrates another stage of the local value chain. Buyers should rely on the formal label and documents for the product they purchase."], [media.fuyuanCaviar]],
+          ["Further reading: output, species and processing", ["China is a major caviar-producing country, but output figures depend on the year and method of calculation. Our knowledge articles explain caviar types and the processing steps behind the finished product."]],
+        ],
+      },
+    },
+    {
+      id: "tincaviar-original-tins",
+      date: "2026-11-28",
+      cardImage: media.tinCaviar.src,
+      documents: [
+        { path: "media/brand-news/tincaviar-original-tins-zh.pdf", zh: "下载 TinCaviar 中文原稿 PDF", en: "Download the Chinese TinCaviar manuscript PDF" },
+        { path: "media/brand-news/tincaviar-original-tins-en.pdf", zh: "下载 TinCaviar 英文原稿 PDF", en: "Download the English TinCaviar manuscript PDF" },
+      ],
+      relatedLinks: [
+        { zh: "查看 TinCaviar 产品目录", en: "View the TinCaviar Product Catalogue", zhHref: "/import-export-services/#catalogues", enHref: "/en/import-export-services/#catalogues" },
+        { zh: "阅读鱼子酱保存方法", en: "Read About Caviar Storage", zhHref: "/blog/caviar-after-opening/", enHref: "/en/blog/caviar-after-opening/" },
+      ],
+      zh: {
+        date: "2026年11月28日", author: "Roberto Ugolini", category: "产品与包装",
+        title: "TinCaviar 鱼子酱罐：从原装罐到专业分装与真空封装",
+        intro: "金属罐为何成为鱼子酱的经典包装？TinCaviar 从原装罐、零售小罐、十种规格到专业真空封装机，提供面向欧洲客户的包装方案。",
+        opening: ["鱼子酱对空气、光照和温度变化敏感。金属罐以坚固、避光及可密封的结构，逐渐成为鱼子酱生产、分装和餐桌呈现中的经典容器。本文依据 Roberto Ugolini 于2026年11月28日提供的 TinCaviar 原稿整理。"],
+        sections: [
+          ["原装罐与零售小罐各有用途", ["鱼子酱可在产地装入较大的原装马口铁罐，再按需要分装为供应餐厅、精品食品店和消费者的小规格罐。罐体不仅承载产品，也为标签、批次与可追溯信息留出清晰位置。", "TinCaviar 提供马口铁和铝制容器，并配有开罐钥匙与相关包装配件。海鲜塔塔或植物基珍珠等产品也可采用相应罐装方案，但具体适用性应按产品和食品接触文件核对。"], [media.tinCaviar]],
+          ["专业真空封装：控制封口质量", ["对于鱼子酱和生鲜塔塔，罐体与封口设备需要共同工作。TinCaviar 的专业真空封装机用于帮助分装企业控制封装过程；设备技术资料与报价可按需索取。", "封装不能替代规范的生产、冷链和保质期管理。最终工艺参数应以设备说明、产品要求及适用法规为准。"]],
+          ["十种规格与欧洲供应", ["原稿列出10克至1千克共十种规格，并说明意大利奥尔特仓库供应欧洲客户。原稿所述欧洲2至3天配送及库存状态，均应在下单时再次确认。", { type: "table", rows: [["规格", "尺寸（毫米）", "每箱数量"], ["10 g", "63.7 × 12.0", "1,000"], ["20 g", "63.7 × 12.8", "500"], ["30 g", "63.7 × 15.8", "500"], ["50 g", "63.7 × 22.0", "500"], ["100 g", "87.7 × 21.8", "300"], ["125 g", "87.7 × 26.0", "300"], ["200 g", "102.4 × 37.2", "140"], ["250 g", "102.4 × 37.2", "120"], ["500 g", "141.7 × 35.6", "100"], ["1,000 g", "183.1 × 41.3", "36"]] }]],
+        ],
+      },
+      en: {
+        date: "November 28, 2026", author: "Roberto Ugolini", category: "Product and Packaging",
+        title: "TinCaviar Tins: Original and Retail Formats",
+        intro: "Why is the metal tin the classic caviar package? TinCaviar explains original tins, ten retail formats and dedicated vacuum sealing equipment for European packers.",
+        opening: ["Caviar is sensitive to air, light and temperature changes. Strong, opaque and sealable metal tins have become a familiar format for production, repacking and presentation. This article is adapted from Roberto Ugolini's TinCaviar manuscript dated November 28, 2026."],
+        sections: [
+          ["Original tins and retail tins serve different purposes", ["Caviar may be packed at origin in a larger tinplate Original Tin, then portioned into smaller tins for restaurants, delicatessens and customers. The format also provides space for batch and traceability labels.", "TinCaviar offers tinplate and aluminium containers, opening keys and packing accessories. Similar formats can present shellfish tartare or plant-based pearls where product requirements and food-contact documentation permit."], [media.tinCaviar]],
+          ["Dedicated vacuum sealing for delicate products", ["The container and the seal must work together. TinCaviar offers vacuum machines designed for caviar and fresh tartare so repackers can control this step in-house. Technical sheets and quotations are available on request.", "Sealing does not replace good manufacturing practice, cold-chain control or shelf-life validation; settings depend on the product, equipment guidance and applicable rules."]],
+          ["Ten sizes and European supply", ["The manuscript lists ten formats from 10 g to 1 kg, stocked in Orte, Italy. Its stated 2–3 day European delivery window and stock availability should be reconfirmed when ordering.", { type: "table", rows: [["Size", "Dimensions (mm)", "Pieces per carton"], ["10 g", "63.7 × 12.0", "1,000"], ["20 g", "63.7 × 12.8", "500"], ["30 g", "63.7 × 15.8", "500"], ["50 g", "63.7 × 22.0", "500"], ["100 g", "87.7 × 21.8", "300"], ["125 g", "87.7 × 26.0", "300"], ["200 g", "102.4 × 37.2", "140"], ["250 g", "102.4 × 37.2", "120"], ["500 g", "141.7 × 35.6", "100"], ["1,000 g", "183.1 × 41.3", "36"]] }]],
+        ],
+      },
+    },
     {
       id: "thai-durian-white-truffle",
       date: "2026-11-21",

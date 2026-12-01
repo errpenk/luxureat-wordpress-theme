@@ -1103,7 +1103,7 @@ function initLuxPartnershipLightbox() {
 }
 
 
-function luxCreatePagination(mount, { total, onChange, pageSize = 20, adjustable = true, scrollTarget = mount }) {
+function luxCreatePagination(mount, { total, onChange, pageSize = 20, adjustable = true, compact = false, scrollTarget = mount }) {
   const zh = document.documentElement.lang?.startsWith("zh");
   let page = 1;
   let size = pageSize;
@@ -1113,7 +1113,11 @@ function luxCreatePagination(mount, { total, onChange, pageSize = 20, adjustable
     const pages = Math.max(1, Math.ceil(total() / size));
     page = Math.min(page, pages);
     onChange(page, size);
-    mount.innerHTML = `${adjustable ? `<label>${zh ? "每页显示" : "Per page"} <select aria-label="${zh ? "每页显示" : "Items per page"}">${[...new Set([pageSize, 10, 20, 50, 100])].sort((a, b) => a - b).map((value) => `<option value="${value}"${size === value ? " selected" : ""}>${value}</option>`).join("")}</select></label>` : ""}<div class="lux-pagination-pages"><button type="button" data-page="prev"${page === 1 ? " disabled" : ""}>${zh ? "上一页" : "Previous"}</button>${Array.from({ length: pages }, (_, index) => `<button type="button" data-page="${index + 1}"${page === index + 1 ? ' aria-current="page"' : ""}>${index + 1}</button>`).join("")}<button type="button" data-page="next"${page === pages ? " disabled" : ""}>${zh ? "下一页" : "Next"}</button></div>`;
+    const visible = compact && pages > (innerWidth <= 600 ? 3 : 7)
+      ? [...new Set([1, ...(innerWidth <= 600 ? [] : [page - 1]), page, ...(innerWidth <= 600 ? [] : [page + 1]), pages].filter((value) => value >= 1 && value <= pages))].sort((a, b) => a - b)
+      : Array.from({ length: pages }, (_, index) => index + 1);
+    const numbered = visible.map((value, index) => `${index && value - visible[index - 1] > 1 ? '<span class="lux-pagination-ellipsis" aria-hidden="true">…</span>' : ''}<button type="button" data-page="${value}"${page === value ? ' aria-current="page"' : ""}>${value}</button>`).join('');
+    mount.innerHTML = `${adjustable ? `<label>${zh ? "每页显示" : "Per page"} <select aria-label="${zh ? "每页显示" : "Items per page"}">${[...new Set([pageSize, 10, 20, 50, 100])].sort((a, b) => a - b).map((value) => `<option value="${value}"${size === value ? " selected" : ""}>${value}</option>`).join("")}</select></label>` : ""}<div class="lux-pagination-pages"><button type="button" data-page="prev"${page === 1 ? " disabled" : ""}>${zh ? "上一页" : "Previous"}</button>${numbered}<button type="button" data-page="next"${page === pages ? " disabled" : ""}>${zh ? "下一页" : "Next"}</button></div>`;
   };
   mount.addEventListener("change", (event) => {
     if (event.target.matches("select")) { size = Number(event.target.value); page = 1; draw(); }
