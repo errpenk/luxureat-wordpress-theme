@@ -27,7 +27,7 @@ const initHomeMarquee = (section) => {
   let moved = false;
   let resumeAt = 0;
   const tick = (now) => {
-    if (last && !reducedMotion.matches && !document.hidden && !dragging && !section.querySelector('.lux-home-testimonial-card:is(:hover, :focus-within), .lux-home-exhibition-card:is(:hover, :focus-within)') && now > resumeAt) {
+    if (last && !reducedMotion.matches && !document.hidden && !dragging && now > resumeAt) {
       section.scrollLeft += Math.min(now - last, 50) * .045;
     }
     wrap();
