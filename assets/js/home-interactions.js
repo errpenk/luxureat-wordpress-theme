@@ -3,6 +3,14 @@ const initHomeMarquee = (section) => {
   const set = section.querySelector('[data-marquee-set], .lux-home-testimonials-set');
   if (!set || section.dataset.marqueeReady) return;
   section.dataset.marqueeReady = 'true';
+  if (section.matches('.lux-home-exhibitions')) {
+    const updateBackground = () => {
+      const card = set.querySelector('.lux-home-exhibition-card');
+      if (card) document.documentElement.style.setProperty('--lux-exhibition-overlap', `${parseFloat(getComputedStyle(section).paddingTop) + card.getBoundingClientRect().height / 2}px`);
+    };
+    new ResizeObserver(updateBackground).observe(set);
+    updateBackground();
+  }
   const clone = () => {
     const copy = set.cloneNode(true);
     copy.setAttribute('aria-hidden', 'true');

@@ -14337,3 +14337,9 @@ html[lang^="zh"] .lux-cert-quote-slides [data-cert-quote] {
 .lux-product-seo-page.is-caviar .lux-reader-cover img { width: 100%; height: 100%; object-fit: contain; }
 .lux-product-story p + p { margin-top: 1em; }
 .lux-product-seo-page.is-caviar .lux-reader-section p + p { margin-top: 1em; }
+
+.lux-product-gallery.is-caviar :is(.lux-product-thumb, .lux-product-image.is-secondary) img { object-fit: contain; }
+.lux-product-gallery.is-caviar .lux-product-image:hover img { transform: none; }
+html[lang^="zh"] body #lux-search-title { font-family: "KingHwa Search" !important; }
+
+html[lang] body .lux-brand-news-reader .lux-brand-news-source { font-size: var(--lux-type-body) !important; line-height: 1.5 !important; }

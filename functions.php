@@ -183,6 +183,7 @@ function luxureat_cms_recipe_content($content, $source_id, $image) {
     return $content . '<section class="lux-cms-recipe-nutrition">' . $note . $media['video'] . '</section>';
 }
 function luxureat_cms_detail($source_id, $lang, $kind) {
+    if ($kind === 'news' && in_array($source_id, array('truffelixir-sweet-world', 'tincaviar-original-tins', 'fuyuan-sturgeon-caviar-origin'), true)) return false;
     $post = luxureat_cms_post($source_id, $lang, $kind);
     if (!$post) return false;
     if ($kind === 'news') {
@@ -2031,7 +2032,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '577ef9d67e0a87052c04f284110c4638421def04')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '995f8446fe934efc24bf22be1a7a65bc247f571b')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }
