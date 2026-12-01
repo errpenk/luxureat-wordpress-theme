@@ -21,10 +21,10 @@
   #private-label .lux-light-glass-card h3 { font-size: 23px !important; }
   #private-label .lux-light-glass-card p { font-size: 15px !important; line-height: 1.6 !important; }
   #private-label .lux-light-glass-card > span { font-size: 11px; letter-spacing: .1em; }
-  #business-partnership .lux-gift-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; overflow: visible; }
+  #business-partnership .lux-gift-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 24px 12px; overflow: visible; }
   #business-partnership .lux-gift-grid > .group { min-width: 0; }
   #business-partnership .lux-gift-grid > .group:last-child:nth-child(odd) { grid-column: 1 / -1; width: 100%; justify-self: center; }
-  #business-partnership .lux-gift-grid > .group:last-child:nth-child(odd) > div:first-child { aspect-ratio: 8 / 5; }
+  #business-partnership .lux-gift-grid > .group:last-child:nth-child(odd) > div:first-child { aspect-ratio: 5 / 3; }
   #business-partnership .lux-gift-grid :is(h4, p) { overflow-wrap: anywhere; }
 }
 @media (max-width: 767px) {
