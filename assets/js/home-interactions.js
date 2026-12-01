@@ -21,6 +21,7 @@ const initHomeMarquee = (section) => {
   };
   section.scrollLeft = width();
   let last = 0;
+  let position = section.scrollLeft;
   let dragging = false;
   let startX = 0;
   let lastX = 0;
@@ -28,9 +29,12 @@ const initHomeMarquee = (section) => {
   let resumeAt = 0;
   const tick = (now) => {
     if (last && !reducedMotion.matches && !document.hidden && !dragging && now > resumeAt) {
-      section.scrollLeft += Math.min(now - last, 50) * .045;
+      position += Math.min(now - last, 50) * .045;
+      section.scrollLeft = position;
     }
+    const beforeWrap = section.scrollLeft;
     wrap();
+    position += section.scrollLeft - beforeWrap;
     last = now;
     requestAnimationFrame(tick);
   };
@@ -47,6 +51,7 @@ const initHomeMarquee = (section) => {
     const distance = event.clientX - lastX;
     moved ||= Math.abs(event.clientX - startX) > 5;
     section.scrollLeft -= distance;
+    position = section.scrollLeft;
     lastX = event.clientX;
     wrap();
   });

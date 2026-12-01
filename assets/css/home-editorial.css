@@ -47,7 +47,7 @@
 .lux-home-page .lux-home-selected-products > div:first-of-type > div { margin-inline: auto; }
 .lux-home-page .lux-home-selected-products > div:first-of-type p { margin-inline: auto; }
 .lux-home-page .lux-home-selected-products > div:first-of-type > a { font-size: 16px; font-weight: 400; display: inline-flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 14px; padding: 10px 22px; border: 1px solid #fff; border-bottom: 1px solid #fff !important; color: #fff; }
-.lux-home-page .lux-home-selected-products > div:first-of-type > a:is(:hover, :focus-visible) { background: #fff; color: #111 !important; border-color: #fff !important; }
+.lux-home-page .lux-home-selected-products > div:first-of-type > a:is(:hover, :focus-visible) { background: #9df5ec; color: #111 !important; border-color: #9df5ec !important; transform: none !important; }
 
 .lux-home-page .lux-home-topic-preview { padding: clamp(80px, 8vw, 120px) clamp(22px, 5vw, 80px); background: #f8f7f4; }
 .lux-home-page .lux-home-topic-preview header { display: block; margin-bottom: 52px; text-align: center; }
@@ -353,3 +353,7 @@
 .lux-home-page .lux-home-brand-logos img { display: block; width: 100%; max-height: 72px; object-fit: contain; mix-blend-mode: screen; }
 .lux-home-page .lux-home-brand-logos img:nth-child(4) { filter: none; }
 @media (max-width: 600px) { .lux-home-page .lux-home-brand-logos { gap: 6px; } .lux-home-page .lux-home-brand-logos img { max-height: 44px; } }
+
+.lux-home-page .lux-home-why { padding-block: 48px; row-gap: 22px; }
+.lux-home-page .lux-home-why-actions { grid-column: 2; }
+@media (max-width: 900px) { .lux-home-page .lux-home-why-actions { grid-column: 1 / -1; } }
