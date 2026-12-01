@@ -74,7 +74,7 @@ function luxureat_migration_pages() {
 }
 
 function luxureat_migration_refresh_partnership() {
-    if (get_option('luxureat_partnership_content_version') === '20261201-exhibitions1') return;
+    if (get_option('luxureat_partnership_content_version') === '20261201-layout2') return;
     $pages = luxureat_migration_pages();
     foreach (array('zh', 'en') as $route) {
         if (!isset($pages[$route])) return;
@@ -86,6 +86,7 @@ function luxureat_migration_refresh_partnership() {
         foreach (array(
             array('<section class="lux-home-why"', '<div class="lux-partnership-parallax lux-partnership-parallax-real"'),
             array('<section class="lux-home-partnership-manufacturing"', '<div class="lux-home-partnership-process"'),
+            array('<section class="lux-home-services"', '<section class="lux-home-topic-preview"'),
         ) as $markers) {
             $from = strpos($content, $markers[0]);
             $to = $from === false ? false : strpos($content, $markers[1], $from);
@@ -110,7 +111,36 @@ function luxureat_migration_refresh_partnership() {
         if ($content !== $pages[$route]->post_content && is_wp_error(wp_update_post(wp_slash(array('ID' => $pages[$route]->ID, 'post_content' => $content)), true))) return;
         luxureat_migration_purge($route);
     }
-    update_option('luxureat_partnership_content_version', '20261201-exhibitions1', false);
+    foreach (array('zh', 'en') as $lang) {
+        foreach (array(
+            array('about-us', '<section class="lux-about-program" id="mission-objectives">', '<main class="max-w-container-max'),
+            array('certification', 'id="responsible-trade"', 'id="quality-system"'),
+        ) as $section) {
+            $route = $lang . '/' . $section[0];
+            if (!isset($pages[$route])) return;
+            $file = __DIR__ . '/pages/' . $route . '/index.php';
+            if (!is_readable($file)) return;
+            $source = luxureat_migration_extract(file_get_contents($file));
+            if (is_wp_error($source)) return;
+            $content = $pages[$route]->post_content;
+            $start = strpos($content, $section[1]);
+            $end = $start === false ? false : strpos($content, $section[2], $start + strlen($section[1]));
+            $source_start = strpos($source, $section[1]);
+            $source_end = $source_start === false ? false : strpos($source, $section[2], $source_start + strlen($section[1]));
+            if ($start === false || $end === false || $source_start === false || $source_end === false) return;
+            if ($section[0] === 'certification') {
+                $start = strrpos(substr($content, 0, $start), '<section ');
+                $end = strrpos(substr($content, 0, $end), '<section ');
+                $source_start = strrpos(substr($source, 0, $source_start), '<section ');
+                $source_end = strrpos(substr($source, 0, $source_end), '<section ');
+            }
+            if ($start === false || $end === false || $source_start === false || $source_end === false) return;
+            $content = substr_replace($content, substr($source, $source_start, $source_end - $source_start), $start, $end - $start);
+            if ($content !== $pages[$route]->post_content && is_wp_error(wp_update_post(wp_slash(array('ID' => $pages[$route]->ID, 'post_content' => $content)), true))) return;
+            luxureat_migration_purge($route);
+        }
+    }
+    update_option('luxureat_partnership_content_version', '20261201-layout2', false);
 }
 add_action('admin_init', 'luxureat_migration_refresh_partnership');
 

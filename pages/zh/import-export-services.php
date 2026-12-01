@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/market-services.css?v=20261121-durian-services1'); ?>">
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/import-export-catalogues.css?v=20261121-durian-services1-brand2'); ?>">
 <link rel="icon" type="image/png" href="<?php echo esc_url(get_template_directory_uri() . '/assets/media/brand/luxureat-logo.png'); ?>">
-<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/mobile-sections.css?v=20261121-durian-services1'); ?>">
+<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/mobile-sections.css?v=20261121-durian-services1-wide-last1'); ?>">
 <link rel="ard" href="https://luxureat.cn/.well-known/ard.json">
 <?php wp_head(); ?>
 </head>

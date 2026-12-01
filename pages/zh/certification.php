@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/newsletter.css?v=20261121-durian-services1'); ?>">
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/certification.css?v=20261121-durian-services1'); ?>">
 <link rel="icon" type="image/png" href="<?php echo esc_url(get_template_directory_uri() . '/assets/media/brand/luxureat-logo.png'); ?>">
-<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/mobile-sections.css?v=20261121-durian-services1'); ?>">
+<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/mobile-sections.css?v=20261121-durian-services1-wide-last1'); ?>">
 <link rel="ard" href="https://luxureat.cn/.well-known/ard.json">
 <?php wp_head(); ?>
 </head>
@@ -63,9 +63,6 @@
 <!-- CITES Certification Section -->
 <section class="grid grid-cols-1 md:grid-cols-2 gap-section-gap items-center mb-section-gap transition-all duration-1000 opacity-100" id="responsible-trade">
 <div class="order-2 md:order-1">
-<div class="inline-block border border-outline-variant px-4 py-1 mb-6">
-<span class="font-label-sm text-label-sm tracking-widest text-secondary">负责任的贸易</span>
-</div>
 <h2 class="font-headline-lg text-headline-lg mb-8">责任采购与全球合规</h2>
 <div class="space-y-6 text-on-surface-variant font-body-lg text-body-lg">
 <p class="">LuxurEat（露意膳） 将传统、创新与可持续性落实到每一次采购。CITES 确保鲟鱼子酱来源合法且全程可追溯；Demeter、USDA Organic 与 EU Organic 则表达我们对土地、生态系统及负责任生产方式的尊重。</p>

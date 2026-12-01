@@ -624,6 +624,9 @@ html:has(.lux-search-dialog[open]) { overflow: hidden; }
 .lux-search-field input:focus::placeholder { color: transparent; }
 .lux-search-dialog .lux-pagination { padding: 18px 0 4px; color: #171715; }
 .lux-search-dialog .lux-search-pages[hidden] { display: none; }
+.lux-search-dialog:has(.lux-search-pages:not([hidden])) .lux-search-panel { display: flex; flex-direction: column; height: min(86dvh, 900px); overflow: hidden; }
+.lux-search-dialog:has(.lux-search-pages:not([hidden])) .lux-search-results { flex: 1; min-height: 0; overflow-y: auto; }
+.lux-search-dialog:has(.lux-search-pages:not([hidden])) .lux-search-pages { flex: none; border-top: 1px solid #e3e8e5; background: #fff; }
 .lux-search-dialog .lux-pagination button[aria-current="page"] { border-color: #087f78; color: #087f78; }
 html { scrollbar-width: none; }
 html::-webkit-scrollbar { display: none; }

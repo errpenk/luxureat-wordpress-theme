@@ -2,23 +2,35 @@ const market = document.querySelector('.lux-home-page .lux-home-market-system');
 const initHomeMarquee = (section) => {
   const set = section.querySelector('[data-marquee-set], .lux-home-testimonials-set');
   if (!set) return;
-  const copy = set.cloneNode(true);
-  copy.setAttribute('aria-hidden', 'true');
-  copy.querySelectorAll('a, button').forEach((item) => { item.tabIndex = -1; });
-  set.after(copy);
+  const clone = () => {
+    const copy = set.cloneNode(true);
+    copy.setAttribute('aria-hidden', 'true');
+    copy.querySelectorAll('a, button').forEach((item) => { item.tabIndex = -1; });
+    copy.querySelectorAll('img').forEach((item) => { item.loading = 'eager'; });
+    return copy;
+  };
+  set.before(clone());
+  set.after(clone());
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const width = () => set.getBoundingClientRect().width;
+  const wrap = () => {
+    const size = width();
+    if (!size) return;
+    if (section.scrollLeft < size) section.scrollLeft += size;
+    else if (section.scrollLeft >= size * 2) section.scrollLeft -= size;
+  };
+  section.scrollLeft = width();
   let last = 0;
   let dragging = false;
   let startX = 0;
-  let startScroll = 0;
+  let lastX = 0;
   let moved = false;
   let resumeAt = 0;
   const tick = (now) => {
     if (last && !reducedMotion.matches && !document.hidden && !dragging && !section.matches(':hover, :focus-within') && now > resumeAt) {
       section.scrollLeft += Math.min(now - last, 50) * .045;
     }
-    const width = set.getBoundingClientRect().width;
-    if (width && section.scrollLeft >= width) section.scrollLeft -= width;
+    wrap();
     last = now;
     requestAnimationFrame(tick);
   };
@@ -27,15 +39,16 @@ const initHomeMarquee = (section) => {
     if (event.pointerType !== 'mouse' || event.button !== 0) return;
     dragging = true;
     moved = false;
-    startX = event.clientX;
-    startScroll = section.scrollLeft;
+    startX = lastX = event.clientX;
     section.setPointerCapture(event.pointerId);
   });
   section.addEventListener('pointermove', (event) => {
     if (!dragging) return;
-    const distance = event.clientX - startX;
-    moved ||= Math.abs(distance) > 5;
-    section.scrollLeft = startScroll - distance;
+    const distance = event.clientX - lastX;
+    moved ||= Math.abs(event.clientX - startX) > 5;
+    section.scrollLeft -= distance;
+    lastX = event.clientX;
+    wrap();
   });
   section.addEventListener('pointerup', () => { dragging = false; });
   section.addEventListener('pointercancel', () => { dragging = false; });

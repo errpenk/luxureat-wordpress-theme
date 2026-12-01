@@ -78,7 +78,7 @@ html[lang^="en"] .lux-hero-support{font-family:"Spectral";font-weight:400;line-h
 
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/home-watermarks-lock.css?v=20261121-durian-services1'); ?>">
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/newsletter.css?v=20261121-durian-services1'); ?>">
-<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/home-editorial.css?v=20261121-durian-services1-ugolini20-topic-layout7-partnership3-marquee2'); ?>">
+<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/home-editorial.css?v=20261121-durian-services1-ugolini20-topic-layout7-partnership3-marquee3'); ?>">
 <link rel="icon" type="image/png" href="<?php echo esc_url(get_template_directory_uri() . '/assets/media/brand/luxureat-logo.png'); ?>">
 <link rel="ard" href="https://luxureat.cn/.well-known/ard.json">
 <?php wp_head(); ?>
@@ -148,7 +148,7 @@ html[lang^="en"] .lux-hero-support{font-family:"Spectral";font-weight:400;line-h
 <h2 class="font-display text-4xl md:text-5xl text-on-surface mb-6">甄选产品</h2>
 <p class="text-on-surface-variant font-light leading-relaxed">甄选兼顾餐饮应用与品鉴需求的食材，为商务宴请与日常品鉴提供多样选择。</p>
 </div>
-<a class="lux-narrative-link group" href="<?php echo esc_url(luxureat_static_url('zh/product', '')); ?>">
+<a class="lux-narrative-link group" href="<?php echo esc_url(luxureat_static_url('zh/import-export-services', '#catalogues')); ?>">
             查看完整目录 
             <span class="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1" data-icon="arrow_forward" aria-hidden="true" translate="no"></span>
 </a>
@@ -303,6 +303,7 @@ Please enter a valid email address."></p>
 <div><strong data-count-up="7" data-count-suffix="K+">7K+</strong><span>满意客户</span></div>
 </div>
 </div>
+<div class="lux-home-why-links"><a href="<?php echo esc_url(luxureat_static_url('zh/cooperation', '#partnership-cases')); ?>">合作案例 <span aria-hidden="true">→</span></a><a href="<?php echo esc_url(luxureat_static_url('zh/certification', '#partnership-gallery')); ?>">合作图集 <span aria-hidden="true">→</span></a></div>
 </section>
 <div class="lux-partnership-parallax lux-partnership-parallax-real" data-lux-home-bg="<?php echo esc_url(get_template_directory_uri() . '/assets/media/brand/home-partnership-real-parallax.webp'); ?>" aria-hidden="true"></div>
 <section class="lux-home-partnership-manufacturing" aria-labelledby="partnership-manufacturing-title-zh">

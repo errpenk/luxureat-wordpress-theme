@@ -118,10 +118,10 @@
 <p>To connect Italian production with the Chinese market through authentic Italian flavor, reliable quality, and local service in China.</p>
 </div>
 <div class="lux-about-program-grid lux-about-program-grid--four">
-<article><span>01</span><h3>Promote Authentic Flavor</h3><p>Promote premium Italian food and culinary culture, bringing exceptional ingredients into professional dining and everyday settings.</p></article>
-<article><span>02</span><h3>Build Channel Networks</h3><p>Develop <a class="lux-context-link border-b border-primary/40 text-primary transition-colors hover:border-secondary hover:text-secondary" href="<?php echo esc_url(luxureat_static_url('en/cooperation', '')); ?>">national and regional distribution partnerships</a> across premium retail, hospitality, specialist channels, and ecommerce.</p></article>
-<article><span>03</span><h3>Adapt for China</h3><p>Refine product ranges, Chinese labels, and packaging for Chinese regulations, channel needs, and consumer habits.</p></article>
-<article><span>04</span><h3>Build Long-Term Trust</h3><p>Work with partners to develop the market through trade events, tastings, educational content, and local customer support.</p></article>
+<article><span>01</span><h3>Promote Authentic Flavor</h3><p>Bring quality Italian food to professional kitchens and everyday tables.</p></article>
+<article><span>02</span><h3>Build Channel Networks</h3><p>Build <a class="lux-context-link border-b border-primary/40 text-primary transition-colors hover:border-secondary hover:text-secondary" href="<?php echo esc_url(luxureat_static_url('en/cooperation', '')); ?>">distribution partnerships in China</a> for retail, hospitality, and ecommerce.</p></article>
+<article><span>03</span><h3>Adapt for China</h3><p>Adapt products, labels, and packaging to Chinese rules and channels.</p></article>
+<article><span>04</span><h3>Build Long-Term Trust</h3><p>Build lasting partnerships through events, tastings, and local service.</p></article>
 </div>
 </div>
 </section>
@@ -135,8 +135,8 @@
 <p>Making Italian specialty food relevant to different lifestyles through clear, modern, and responsible product experiences.</p>
 </div>
 <div class="lux-about-program-grid lux-about-program-grid--two">
-<article><span>CARE FOR THE YOUTH</span><h3>For Younger Consumers</h3><p>Modern formats, convenient serving occasions, clear packaging, and shareable experiences help truffles, caviar, and Italian specialty foods fit more naturally into everyday life. Serving methods and product characteristics must be verified in the <a class="lux-context-link border-b border-primary/40 text-primary transition-colors hover:border-secondary hover:text-secondary" href="<?php echo esc_url(luxureat_static_url('en/product', '')); ?>">relevant product information</a>.</p></article>
-<article><span>CARE FOR THE SENIOR</span><h3>For Senior Consumers</h3><p>We focus on controlled portions, ease of use, clear ingredient and nutrition information, and, where applicable, lighter formulations and accessible textures. Formulation and suitability details must be verified in the relevant product information.</p></article>
+<article><span>CARE FOR THE YOUTH</span><h3>For Younger Consumers</h3><p>Convenient formats and clear packaging bring Italian specialty foods into everyday life. See <a class="lux-context-link border-b border-primary/40 text-primary transition-colors hover:border-secondary hover:text-secondary" href="<?php echo esc_url(luxureat_static_url('en/product', '')); ?>">product details</a> for serving guidance.</p></article>
+<article><span>CARE FOR THE SENIOR</span><h3>For Senior Consumers</h3><p>We offer easy-to-use formats and clear ingredient and nutrition details. Check each product for its specific formulation.</p></article>
 </div>
 <aside class="lux-product-characteristics-note">
 <strong>Product Characteristics Notice</strong>

@@ -74,10 +74,10 @@
 <p>以正宗意大利风味、可靠品质和中国本地服务，连接意大利生产与中国市场。</p>
 </div>
 <div class="lux-about-program-grid lux-about-program-grid--four">
-<article><span>01</span><h3>推广正宗风味</h3><p>推广意大利高端食品与饮食文化，让优质原料进入更多专业餐饮与日常消费场景。</p></article>
-<article><span>02</span><h3>建设渠道网络</h3><p>发展<a class="lux-context-link border-b border-primary/40 text-primary transition-colors hover:border-secondary hover:text-secondary" href="<?php echo esc_url(luxureat_static_url('zh/cooperation', '')); ?>">中国市场经销及区域合作网络</a>，覆盖高端零售、酒店餐饮、专业渠道与电商平台。</p></article>
-<article><span>03</span><h3>适配中国市场</h3><p>根据中国法规、渠道特点和消费习惯，优化产品组合、中文标签与包装呈现。</p></article>
-<article><span>04</span><h3>建立长期信任</h3><p>通过展会、品鉴、内容教育和本地客户支持，与合作伙伴共同培育市场。</p></article>
+<article><span>01</span><h3>推广正宗风味</h3><p>让优质意大利食品走进专业餐饮与日常餐桌。</p></article>
+<article><span>02</span><h3>建设渠道网络</h3><p>建设<a class="lux-context-link border-b border-primary/40 text-primary transition-colors hover:border-secondary hover:text-secondary" href="<?php echo esc_url(luxureat_static_url('zh/cooperation', '')); ?>">中国经销与区域合作网络</a>，服务零售、餐饮与电商。</p></article>
+<article><span>03</span><h3>适配中国市场</h3><p>结合中国法规与渠道需求，优化选品、标签和包装。</p></article>
+<article><span>04</span><h3>建立长期信任</h3><p>通过展会、品鉴与本地服务，建立长期合作。</p></article>
 </div>
 </div>
 </section>
@@ -91,8 +91,8 @@
 <p>以清晰、现代且负责任的方式，让意大利精品食品适应不同生活场景。</p>
 </div>
 <div class="lux-about-program-grid lux-about-program-grid--two">
-<article><span>CARE FOR THE YOUTH</span><h3>面向年轻消费者</h3><p>以现代规格、便捷食用方式、清晰包装和适合分享的体验，让松露、鱼子酱与意大利精品食品更自然地进入日常生活。具体食用方式与产品特点以<a class="lux-context-link border-b border-primary/40 text-primary transition-colors hover:border-secondary hover:text-secondary" href="<?php echo esc_url(luxureat_static_url('zh/product', '')); ?>">相应产品说明</a>为准。</p></article>
-<article><span>CARE FOR THE SENIOR</span><h3>关爱银发消费者</h3><p>关注可控份量、易于使用、清晰成分和营养信息，并在适用产品中探索更轻盈的配方与友好质地。具体配方与适用信息以相应产品说明为准。</p></article>
+<article><span>CARE FOR THE YOUTH</span><h3>面向年轻消费者</h3><p>以便捷规格、清晰包装和分享体验，让意大利精品食品融入日常。食用信息以<a class="lux-context-link border-b border-primary/40 text-primary transition-colors hover:border-secondary hover:text-secondary" href="<?php echo esc_url(luxureat_static_url('zh/product', '')); ?>">产品说明</a>为准。</p></article>
+<article><span>CARE FOR THE SENIOR</span><h3>关爱银发消费者</h3><p>提供易用规格与清晰的成分、营养信息；具体配方以产品说明为准。</p></article>
 </div>
 <aside class="lux-product-characteristics-note">
 <strong>产品特性说明</strong>

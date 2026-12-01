@@ -97,7 +97,7 @@ html[lang^="en"] .lux-hero-support{font-family:"Spectral";font-weight:400;line-h
 
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/home-watermarks-lock.css?v=20261121-durian-services1'); ?>">
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/newsletter.css?v=20261121-durian-services1'); ?>">
-<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/home-editorial.css?v=20261121-durian-services1-ugolini20-topic-layout7-partnership3-marquee2'); ?>">
+<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/home-editorial.css?v=20261121-durian-services1-ugolini20-topic-layout7-partnership3-marquee3'); ?>">
 <link rel="icon" type="image/png" href="<?php echo esc_url(get_template_directory_uri() . '/assets/media/brand/luxureat-logo.png'); ?>">
 <link rel="ard" href="https://luxureat.cn/.well-known/ard.json">
 <?php wp_head(); ?>
@@ -167,7 +167,7 @@ html[lang^="en"] .lux-hero-support{font-family:"Spectral";font-weight:400;line-h
 <h2 class="font-display text-4xl md:text-5xl text-on-surface mb-6">Curated Selection</h2>
 <p class="text-on-surface-variant font-light leading-relaxed">We carefully select exceptional ingredients from around the world for both their commercial potential and tasting excellence, offering distinctive choices for high-level business dining and private gourmet experiences.</p>
 </div>
-<a class="lux-narrative-link group" href="<?php echo esc_url(luxureat_static_url('en/product', '')); ?>">
+<a class="lux-narrative-link group" href="<?php echo esc_url(luxureat_static_url('en/import-export-services', '#catalogues')); ?>">
             View Full Collection
             <span class="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1" data-icon="arrow_forward" aria-hidden="true" translate="no"></span>
 </a>
@@ -322,6 +322,7 @@ Please enter a valid email address."></p>
 <div><strong data-count-up="7" data-count-suffix="K+">7K+</strong><span>Satisfied Clients</span></div>
 </div>
 </div>
+<div class="lux-home-why-links"><a href="<?php echo esc_url(luxureat_static_url('en/cooperation', '#partnership-cases')); ?>">Partnership Cases <span aria-hidden="true">→</span></a><a href="<?php echo esc_url(luxureat_static_url('en/certification', '#partnership-gallery')); ?>">Partnership Gallery <span aria-hidden="true">→</span></a></div>
 </section>
 <div class="lux-partnership-parallax lux-partnership-parallax-real" data-lux-home-bg="<?php echo esc_url(get_template_directory_uri() . '/assets/media/brand/home-partnership-real-parallax.webp'); ?>" aria-hidden="true"></div>
 <section class="lux-home-partnership-manufacturing" aria-labelledby="partnership-manufacturing-title-en">
