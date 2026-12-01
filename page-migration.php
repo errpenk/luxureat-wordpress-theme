@@ -74,7 +74,7 @@ function luxureat_migration_pages() {
 }
 
 function luxureat_migration_refresh_partnership() {
-    if (get_option('luxureat_partnership_content_version') === '20261201-content4') return;
+    if (get_option('luxureat_partnership_content_version') === '20261201-content5') return;
     $pages = luxureat_migration_pages();
     foreach (array('zh', 'en') as $route) {
         if (!isset($pages[$route])) return;
@@ -84,6 +84,7 @@ function luxureat_migration_refresh_partnership() {
         if (is_wp_error($source)) return;
         $content = $pages[$route]->post_content;
         foreach (array(
+            array('<header class="lux-home-hero', '<section class="lux-latest-event"'),
             array('<section class="lux-home-why"', '<div class="lux-partnership-parallax lux-partnership-parallax-real"'),
             array('<section class="lux-home-partnership-manufacturing"', '<div class="lux-home-partnership-process"'),
             array('<section class="lux-home-services"', '<section class="lux-home-topic-preview"'),
@@ -142,7 +143,7 @@ function luxureat_migration_refresh_partnership() {
             luxureat_migration_purge($route);
         }
     }
-    update_option('luxureat_partnership_content_version', '20261201-content4', false);
+    update_option('luxureat_partnership_content_version', '20261201-content5', false);
 }
 add_action('admin_init', 'luxureat_migration_refresh_partnership');
 
