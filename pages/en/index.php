@@ -43,8 +43,8 @@ img,video{display:block;max-width:100%}
 .lux-home-hero h1{margin:0 0 32px;font-family:var(--lux-zh-headline,var(--lux-page-heading));font-size:clamp(64px,8.4vw,120px);font-weight:700;line-height:.92}
 .lux-home-hero h1 .lux-hero-brand-name{display:block;margin-bottom:18px;color:#fff;font-family:var(--lux-en-body);font-size:clamp(16px,1.5vw,20px);font-weight:500;letter-spacing:.08em;line-height:1.3}
 .lux-home-hero h1 .text-secondary{color:#9df5ec}
-.lux-hero-support{max-width:672px;margin:0 auto 48px;color:#fff;font-family:var(--lux-zh-body,var(--lux-en-body));font-size:18px;line-height:1.75;font-weight:700}
-.lux-home-hero-actions{display:flex;align-items:center;justify-content:center;gap:24px}
+.lux-hero-support{max-width:672px;margin:0 auto 36px;color:#fff;font-family:var(--lux-zh-body,var(--lux-en-body));font-size:18px;line-height:1.5;font-weight:700}
+.lux-home-hero-actions{display:flex;align-items:center;justify-content:center;gap:40px}
 .lux-home-hero-action{display:block;min-height:44px;padding:10px 0 8px!important;border:0;border-bottom:1px solid currentColor;background:transparent;color:#9df5ec;font-family:var(--lux-page-heading);font-size:18px!important;line-height:27px;letter-spacing:.3em;text-transform:uppercase}
 html[lang^="en"] .lux-home-hero h1{font-family:"Nyght Serif";font-size:clamp(56px,7vw,96px);font-weight:300;line-height:1.05;letter-spacing:-.035em}
 html[lang^="en"] .lux-hero-support{font-family:"Spectral";font-weight:400;line-height:1.65}
@@ -55,7 +55,6 @@ html[lang^="en"] .lux-hero-support{font-family:"Spectral";font-weight:400;line-h
 /* Keep below-the-fold layout deferred while full stylesheets load. */
 .lux-home-page > :is(section, aside, footer){content-visibility:auto;contain-intrinsic-size:auto 900px}
 .lux-home-page > .lux-home-partnership-continuum{contain-intrinsic-size:auto 1800px}
-
 .lux-hero-kicker{display:none!important}
 </style>
 <!-- lux:home-critical:end -->
@@ -97,7 +96,7 @@ html[lang^="en"] .lux-hero-support{font-family:"Spectral";font-weight:400;line-h
 
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/home-watermarks-lock.css?v=20261121-durian-services1'); ?>">
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/newsletter.css?v=20261121-durian-services1'); ?>">
-<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/home-editorial.css?v=20261121-durian-services1-ugolini20-topic-layout7-partnership3-marquee6'); ?>">
+<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/home-editorial.css?v=20261121-durian-services1-ugolini20-topic-layout7-partnership3-marquee7'); ?>">
 <link rel="icon" type="image/png" href="<?php echo esc_url(get_template_directory_uri() . '/assets/media/brand/luxureat-logo.png'); ?>">
 <link rel="ard" href="https://luxureat.cn/.well-known/ard.json">
 <?php wp_head(); ?>
@@ -321,8 +320,8 @@ Please enter a valid email address."></p>
 <div><strong data-count-up="4">4</strong><span>Global Offices</span></div>
 <div><strong data-count-up="7" data-count-suffix="K+">7K+</strong><span>Satisfied Clients</span></div>
 </div>
+<nav class="lux-home-why-actions" aria-label="Partnership Cases · Partnership Gallery"><a href="<?php echo esc_url(luxureat_static_url('en/cooperation', '#partnership-cases')); ?>">Partnership Cases</a><a href="<?php echo esc_url(luxureat_static_url('en/certification', '#partnership-gallery')); ?>">Partnership Gallery</a></nav>
 </div>
-<div class="lux-home-why-links"><a href="<?php echo esc_url(luxureat_static_url('en/cooperation', '#partnership-cases')); ?>">Partnership Cases</a><a href="<?php echo esc_url(luxureat_static_url('en/certification', '#partnership-gallery')); ?>">Partnership Gallery</a></div>
 </section>
 <div class="lux-partnership-parallax lux-partnership-parallax-real" data-lux-home-bg="<?php echo esc_url(get_template_directory_uri() . '/assets/media/brand/home-partnership-real-parallax.webp'); ?>" aria-hidden="true"></div>
 <section class="lux-home-partnership-manufacturing" aria-labelledby="partnership-manufacturing-title-en">

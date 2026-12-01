@@ -34,7 +34,7 @@
           city: "巴黎",
           category: "国际展会",
           paragraphs: [
-            "2026年10月17日至21日，LuxurEat、Truffleat、Caviareat 与 Ugolini Gourmet 将共同亮相 **SIAL Paris 2026**，与来自世界各地的食品行业专业人士、合作伙伴及买家相聚巴黎。",
+            "2026年10月17日至21日，LuxurEat（露意膳）、Truffleat、Caviareat 与 Ugolini Gourmet 将共同亮相 **SIAL Paris 2026**，与来自世界各地的食品行业专业人士、合作伙伴及买家相聚巴黎。",
             "作为全球食品行业的重要国际展会之一，SIAL Paris 汇聚来自不同市场的品牌、产品与创新理念，为食品行业提供交流、探索趋势与建立新合作的平台。本次展会，我们将带来以**松露、鱼子酱及意大利特色美食**为核心的精选产品，呈现意大利食材的品质、传统与多样化应用。",
             "从高品质原料到面向餐饮、零售及国际市场的产品解决方案，我们希望通过此次展会，与更多行业伙伴分享我们的产品理念，并探索新的口味灵感、市场可能与商业合作机会。"
           ],
@@ -44,7 +44,7 @@
               "2026年10月17日至21日，我们将来到巴黎，参加 **SIAL Paris 2026**。作为国际食品行业的重要交流平台，SIAL Paris 汇聚来自世界各地的品牌、专业人士、买家与行业伙伴，共同探索食品行业的新产品、新趋势与新机遇。",
               "此次参展，我们希望将意大利美食的传统、品质与创新带到巴黎，与国际市场分享我们对优质食材和现代美食体验的理解。"
             ]],
-            ["四大品牌，共同亮相巴黎", "本届展会，**LuxurEat、Truffleat、Caviareat 与 Ugolini Gourmet** 将共同亮相。四个品牌从不同角度呈现意大利高端食品的魅力：从松露及松露制品，到鱼子酱和精选意大利特色食品，我们希望通过丰富的产品组合，为餐饮、零售及国际合作伙伴提供更多选择与灵感。"],
+            ["四大品牌，共同亮相巴黎", "本届展会，**LuxurEat（露意膳）、Truffleat、Caviareat 与 Ugolini Gourmet** 将共同亮相。四个品牌从不同角度呈现意大利高端食品的魅力：从松露及松露制品，到鱼子酱和精选意大利特色食品，我们希望通过丰富的产品组合，为餐饮、零售及国际合作伙伴提供更多选择与灵感。"],
             ["从优质食材到新的商业灵感", [
               "在 SIAL Paris，我们带来的不仅是产品，也是关于风味、应用与市场可能性的探索。",
               "通过松露、鱼子酱及意大利特色美食，我们期待与来自不同国家和市场的专业人士交流，探索产品开发、餐饮应用、零售以及国际合作等更多可能，让传统意大利风味与新的消费需求产生连接。"
@@ -53,7 +53,7 @@
           ],
           quote: "品味意大利卓越品质。启发新的风味、连接与机遇。",
           tagline: "品味意大利卓越品质，启发新的味觉与商业可能。",
-          closing: "欢迎来到 Hall 1 · Regione Lazio，与我们见面、交流并亲自探索 LuxurEat、Truffleat、Caviareat 与 Ugolini Gourmet 的美食世界。",
+          closing: "欢迎来到 Hall 1 · Regione Lazio，与我们见面、交流并亲自探索 LuxurEat（露意膳）、Truffleat、Caviareat 与 Ugolini Gourmet 的美食世界。",
           detail: "查看详情",
           mapTitle: "打开地图导航",
           calendarTitle: "添加到日历"
@@ -71,7 +71,7 @@
           city: "Paris",
           category: "International Exhibition",
           paragraphs: [
-            "From **17 to 21 October 2026**, LuxurEat, Truffleat, Caviareat and Ugolini Gourmet will come together at **SIAL Paris 2026**, meeting food industry professionals, partners and buyers from around the world.",
+            "From **17 to 21 October 2026**, LuxurEat（露意膳）, Truffleat, Caviareat and Ugolini Gourmet will come together at **SIAL Paris 2026**, meeting food industry professionals, partners and buyers from around the world.",
             "As one of the major international events for the global food industry, SIAL Paris brings together brands, products and new ideas from different markets, creating a platform to discover trends, exchange expertise and build new business connections. This year, we will present a selection centered around **truffles, caviar and Italian gourmet specialties**, showcasing the quality, tradition and versatility of Italian gastronomy.",
             "From premium ingredients to solutions for foodservice, retail and international markets, our participation will be an opportunity to share our product vision, discover new inspirations and explore future partnerships and business opportunities."
           ],
@@ -81,7 +81,7 @@
               "From 17 to 21 October 2026, we will be in Paris for **SIAL Paris 2026**, an international meeting point for the food industry, bringing together brands, professionals, buyers and partners from markets around the world.",
               "Our participation is an opportunity to bring the tradition, quality and creativity of Italian gastronomy to Paris and share our vision of premium ingredients and contemporary food experiences with an international audience."
             ]],
-            ["Four Brands, One Italian Experience", "This year, **LuxurEat, Truffleat, Caviareat and Ugolini Gourmet** will come together at SIAL Paris. Each brand brings a different expression of Italian gourmet excellence. From truffles and truffle products to caviar and selected Italian specialties, our portfolio is designed to inspire new possibilities across foodservice, retail and international markets."],
+            ["Four Brands, One Italian Experience", "This year, **LuxurEat（露意膳）, Truffleat, Caviareat and Ugolini Gourmet** will come together at SIAL Paris. Each brand brings a different expression of Italian gourmet excellence. From truffles and truffle products to caviar and selected Italian specialties, our portfolio is designed to inspire new possibilities across foodservice, retail and international markets."],
             ["From Premium Ingredients to New Opportunities", [
               "At SIAL Paris, we are bringing more than products. We are bringing ideas about flavor, application and new market possibilities.",
               "Through truffles, caviar and Italian gourmet specialties, we look forward to exchanging ideas with professionals from different countries and exploring opportunities in product development, foodservice, retail and international partnerships."
@@ -90,7 +90,7 @@
           ],
           quote: "Taste Italian excellence. Inspire new flavors, connections and opportunities.",
           tagline: "Taste Italian excellence. Inspire new flavors, connections and opportunities.",
-          closing: "Come and meet us at Hall 1 · Regione Lazio to discover the world of LuxurEat, Truffleat, Caviareat and Ugolini Gourmet.",
+          closing: "Come and meet us at Hall 1 · Regione Lazio to discover the world of LuxurEat（露意膳）, Truffleat, Caviareat and Ugolini Gourmet.",
           detail: "View details",
           mapTitle: "Open map directions",
           calendarTitle: "Add to calendar"
@@ -114,19 +114,19 @@
         endDate: "2026-09-15",
         zh: {
           posterAlt: "Roma Bar Show 2026，罗马 La Nuvola",
-          title: "LuxurEat亮相Roma Bar Show。",
-          articleTitle: "LuxurEat亮相Roma Bar Show。",
+          title: "LuxurEat（露意膳）亮相Roma Bar Show。",
+          articleTitle: "LuxurEat（露意膳）亮相Roma Bar Show。",
           eyebrow: "活动回顾",
           date: "2026年9月14日至15日",
           dateIso: "2026.09.14–15",
           location: "La Nuvola，罗马，意大利",
           city: "罗马",
           category: "国际展会",
-          paragraphs: ["LuxurEat携旗下TRUFFLEAT与CAVIAREAT亮相Roma Bar Show，与饮品、调酒及餐饮行业的专业人士共同探索高品质食材在现代Mixology与国际餐饮场景中的更多可能。"],
-          intro: "Roma Bar Show汇聚饮品、调酒与餐饮行业的企业、专业人士和创新趋势。LuxurEat在ARSIAL与Regione Lazio支持的拉齐奥联合展团中展示TRUFFLEAT与CAVIAREAT。",
+          paragraphs: ["LuxurEat（露意膳）携旗下TRUFFLEAT与CAVIAREAT亮相Roma Bar Show，与饮品、调酒及餐饮行业的专业人士共同探索高品质食材在现代Mixology与国际餐饮场景中的更多可能。"],
+          intro: "Roma Bar Show汇聚饮品、调酒与餐饮行业的企业、专业人士和创新趋势。LuxurEat（露意膳）在ARSIAL与Regione Lazio支持的拉齐奥联合展团中展示TRUFFLEAT与CAVIAREAT。",
           sections: [
             ["Roma Bar Show", "作为饮品与Mixology领域的重要国际活动，Roma Bar Show为意大利食品企业与国际餐饮、酒吧及饮品市场建立了直接交流的平台。"],
-            ["TRUFFLEAT与CAVIAREAT", "LuxurEat以松露、鱼子酱及相关高端食材产品，展示其在餐饮、酒吧与Mixology场景中的多元应用。"],
+            ["TRUFFLEAT与CAVIAREAT", "LuxurEat（露意膳）以松露、鱼子酱及相关高端食材产品，展示其在餐饮、酒吧与Mixology场景中的多元应用。"],
             ["品质与食品包容性", "联合展团也关注无麸质产品、食品安全与更具包容性的消费体验，让品质、风味和安全在专业场景中得到共同呈现。"]
           ],
           quote: "连接意大利优质食品产业与国际饮品、餐饮及酒店市场。",
@@ -138,19 +138,19 @@
         },
         en: {
           posterAlt: "Roma Bar Show 2026 at La Nuvola in Rome",
-          title: "LuxurEat(露意膳) at Roma Bar Show",
-          articleTitle: "LuxurEat(露意膳) at Roma Bar Show",
+          title: "LuxurEat（露意膳） at Roma Bar Show",
+          articleTitle: "LuxurEat（露意膳） at Roma Bar Show",
           eyebrow: "Event Review",
           date: "September 14–15, 2026",
           dateIso: "14–15.09.2026",
           location: "La Nuvola, Rome, Italy",
           city: "Rome",
           category: "International Exhibition",
-          paragraphs: ["LuxurEat presented TRUFFLEAT and CAVIAREAT at Roma Bar Show, exploring new possibilities for premium ingredients across contemporary mixology and international hospitality."],
-          intro: "Roma Bar Show brings together companies, professionals and innovation from the beverage, mixology and hospitality industries. With the support of ARSIAL and Regione Lazio, LuxurEat joined the Lazio collective pavilion with TRUFFLEAT and CAVIAREAT.",
+          paragraphs: ["LuxurEat（露意膳） presented TRUFFLEAT and CAVIAREAT at Roma Bar Show, exploring new possibilities for premium ingredients across contemporary mixology and international hospitality."],
+          intro: "Roma Bar Show brings together companies, professionals and innovation from the beverage, mixology and hospitality industries. With the support of ARSIAL and Regione Lazio, LuxurEat（露意膳） joined the Lazio collective pavilion with TRUFFLEAT and CAVIAREAT.",
           sections: [
             ["Roma Bar Show", "A major international event for beverages and mixology, Roma Bar Show creates direct connections between Italian food businesses and international hospitality, bar and beverage markets."],
-            ["TRUFFLEAT and CAVIAREAT", "LuxurEat presented truffle, caviar and related gourmet products while demonstrating their applications across restaurants, bars and modern mixology."],
+            ["TRUFFLEAT and CAVIAREAT", "LuxurEat（露意膳） presented truffle, caviar and related gourmet products while demonstrating their applications across restaurants, bars and modern mixology."],
             ["Quality and food inclusivity", "The collective pavilion also highlighted gluten-free production, food safety and more inclusive experiences, bringing quality, flavour and safety together in a professional setting."]
           ],
           quote: "Connecting Italian food excellence with international beverage, hospitality and foodservice markets.",
@@ -206,9 +206,9 @@
           calendarTitle: "添加到日历"
         },
         en: {
-          posterAlt: "LuxurEat (露意膳) at the 29th FHC Shanghai Global Food Trade Show",
-          title: "LuxurEat (露意膳) at FHC Shanghai Global Food Trade Show",
-          articleTitle: "LuxurEat (露意膳) at FHC Shanghai Global Food Trade Show",
+          posterAlt: "LuxurEat（露意膳） at the 29th FHC Shanghai Global Food Trade Show",
+          title: "LuxurEat（露意膳） at FHC Shanghai Global Food Trade Show",
+          articleTitle: "LuxurEat（露意膳） at FHC Shanghai Global Food Trade Show",
           galleryTitle: "FHC Shanghai 2026 · Shanghai",
           eyebrow: "Recent Event",
           date: "November 10–12, 2026",
@@ -217,14 +217,14 @@
           city: "Shanghai",
           category: "Trade Fair",
           paragraphs: [
-            "From November 10 to 12, 2026, the 29th FHC Shanghai Global Food Trade Show will take place at the Shanghai New International Expo Centre in Pudong. As one of China’s most influential professional food and beverage exhibitions, FHC has been held successfully for 28 editions, serving more than one million professional buyers across import, distribution, retail, e-commerce, hospitality, coffee and beverages, bakery and desserts, and other channels. LuxurEat (露意膳) will present TrufflEat, CaviarEat, Ugolini, and other brands at Booth N3A10 in Hall N3, showcasing truffles, caviar, premium gourmet products, and international solutions. We look forward to connecting with industry partners and exploring new opportunities in China and global trade."
+            "From November 10 to 12, 2026, the 29th FHC Shanghai Global Food Trade Show will take place at the Shanghai New International Expo Centre in Pudong. As one of China’s most influential professional food and beverage exhibitions, FHC has been held successfully for 28 editions, serving more than one million professional buyers across import, distribution, retail, e-commerce, hospitality, coffee and beverages, bakery and desserts, and other channels. LuxurEat（露意膳） will present TrufflEat, CaviarEat, Ugolini, and other brands at Booth N3A10 in Hall N3, showcasing truffles, caviar, premium gourmet products, and international solutions. We look forward to connecting with industry partners and exploring new opportunities in China and global trade."
           ],
-          intro: "From November 10 to 12, 2026, the 29th FHC Shanghai Global Food Trade Show will take place at the Shanghai New International Expo Centre. LuxurEat (露意膳) will present TrufflEat, CaviarEat, Ugolini, and other brands at Booth N3A10 in Hall N3.",
+          intro: "From November 10 to 12, 2026, the 29th FHC Shanghai Global Food Trade Show will take place at the Shanghai New International Expo Centre. LuxurEat（露意膳） will present TrufflEat, CaviarEat, Ugolini, and other brands at Booth N3A10 in Hall N3.",
           sections: [
             ["Event highlights", "With 28 years of experience in the food and beverage industry, FHC Shanghai is one of China’s most influential international trade shows. From Shanghai, it reaches across the Yangtze River Delta and connects with global markets, bringing together quality food and beverage producers, foodservice supply-chain businesses, and professional sourcing resources from around the world. The show provides an efficient platform for international brands entering China and Chinese companies expanding overseas."],
             ["Event scale", "In 2025, the show covered 200,000 square metres and welcomed more than 3,000 domestic and international exhibitors and 173,143 professional visitors. Attendees represented importers, distributors, agents, supermarkets and convenience stores, e-commerce and new retail, hotels and restaurants, coffee and tea, bakery and desserts, franchise chains, and other channels. Pavilions from more than 50 countries and regions showcased innovation and emerging trends across the global food and beverage industry."],
             ["Key areas", "The 29th FHC Shanghai Global Food Trade Show will again feature 15 exhibition sectors, including meat and seafood, snacks and beverages, dairy, confectionery and chocolate, condiments and cooking oils, coffee and tea, bakery and light meals, foodservice supply chains, and food processing and packaging. Business matching, product-selection events, industry forums, professional competitions, and media coverage will help exhibitors reach professional buyers, build visibility, and improve partnership efficiency."],
-            ["Meet LuxurEat (露意膳)", "LuxurEat (露意膳) will present TrufflEat, CaviarEat, Ugolini, and other brands at Booth N3A10 in Hall N3, with a focused showcase of truffles, caviar, premium gourmet products, and solutions. Through FHC’s international platform, we look forward to meeting distributors, buyers, foodservice businesses, and industry partners to explore new opportunities in China and global food trade."]
+            ["Meet LuxurEat（露意膳）", "LuxurEat（露意膳） will present TrufflEat, CaviarEat, Ugolini, and other brands at Booth N3A10 in Hall N3, with a focused showcase of truffles, caviar, premium gourmet products, and solutions. Through FHC’s international platform, we look forward to meeting distributors, buyers, foodservice businesses, and industry partners to explore new opportunities in China and global food trade."]
           ],
           quote: "Connecting with industry partners to explore new opportunities in China and global trade.",
           tagline: "The Luxury of Taste, Made in Italy.",
@@ -292,7 +292,7 @@
           calendarTitle: "添加到日历"
         },
         en: {
-          posterAlt: "LuxurEat (露意膳) at the 11th China International Food & Catering Expo",
+          posterAlt: "LuxurEat（露意膳） at the 11th China International Food & Catering Expo",
           title: "Italian flavor meets Changsha",
           articleTitle: "Italian flavor meets Changsha",
           eyebrow: "Recent Event",
@@ -302,18 +302,18 @@
           city: "Changsha",
           category: "Trade Fair",
           paragraphs: [
-            "From September 18 to 20, 2026, LuxurEat (露意膳) will present TrufflEat, CaviarEat, and Ugolini at the 11th China International Food & Catering Expo in Changsha.",
+            "From September 18 to 20, 2026, LuxurEat（露意膳） will present TrufflEat, CaviarEat, and Ugolini at the 11th China International Food & Catering Expo in Changsha.",
             "A key national exhibition for domestic trade and Central China’s only UFI-certified professional food and catering fair, the 2026 expo will span 81,000 square metres and is expected to bring together more than 1,200 exhibitors and over 150,000 visits.",
-            "Through truffles, caviar, and premium Italian foods, LuxurEat (露意膳) will bring together traditional flavor, selected quality, and modern innovation while exploring new opportunities in China with partners across foodservice, retail, distribution, and the wider industry. We warmly invite you to meet us in Changsha."
+            "Through truffles, caviar, and premium Italian foods, LuxurEat（露意膳） will bring together traditional flavor, selected quality, and modern innovation while exploring new opportunities in China with partners across foodservice, retail, distribution, and the wider industry. We warmly invite you to meet us in Changsha."
           ],
-          intro: "The 11th China International Food & Catering Expo will take place at the Changsha International Convention and Exhibition Centre from September 18 to 20, 2026. As a key national exhibition for domestic trade and Central China’s only UFI-certified professional food and catering fair, it will welcome LuxurEat (露意膳), TrufflEat, CaviarEat, and Ugolini alongside partners from China and international markets.",
+          intro: "The 11th China International Food & Catering Expo will take place at the Changsha International Convention and Exhibition Centre from September 18 to 20, 2026. As a key national exhibition for domestic trade and Central China’s only UFI-certified professional food and catering fair, it will welcome LuxurEat（露意膳）, TrufflEat, CaviarEat, and Ugolini alongside partners from China and international markets.",
           sections: [
             ["A national food and catering trade platform", "Hosted by the Circulation Industry Promotion Center of the Ministry of Commerce and Hunan Culture, Sports and Tourism Group, and organized by Hunan Convention and Exhibition Group, the expo is a national trade platform connecting the entire food and catering value chain with domestic and international markets. It has been held successfully in Changsha for ten consecutive editions since its launch in 2016."],
             ["Ten years of industry impact", "Across its first ten editions, the expo accumulated 773,000 square metres of exhibition space, welcomed more than 14,800 exhibitors and 1.511 million professional visits, and attracted participants from over 40 Chinese provinces, autonomous regions and municipalities as well as more than 50 countries and regions. On-site transactions and intended orders reached RMB 34.58 billion, supporting the international development of Hunan cuisine and wider national channel expansion."],
             ["Connecting Central China with global markets", "Supported by Changsha’s position as a central transport and commercial hub, the expo reaches the six provinces of Central China and the Guangdong–Hong Kong–Macao Greater Bay Area while connecting more deeply with RCEP markets. It has become an important commercial window linking China’s domestic economy with international trade."],
             ["A fully upgraded 2026 edition", "The 2026 expo will cover 81,000 square metres, welcome more than 1,200 exhibitors, and is expected to attract over 150,000 visits. More than 20 professional events will run alongside the exhibition, including the second 2026 Hunan Agricultural Elite Brand Conference for agricultural managers and the 2026 Forum on Innovation in Nutritional Foods and Food–Medicine Homology."],
             ["Precision sourcing and efficient matchmaking", "The expo maintains a pool of more than 200,000 qualified buyers across chain supermarkets, hotels and restaurants, food processing, fresh-food ecommerce, wholesale, and distribution. Through cooperation with more than 1,500 national, provincial, and municipal trade associations, it will provide a 1:5 exhibitor-to-buyer precision matchmaking model designed to improve the effectiveness of commercial meetings and partnership conversion."],
-            ["Italian flavor, thoughtfully selected", "Through truffles, caviar, and premium Italian foods, LuxurEat (露意膳) will bring together traditional flavor, selected quality, and modern innovation while exploring new opportunities in China with partners across foodservice, retail, distribution, and the wider industry."],
+            ["Italian flavor, thoughtfully selected", "Through truffles, caviar, and premium Italian foods, LuxurEat（露意膳） will bring together traditional flavor, selected quality, and modern innovation while exploring new opportunities in China with partners across foodservice, retail, distribution, and the wider industry."],
             ["Meet us in Changsha", "We warmly invite you to meet us in Changsha."]
           ],
           quote: "Italian flavor meets Changsha.",
@@ -369,7 +369,7 @@
         en: {
           posterAlt: "Marca China 2026 Private Label Fair Guangzhou poster",
           title: "Here! International private label fair, Guangzhou.",
-          articleTitle: "LuxurEat (露意膳) at Marca China 2026",
+          articleTitle: "LuxurEat（露意膳） at Marca China 2026",
           eyebrow: "Recent Event",
           date: "September 8–9, 2026",
           dateIso: "08–09.09.2026",
@@ -377,15 +377,15 @@
           city: "Guangzhou",
           category: "Trade Fair",
           paragraphs: [
-            "On September 8–9, 2026, LuxurEat (露意膳) will present TrufflEat, CaviarEat, Ugolini, and more at MARCA CHINA Private Label Fair.",
+            "On September 8–9, 2026, LuxurEat（露意膳） will present TrufflEat, CaviarEat, Ugolini, and more at MARCA CHINA Private Label Fair.",
             "MARCA CHINA is one of China’s most influential professional trade exhibitions dedicated to private-label products, the event brings together more than 500 direct manufacturers and private-label production partners.",
-            "LuxurEat (露意膳)will use the exhibition to discover promising products, sourcing resources, and new partnership models, while fostering stronger and more enduring connections between premium food businesses in China and international markets."
+            "LuxurEat（露意膳）will use the exhibition to discover promising products, sourcing resources, and new partnership models, while fostering stronger and more enduring connections between premium food businesses in China and international markets."
           ],
-          intro: "China's food market is moving toward healthier, higher-quality, more regional, and younger expressions. In Guangzhou, LuxurEat (露意膳) will explore new products and partnerships with professional buyers and industry partners.",
+          intro: "China's food market is moving toward healthier, higher-quality, more regional, and younger expressions. In Guangzhou, LuxurEat（露意膳） will explore new products and partnerships with professional buyers and industry partners.",
           sections: [
             ["An industry gathering", "The fifth Marca China Private Label Fair will take place at the Poly World Trade Expo Centre in Guangzhou on September 8–9, 2026. Around 500 exhibitors and more than 20,000 professional visitors are expected across food and beverage, packaging design, pet products, beauty, and personal care."],
             ["New directions in China's food market", "From regional seafood specialties to natural juices and low-alcohol wines, this year's fair reflects a market moving toward health, quality, regional identity, and younger audiences. Consumers increasingly consider not only ingredients and nutrition, but also context, culture, and the overall experience of a product."],
-            ["Connecting brands with global markets", "As a bridge between international food brands, quality producers, and global markets, LuxurEat (露意膳) will continue to follow the development of China's food industry. Through professional fairs such as Marca China, we seek new suppliers, products, and commercial partnerships that help high-quality foods move between China and international markets."]
+            ["Connecting brands with global markets", "As a bridge between international food brands, quality producers, and global markets, LuxurEat（露意膳） will continue to follow the development of China's food industry. Through professional fairs such as Marca China, we seek new suppliers, products, and commercial partnerships that help high-quality foods move between China and international markets."]
           ],
           quote: "Professional fairs create a clear, lasting connection between high-quality food and markets in China and around the world.",
           tagline: "The Luxury of Taste, Made in Italy.",
@@ -441,9 +441,9 @@
           calendarTitle: "添加到日历"
         },
         en: {
-          posterAlt: "LuxurEat (露意膳) Guangzhou at SIAL 2026",
-          title: "LuxurEat (露意膳) Guangzhou: SIAL 2026",
-          articleTitle: "LuxurEat (露意膳) Guangzhou: SIAL 2026",
+          posterAlt: "LuxurEat（露意膳） Guangzhou at SIAL 2026",
+          title: "LuxurEat（露意膳） Guangzhou: SIAL 2026",
+          articleTitle: "LuxurEat（露意膳） Guangzhou: SIAL 2026",
           eyebrow: "Recent Event",
           date: "September 3–5, 2026",
           dateIso: "03–05.09.2026",
@@ -451,15 +451,15 @@
           city: "Guangzhou",
           category: "Trade Fair",
           paragraphs: [
-            "From September 3 to 5, 2026, SIAL Guangzhou will take place at the Poly World Trade Expo Centre. Dedicated to the Guangdong–Hong Kong–Macao Greater Bay Area and connected to markets across Asia, the food and beverage trade show is expected to cover 60,000 square metres, feature 14 themed zones, and welcome more than 1,500 exhibitors and 65,000 professionals, alongside competitions and industry events. LuxurEat (露意膳) will present TrufflEat, CaviarEat, Ugolini, and other brands, showcasing truffles, caviar, and premium gourmet products while connecting with buyers, distributors, and foodservice partners to develop new opportunities in China and across Asia."
+            "From September 3 to 5, 2026, SIAL Guangzhou will take place at the Poly World Trade Expo Centre. Dedicated to the Guangdong–Hong Kong–Macao Greater Bay Area and connected to markets across Asia, the food and beverage trade show is expected to cover 60,000 square metres, feature 14 themed zones, and welcome more than 1,500 exhibitors and 65,000 professionals, alongside competitions and industry events. LuxurEat（露意膳） will present TrufflEat, CaviarEat, Ugolini, and other brands, showcasing truffles, caviar, and premium gourmet products while connecting with buyers, distributors, and foodservice partners to develop new opportunities in China and across Asia."
           ],
-          intro: "From September 3 to 5, 2026, SIAL Guangzhou will take place at the Poly World Trade Expo Centre. LuxurEat (露意膳) will present TrufflEat, CaviarEat, Ugolini, and other brands.",
+          intro: "From September 3 to 5, 2026, SIAL Guangzhou will take place at the Poly World Trade Expo Centre. LuxurEat（露意膳） will present TrufflEat, CaviarEat, Ugolini, and other brands.",
           sections: [
             ["Rooted in the Greater Bay Area, connected to Asia", "SIAL Guangzhou draws on the Greater Bay Area’s vast consumer market and mature food and beverage supply chain. With more than 65,000 professionals expected, it gives brands, distributors, retailers, e-commerce platforms, and buyers an efficient place to connect and collaborate, helping businesses enter the core markets of South China and the Greater Bay Area."],
             ["A gateway into the Bay Area and out to global markets", "Supported by Guangzhou’s location and logistics network, the show will welcome professional buyers and industry resources from Southeast Asian markets including Thailand, Vietnam, Malaysia, the Philippines, and Singapore. It will also bring together quality Chinese businesses with export capabilities, connecting Chinese brands with ASEAN channels and new growth across Asia."],
             ["Precise matching that supports trade", "Professional business matching is central to the show. Purchase-demand matching, buyer invitations, and on-site meetings give exhibitors direct access to buyers and channel partners with clear commercial interest, reducing the cost of communication and qualification while turning brand exposure into orders and long-term partnerships."],
             ["One-stop sourcing and consumer insight", "The show brings together snacks, health foods, trend-led beverages, specialty ingredients, and other categories, spanning source manufacturers, established brands, and innovative businesses. Professional visitors can efficiently identify suppliers with cost and innovation advantages while observing real market feedback from South China to inform sourcing and market planning."],
-            ["LuxurEat (露意膳) connects new partnership opportunities", "LuxurEat (露意膳) will present TrufflEat, CaviarEat, Ugolini, and other brands, showcasing truffles, caviar, and premium gourmet products. We look forward to connecting with distributors, foodservice businesses, sourcing platforms, and international partners to expand further across China and Asia."],
+            ["LuxurEat（露意膳） connects new partnership opportunities", "LuxurEat（露意膳） will present TrufflEat, CaviarEat, Ugolini, and other brands, showcasing truffles, caviar, and premium gourmet products. We look forward to connecting with distributors, foodservice businesses, sourcing platforms, and international partners to expand further across China and Asia."],
             ["Admission notice", "This is a professional food and beverage trade show open only to industry professionals. Visitors under 18 years old and non-professional visitors aged 70 or above are not permitted to enter."]
           ],
           quote: "Connecting the Greater Bay Area with Asian markets and new opportunities in premium food.",

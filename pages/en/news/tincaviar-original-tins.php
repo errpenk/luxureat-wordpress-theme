@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
 <!-- lux:seo:start -->
-<title><?php echo esc_html(luxureat_static_seo_value('title', 'TinCaviar Tins: Original and Retail Formats | LuxurEat')); ?></title>
+<title><?php echo esc_html(luxureat_static_seo_value('title', 'TinCaviar Tins: Original and Retail Formats | LuxurEat（露意膳）')); ?></title>
 <meta name="description" content="<?php echo esc_attr(luxureat_static_seo_value('description', 'Why is the metal tin the classic caviar package? TinCaviar explains original tins, ten retail formats and dedicated vacuum sealing equipment for European packers.')); ?>">
 <!-- lux:seo:end -->
 <!-- lux:fonts:start -->

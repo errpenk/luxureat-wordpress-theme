@@ -120,14 +120,8 @@ html[lang^="zh"] .lux-catalogue-toggle::after { content: "单击即可在线浏�
   text-align: center;
 }
 
-.lux-catalogue-copy:has(.is-tin) { background: #000; }
-.lux-catalogue-copy:has(.is-tin) h3 { color: #fff; }
-.lux-catalogue-copy:has(.is-tin) p,
-.lux-catalogue-copy:has(.is-tin) .lux-catalogue-pages { color: #d3cec5; }
-.lux-catalogue-copy:has(.is-tin) .lux-catalogue-actions a:last-child { color: #9df5ec; }
-
 .lux-catalogue-row:nth-child(2) .lux-catalogue-copy { background: #111514; }
-.lux-catalogue-row:nth-child(2) .lux-catalogue-logo { filter: invert(1); }
+.lux-catalogue-row:nth-child(2) .lux-catalogue-logo { mix-blend-mode: screen; mask-image: url("../media/brand/tin-caviar-logo.png"); mask-mode: luminance; -webkit-mask-image: url("../media/brand/tin-caviar-logo.png"); }
 .lux-catalogue-row:nth-child(2) :is(h3, p, .lux-catalogue-pages) { color: #fff; }
 
 .lux-catalogue-logo-link { display: inline-flex; align-items: center; justify-content: center; }

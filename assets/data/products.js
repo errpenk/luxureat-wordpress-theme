@@ -138,6 +138,20 @@
   ];
 
   const products = {};
+  const caviarRows = [
+    ["beluga", "Beluga (Huso huso)", "鳇鱼鱼子酱", "柔滑、奶油般细腻，带轻微坚果香。", "Smooth and buttery, with a delicate nutty note.", "意大利、俄罗斯、摩尔多瓦、伊朗", "Italy, Russia, Moldova, Iran", "18–20", "3.3–3.5", "灰色至深灰色", "Grey to dark grey"],
+    ["amur", "Amur", "阿穆尔鱼子酱", "轻盈的坚果与奶油风味，尾韵带海盐气息。", "Light, nutty and buttery, with a long briny finish.", "阿穆尔河流域", "Amur River region", "10–12", "2.9–3.0", "浅棕至深棕色，略带绿色", "Light to dark brown with a hint of green"],
+    ["royal-baerii", "Royal Baerii", "皇家西伯利亚鲟鱼子酱", "鲜明的咸鲜味与细腻矿物质尾韵。", "Pure and briny with fine mineral notes.", "意大利、俄罗斯、西班牙", "Italy, Russia, Spain", "8", "2.7–2.9", "深橄榄色", "Dark olive"],
+    ["russian-oscetra", "Russian Oscetra", "俄罗斯奥西特拉鱼子酱", "坚果香、轻微甜味与海洋咸鲜味。", "Nutty, slightly sweet and briny.", "俄罗斯、意大利、伊朗", "Russia, Italy, Iran", "10–12", "2.9–3.0", "深棕至灰色", "Dark brown to grey"],
+    ["royal-kaluga", "Royal Kaluga", "皇家卡露伽鱼子酱", "浓郁的奶油与坚果风味，带轻微海洋咸鲜味。", "Rich, buttery and nutty with a light briny note.", "阿穆尔河流域", "Amur River region", "12–15", "2.9–3.1", "巧克力棕至深琥珀色", "Chocolate brown to dark amber"],
+    ["royal-oscetra", "Royal Oscetra", "皇家奥西特拉鱼子酱", "细腻的奶油与坚果风味，略带海洋咸鲜味。", "Creamy and nutty with a hint of ocean brininess.", "俄罗斯、摩尔多瓦", "Russia, Moldova", "12–13", "3.0–3.2", "金棕至深棕色", "Golden to dark brown"],
+  ];
+  caviarRows.forEach(([slug, english, chinese, zhFlavor, enFlavor, zhOrigin, enOrigin, age, size, zhColor, enColor]) => {
+    const image = asset(`media/products/caviar/${slug}.webp`);
+    const common = { id: slug, sku: slug, category: "caviar", categories: ["caviar"], typeKey: "caviar", image, gallery: [image], catalogOnly: true, amount: 0, currency: "" };
+    products[`zh-${slug}`] = { ...common, title: chinese, eyebrow: "鱼子酱", subtitle: english, unit: "规格请咨询", priceLabel: "价格请咨询", desc: `${zhFlavor} 目录所列参考产地为${zhOrigin}；实际产地、规格和 CITES 信息请以当前批次资料为准。`, cardDesc: zhFlavor, storyDesc: `鱼龄参考 ${age} 年；鱼卵直径约 ${size} 毫米，颜色为${zhColor}。目录展示原罐 1 kg 和 1.7 kg 两种规格，具体可供规格请咨询。`, details: [{ label: "鱼龄参考", value: `${age} 年` }, { label: "鱼卵直径", value: `${size} 毫米` }, { label: "鱼卵颜色", value: zhColor }, { label: "目录参考产地", value: zhOrigin }, { label: "批次与规格", value: "实际产地、CITES 文件及可供规格请咨询" }] };
+    products[`en-${slug}`] = { ...common, title: english, eyebrow: "Caviar", subtitle: chinese, unit: "Ask for formats", priceLabel: "Price on request", desc: `${enFlavor} Catalogue reference origins: ${enOrigin}. Confirm the current lot's origin, formats and CITES documents before ordering.`, cardDesc: enFlavor, storyDesc: `Reference fish age: ${age} years. Egg diameter: about ${size} mm; colour: ${enColor}. The catalogue shows 1 kg and 1.7 kg original tins, subject to availability.`, details: [{ label: "Reference fish age", value: `${age} years` }, { label: "Egg diameter", value: `${size} mm` }, { label: "Egg colour", value: enColor }, { label: "Catalogue reference origins", value: enOrigin }, { label: "Lot and formats", value: "Confirm current origin, CITES documents and available formats" }] };
+  });
   rows.forEach(([slug, italian, chinese, unit, category, registration, hsCode, validUntil], index) => {
     const image = productImages[index];
     const family = labelFamilies[familyFor(slug)];
@@ -364,7 +378,7 @@
     "refresh-4253330": 1.777778
 };
   for (const product of Object.values(products)) {
-    if (product.series === "TrufflElixir") continue;
+    if (product.series === "TrufflElixir" || product.category === "caviar") continue;
     product.videoIds = productVideoIds[product.id] || [];
     const id = product.id;
     const group = /(?:oil|evoo)-/.test(id) && !id.includes("slices") ? "oil"

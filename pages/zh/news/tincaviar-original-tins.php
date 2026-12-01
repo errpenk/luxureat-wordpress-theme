@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
 <!-- lux:seo:start -->
-<title><?php echo esc_html(luxureat_static_seo_value('title', 'TinCaviar 鱼子酱罐：从原装罐到专业分装与真空封装 | LuxurEat')); ?></title>
+<title><?php echo esc_html(luxureat_static_seo_value('title', 'TinCaviar 鱼子酱罐：从原装罐到专业分装与真空封装 | LuxurEat（露意膳）')); ?></title>
 <meta name="description" content="<?php echo esc_attr(luxureat_static_seo_value('description', '金属罐为何成为鱼子酱的经典包装？TinCaviar 从原装罐、零售小罐、十种规格到专业真空封装机，提供面向欧洲客户的包装方案。')); ?>">
 <!-- lux:seo:end -->
 <!-- lux:fonts:start -->

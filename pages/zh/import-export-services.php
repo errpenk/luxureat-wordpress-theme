@@ -18,9 +18,8 @@
 
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/newsletter.css?v=20261121-durian-services1'); ?>">
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/market-services.css?v=20261121-durian-services1'); ?>">
-<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/import-export-catalogues.css?v=20261121-durian-services1-brand2'); ?>">
+<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/import-export-catalogues.css?v=20261121-durian-services1-brand3'); ?>">
 <link rel="icon" type="image/png" href="<?php echo esc_url(get_template_directory_uri() . '/assets/media/brand/luxureat-logo.png'); ?>">
-<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/mobile-sections.css?v=20261121-durian-services1-wide-last3'); ?>">
 <link rel="ard" href="https://luxureat.cn/.well-known/ard.json">
 <?php wp_head(); ?>
 </head>
@@ -69,7 +68,7 @@
 </div></section>
 <section class="lux-ms-section is-muted" id="sourcing-export"><div class="lux-ms-shell">
   <header class="lux-ms-heading"><div><span class="lux-ms-eyebrow" lang="en">Sourcing &amp; Export</span><h2>中国采购与<em>出口</em></h2></div><div><h3 class="font-headline-md text-headline-md text-on-surface mb-5">在中国寻找产品和生产商</h3><p class="lux-ms-lead">LuxurEat China 协助意大利及其他国家的企业在中国寻找生产和采购机会，并通过本地核查和项目协调降低与未经核实供应商合作的风险。</p></div></header>
-  <figure class="lux-service-media"><img width="933" height="1400" data-lux-mobile-src="<?php echo esc_url(get_template_directory_uri() . '/assets/media/market-services/sourcing-team-mobile.webp?v=20261121-durian-services1'); ?>" src="<?php echo esc_url(get_template_directory_uri() . '/assets/media/market-services/sourcing-team.webp'); ?>" srcset="<?php echo esc_url(get_template_directory_uri() . '/assets/media/market-services/sourcing-team-mobile.webp?v=20261121-durian-services1'); ?> 480w, <?php echo esc_url(get_template_directory_uri() . '/assets/media/market-services/sourcing-team.webp'); ?> 933w" sizes="auto, (max-width: 760px) 100vw, 50vw" loading="lazy" decoding="async" alt="采购与出口项目团队"></figure>
+  <figure class="lux-service-media"><img fetchpriority="high" width="933" height="1400" data-lux-mobile-src="<?php echo esc_url(get_template_directory_uri() . '/assets/media/market-services/sourcing-team-mobile.webp?v=20261121-durian-services1'); ?>" src="<?php echo esc_url(get_template_directory_uri() . '/assets/media/market-services/sourcing-team.webp'); ?>" srcset="<?php echo esc_url(get_template_directory_uri() . '/assets/media/market-services/sourcing-team-mobile.webp?v=20261121-durian-services1'); ?> 480w, <?php echo esc_url(get_template_directory_uri() . '/assets/media/market-services/sourcing-team.webp'); ?> 933w" sizes="(max-width: 760px) 100vw, 50vw" loading="eager" decoding="async" alt="采购与出口项目团队"></figure>
   <div class="lux-ms-card-grid">
     <article class="lux-ms-card"><svg class="lux-lucide lux-service-card-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg><h3>采购与供应商</h3><ul><li id="sourcing-export-detail-1">明确产品规格和目标供应商类型</li><li id="sourcing-export-detail-3">寻找生产商、比较报价并获取样品</li><li id="sourcing-export-detail-2">初步核查供应商营业执照及企业结构</li><li>审核技术资料和现有文件</li></ul></article>
     <article class="lux-ms-card"><svg class="lux-lucide lux-service-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6"></path><path d="M10 9V3h4v6l5 9a2 2 0 0 1-1.7 3H6.7A2 2 0 0 1 5 18Z"></path><path d="M7 15h10"></path></svg><h3>样品与质量</h3><ul><li id="sourcing-export-detail-4">协调样品和测试</li><li>协调质量控制和验货</li><li id="sourcing-export-detail-5">根据目的国要求核查适用的合规事项</li></ul></article>

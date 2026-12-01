@@ -415,12 +415,10 @@ const initLuxVideo = (video) => {
   if (video.matches(".lux-hero-video")) {
     const startHero = () => {
       if (luxIsMobile || luxSaveData) return;
-      if (luxVideoObserver) luxVideoObserver.observe(video);
-      else {
-        video.dataset.luxVideoVisible = "true";
-        loadLuxVideo(video);
-        startLuxVideo(video);
-      }
+      video.dataset.luxVideoVisible = "true";
+      loadLuxVideo(video);
+      video.preload = "auto";
+      startLuxVideo(video);
     };
     if (document.readyState === "complete") startHero();
     else addEventListener("load", startHero, { once: true });
@@ -522,11 +520,11 @@ document.querySelectorAll("[data-cert-quote-carousel]").forEach((carousel) => {
   };
   story?.querySelectorAll("[data-cert-quote-prev]").forEach((button) => button.addEventListener("click", () => { show(index - 1); start(); }));
   story?.querySelectorAll("[data-cert-quote-next]").forEach((button) => button.addEventListener("click", () => { show(index + 1); start(); }));
-  story?.addEventListener("mouseenter", stop);
-  story?.addEventListener("mouseleave", start);
-  story?.addEventListener("focusin", stop);
-  story?.addEventListener("focusout", (event) => {
-    if (!story.contains(event.relatedTarget)) start();
+  carousel.addEventListener("mouseenter", stop);
+  carousel.addEventListener("mouseleave", start);
+  carousel.addEventListener("focusin", stop);
+  carousel.addEventListener("focusout", (event) => {
+    if (!carousel.contains(event.relatedTarget)) start();
   });
   document.addEventListener("visibilitychange", () => document.hidden ? stop() : start());
   show(0);
