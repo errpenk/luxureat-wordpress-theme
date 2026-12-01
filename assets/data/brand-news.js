@@ -46,9 +46,9 @@
       date: "2026-12-01",
       cardImage: media.fuyuanFarm.src,
       relatedLinks: [
-        { zh: "探索鱼子酱产品", en: "Explore Caviar Products", zhHref: "/product/?category=caviar#product-catalogue", enHref: "/en/product/?category=caviar#product-catalogue" },
         { zh: "阅读鱼子酱加工工艺", en: "Read About Caviar Processing", zhHref: "/blog/caviar-processing/", enHref: "/en/blog/caviar-processing/" },
         { zh: "了解鱼子酱主要种类与产地", en: "Explore Caviar Types and Origins", zhHref: "/blog/main-types-of-caviar/", enHref: "/en/blog/main-types-of-caviar/" },
+        { zh: "探索鱼子酱产品", en: "Explore Caviar Products", zhHref: "/product/?category=caviar#product-catalogue", enHref: "/en/product/?category=caviar#product-catalogue" },
       ],
       zh: {
         date: "2026年12月1日", author: "LuxurEat（露意膳）", category: "原料产地",
@@ -80,9 +80,9 @@
       date: "2026-11-28",
       cardImage: media.tinCaviar.src,
       relatedLinks: [
-        { zh: "探索鱼子酱产品", en: "Explore Caviar Products", zhHref: "/product/?category=caviar#product-catalogue", enHref: "/en/product/?category=caviar#product-catalogue" },
         { zh: "查看 TinCaviar 产品目录", en: "View the TinCaviar Product Catalogue", zhHref: "/import-export-services/#catalogues", enHref: "/en/import-export-services/#catalogues" },
         { zh: "阅读鱼子酱保存方法", en: "Read About Caviar Storage", zhHref: "/blog/caviar-after-opening/", enHref: "/en/blog/caviar-after-opening/" },
+        { zh: "探索鱼子酱产品", en: "Explore Caviar Products", zhHref: "/product/?category=caviar#product-catalogue", enHref: "/en/product/?category=caviar#product-catalogue" },
       ],
       zh: {
         date: "2026年11月28日", author: "Roberto Ugolini", category: "产品与包装",
