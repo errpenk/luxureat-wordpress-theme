@@ -118,7 +118,7 @@ function luxureat_migration_refresh_partnership() {
         ) as $section) {
             $route = $lang . '/' . $section[0];
             if (!isset($pages[$route])) return;
-            $file = __DIR__ . '/pages/' . $route . '/index.php';
+            $file = __DIR__ . '/pages/' . $route . '.php';
             if (!is_readable($file)) return;
             $source = luxureat_migration_extract(file_get_contents($file));
             if (is_wp_error($source)) return;
