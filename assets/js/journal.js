@@ -1104,6 +1104,12 @@ function initLuxReader() {
     const articleLink = event.target.closest('a[href]');
     if (articleLink && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && articleLink.target !== "_blank") {
       const target = new URL(articleLink.href, location.href);
+      if (target.origin === location.origin && target.pathname === location.pathname && target.hash === '#tartare') {
+        event.preventDefault();
+        close();
+        location.assign(target.href);
+        return;
+      }
       const recipeMatch = target.origin === location.origin && target.pathname.match(/^\/(?:en\/)?recipe\/([a-z0-9-]+)\/?$/);
       if (recipeMatch) {
         event.preventDefault();
