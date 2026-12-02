@@ -3,7 +3,7 @@ const luxEditorialLinkSelector = 'p a[href], li a[href], blockquote a[href], .lu
 const styleLuxEditorialLinks = (root = document) => {
   const links = [...(root.matches?.(luxEditorialLinkSelector) ? [root] : []), ...root.querySelectorAll(luxEditorialLinkSelector)];
   links.forEach((link) => {
-    if (link.classList.contains('lux-content-link') || link.closest('footer, .lux-header, .lux-footer, .lux-product-purchase, .lux-academy-card, .lux-product-recent-card, .lux-home-core-brand-nav') || link.querySelector('img, picture, video, figure') || !/^https?:$/.test(link.protocol)) return;
+    if (link.classList.contains('lux-content-link') || link.closest('#wpadminbar, footer, .lux-header, .lux-footer, .lux-product-purchase, .lux-academy-card, .lux-product-recent-card, .lux-home-core-brand-nav') || link.querySelector('img, picture, video, figure') || !/^https?:$/.test(link.protocol)) return;
     if (link.closest('nav') && !link.closest('.lux-reader-article-links, .lux-product-downloads')) return;
     link.classList.add('lux-content-link');
     link.querySelectorAll('svg').forEach((icon) => icon.remove());
