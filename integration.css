@@ -14178,7 +14178,7 @@ html[lang^="zh"] .lux-cert-quote-slides [data-cert-quote] {
 .lux-product-storage-gallery { display: grid; grid-template-columns: 1fr; gap: 20px; max-width: 960px; margin: 32px auto 0; }
 .lux-product-storage-gallery picture { display: block; min-width: 0; }
 .lux-product-storage-gallery img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
-.lux-product-storage-thumbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.lux-product-storage-thumbs { display: grid; grid-template-columns: repeat(var(--lux-storage-count, 4), minmax(0, 1fr)); gap: 12px; }
 .lux-product-storage-thumbs button { display: block; min-width: 0; padding: 0; border: 2px solid transparent; border-radius: 0; background: transparent; cursor: pointer; line-height: 0; }
 .lux-product-storage-thumbs button[aria-pressed="true"] { border-color: #005b50; }
 .lux-product-storage-thumbs button:focus-visible { outline: 2px solid #005b50; outline-offset: 3px; }
@@ -14354,3 +14354,11 @@ html[lang] body .lux-caviar-description :is(h3,h4) { margin: 0 0 12px; color: #0
 .lux-product-specs:has(.lux-product-nutrition) { align-items: start; gap: 20px 32px; padding-block: 30px; }
 .lux-product-specs:has(.lux-product-nutrition) > div { gap: 10px; }
 .lux-product-specs .lux-product-nutrition strong { font-size: 18px; line-height: 1.55; }
+
+.lux-product-story-image { display: block; min-width: 0; padding: 0; overflow: hidden; border: 0; background: transparent; cursor: zoom-in; }
+.lux-product-story-image img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; transition: transform .35s ease; }
+.lux-product-story-image:is(:hover,:focus-visible) img { transform: scale(1.035); }
+.lux-product-storage-gallery.has-videos { grid-template-columns: 1fr; }
+.lux-product-storage-gallery.has-videos > [data-storage-image]:not(.is-active) { display: none; }
+.lux-product-storage-gallery.has-videos video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #111; }
+.lux-product-storage-gallery.has-videos .lux-product-storage-thumbs { display: grid; }

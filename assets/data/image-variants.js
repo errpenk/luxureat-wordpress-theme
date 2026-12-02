@@ -270,6 +270,8 @@ window.LUXUREAT_IMAGE_VARIANTS = {
   "media/new-arrivals/filmstrip-exhibition-03.webp": "media/new-arrivals/filmstrip-exhibition-03-720.webp",
   "media/new-arrivals/filmstrip-exhibition-04.jpg": "media/new-arrivals/filmstrip-exhibition-04-720.webp",
   "media/new-arrivals/italian-table-sharing.webp": "media/new-arrivals/italian-table-sharing-720.webp",
+  "media/products/caviar/scenes/caviar-story-02.webp": "media/products/caviar/scenes/caviar-story-02-720.webp",
+  "media/products/caviar/scenes/caviar-story-04.webp": "media/products/caviar/scenes/caviar-story-04-720.webp",
   "media/products/pasta/chitarrine-di-campofilone.webp": "media/products/pasta/chitarrine-di-campofilone-720.webp",
   "media/products/storage/honey-01.webp": "media/products/storage/honey-01-mobile.webp",
   "media/products/storage/honey-02.webp": "media/products/storage/honey-02-mobile.webp",
