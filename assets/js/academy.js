@@ -13,7 +13,13 @@ const loadScript = (path) => new Promise((resolve) => {
   script.onerror = () => resolve(false);
   document.body.appendChild(script);
 });
-const loadAcademyReader = () => academyReaderLoading ||= loadScript("journal.js");
+const loadAcademyReader = () => {
+  if (window.luxReaderReady) return Promise.resolve(true);
+  return academyReaderLoading ||= loadScript("journal.js").then(async (loaded) => {
+    if (document.readyState === "loading") await new Promise((resolve) => document.addEventListener("DOMContentLoaded", resolve, { once: true }));
+    return loaded && Boolean(window.luxReaderReady);
+  });
+};
 const applyAcademyCms = () => {
   for (const [key, cms] of Object.entries(window.LUXUREAT_CMS?.blog || {})) {
     const id = key.split(":")[0];
@@ -28,7 +34,7 @@ const loadAcademyArticle = (id) => {
   const articles = window.LUXUREAT_ARTICLE_DATA?.articles || {};
   const cached = Object.hasOwn(articles, id) ? articles[id] : undefined;
   const cms = window.LUXUREAT_CMS?.blog?.[`${id}:${id.startsWith('zh-') ? 'zh' : 'en'}`];
-  if (cached?.sections && (!cms || cached.cmsHtml || cached.cmsFallback)) return Promise.resolve(true);
+  if (cached?.sections && (!cms || cached.cmsHtml || cached.cmsFallback)) return loadAcademyReader();
   if (academyArticleLoading.has(id)) return academyArticleLoading.get(id);
   const loading = (async () => {
     const ready = await loadScript(`../data/academy-articles/${encodeURIComponent(id)}.js`);
@@ -70,7 +76,7 @@ document.addEventListener("click", (event) => {
   if (!id) return;
   const article = window.LUXUREAT_ARTICLE_DATA?.articles?.[id];
   const cms = window.LUXUREAT_CMS?.blog?.[`${id}:${id.startsWith('zh-') ? 'zh' : 'en'}`];
-  if (article?.sections && (!cms || article.cmsHtml || article.cmsFallback)) return;
+  if (window.luxReaderReady && article?.sections && (!cms || article.cmsHtml || article.cmsFallback)) return;
   event.preventDefault();
   event.stopImmediatePropagation();
   loadAcademyArticle(id).then((ready) => {
@@ -165,9 +171,8 @@ function initCaviarAcademy() {
   const topicNav = document.createElement("nav");
   topicNav.className = "lux-academy-topics";
   topicNav.setAttribute("aria-label", copy.topics);
-  topicNav.innerHTML = [["all", copy.all], ["tartare", copy.tartare], ["culture", copy.culture], ["caviar", copy.caviar], ["olive", copy.olive], ["pizza", copy.pizza], ["truffle", copy.truffle], ["gelato", copy.gelato], ["nutrition", copy.nutrition], ["dictionary", copy.dictionary], ["producers", copy.producers]].map(([topic, label]) => `<button type="button" data-academy-topic-filter="${topic}">${label}</button>`).join("");
+  topicNav.innerHTML = [["all", copy.all], ["culture", copy.culture], ["caviar", copy.caviar], ["olive", copy.olive], ["tartare", copy.tartare], ["pizza", copy.pizza], ["truffle", copy.truffle], ["gelato", copy.gelato], ["nutrition", copy.nutrition], ["dictionary", copy.dictionary], ["producers", copy.producers]].map(([topic, label]) => `<button type="button" data-academy-topic-filter="${topic}">${label}</button>`).join("");
   document.querySelector(".lux-academy-intro")?.after(topicNav);
-  topicNav.insertAdjacentHTML("beforeend", `<a href="${lang === "en" ? "/en" : ""}/blog/tartare/">${copy.tartare} ↗</a>`);
   const intro = document.querySelector(".lux-academy-intro");
   const introLabel = intro?.querySelector("span");
   const introTitle = intro?.querySelector("h2");

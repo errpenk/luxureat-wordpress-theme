@@ -3509,7 +3509,14 @@
   }
 ];
   for (const article of articles) {
-    article.image = new URL('../media/journal/about-shrimp-tartare.webp', document.currentScript?.src || location.href).href;
+    const isSeafood = article.slug === 'luxureat-seafood-tartare-professional-table';
+    const imageAsset = file => new URL('../media/academy/tartare/' + file + '.webp', document.currentScript?.src || location.href).href;
+    article.image = imageAsset(isSeafood ? 'seafood-tartare-cover' : 'meat-tartare-cover');
+    const caption = article.lang === 'zh'
+      ? '集团肉类系列包装示例：Fassona ' + (isSeafood ? '黑松露' : '白松露') + '汉堡'
+      : 'Meat-range packaging example: Fassona ' + (isSeafood ? 'black' : 'white') + ' truffle burger';
+    const bodyImage = imageAsset(isSeafood ? 'fassona-black' : 'fassona-white');
+    article.cmsHtml = article.cmsHtml.replace('</p>', '</p><figure><img src="' + bodyImage + '" alt="' + caption + '" loading="lazy"><figcaption>' + caption + '</figcaption></figure>');
     const id = article.lang + '-academy-' + article.slug;
     window.LUXUREAT_ACADEMY_DATA.articles[id] = article;
     window.LUXUREAT_ARTICLE_DATA.articles[id] = article;

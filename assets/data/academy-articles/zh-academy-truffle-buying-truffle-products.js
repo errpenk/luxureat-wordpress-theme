@@ -2,6 +2,7 @@
   const root = new URL("../../../", document.currentScript?.src || location.href);
   const revive = (value) => {
     if (typeof value === "string" && value.startsWith("assets/")) return new URL(value, root).href;
+    if (typeof value === "string" && value.includes("<")) return value.replace(/((?:src|poster)=["'])(assets\/[^"']+)/g, (_tag, attribute, asset) => attribute + new URL(asset, root).href);
     if (Array.isArray(value)) return value.map(revive);
     if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, revive(item)]));
     return value;

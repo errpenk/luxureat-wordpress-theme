@@ -8,14 +8,14 @@
 <meta name="description" content="<?php echo esc_attr(luxureat_static_seo_value('description', 'From the dried pasta of the medieval Mediterranean to the tables of Naples and its international success, the origins of spaghetti tell a story more fascinating than any legend.')); ?>">
 <!-- lux:seo:end -->
 <!-- lux:fonts:start -->
-<link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/NyghtSerif-Regular.woff2?v=20261202-navigation-stable10'); ?>" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/Spectral-Regular.woff2?v=20261202-navigation-stable10'); ?>" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/MaterialSymbolsOutlined-subset.ttf?v=20261202-navigation-stable10'); ?>" as="font" type="font/ttf" crossorigin>
-<style data-lux-critical-fonts>@font-face{font-family:"Nyght Serif";src:url("<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/NyghtSerif-Regular.woff2?v=20261202-navigation-stable10'); ?>") format("woff2");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:"Spectral";src:url("<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/Spectral-Regular.woff2?v=20261202-navigation-stable10'); ?>") format("woff2");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:"Nyght Serif";src:url("<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/NyghtSerif-RegularItalic.woff2?v=20261202-navigation-stable10'); ?>") format("woff2");font-weight:400;font-style:italic;font-display:swap}@font-face{font-family:"Nyght Serif";src:url("<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/NyghtSerif-Bold.woff2?v=20261202-navigation-stable10'); ?>") format("woff2");font-weight:700;font-style:normal;font-display:swap}@font-face{font-family:"Spectral";src:url("<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/Spectral-Italic.woff2?v=20261202-navigation-stable10'); ?>") format("woff2");font-weight:400;font-style:italic;font-display:swap}@font-face{font-family:"Spectral";src:url("<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/Spectral-Light.woff2?v=20261202-navigation-stable10'); ?>") format("woff2");font-weight:300;font-style:normal;font-display:swap}@font-face{font-family:"Spectral";src:url("<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/Spectral-SemiBold.woff2?v=20261202-navigation-stable10'); ?>") format("woff2");font-weight:600;font-style:normal;font-display:swap}</style>
+<link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/NyghtSerif-Regular.woff2?v=20261202-blog-reader-tartare11'); ?>" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/Spectral-Regular.woff2?v=20261202-blog-reader-tartare11'); ?>" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/MaterialSymbolsOutlined-subset.ttf?v=20261202-blog-reader-tartare11'); ?>" as="font" type="font/ttf" crossorigin>
+<style data-lux-critical-fonts>@font-face{font-family:"Nyght Serif";src:url("<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/NyghtSerif-Regular.woff2?v=20261202-blog-reader-tartare11'); ?>") format("woff2");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:"Spectral";src:url("<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/Spectral-Regular.woff2?v=20261202-blog-reader-tartare11'); ?>") format("woff2");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:"Nyght Serif";src:url("<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/NyghtSerif-RegularItalic.woff2?v=20261202-blog-reader-tartare11'); ?>") format("woff2");font-weight:400;font-style:italic;font-display:swap}@font-face{font-family:"Nyght Serif";src:url("<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/NyghtSerif-Bold.woff2?v=20261202-blog-reader-tartare11'); ?>") format("woff2");font-weight:700;font-style:normal;font-display:swap}@font-face{font-family:"Spectral";src:url("<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/Spectral-Italic.woff2?v=20261202-blog-reader-tartare11'); ?>") format("woff2");font-weight:400;font-style:italic;font-display:swap}@font-face{font-family:"Spectral";src:url("<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/Spectral-Light.woff2?v=20261202-blog-reader-tartare11'); ?>") format("woff2");font-weight:300;font-style:normal;font-display:swap}@font-face{font-family:"Spectral";src:url("<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/Spectral-SemiBold.woff2?v=20261202-blog-reader-tartare11'); ?>") format("woff2");font-weight:600;font-style:normal;font-display:swap}</style>
 <!-- lux:fonts:end -->
-<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/tailwind-site.css?v=20261202-navigation-stable10'); ?>">
+<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/tailwind-site.css?v=20261202-blog-reader-tartare11'); ?>">
     
-<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/newsletter.css?v=20261202-navigation-stable10'); ?>">
+<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/newsletter.css?v=20261202-blog-reader-tartare11'); ?>">
 <link rel="icon" type="image/png" href="<?php echo esc_url(get_template_directory_uri() . '/assets/media/brand/luxureat-logo.png'); ?>">
 <link rel="ard" href="https://luxureat.cn/.well-known/ard.json">
 <?php wp_head(); ?>
@@ -97,7 +97,7 @@ associate with them today. Names, forms and preparation methods changed
 over time; reading a medieval document as though it were a modern pasta
 catalogue can lead to misleading conclusions.</p>
 <h2>03. Naples and the transformation of pasta into popular food</h2>
-<p><img alt="Macaroni eaters in Naples, c. 1880" src="https://luxureat.cn/wp-content/themes/luxureat-wordpress-theme/assets/media/academy/spaghetti-history-naples.webp" /></p>
+<p><img alt="Macaroni eaters in Naples, c. 1880" src="<?php echo esc_url(get_template_directory_uri() . '/assets/media/academy/spaghetti-history-naples.webp'); ?>" /></p>
 <p><em>Image: Giorgio Sommer, "Macaroni eaters, Naples", c. 1880 / Wikimedia
 Commons.</em></p>
 <blockquote>
@@ -141,7 +141,7 @@ supplies for the Real Casa degli Invalidi.</p>
 A product may exist before its name appears in a surviving document, or
 it may previously have been known under different names.</p>
 <h2>05. Did Marco Polo bring spaghetti from China?</h2>
-<p><img alt="Portrait of Marco Polo" src="https://luxureat.cn/wp-content/themes/luxureat-wordpress-theme/assets/media/academy/spaghetti-history-marco-polo.webp" /></p>
+<p><img alt="Portrait of Marco Polo" src="<?php echo esc_url(get_template_directory_uri() . '/assets/media/academy/spaghetti-history-marco-polo.webp'); ?>" /></p>
 <p><em>Image: alleged portrait of Marco Polo, 16th century / Wikimedia
 Commons.</em></p>
 <h3>No --- but the real story is more interesting.</h3>
@@ -201,7 +201,7 @@ not enough. At the same time, claiming complete independence among all
 such traditions would also be more categorical than the available
 evidence allows.</p>
 <h2>06. Tomato came much later</h2>
-<p><img alt="Ingredients for spaghetti with tomato sauce" src="https://luxureat.cn/wp-content/themes/luxureat-wordpress-theme/assets/media/academy/spaghetti-history-tomato.webp" /></p>
+<p><img alt="Ingredients for spaghetti with tomato sauce" src="<?php echo esc_url(get_template_directory_uri() . '/assets/media/academy/spaghetti-history-tomato.webp'); ?>" /></p>
 <p><em>Image: ingredients for spaghetti with tomato sauce / Wikimedia
 Commons.</em></p>
 <p>Today, spaghetti and tomato seem almost inseparable. Historically,
@@ -269,6 +269,7 @@ Please enter a valid email address."></p>
 </footer>
 <!-- lux:footer:end -->
 <!-- lux:scripts:start -->
+
 
 
 

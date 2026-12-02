@@ -1159,6 +1159,7 @@ function initLuxReader() {
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !imageLightbox.open && !reader.hidden) close();
   });
+  window.luxReaderReady = true;
   if (location.hash === "#archive") renderArchive(false);
   else if (!document.body.classList.contains("lux-gallery-page") && events.some((event) => event.id === eventHash)) renderEvent(eventHash);
   else if (brandNews.some((story) => story.id === newsHash)) renderBrandNews(newsHash);

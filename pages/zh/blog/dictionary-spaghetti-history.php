@@ -8,15 +8,15 @@
 <meta name="description" content="<?php echo esc_attr(luxureat_static_seo_value('description', '从中世纪地中海的干制面食，到那不勒斯的日常餐桌，再到风靡世界：意大利面的起源，比任何传奇故事都更加精彩。')); ?>">
 <!-- lux:seo:end -->
 <!-- lux:fonts:start -->
-<link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/KingHwaOldSong-blog-critical.woff2?v=20261202-navigation-stable10'); ?>" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/LuxurEatZhiSong-blog-critical.woff2?v=20261202-navigation-stable10'); ?>" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/MaterialSymbolsOutlined-subset.ttf?v=20261202-navigation-stable10'); ?>" as="font" type="font/ttf" crossorigin>
-<style data-lux-critical-fonts>@font-face{font-family:"KingHwa Page Critical";src:url("<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/KingHwaOldSong-blog-critical.woff2?v=20261202-navigation-stable10'); ?>") format("woff2");font-weight:700;font-style:normal;font-display:swap}@font-face{font-family:"KingHwa Old Song Site";src:url("<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/KingHwaOldSong-site.woff2?v=20261202-navigation-stable10-site-font7'); ?>") format("woff2");font-weight:700;font-style:normal;font-display:swap}@font-face{font-family:"ZhiSong Page Critical";src:url("<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/LuxurEatZhiSong-blog-critical.woff2?v=20261202-navigation-stable10'); ?>") format("woff2");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:"LuxurEat ZhiSong Site";src:url("<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/LuxurEatZhiSong-site.woff2?v=20261202-navigation-stable10-site-font7'); ?>") format("woff2");font-weight:400;font-style:normal;font-display:swap}html[lang^="zh"]{--lux-page-heading:"KingHwa Page Critical","KingHwa Old Song Site"!important;--lux-zh-headline:"KingHwa Page Critical","KingHwa Old Song Site"!important;--lux-zh-body:"ZhiSong Page Critical","LuxurEat ZhiSong Site"!important}</style>
+<link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/KingHwaOldSong-blog-critical.woff2?v=20261202-blog-reader-tartare11'); ?>" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/LuxurEatZhiSong-blog-critical.woff2?v=20261202-blog-reader-tartare11'); ?>" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/MaterialSymbolsOutlined-subset.ttf?v=20261202-blog-reader-tartare11'); ?>" as="font" type="font/ttf" crossorigin>
+<style data-lux-critical-fonts>@font-face{font-family:"KingHwa Page Critical";src:url("<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/KingHwaOldSong-blog-critical.woff2?v=20261202-blog-reader-tartare11'); ?>") format("woff2");font-weight:700;font-style:normal;font-display:swap}@font-face{font-family:"KingHwa Old Song Site";src:url("<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/KingHwaOldSong-site.woff2?v=20261202-blog-reader-tartare11-site-font7'); ?>") format("woff2");font-weight:700;font-style:normal;font-display:swap}@font-face{font-family:"ZhiSong Page Critical";src:url("<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/LuxurEatZhiSong-blog-critical.woff2?v=20261202-blog-reader-tartare11'); ?>") format("woff2");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:"LuxurEat ZhiSong Site";src:url("<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/LuxurEatZhiSong-site.woff2?v=20261202-blog-reader-tartare11-site-font7'); ?>") format("woff2");font-weight:400;font-style:normal;font-display:swap}html[lang^="zh"]{--lux-page-heading:"KingHwa Page Critical","KingHwa Old Song Site"!important;--lux-zh-headline:"KingHwa Page Critical","KingHwa Old Song Site"!important;--lux-zh-body:"ZhiSong Page Critical","LuxurEat ZhiSong Site"!important}</style>
 <!-- lux:fonts:end -->
-<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/tailwind-site.css?v=20261202-navigation-stable10'); ?>">
+<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/tailwind-site.css?v=20261202-blog-reader-tartare11'); ?>">
   
   
-<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/newsletter.css?v=20261202-navigation-stable10'); ?>">
+<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/newsletter.css?v=20261202-blog-reader-tartare11'); ?>">
 <link rel="icon" type="image/png" href="<?php echo esc_url(get_template_directory_uri() . '/assets/media/brand/luxureat-logo.png'); ?>">
 <link rel="ard" href="https://luxureat.cn/.well-known/ard.json">
 <?php wp_head(); ?>
@@ -77,7 +77,7 @@ spaghetti 完全相同、已经标准化的产品。</p>
 等词汇，并不一定对应今天我们看到这些名称时所想到的具体形状。</p>
 <p>名称、形态与制作方法都会随着时间变化。用今天意大利面工厂的产品目录去理解中世纪词汇，很容易得到过于简单的结论。</p>
 <h2>03. 那不勒斯：当面食成为大众食物</h2>
-<p><img alt="约1880年的那不勒斯食面者" src="https://luxureat.cn/wp-content/themes/luxureat-wordpress-theme/assets/media/academy/spaghetti-history-naples.webp" /></p>
+<p><img alt="约1880年的那不勒斯食面者" src="<?php echo esc_url(get_template_directory_uri() . '/assets/media/academy/spaghetti-history-naples.webp'); ?>" /></p>
 <p><em>图片：Giorgio Sommer，"Macaroni eaters, Naples"，约 1880 年 / Wikimedia
 Commons。</em></p>
 <blockquote>
@@ -113,7 +113,7 @@ lingua italiana della gastronomia</em>）指出，在 1817 年 6 月 14 日的
 <p><strong>"Spaghetti"这一名称至少从 1817 年起已有文献记录。</strong></p>
 <p>当然，一个名称第一次出现在现存文献中的时间，并不等于这种食物真正诞生的时间。食物完全可能早于名称存在，也可能曾经使用其他名字。</p>
 <h2>05. 马可·波罗把 spaghetti 从中国带回了意大利吗？</h2>
-<p><img alt="马可·波罗肖像" src="https://luxureat.cn/wp-content/themes/luxureat-wordpress-theme/assets/media/academy/spaghetti-history-marco-polo.webp" /></p>
+<p><img alt="马可·波罗肖像" src="<?php echo esc_url(get_template_directory_uri() . '/assets/media/academy/spaghetti-history-marco-polo.webp'); ?>" /></p>
 <p><em>图片：马可·波罗推定肖像，16 世纪 / Wikimedia Commons。</em></p>
 <h3>没有—但真实的历史反而更加有趣。</h3>
 <p>这是一个流传极广的故事：马可·波罗在中国发现了面条，并在 1295
@@ -163,7 +163,7 @@ spaghetti 直接起源于它。</strong></p>
 <p>如果要证明两者之间存在历史传播关系，还需要能够连接不同地区、时期、接触与技术变化的证据链。仅仅"长得像"并不足够。</p>
 <p>同样，在现有证据下，直接断言世界各地所有面条传统都彼此完全独立，也会显得过于绝对。</p>
 <h2>06. 番茄，其实来得很晚</h2>
-<p><img alt="番茄意大利面的基本食材" src="https://luxureat.cn/wp-content/themes/luxureat-wordpress-theme/assets/media/academy/spaghetti-history-tomato.webp" /></p>
+<p><img alt="番茄意大利面的基本食材" src="<?php echo esc_url(get_template_directory_uri() . '/assets/media/academy/spaghetti-history-tomato.webp'); ?>" /></p>
 <p><em>图片：番茄意大利面的基本食材 / Wikimedia Commons。</em></p>
 <p>今天，我们几乎会本能地把 spaghetti 和番茄联系在一起。</p>
 <p>但从历史来看，面食已经存在了几个世纪之后，番茄才进入这段故事。</p>
@@ -215,6 +215,7 @@ Please enter a valid email address."></p>
 </footer>
 <!-- lux:footer:end -->
 <!-- lux:scripts:start -->
+
 
 
 
