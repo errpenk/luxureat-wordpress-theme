@@ -236,7 +236,7 @@ function initCaviarAcademy() {
     const topic = topicNav.querySelector(".is-active")?.dataset.academyTopicFilter || "all";
     applyFilters(topic);
   });
-  setTopic(["culture", "caviar", "olive", "pizza", "gelato", "nutrition", "truffle", "dictionary", "producers"].includes(requestedTopic) ? requestedTopic : requestedTopic === "academy" ? "culture" : "all");
+  setTopic(["culture", "caviar", "olive", "tartare", "pizza", "gelato", "nutrition", "truffle", "dictionary", "producers"].includes(requestedTopic) ? requestedTopic : requestedTopic === "academy" ? "culture" : "all");
   const requestedArticle = params.get("article");
   if (requestedArticle) {
     const id = `${lang}-academy-${requestedArticle}`;

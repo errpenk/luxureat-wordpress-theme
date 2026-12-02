@@ -14362,7 +14362,7 @@ html[lang] body .lux-caviar-description :is(h3,h4) { margin: 0 0 12px; color: #0
  .lux-product-storage-gallery.is-caviar > picture { aspect-ratio: 16 / 9; overflow: hidden; }
  .lux-product-storage-gallery.is-caviar > picture > img { width: 100%; height: 100%; object-fit: cover; }
 }
-.lux-home-page :is(.lux-home-testimonials,.lux-home-exhibitions) { touch-action: pan-x pan-y pinch-zoom; scroll-behavior: auto !important; scroll-snap-type: none; }
+
 
 .lux-footer-partner { display: inline-block; margin-left: 20px; color: #81d8d0; text-decoration: underline; }
 
@@ -14426,3 +14426,6 @@ html[lang] body #lux-product-title {
 }
 
 [data-caviar-item] h2 a, .lux-product-recent-card strong a { display: block; font-size: inherit !important; line-height: inherit !important; }
+
+html[lang] body :is(.lux-page-top-hero,.lux-home-hero,.lux-gallery-hero) a.lux-content-link { color: #9df5ec !important; }
+html[lang] body :is(.lux-page-top-hero,.lux-home-hero,.lux-gallery-hero) a.lux-content-link:is(:hover,:focus-visible,:active) { color: #c5a028 !important; }

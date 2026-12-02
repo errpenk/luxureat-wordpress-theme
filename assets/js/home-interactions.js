@@ -3,76 +3,85 @@ const initHomeMarquee = (section) => {
   const set = section.querySelector('[data-marquee-set], .lux-home-testimonials-set');
   if (!set || section.dataset.marqueeReady) return;
   section.dataset.marqueeReady = 'true';
-  if (section.matches('.lux-home-exhibitions')) {
-    const updateBackground = () => {
-      const card = set.querySelector('.lux-home-exhibition-card');
-      if (card) document.documentElement.style.setProperty('--lux-exhibition-overlap', `${parseFloat(getComputedStyle(section).paddingTop) + card.getBoundingClientRect().height / 2}px`);
-    };
-    new ResizeObserver(updateBackground).observe(set);
-    updateBackground();
-  }
   const clone = () => {
     const copy = set.cloneNode(true);
     copy.setAttribute('aria-hidden', 'true');
     copy.querySelectorAll('a, button').forEach((item) => { item.tabIndex = -1; });
-    copy.querySelectorAll('img').forEach((item) => { item.loading = 'eager'; });
     return copy;
   };
   set.before(clone());
   set.after(clone());
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const width = () => set.getBoundingClientRect().width;
-  const wrap = () => {
-    const size = width();
-    if (!size) return;
-    if (section.scrollLeft < size) section.scrollLeft += size;
-    else if (section.scrollLeft >= size * 2) section.scrollLeft -= size;
+  let size = 0;
+  const measure = () => {
+    const next = set.getBoundingClientRect().width;
+    if (!next) return;
+    const offset = size ? ((section.scrollLeft - size) % size + size) % size : 0;
+    size = next;
+    section.scrollLeft = size + offset % size;
+    if (section.matches('.lux-home-exhibitions')) {
+      const card = set.querySelector('.lux-home-exhibition-card');
+      if (card) document.documentElement.style.setProperty('--lux-exhibition-overlap', `${parseFloat(getComputedStyle(section).paddingTop) + card.getBoundingClientRect().height / 2}px`);
+    }
   };
-  section.scrollLeft = width();
+  new ResizeObserver(measure).observe(set);
+  measure();
+  const wrap = () => {
+    if (size && (section.scrollLeft < size || section.scrollLeft >= size * 2)) {
+      section.scrollLeft = size + ((section.scrollLeft - size) % size + size) % size;
+    }
+  };
   let last = 0;
+  let inView = true;
+  new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; last = 0; }).observe(section);
   let remainder = 0;
-  let dragging = false;
+  let pointer = null;
   let startX = 0;
+  let startY = 0;
   let lastX = 0;
   let moved = false;
-  let touching = false;
   const tick = (now) => {
-    if (last && !reducedMotion.matches && !document.hidden && !dragging) {
+    if (inView && last && !reducedMotion.matches && !document.hidden && pointer === null) {
       remainder += Math.min(now - last, 50) * .045;
       const step = Math.trunc(remainder);
-      section.scrollLeft += step;
+      if (step) { section.scrollLeft += step; wrap(); }
       remainder -= step;
     }
-    wrap();
     last = now;
     requestAnimationFrame(tick);
   };
   section.addEventListener('pointerdown', (event) => {
-    if (event.pointerType === 'mouse' && event.button !== 0) return;
-    dragging = true;
+    if (pointer !== null || !event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    pointer = event.pointerId;
     moved = false;
     startX = lastX = event.clientX;
+    startY = event.clientY;
   });
+  // Own horizontal dragging so Safari inertia never races with loop recentering.
   section.addEventListener('pointermove', (event) => {
-    if (!dragging) return;
-    const distance = event.clientX - lastX;
+    if (event.pointerId !== pointer) return;
+    if (!moved && Math.abs(event.clientY - startY) > Math.abs(event.clientX - startX)) return;
     moved ||= Math.abs(event.clientX - startX) > 5;
-    if (moved && !touching) section.setPointerCapture(event.pointerId);
-    if (!touching) section.scrollLeft -= distance;
+    if (!moved) return;
+    if (!section.hasPointerCapture(event.pointerId)) section.setPointerCapture(event.pointerId);
+    section.scrollLeft -= event.clientX - lastX;
     lastX = event.clientX;
     wrap();
   });
-  section.addEventListener('touchstart', () => { touching = dragging = true; moved = false; }, { passive: true });
-  const endTouch = () => { touching = dragging = false; last = 0; wrap(); };
-  section.addEventListener('touchend', endTouch, { passive: true });
-  section.addEventListener('touchcancel', endTouch, { passive: true });
-  document.addEventListener('pointerup', () => { if (!touching) dragging = false; });
-  section.addEventListener('pointercancel', () => { if (!touching) dragging = false; });
-  section.addEventListener('lostpointercapture', () => { if (!touching) dragging = false; });
-  document.addEventListener('visibilitychange', () => { touching = dragging = false; last = 0; });
+  const release = (event) => {
+    if (event.pointerId !== pointer) return;
+    pointer = null;
+    last = 0;
+    wrap();
+  };
+  document.addEventListener('pointerup', release);
+  section.addEventListener('pointercancel', release);
+  section.addEventListener('lostpointercapture', release);
+  document.addEventListener('visibilitychange', () => { pointer = null; last = 0; });
   section.addEventListener('click', (event) => {
     if (!moved) return;
     event.preventDefault();
+    event.stopPropagation();
     moved = false;
   }, true);
   requestAnimationFrame(tick);

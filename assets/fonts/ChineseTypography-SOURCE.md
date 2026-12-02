@@ -32,3 +32,5 @@ The derivative uses a distinct family and filename. To replace it with the origi
 Both files retain the original layout tables and WOFF2 compression.
 
 The homepage complete subsets also include the TrufflElixir introduction. Regenerate both homepage complete WOFF2 files when that copy changes, retaining their existing glyph coverage.
+
+Homepage coverage is checked against the real WOFF2 cmaps with `qa/verify_font_coverage.py` (fontTools). The complete home subsets also cover every navigation label, including 塔塔料理, and 涵 in the group introduction. The two site-wide binaries cover every Chinese character used by static and dynamic source text.
