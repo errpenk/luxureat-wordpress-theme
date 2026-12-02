@@ -131,6 +131,16 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://luxureat.cn/en/contact/" />
   </url>
   <url>
+    <loc>https://luxureat.cn/blog/tartare/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://luxureat.cn/blog/tartare/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://luxureat.cn/en/blog/tartare/" />
+  </url>
+  <url>
+    <loc>https://luxureat.cn/en/blog/tartare/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://luxureat.cn/blog/tartare/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://luxureat.cn/en/blog/tartare/" />
+  </url>
+  <url>
     <loc>https://luxureat.cn/blog/caviar-after-opening/</loc>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://luxureat.cn/blog/caviar-after-opening/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://luxureat.cn/en/blog/caviar-after-opening/" />
@@ -811,6 +821,26 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://luxureat.cn/en/blog/producers-modern-gelatiere/" />
   </url>
   <url>
+    <loc>https://luxureat.cn/blog/luxureat-seafood-tartare-professional-table/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://luxureat.cn/blog/luxureat-seafood-tartare-professional-table/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://luxureat.cn/en/blog/luxureat-seafood-tartare-professional-table/" />
+  </url>
+  <url>
+    <loc>https://luxureat.cn/en/blog/luxureat-seafood-tartare-professional-table/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://luxureat.cn/blog/luxureat-seafood-tartare-professional-table/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://luxureat.cn/en/blog/luxureat-seafood-tartare-professional-table/" />
+  </url>
+  <url>
+    <loc>https://luxureat.cn/blog/ugolini-luxureat-tartare-presentation/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://luxureat.cn/blog/ugolini-luxureat-tartare-presentation/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://luxureat.cn/en/blog/ugolini-luxureat-tartare-presentation/" />
+  </url>
+  <url>
+    <loc>https://luxureat.cn/en/blog/ugolini-luxureat-tartare-presentation/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://luxureat.cn/blog/ugolini-luxureat-tartare-presentation/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://luxureat.cn/en/blog/ugolini-luxureat-tartare-presentation/" />
+  </url>
+  <url>
     <loc>https://luxureat.cn/product/beluga/</loc>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://luxureat.cn/product/beluga/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://luxureat.cn/en/product/beluga/" />
@@ -1399,6 +1429,16 @@
     <loc>https://luxureat.cn/en/product/truffelixir-madagascar-vanilla-100ml/</loc>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://luxureat.cn/product/truffelixir-madagascar-vanilla-100ml/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://luxureat.cn/en/product/truffelixir-madagascar-vanilla-100ml/" />
+  </url>
+  <url>
+    <loc>https://luxureat.cn/product/tincaviar-packaging/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://luxureat.cn/product/tincaviar-packaging/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://luxureat.cn/en/product/tincaviar-packaging/" />
+  </url>
+  <url>
+    <loc>https://luxureat.cn/en/product/tincaviar-packaging/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://luxureat.cn/product/tincaviar-packaging/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://luxureat.cn/en/product/tincaviar-packaging/" />
   </url>
   <url>
     <loc>https://luxureat.cn/recipe/truffle-eggs/</loc>

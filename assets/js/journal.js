@@ -120,6 +120,8 @@ function initLuxReader() {
     [/(?:family-zucchini-frittata|family-chicken-cacciatora)/, [guideLink("cooking-techniques", "这道家庭料理使用的意大利烹饪技法", "Italian Techniques Used in This Home-Style Dish")]],
   ];
   const articleContentLinks = {
+    "luxureat-seafood-tartare-professional-table": [guideLink("ugolini-luxureat-tartare-presentation", "鱼肉与肉类塔塔的呈现思路", "Fish and Meat Tartare Presentation")],
+    "ugolini-luxureat-tartare-presentation": [recipeLink("shrimp-tartare-truffle", "鲜虾塔塔与松露搭配食谱", "Shrimp Tartare and Truffle Recipe")],
     "allergens-guide": [recipeLink("family-zucchini-frittata", "通过西葫芦烘蛋识别鸡蛋与乳制品过敏原", "Identify Egg and Dairy Allergens in a Courgette Frittata"), productLink("product.html?product=white-truffle-sauce-80g", "查看白松露酱的配料与过敏原信息", "Review Ingredients and Allergens for White Truffle Sauce")],
     "baerii-caviar": [recipeLink("sweet-bread-butter-caviar", "用贝氏鲟鱼子酱完成黄油甜面包", "Finish Buttered Sweet Bread with Baerii Caviar")],
     "beluga-caviar": [recipeLink("sweet-bread-butter-caviar", "参考黄油与鱼子酱的经典呈现方式", "See a Classic Butter-and-Caviar Presentation")],

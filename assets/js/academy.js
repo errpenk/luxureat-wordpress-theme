@@ -91,10 +91,11 @@ function initCaviarAcademy() {
 
   const lang = document.documentElement.lang?.startsWith("zh") ? "zh" : "en";
   const copy = lang === "zh"
-    ? { read: "阅读文章", latest: "最新文章", empty: "未找到相关文章", topics: "内容专题", all: "全部", culture: "探索意大利", caviar: "鱼子酱学院", olive: "橄榄油学院", pizza: "披萨学院", gelato: "意式手工冰淇淋", nutrition: "营养与配料", truffle: "松露学院", dictionary: "意大利美食词典", producers: "生产者、工艺师与产地故事" }
-    : { read: "Read article", latest: "Latest posts", empty: "No articles found", topics: "Topics", all: "All", culture: "Explore Italy", caviar: "Caviar Academy", olive: "Olive Oil Academy", pizza: "Pizza Academy", gelato: "Italian Gelato", nutrition: "Nutrition & Ingredients", truffle: "Truffle Academy", dictionary: "Italian Food Dictionary", producers: "Producers, Masters & Stories of Place" };
+    ? { read: "阅读文章", latest: "最新文章", empty: "未找到相关文章", topics: "内容专题", all: "全部", tartare: "塔塔料理", culture: "探索意大利", caviar: "鱼子酱学院", olive: "橄榄油学院", pizza: "披萨学院", gelato: "意式手工冰淇淋", nutrition: "营养与配料", truffle: "松露学院", dictionary: "意大利美食词典", producers: "生产者、工艺师与产地故事" }
+    : { read: "Read article", latest: "Latest posts", empty: "No articles found", topics: "Topics", all: "All", tartare: "Tartare", culture: "Explore Italy", caviar: "Caviar Academy", olive: "Olive Oil Academy", pizza: "Pizza Academy", gelato: "Italian Gelato", nutrition: "Nutrition & Ingredients", truffle: "Truffle Academy", dictionary: "Italian Food Dictionary", producers: "Producers, Masters & Stories of Place" };
   const introCopy = lang === "zh" ? {
     all: ["全部内容", "知识、起源与工艺", "从地域文化、生产者与美食词典出发，再深入松露、橄榄油、鱼子酱、披萨、意式手工冰淇淋与营养配料。"],
+    tartare: ["塔塔料理", "海鲜、鱼肉与肉类塔塔", "了解 LuxurEat 与 Ugolini Group 的塔塔系列、食材选择、风味搭配和专业餐桌呈现。"],
     culture: ["探索意大利", "地域、传统与餐桌", "从二十个大区、地方传统、食材来源与餐桌方式，理解意大利风味如何在土地和日常生活中形成。"],
     caviar: ["鱼子酱学院", "品种、工艺与品鉴", "认识鲟鱼品种、养殖与加工方法，学习从颗粒、色泽、质地、盐度和保存条件判断鱼子酱。"],
     olive: ["橄榄油学院", "产区、风味与应用", "从橄榄品种、采收与机械萃取，到标签、营养、保存和餐桌使用，建立完整的橄榄油判断方法。"],
@@ -106,6 +107,7 @@ function initCaviarAcademy() {
     producers: ["生产者、工艺师与产地故事", "人、手艺与土地", "走近松露采集者、制酪师、传统醋坊、那不勒斯披萨师和意式冰淇淋师的真实工作与产地文化。"],
   } : {
     all: ["All topics", "Knowledge, origin and craft", "Begin with regions, producers and the Italian food dictionary, then explore truffles, olive oil, caviar, pizza, Italian gelato, nutrition and labels."],
+    tartare: ["Tartare", "Seafood, fish and meat tartare", "Explore LuxurEat and Ugolini Group tartare, ingredient selection, flavour pairings and professional presentation."],
     culture: ["Explore Italy", "Territory, tradition and table", "Read Italy through its twenty regions, local traditions, ingredient origins and the ways food is prepared and shared."],
     caviar: ["Caviar Academy", "Species, craft and tasting", "Understand sturgeon species, production, texture, salinity, storage and the practical language of caviar tasting."],
     olive: ["Olive Oil Academy", "Origin, flavour and use", "Connect cultivars, harvest and extraction with labels, nutrition, storage and everyday kitchen use."],
@@ -163,8 +165,9 @@ function initCaviarAcademy() {
   const topicNav = document.createElement("nav");
   topicNav.className = "lux-academy-topics";
   topicNav.setAttribute("aria-label", copy.topics);
-  topicNav.innerHTML = [["all", copy.all], ["culture", copy.culture], ["caviar", copy.caviar], ["olive", copy.olive], ["pizza", copy.pizza], ["truffle", copy.truffle], ["gelato", copy.gelato], ["nutrition", copy.nutrition], ["dictionary", copy.dictionary], ["producers", copy.producers]].map(([topic, label]) => `<button type="button" data-academy-topic-filter="${topic}">${label}</button>`).join("");
+  topicNav.innerHTML = [["all", copy.all], ["tartare", copy.tartare], ["culture", copy.culture], ["caviar", copy.caviar], ["olive", copy.olive], ["pizza", copy.pizza], ["truffle", copy.truffle], ["gelato", copy.gelato], ["nutrition", copy.nutrition], ["dictionary", copy.dictionary], ["producers", copy.producers]].map(([topic, label]) => `<button type="button" data-academy-topic-filter="${topic}">${label}</button>`).join("");
   document.querySelector(".lux-academy-intro")?.after(topicNav);
+  topicNav.insertAdjacentHTML("beforeend", `<a href="${lang === "en" ? "/en" : ""}/blog/tartare/">${copy.tartare} ↗</a>`);
   const intro = document.querySelector(".lux-academy-intro");
   const introLabel = intro?.querySelector("span");
   const introTitle = intro?.querySelector("h2");
@@ -194,6 +197,7 @@ function initCaviarAcademy() {
     applyFilters(topic);
   };
   const topicFromHash = () => ({
+    "tartare": "tartare",
     "culture-academy": "culture",
     "food-academy": "culture",
     "caviar-academy": "caviar",

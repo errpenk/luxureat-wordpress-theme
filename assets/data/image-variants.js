@@ -301,6 +301,8 @@ window.LUXUREAT_IMAGE_VARIANTS = {
   "media/products/storage/truffle-02.webp": "media/products/storage/truffle-02-mobile.webp",
   "media/products/storage/truffle-03.webp": "media/products/storage/truffle-03-mobile.webp",
   "media/products/storage/truffle-04.webp": "media/products/storage/truffle-04-mobile.webp",
+  "media/products/tincaviar/packaging-01.webp": "media/products/tincaviar/packaging-01-720.webp",
+  "media/products/tincaviar/packaging-04.webp": "media/products/tincaviar/packaging-04-720.webp",
   "media/products/truffelixir/dark-chocolate.webp": "media/products/truffelixir/dark-chocolate-720.webp",
   "media/products/truffelixir/pistachio.webp": "media/products/truffelixir/pistachio-720.webp",
   "media/products/truffelixir/tamarind.webp": "media/products/truffelixir/tamarind-720.webp"

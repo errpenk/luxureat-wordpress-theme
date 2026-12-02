@@ -80,6 +80,7 @@
       date: "2026-11-28",
       cardImage: media.tinCaviar.src,
       relatedLinks: [
+        { zh: "查看 TinCaviar 包装与配件及规格", en: "Explore TinCaviar Packaging, Accessories and Formats", zhHref: "/product/?category=packaging#product-zh-tincaviar-packaging", enHref: "/en/product/?category=packaging#product-en-tincaviar-packaging" },
         { zh: "查看 TinCaviar 产品目录", en: "View the TinCaviar Product Catalogue", zhHref: "/import-export-services/#catalogues", enHref: "/en/import-export-services/#catalogues" },
         { zh: "阅读鱼子酱保存方法", en: "Read About Caviar Storage", zhHref: "/blog/caviar-after-opening/", enHref: "/en/blog/caviar-after-opening/" },
         { zh: "探索鱼子酱产品", en: "Explore Caviar Products", zhHref: "/product/?category=caviar#product-catalogue", enHref: "/en/product/?category=caviar#product-catalogue" },
@@ -87,12 +88,12 @@
       zh: {
         date: "2026年11月28日", author: "Roberto Ugolini", category: "产品与包装",
         title: "TinCaviar 鱼子酱罐：从原装罐到专业分装与真空封装",
-        intro: "金属罐为何成为鱼子酱的经典包装？TinCaviar 从原装罐、零售小罐、十种规格到专业真空封装机，提供面向欧洲客户的包装方案。",
+        intro: "金属罐为何成为鱼子酱的经典包装？TinCaviar 从原装罐、零售小罐、14 种规格到专业真空封装机，提供面向欧洲客户的包装方案。",
         opening: ["鱼子酱对空气、光照和温度变化敏感。金属罐以坚固、避光及可密封的结构，逐渐成为鱼子酱生产、分装和餐桌呈现中的经典容器。"],
         sections: [
           ["原装罐与零售小罐各有用途", ["鱼子酱可在产地装入较大的原装马口铁罐，再按需要分装为供应餐厅、精品食品店和消费者的小规格罐。罐体不仅承载产品，也为标签、批次与可追溯信息留出清晰位置。", "TinCaviar 提供马口铁和铝制容器，并配有开罐钥匙与相关包装配件。海鲜塔塔或植物基珍珠等产品也可采用相应罐装方案，但具体适用性应按产品和食品接触文件核对。"], [media.tinCaviar]],
           ["专业真空封装：控制封口质量", ["对于鱼子酱和生鲜塔塔，罐体与封口设备需要共同工作。TinCaviar 的专业真空封装机用于帮助分装企业控制封装过程；设备技术资料与报价可按需索取。", "封装不能替代规范的生产、冷链和保质期管理。最终工艺参数应以设备说明、产品要求及适用法规为准。"]],
-          ["十种规格与欧洲供应", ["原稿列出10克至1千克共十种规格，并说明意大利奥尔特仓库供应欧洲客户。原稿所述欧洲2至3天配送及库存状态，均应在下单时再次确认。", { type: "table", rows: [["规格", "尺寸（毫米）", "每箱数量"], ["10 g", "63.7 × 12.0", "1,000"], ["20 g", "63.7 × 12.8", "500"], ["30 g", "63.7 × 15.8", "500"], ["50 g", "63.7 × 22.0", "500"], ["100 g", "87.7 × 21.8", "300"], ["125 g", "87.7 × 26.0", "300"], ["200 g", "102.4 × 37.2", "140"], ["250 g", "102.4 × 37.2", "120"], ["500 g", "141.7 × 35.6", "100"], ["1,000 g", "183.1 × 41.3", "36"]] }]],
+          ["规格与专业供货", ["提供 5 克至 1 千克共 14 种规格。不同型号的罐体尺寸、每箱数量与纸箱尺寸如下，可在包装与配件产品页选择规格并下载完整规格表。", { type: "table", rows: [["规格", "罐体尺寸（mm）", "每箱套数", "纸箱尺寸（cm）"], ["5g", "63.7 × 12.0", "500", "60 × 40 × 25"], ["10g", "63.7 × 12.0", "500", "60 × 40 × 25"], ["15g 小号", "53.4 × 13.7", "1000", "60 × 40 × 25"], ["20g 小号", "53.4 × 16.2", "1000", "60 × 40 × 25"], ["20g", "63.7 × 12.8", "500", "60 × 40 × 25"], ["30g 平底", "63.7 × 14.1", "500", "60 × 40 × 25"], ["30g", "63.7 × 15.8", "500", "60 × 40 × 25"], ["50g", "63.7 × 22.0", "500", "60 × 40 × 32"], ["100g", "87.7 × 21.8", "300", "60 × 40 × 32"], ["125g", "87.7 × 26.0", "300", "60 × 40 × 32"], ["200g", "102.4 × 31.6", "140", "53 × 42 × 30"], ["250g", "102.4 × 37.2", "120", "53 × 42 × 30"], ["500g", "141.7 × 35.6", "100", "58 × 44 × 40"], ["1000g", "183.1 × 41.3", "36", "58 × 37 × 35"]] }]],
         ],
       },
       en: {
@@ -103,7 +104,7 @@
         sections: [
           ["Original tins and retail tins serve different purposes", ["Caviar may be packed at origin in a larger tinplate Original Tin, then portioned into smaller tins for restaurants, delicatessens and customers. The format also provides space for batch and traceability labels.", "TinCaviar offers tinplate and aluminium containers, opening keys and packing accessories. Similar formats can present shellfish tartare or plant-based pearls where product requirements and food-contact documentation permit."], [media.tinCaviar]],
           ["Dedicated vacuum sealing for delicate products", ["The container and the seal must work together. TinCaviar offers vacuum machines designed for caviar and fresh tartare so repackers can control this step in-house. Technical sheets and quotations are available on request.", "Sealing does not replace good manufacturing practice, cold-chain control or shelf-life validation; settings depend on the product, equipment guidance and applicable rules."]],
-          ["Ten sizes and European supply", ["The manuscript lists ten formats from 10 g to 1 kg, stocked in Orte, Italy. Its stated 2–3 day European delivery window and stock availability should be reconfirmed when ordering.", { type: "table", rows: [["Size", "Dimensions (mm)", "Pieces per carton"], ["10 g", "63.7 × 12.0", "1,000"], ["20 g", "63.7 × 12.8", "500"], ["30 g", "63.7 × 15.8", "500"], ["50 g", "63.7 × 22.0", "500"], ["100 g", "87.7 × 21.8", "300"], ["125 g", "87.7 × 26.0", "300"], ["200 g", "102.4 × 37.2", "140"], ["250 g", "102.4 × 37.2", "120"], ["500 g", "141.7 × 35.6", "100"], ["1,000 g", "183.1 × 41.3", "36"]] }]],
+          ["Formats and professional supply", ["Choose from 14 formats, from 5 g to 1 kg. Tin dimensions, sets per carton and carton dimensions are listed below. Select a format and download the complete packing form on the packaging product page.", { type: "table", rows: [["Format", "Tin dimensions (mm)", "Sets per carton", "Carton dimensions (cm)"], ["5g", "63.7 × 12.0", "500", "60 × 40 × 25"], ["10g", "63.7 × 12.0", "500", "60 × 40 × 25"], ["15g small", "53.4 × 13.7", "1000", "60 × 40 × 25"], ["20g small", "53.4 × 16.2", "1000", "60 × 40 × 25"], ["20g", "63.7 × 12.8", "500", "60 × 40 × 25"], ["30g flat-bottom", "63.7 × 14.1", "500", "60 × 40 × 25"], ["30g", "63.7 × 15.8", "500", "60 × 40 × 25"], ["50g", "63.7 × 22.0", "500", "60 × 40 × 32"], ["100g", "87.7 × 21.8", "300", "60 × 40 × 32"], ["125g", "87.7 × 26.0", "300", "60 × 40 × 32"], ["200g", "102.4 × 31.6", "140", "53 × 42 × 30"], ["250g", "102.4 × 37.2", "120", "53 × 42 × 30"], ["500g", "141.7 × 35.6", "100", "58 × 44 × 40"], ["1000g", "183.1 × 41.3", "36", "58 × 37 × 35"]] }]],
         ],
       },
     },

@@ -18,6 +18,9 @@ function luxureat_migration_extract($source) {
 }
 
 function luxureat_migration_replace($html, $content) {
+    if (preg_match('~<aside class="lux-product-filter-panel"[^>]*>.*?</aside>~s', $html, $filters)) {
+        $content = preg_replace_callback('~<aside class="lux-product-filter-panel"[^>]*>.*?</aside>~s', function () use ($filters) { return $filters[0]; }, $content);
+    }
     preg_match_all('~<section class="lux-newsletter(?: [^"]*)?".*?</section>~s', $html, $newsletters);
     foreach ($newsletters[0] as $newsletter) {
         if (!preg_match('~aria-labelledby="([^"]+)"~', $newsletter, $id)) continue;

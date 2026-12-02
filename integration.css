@@ -14372,3 +14372,14 @@ html[lang] body .lux-caviar-description :is(h3,h4) { margin: 0 0 12px; color: #0
 .lux-home-page :is(.lux-home-testimonials,.lux-home-exhibitions) { touch-action: pan-y; scroll-behavior: auto !important; scroll-snap-type: none; }
 
 .lux-footer-partner { display: inline-block; margin-left: 20px; color: #81d8d0; text-decoration: underline; }
+
+.lux-product-formats { display: grid; gap: 14px; margin: 20px 0; }
+.lux-product-formats label { display: grid; gap: 8px; color: #00544e; }
+.lux-product-formats select { width: 100%; padding: 12px; border: 1px solid #9daea8; background: transparent; color: #1c1b1b; }
+.lux-product-formats [data-format-details] { margin: 0; line-height: 1.65 !important; }
+.lux-product-downloads { display: flex; gap: 12px 24px; flex-wrap: wrap; }
+.lux-product-downloads a { color: #00544e; text-decoration: underline; text-underline-offset: 4px; }
+
+.lux-packaging-gallery { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin: 24px 0; }
+.lux-packaging-gallery button { padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+.lux-packaging-gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
