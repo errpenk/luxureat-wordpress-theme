@@ -14425,4 +14425,4 @@ html[lang] body #lux-product-title {
   }
 }
 
-[data-caviar-item] h2 a, .lux-product-recent-card strong a { font-size: inherit !important; line-height: inherit !important; }
+[data-caviar-item] h2 a, .lux-product-recent-card strong a { display: block; font-size: inherit !important; line-height: inherit !important; }
