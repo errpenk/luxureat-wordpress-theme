@@ -1130,7 +1130,7 @@ header:has(.lux-hero-fade-both) {
 .lux-product-catalog [data-caviar-item] h2 {
   margin: 0;
   color: #1c1b1b;
-  font: 400 26px/1 var(--lux-page-heading);
+  font: 400 30px/1.2 var(--lux-page-heading);
   letter-spacing: 0 !important;
   overflow-wrap: break-word;
   word-break: normal;
@@ -14424,3 +14424,5 @@ html[lang] body #lux-product-title {
     object-fit: cover;
   }
 }
+
+[data-caviar-item] h2 a, .lux-product-recent-card strong a { font-size: inherit !important; line-height: inherit !important; }
