@@ -818,7 +818,7 @@ if (luxNav && luxMenu) {
     }
   };
 
-  window.addEventListener("pageshow", () => setOpen(false));
+  window.addEventListener("pageshow", (event) => { if (event.persisted) setOpen(false); });
 
   luxMenu.addEventListener("click", () => {
     setOpen(!luxNav.classList.contains("open"));
