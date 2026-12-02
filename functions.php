@@ -1677,6 +1677,8 @@ function luxureat_static_assets() {
     }
 }
 add_action('wp_enqueue_scripts', 'luxureat_static_assets');
+// Use ordinary document navigation while investigating refresh-only blank pages.
+add_filter('wp_speculation_rules_configuration', '__return_null');
 
 function luxureat_static_trim_plugin_assets() {
     $path = luxureat_static_current_path();
@@ -2049,7 +2051,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), 'bb993dbdeabdd87ad1680817915bd03068d20079')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '4e9d58d7033630654936b7c4e9ac9d0319c5c4c6')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }
