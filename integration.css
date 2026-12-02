@@ -14362,3 +14362,5 @@ html[lang] body .lux-caviar-description :is(h3,h4) { margin: 0 0 12px; color: #0
 .lux-product-storage-gallery.has-videos > [data-storage-image]:not(.is-active) { display: none; }
 .lux-product-storage-gallery.has-videos video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #111; }
 .lux-product-storage-gallery.has-videos .lux-product-storage-thumbs { display: grid; }
+
+.lux-product-storage-gallery.is-caviar > picture > img { object-fit: contain; }

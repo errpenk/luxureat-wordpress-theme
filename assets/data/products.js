@@ -518,12 +518,12 @@
   }
 ];
   const caviarScene = (name) => asset(`media/products/caviar/scenes/${name}`);
-  const caviarShowcase = [1, 2].map((number) => ({ type: "video", src: caviarScene(`caviar-upper-0${number}.mp4`), poster: caviarScene(`caviar-upper-0${number}-poster.webp`), ratio: number === 1 ? 1280 / 676 : 16 / 9 }));
-  const caviarStory = [1, 2, 3, 4].map((number) => ({ type: "image", src: caviarScene(`caviar-story-0${number}.webp`), ratio: 16 / 9 }));
-  const caviarGallery = [2, 1, 3, 4, 5].map((number) => ({ type: "video", src: caviarScene(`caviar-gallery-0${number}.mp4`), poster: caviarScene(`caviar-gallery-0${number}-poster.webp`) }));
+  const caviarPair = [1, 2].map((number) => ({ type: "video", src: caviarScene(`caviar-upper-0${number}.mp4`), poster: caviarScene(`caviar-upper-0${number}-poster.webp`), ratio: number === 1 ? 1280 / 676 : 16 / 9 }));
+  const caviarPhotos = [1, 2, 3, 4].map((number) => ({ type: "image", src: caviarScene(`caviar-story-0${number}.webp`), mobileSrc: caviarScene(`caviar-story-0${number}.webp`), ratio: 16 / 9 }));
+  const caviarStrip = [1, 3, 4, 5, 2].map((number) => ({ type: "video", src: caviarScene(`caviar-gallery-0${number}.mp4`), poster: caviarScene(`caviar-gallery-0${number}-poster.webp`), ratio: ({ 1: 540 / 960, 2: 16 / 9, 3: 506 / 960, 4: 540 / 960, 5: 480 / 848 })[number] }));
   caviarRows.forEach(([slug, english, chinese], index) => {
     const image = asset(`media/products/caviar/${slug}-cover.png`);
-    const common = { id: slug, sku: slug, category: "caviar", categories: ["caviar"], typeKey: "caviar", image, gallery: [image, asset(`media/products/caviar/${slug}.webp`)], showcaseMedia: caviarShowcase, storyMedia: caviarStory, storageImages: caviarGallery, catalogOnly: true, amount: 0, currency: "", brochure: asset("documents/luxureat-brochure.pdf") };
+    const common = { id: slug, sku: slug, category: "caviar", categories: ["caviar"], typeKey: "caviar", image, gallery: [image, asset(`media/products/caviar/${slug}.webp`)], showcaseMedia: caviarStrip, storyMedia: caviarPair, storageImages: caviarPhotos, catalogOnly: true, amount: 0, currency: "", brochure: asset("documents/luxureat-brochure.pdf") };
     for (const lang of ["zh", "en"]) {
       const entry = caviarDocument[index];
       const intro = entry[lang];
