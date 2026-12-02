@@ -8,6 +8,16 @@ function initLuxReader() {
   window.luxResponsiveData?.(articleData);
   window.luxResponsiveData?.(window.LUXUREAT_EVENT_DATA);
   const articles = articleData.articles || {};
+  let recipeLoading;
+  const loadRecipeData = () => recipeLoading ||= new Promise((resolve) => {
+    const script = document.createElement("script");
+    const url = new URL("../data/journal.js", luxJournalScriptUrl);
+    url.search = luxJournalScriptUrl.search;
+    script.src = url.href;
+    script.onload = () => resolve(true);
+    script.onerror = () => { recipeLoading = undefined; resolve(false); };
+    document.body.appendChild(script);
+  });
   for (const [key, cms] of Object.entries(window.LUXUREAT_CMS?.recipe || {})) {
     const id = key.split(":")[0];
     if (articles[id]) Object.assign(articles[id], { title: cms.title, intro: cms.intro, cmsHtml: cms.cmsHtml, ...(cms.image ? { image: cms.image } : {}) });
@@ -1090,10 +1100,19 @@ function initLuxReader() {
     event.preventDefault();
     open(trigger.dataset.readerOpen);
   });
-  body.addEventListener("click", (event) => {
+  body.addEventListener("click", async (event) => {
     const articleLink = event.target.closest('a[href]');
     if (articleLink && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && articleLink.target !== "_blank") {
       const target = new URL(articleLink.href, location.href);
+      const recipeMatch = target.origin === location.origin && target.pathname.match(/^\/(?:en\/)?recipe\/([a-z0-9-]+)\/?$/);
+      if (recipeMatch) {
+        event.preventDefault();
+        const recipeId = `${target.pathname.startsWith('/en/') ? 'en' : 'zh'}-recipe-${recipeMatch[1]}`;
+        if (!articles[recipeId]) await loadRecipeData();
+        if (articles[recipeId]) render(recipeId, true);
+        else location.assign(target.href);
+        return;
+      }
       const match = target.origin === location.origin && target.pathname.match(/^\/(?:en\/)?blog\/([a-z0-9-]+)\/?$/);
       const id = match && `${lang}-academy-${match[1]}`;
       if (id && (articles[id] || window.luxLoadAcademyArticle)) {

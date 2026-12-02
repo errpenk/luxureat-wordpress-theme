@@ -42,7 +42,7 @@
   if (field("product_industry")) {
     const product = new URLSearchParams(location.hash.slice(1)).get("product") || (isQuoteForm ? new URLSearchParams(location.search).get("product") : "");
     if (product) field("product_industry").value = product.slice(0, 120);
-    if (product && !isQuoteForm) document.getElementById("brand-consultation")?.scrollIntoView();
+    if (product) document.getElementById(isQuoteForm ? "inquiry" : "brand-consultation")?.scrollIntoView();
   }
 
   const shake = (node) => {

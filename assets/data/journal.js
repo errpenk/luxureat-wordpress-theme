@@ -1312,5 +1312,7 @@
     article.extraVideoRatios = extraPaths.map((path) => recipeExtraVideoRatios[path]);
   }
 
-  window.LUXUREAT_ARTICLE_DATA = { images, articles };
+  const registry = window.LUXUREAT_ARTICLE_DATA ||= {};
+  Object.assign(registry.images ||= {}, images);
+  Object.assign(registry.articles ||= {}, articles);
 })();

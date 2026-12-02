@@ -11599,9 +11599,6 @@ html[lang^="zh"] .lux-recent-events-head > span { line-height: 1.75 !important; 
   overflow-wrap: anywhere;
   word-break: normal;
 }
-.lux-product-summary h2 {
-  font-size: clamp(36px, 4vw, 62px) !important;
-}
 .lux-product-summary > .lux-product-price {
   color: #9a7400 !important;
 }
@@ -14295,10 +14292,6 @@ html[lang^="zh"] .lux-cert-quote-slides [data-cert-quote] {
 :is(header, .lux-page-hero-content) > :is(span, small):has(+ :is(h1, h2, h3)),
 :is(span, p, small):not(.lux-cms-prose *):not(.lux-reader-copy *):has(+ :is(h1, h2, h3)) { display: none !important; }
 .lux-home-timeline-steps article > span { margin: 0; font-size: 0; line-height: 0; }
-.lux-reader-body .lux-cms-prose a,
-.lux-reader-body .lux-reader-article-links a { display: inline-block; color: #173b70; transition: transform .2s ease, color .2s ease; transform-origin: left center; }
-.lux-reader-body .lux-cms-prose a:is(:hover, :focus-visible),
-.lux-reader-body .lux-reader-article-links a:is(:hover, :focus-visible) { color: #102c54; transform: scale(1.025); }
 .lux-product-purchase > .lux-product-buy-link,
 .lux-product-purchase > .lux-product-quote-link { box-sizing: border-box; }
 .lux-product-purchase > .lux-product-buy-link { display: inline-flex; background: transparent; color: #006a64; cursor: pointer; }
@@ -14383,3 +14376,51 @@ html[lang] body .lux-caviar-description :is(h3,h4) { margin: 0 0 12px; color: #0
 .lux-packaging-gallery { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin: 24px 0; }
 .lux-packaging-gallery button { padding: 0; border: 0; background: transparent; cursor: zoom-in; }
 .lux-packaging-gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
+
+html[lang] body a.lux-content-link {
+  display: inline-flex !important;
+  align-items: baseline;
+  gap: 8px;
+  max-width: 100%;
+  color: #006a64 !important;
+  font-family: var(--lux-zh-body, var(--lux-en-body, serif)) !important;
+  font-size: 18px !important;
+  font-weight: 400 !important;
+  line-height: 1.75 !important;
+  letter-spacing: 0 !important;
+  text-decoration: underline !important;
+  text-decoration-thickness: 1px !important;
+  text-underline-offset: 6px !important;
+  border: 0 !important;
+  transform: none !important;
+  transition: color .18s ease, text-decoration-color .18s ease !important;
+}
+html[lang^="en"] body a.lux-content-link { font-family: var(--lux-en-body, serif) !important; }
+html[lang] body a.lux-content-link:is(:hover, :focus-visible) {
+  color: #806018 !important;
+  text-decoration-color: currentColor !important;
+  transform: none !important;
+}
+html[lang] body a.lux-content-link > .lux-content-link-arrow {
+  display: inline-block !important;
+  width: 18px !important;
+  height: 18px !important;
+  flex: none;
+  align-self: center;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+html[lang] body #lux-product-title {
+  font-family: var(--lux-page-heading) !important;
+  font-size: clamp(36px, 4vw, 64px) !important;
+  font-weight: 400 !important;
+  line-height: 1.25 !important;
+  margin: 0 0 20px !important;
+}
+@media (min-width: 721px) {
+  .lux-product-storage-gallery.is-caviar > picture:nth-of-type(-n+3) > img {
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+}
