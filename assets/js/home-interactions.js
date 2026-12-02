@@ -35,6 +35,7 @@ const initHomeMarquee = (section) => {
   let startX = 0;
   let lastX = 0;
   let moved = false;
+  let touching = false;
   const tick = (now) => {
     if (last && !reducedMotion.matches && !document.hidden && !dragging) {
       remainder += Math.min(now - last, 50) * .045;
@@ -51,20 +52,24 @@ const initHomeMarquee = (section) => {
     dragging = true;
     moved = false;
     startX = lastX = event.clientX;
-    section.setPointerCapture(event.pointerId);
   });
   section.addEventListener('pointermove', (event) => {
     if (!dragging) return;
     const distance = event.clientX - lastX;
     moved ||= Math.abs(event.clientX - startX) > 5;
-    section.scrollLeft -= distance;
+    if (moved && !touching) section.setPointerCapture(event.pointerId);
+    if (!touching) section.scrollLeft -= distance;
     lastX = event.clientX;
     wrap();
   });
-  section.addEventListener('pointerup', () => { dragging = false; });
-  section.addEventListener('pointercancel', () => { dragging = false; });
-  section.addEventListener('lostpointercapture', () => { dragging = false; });
-  document.addEventListener('visibilitychange', () => { dragging = false; last = 0; });
+  section.addEventListener('touchstart', () => { touching = dragging = true; moved = false; }, { passive: true });
+  const endTouch = () => { touching = dragging = false; last = 0; wrap(); };
+  section.addEventListener('touchend', endTouch, { passive: true });
+  section.addEventListener('touchcancel', endTouch, { passive: true });
+  document.addEventListener('pointerup', () => { if (!touching) dragging = false; });
+  section.addEventListener('pointercancel', () => { if (!touching) dragging = false; });
+  section.addEventListener('lostpointercapture', () => { if (!touching) dragging = false; });
+  document.addEventListener('visibilitychange', () => { touching = dragging = false; last = 0; });
   section.addEventListener('click', (event) => {
     if (!moved) return;
     event.preventDefault();
