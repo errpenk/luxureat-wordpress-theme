@@ -613,7 +613,8 @@ function initLuxReader() {
         background.style.backgroundImage = `url("${article.cardImage || article.image}")`;
       }
       const heading = node.querySelector("h1,h2,h3,h4");
-      if (heading) heading.textContent = article.cardTitle || article.title;
+      const headingLabel = heading?.querySelector("a") || heading;
+      if (headingLabel) headingLabel.textContent = article.cardTitle || article.title;
       const eyebrow = Array.from(node.querySelectorAll("span"))
         .find((span) => !span.closest("a,button") && !span.classList.contains("material-symbols-outlined") && /\D/.test(span.textContent.trim()) && span.textContent.trim().length < 64);
       if (eyebrow) eyebrow.textContent = article.cardEyebrow || article.eyebrow;
