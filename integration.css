@@ -14364,3 +14364,11 @@ html[lang] body .lux-caviar-description :is(h3,h4) { margin: 0 0 12px; color: #0
 .lux-product-storage-gallery.has-videos .lux-product-storage-thumbs { display: grid; }
 
 .lux-product-storage-gallery.is-caviar > picture > img { object-fit: contain; }
+
+@media (max-width: 720px) {
+ .lux-product-storage-gallery.is-caviar > picture { aspect-ratio: 16 / 9; overflow: hidden; }
+ .lux-product-storage-gallery.is-caviar > picture > img { width: 100%; height: 100%; object-fit: cover; }
+}
+.lux-home-page :is(.lux-home-testimonials,.lux-home-exhibitions) { touch-action: pan-y; scroll-behavior: auto !important; scroll-snap-type: none; }
+
+.lux-footer-partner { display: inline-block; margin-left: 20px; color: #81d8d0; text-decoration: underline; }

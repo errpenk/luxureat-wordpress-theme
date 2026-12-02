@@ -30,26 +30,24 @@ const initHomeMarquee = (section) => {
   };
   section.scrollLeft = width();
   let last = 0;
-  let position = section.scrollLeft;
+  let remainder = 0;
   let dragging = false;
   let startX = 0;
   let lastX = 0;
   let moved = false;
-  let resumeAt = 0;
   const tick = (now) => {
-    if (last && !reducedMotion.matches && !document.hidden && !dragging && now > resumeAt) {
-      position += Math.min(now - last, 50) * .045;
-      section.scrollLeft = position;
+    if (last && !reducedMotion.matches && !document.hidden && !dragging) {
+      remainder += Math.min(now - last, 50) * .045;
+      const step = Math.trunc(remainder);
+      section.scrollLeft += step;
+      remainder -= step;
     }
-    const beforeWrap = section.scrollLeft;
     wrap();
-    position += section.scrollLeft - beforeWrap;
     last = now;
     requestAnimationFrame(tick);
   };
   section.addEventListener('pointerdown', (event) => {
-    resumeAt = performance.now() + 2500;
-    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
     dragging = true;
     moved = false;
     startX = lastX = event.clientX;
@@ -60,12 +58,13 @@ const initHomeMarquee = (section) => {
     const distance = event.clientX - lastX;
     moved ||= Math.abs(event.clientX - startX) > 5;
     section.scrollLeft -= distance;
-    position = section.scrollLeft;
     lastX = event.clientX;
     wrap();
   });
   section.addEventListener('pointerup', () => { dragging = false; });
   section.addEventListener('pointercancel', () => { dragging = false; });
+  section.addEventListener('lostpointercapture', () => { dragging = false; });
+  document.addEventListener('visibilitychange', () => { dragging = false; last = 0; });
   section.addEventListener('click', (event) => {
     if (!moved) return;
     event.preventDefault();

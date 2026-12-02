@@ -374,7 +374,7 @@ function initLuxProductDetails() {
   const detail = document.createElement("div");
   detail.className = "lux-product-detail";
   detail.hidden = true;
-  detail.innerHTML = `<div class="lux-product-backdrop" data-product-close></div><section class="lux-product-panel" role="dialog" aria-modal="true" aria-labelledby="lux-product-title"><button class="lux-product-back" type="button" data-product-back hidden></button><button class="lux-product-close" type="button" data-product-close></button><div class="lux-product-body" tabindex="-1"></div></section>`;
+  detail.innerHTML = `<div class="lux-product-backdrop" data-product-close></div><section class="lux-product-panel" role="dialog" aria-modal="true" aria-labelledby="lux-product-title"><button class="lux-product-back" type="button" data-product-back hidden></button><div class="lux-product-header-share" data-share-ui></div><button class="lux-product-close" type="button" data-product-close></button><div class="lux-product-body" tabindex="-1"></div></section>`;
   document.body.appendChild(detail);
   const imageLightbox = document.createElement("dialog");
   imageLightbox.className = "lux-product-image-lightbox";
@@ -392,6 +392,7 @@ function initLuxProductDetails() {
     if (event.target === imageLightbox) imageLightbox.close();
   });
   const body = detail.querySelector(".lux-product-body");
+  window.luxInitReaderShare(detail, body, lang);
   const backButton = detail.querySelector(".lux-product-back");
   const closeButton = detail.querySelector(".lux-product-close");
   let openedByPush = false;
@@ -572,6 +573,7 @@ function initLuxProductDetails() {
   const close = () => {
     window.LuxureatCloseInternalLink?.();
     detail.hidden = true;
+    detail.querySelector("[data-share-qr]").hidden = true;
     document.body.classList.remove("lux-reader-open");
     if (location.hash.startsWith("#product-")) history.replaceState(null, "", `${location.pathname}${location.search}`);
     openedByPush = false;

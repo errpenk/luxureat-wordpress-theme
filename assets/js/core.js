@@ -301,6 +301,7 @@ if (luxDeferredScripts) {
   const loadDeferredScripts = () => {
     if (loading) return loading;
     loading = Promise.all([loadHomeEvents(), ...data.map(loadScript)])
+      .then(() => loadScript(deferredUrl("reader-share.js")))
       .then(() => Promise.all(runtimes.map(loadScript)))
       .then(() => {
         loaded = true;
@@ -414,13 +415,13 @@ const initLuxVideo = (video) => {
   video.addEventListener("canplay", () => startLuxVideo(video), { once: true });
   if (video.matches(".lux-hero-video")) {
     const startHero = () => {
-      if (luxIsMobile || luxSaveData) return;
+      prepareLuxVideo(video);
       video.dataset.luxVideoVisible = "true";
       loadLuxVideo(video);
       video.preload = "auto";
       startLuxVideo(video);
     };
-    if (document.readyState === "complete") startHero();
+    if (luxIsMobile || document.readyState === "complete") startHero();
     else addEventListener("load", startHero, { once: true });
   } else if (!luxVideoObserver) {
     video.dataset.luxVideoVisible = "true";
@@ -433,6 +434,10 @@ const initLuxVideo = (video) => {
 };
 const luxAutoplaySelector = "video[autoplay], video[data-lux-autoplay]";
 document.querySelectorAll(luxAutoplaySelector).forEach(initLuxVideo);
+addEventListener("pageshow", () => document.querySelectorAll(`${luxAutoplaySelector}[data-lux-video-visible]`).forEach(startLuxVideo));
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) document.querySelectorAll(`${luxAutoplaySelector}[data-lux-video-visible]`).forEach(startLuxVideo);
+});
 new MutationObserver((records) => records.forEach(({ addedNodes }) => addedNodes.forEach((node) => {
   if (!(node instanceof Element)) return;
   if (node.matches(luxAutoplaySelector)) initLuxVideo(node);

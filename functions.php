@@ -1245,22 +1245,23 @@ function luxureat_static_assets() {
         'chat' => array('src' => 'assets/js/chat.js', 'dependencies' => array('core')),
         'home-interactions' => array('src' => 'assets/js/home-interactions.js', 'dependencies' => array()),
         'new-arrivals' => array('src' => 'assets/js/new-arrivals.js', 'dependencies' => array()),
-        'products' => array('src' => 'assets/js/products.js', 'dependencies' => array('product-data')),
+        'reader-share' => array('src' => 'assets/js/reader-share.js', 'dependencies' => array('core')),
+        'products' => array('src' => 'assets/js/products.js', 'dependencies' => array('product-data', 'reader-share')),
         'buy-soon' => array('src' => 'assets/js/buy-soon.js', 'dependencies' => array()),
         'events' => array('src' => 'assets/js/events.js', 'dependencies' => array('event-data')),
         'gallery' => array('src' => 'assets/js/gallery.js', 'dependencies' => array('event-data', 'gallery-data')),
-        'journal' => array('src' => 'assets/js/journal.js', 'dependencies' => array('journal-data')),
+        'journal' => array('src' => 'assets/js/journal.js', 'dependencies' => array('journal-data', 'reader-share')),
         'academy' => array('src' => 'assets/js/academy.js', 'dependencies' => array('academy-index')),
         'brand' => array('src' => 'assets/js/brand.js', 'dependencies' => array('brand-data')),
     );
     $assets_by_path = array(
         'zh' => array('image-variants', 'core', 'search', 'chat', 'home-interactions', 'buy-soon'),
-        'zh/about-us' => array('image-variants', 'core', 'search', 'chat', 'journal-data', 'journal'),
-        'zh/product' => array('image-variants', 'core', 'search', 'chat', 'product-data', 'products', 'buy-soon'),
-        'zh/new' => array('image-variants', 'core', 'search', 'chat', 'journal-data', 'journal', 'new-arrivals'),
-        'zh/recipe' => array('image-variants', 'core', 'search', 'chat', 'journal-data', 'journal'),
-        'zh/brand' => array('image-variants', 'core', 'search', 'chat', 'event-data', 'gallery-data', 'brand-news-data', 'journal-data', 'journal'),
-        'zh/gallery' => array('image-variants', 'core', 'search', 'chat', 'event-data', 'gallery-data', 'brand-news-data', 'journal-data', 'gallery', 'journal'),
+        'zh/about-us' => array('image-variants', 'core', 'search', 'chat', 'journal-data', 'reader-share', 'journal'),
+        'zh/product' => array('image-variants', 'core', 'search', 'chat', 'product-data', 'reader-share', 'products', 'buy-soon'),
+        'zh/new' => array('image-variants', 'core', 'search', 'chat', 'journal-data', 'reader-share', 'journal', 'new-arrivals'),
+        'zh/recipe' => array('image-variants', 'core', 'search', 'chat', 'journal-data', 'reader-share', 'journal'),
+        'zh/brand' => array('image-variants', 'core', 'search', 'chat', 'event-data', 'gallery-data', 'brand-news-data', 'journal-data', 'reader-share', 'journal'),
+        'zh/gallery' => array('image-variants', 'core', 'search', 'chat', 'event-data', 'gallery-data', 'brand-news-data', 'journal-data', 'gallery', 'reader-share', 'journal'),
         'zh/blog' => array('image-variants', 'core', 'search', 'chat', 'academy-index', 'academy'),
         'zh/certification' => array('image-variants', 'core', 'search', 'chat', 'certification-ui'),
         'zh/cooperation' => array('image-variants', 'core', 'search', 'chat', 'brand-data', 'brand'),
@@ -1268,12 +1269,12 @@ function luxureat_static_assets() {
         'zh/import-export-services' => array('image-variants', 'core', 'search', 'chat', 'import-export-ui'),
         'zh/contact' => array('image-variants', 'core', 'search', 'chat', 'brand-data', 'brand'),
         'en' => array('image-variants', 'core', 'search', 'chat', 'home-interactions', 'buy-soon'),
-        'en/about-us' => array('image-variants', 'core', 'search', 'chat', 'journal-data', 'journal'),
-        'en/product' => array('image-variants', 'core', 'search', 'chat', 'product-data', 'products', 'buy-soon'),
-        'en/new' => array('image-variants', 'core', 'search', 'chat', 'journal-data', 'journal', 'new-arrivals'),
-        'en/recipe' => array('image-variants', 'core', 'search', 'chat', 'journal-data', 'journal'),
-        'en/brand' => array('image-variants', 'core', 'search', 'chat', 'event-data', 'gallery-data', 'brand-news-data', 'journal-data', 'journal'),
-        'en/gallery' => array('image-variants', 'core', 'search', 'chat', 'event-data', 'gallery-data', 'brand-news-data', 'journal-data', 'gallery', 'journal'),
+        'en/about-us' => array('image-variants', 'core', 'search', 'chat', 'journal-data', 'reader-share', 'journal'),
+        'en/product' => array('image-variants', 'core', 'search', 'chat', 'product-data', 'reader-share', 'products', 'buy-soon'),
+        'en/new' => array('image-variants', 'core', 'search', 'chat', 'journal-data', 'reader-share', 'journal', 'new-arrivals'),
+        'en/recipe' => array('image-variants', 'core', 'search', 'chat', 'journal-data', 'reader-share', 'journal'),
+        'en/brand' => array('image-variants', 'core', 'search', 'chat', 'event-data', 'gallery-data', 'brand-news-data', 'journal-data', 'reader-share', 'journal'),
+        'en/gallery' => array('image-variants', 'core', 'search', 'chat', 'event-data', 'gallery-data', 'brand-news-data', 'journal-data', 'gallery', 'reader-share', 'journal'),
         'en/blog' => array('image-variants', 'core', 'search', 'chat', 'academy-index', 'academy'),
         'en/certification' => array('image-variants', 'core', 'search', 'chat', 'certification-ui'),
         'en/cooperation' => array('image-variants', 'core', 'search', 'chat', 'brand-data', 'brand'),
@@ -2032,7 +2033,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '645ca97c3fadb5f19e2f96b9b3fad020593e7873')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '8afdad16834a3daa405610709a6bc5aa972f9200')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }
