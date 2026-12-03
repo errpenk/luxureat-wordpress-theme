@@ -13617,7 +13617,7 @@ html[lang] body .lux-header :is(.lux-nav > a, .lux-nav-item > a):is(:hover, :foc
   background: #f4f2ee;
 }
 .lux-brand-news-media figcaption a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-html[lang^="zh"] .lux-nav a { font-family: "KingHwa Old Song Site" !important; }
+html[lang^="zh"] .lux-nav a { font-family: var(--lux-page-heading) !important; }
 .lux-brand-news-hero img {
   display: block;
   width: 100%;
@@ -14419,12 +14419,7 @@ html[lang] body #lux-product-title {
   line-height: 1.25 !important;
   margin: 0 0 20px !important;
 }
-@media (min-width: 721px) {
-  .lux-product-storage-gallery.is-caviar > picture:nth-of-type(-n+3) > img {
-    aspect-ratio: 1;
-    object-fit: cover;
-  }
-}
+
 
 [data-caviar-item] h2 a, .lux-product-recent-card strong a { display: block; font-size: inherit !important; line-height: inherit !important; }
 
