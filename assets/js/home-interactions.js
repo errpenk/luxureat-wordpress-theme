@@ -51,7 +51,7 @@ const initHomeMarquee = (section) => {
     requestAnimationFrame(tick);
   };
   section.addEventListener('pointerdown', (event) => {
-    if (pointer !== null || !event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    if (event.pointerType === 'touch' || pointer !== null || !event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
     pointer = event.pointerId;
     moved = false;
     startX = lastX = event.clientX;
@@ -76,7 +76,24 @@ const initHomeMarquee = (section) => {
   };
   document.addEventListener('pointerup', release);
   section.addEventListener('pointercancel', release);
-  section.addEventListener('lostpointercapture', release);
+  section.addEventListener('lostpointercapture', (event) => { if (event.target === section) release(event); });
+  section.addEventListener('touchstart', (event) => {
+    if (event.touches.length !== 1 || pointer !== null) return;
+    pointer = 'touch'; moved = false;
+    startX = lastX = event.touches[0].clientX; startY = event.touches[0].clientY;
+  }, {passive:true});
+  section.addEventListener('touchmove', (event) => {
+    if (pointer !== 'touch' || event.touches.length !== 1) return;
+    const touch = event.touches[0];
+    if (!moved && Math.abs(touch.clientY - startY) > Math.abs(touch.clientX - startX)) return;
+    moved ||= Math.abs(touch.clientX - startX) > 5;
+    if (!moved) return;
+    event.preventDefault();
+    section.scrollLeft -= touch.clientX - lastX; lastX = touch.clientX; wrap();
+  }, {passive:false});
+  const endTouch = () => { if (pointer === 'touch') { pointer = null; last = 0; wrap(); } };
+  section.addEventListener('touchend', endTouch, {passive:true});
+  section.addEventListener('touchcancel', endTouch, {passive:true});
   document.addEventListener('visibilitychange', () => { pointer = null; last = 0; });
   section.addEventListener('click', (event) => {
     if (!moved) return;

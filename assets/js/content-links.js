@@ -20,3 +20,25 @@ styleLuxEditorialLinks();
 new MutationObserver((records) => records.forEach(({addedNodes}) => addedNodes.forEach((node) => {
   if (node instanceof Element) styleLuxEditorialLinks(node);
 }))).observe(document.body, {childList:true, subtree:true});
+
+// Keep indexable article URLs in markup; ordinary clicks arrive at their reading dialog.
+const luxArticleReaderHref = (href) => {
+  const url = new URL(href, location.href);
+  if (url.origin !== location.origin) return null;
+  const match = url.pathname.match(/^\/(en\/)?(blog|recipe|news)\/([a-z0-9-]+)\/?$/);
+  if (!match) return null;
+  const [, english, kind, slug] = match;
+  const prefix = english ? '/en' : '';
+  const lang = english ? 'en' : 'zh';
+  if (kind === 'blog' && slug === 'tartare') return `${prefix}/blog/#tartare`;
+  return kind === 'news' ? `${prefix}/brand/#news-${slug}` : `${prefix}/${kind}/#reader-${lang}-${kind === 'blog' ? 'academy' : 'recipe'}-${slug}`;
+};
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('a[href]');
+  if (event.defaultPrevented || !link || event.button > 0) return;
+  const href = luxArticleReaderHref(link.href);
+  if (!href) return;
+  if (link.target === '_blank' || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) { link.href = href; return; }
+  event.preventDefault();
+  location.assign(href);
+});

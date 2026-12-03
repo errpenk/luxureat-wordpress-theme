@@ -173,6 +173,22 @@ function luxureat_migration_refresh_partnership() {
 }
 add_action('admin_init', 'luxureat_migration_refresh_partnership');
 
+function luxureat_migration_refresh_tincaviar_logo() {
+    if (get_option('luxureat_tincaviar_logo_version') === '20261203-black') return;
+    $pages = luxureat_migration_pages();
+    foreach (array('zh', 'en') as $route) {
+        if (!isset($pages[$route])) return;
+        $content = str_replace('tin-caviar-logo-transparent.svg', 'tin-caviar-logo.png', $pages[$route]->post_content);
+        if ($content !== $pages[$route]->post_content) {
+            if (is_wp_error(wp_update_post(wp_slash(array('ID' => $pages[$route]->ID, 'post_content' => $content)), true))) return;
+            luxureat_migration_purge($route);
+        }
+    }
+    update_option('luxureat_tincaviar_logo_version', '20261203-black', false);
+}
+add_action('admin_init', 'luxureat_migration_refresh_tincaviar_logo');
+
+
 function luxureat_migration_preview_url($route, $id) {
     return wp_nonce_url(add_query_arg('luxureat_migration_preview', $id, luxureat_static_url($route)), 'luxureat-migration-preview-' . $id);
 }

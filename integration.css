@@ -611,7 +611,7 @@ html[lang^="en"] .lux-nav > :is(a, .lux-nav-item) > a { letter-spacing: .1em !im
   box-shadow: 0 28px 80px rgba(0, 0, 0, .35);
 }
 .lux-search-dialog:focus { outline: none; }
-html[lang^="zh"] .lux-search-dialog { --lux-page-heading: "KingHwa Search", "Songti SC", serif; font-family: var(--lux-zh-body); }
+html[lang^="zh"] .lux-search-dialog { --lux-page-heading: "KingHwa Search", serif; --lux-zh-body: "ZhiSong Search", serif; --lux-zh-headline: "KingHwa Search", serif; font-family: var(--lux-zh-body); }
 .lux-search-dialog::backdrop { background: rgba(3, 14, 13, .72); }
 html:has(.lux-search-dialog[open]) { overflow: hidden; }
 .lux-search-panel { box-sizing: border-box; max-height: min(86vh, 900px); overflow-y: auto; scrollbar-width: none; padding: clamp(22px, 4vw, 38px); }
@@ -14287,7 +14287,7 @@ html[lang^="zh"] .lux-cert-quote-slides [data-cert-quote] {
   .lux-cert-partnership-gallery h2 { font-size: 40px; }
 }
 
-/* Editorial headings carry their meaning without the small eyebrow above them. */
+
 :is(.lux-hero-kicker, .lux-ms-eyebrow, .lux-home-editorial-kicker, .lux-about-program-kicker, .lux-selected-products-kicker, .lux-quote-kicker, .lux-gallery-kicker, .lux-academy-hero-kicker, .lux-home-advantages-kicker, .lux-home-topic-preview header > span, .lux-feature-intro > span, .lux-brand-promise-copy > small),
 :is(header, .lux-page-hero-content) > :is(span, small):has(+ :is(h1, h2, h3)),
 :is(span, p, small):not(.lux-cms-prose *):not(.lux-reader-copy *):has(+ :is(h1, h2, h3)) { display: none !important; }
@@ -14319,10 +14319,11 @@ html[lang^="zh"] .lux-cert-quote-slides [data-cert-quote] {
 .lux-buy-soon-dialog button:hover { background: #006a64; color: #fff; }
 
 .lux-search-dialog .lux-pagination { flex-wrap: nowrap; overflow: hidden; }
-.lux-search-dialog .lux-pagination-pages { flex-wrap: nowrap; justify-content: center; gap: 4px; width: 100%; white-space: nowrap; }
-.lux-search-dialog .lux-pagination-pages button { min-height: 34px; padding: 5px 8px; white-space: nowrap; }
+.lux-search-dialog .lux-pagination-pages { flex-wrap: nowrap; justify-content: center; gap: 8px; width: 100%; white-space: nowrap; }
+.lux-search-dialog .lux-pagination-pages button { height: 40px; min-height: 40px; padding: 8px; white-space: nowrap; }
+.lux-pagination-pages button:not([data-page="prev"]):not([data-page="next"]) { width: 40px; height: 40px; padding: 0; flex: none; }
 .lux-search-dialog .lux-pagination-ellipsis { align-self: center; padding-inline: 2px; }
-@media (max-width: 600px) { .lux-search-dialog .lux-pagination { padding-inline: 0; } .lux-search-dialog .lux-pagination-pages { gap: 2px; font-size: 12px; } .lux-search-dialog .lux-pagination-pages button { min-height: 30px; padding: 4px 5px; } }
+@media (max-width: 600px) { .lux-search-dialog .lux-pagination { padding-inline: 0; } .lux-search-dialog .lux-pagination-pages { font-size: 12px; } }
 
 .lux-footer nav a[aria-current="page"] { color: #9df5ec !important; }
 
@@ -14429,3 +14430,6 @@ html[lang] body #lux-product-title {
 
 html[lang] body :is(.lux-page-top-hero,.lux-home-hero,.lux-gallery-hero) a.lux-content-link { color: #9df5ec !important; }
 html[lang] body :is(.lux-page-top-hero,.lux-home-hero,.lux-gallery-hero) a.lux-content-link:is(:hover,:focus-visible,:active) { color: #c5a028 !important; }
+
+.lux-product-showcase-videos.has-five { overflow-x: auto; }
+.lux-product-showcase-videos.has-five :is(video,img) { height: clamp(120px,24vw,240px); width: auto; flex: none; }
