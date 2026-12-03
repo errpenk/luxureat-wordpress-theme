@@ -1,3 +1,26 @@
+// Choose the passage covering the most query terms, keeping the original visible text.
+const luxSearchExcerpt = (text, terms) => {
+  const length = 145;
+  const normalized = text.normalize("NFKC").toLocaleLowerCase();
+  const starts = new Set([0]);
+  for (const term of terms) {
+    let at = normalized.indexOf(term);
+    while (term && at !== -1) {
+      starts.add(Math.max(0, at - 45));
+      starts.add(at);
+      at = normalized.indexOf(term, at + term.length);
+    }
+  }
+  let from = 0;
+  let best = -1;
+  for (const start of starts) {
+    const passage = normalized.slice(start, start + length);
+    const score = terms.reduce((sum, term) => sum + (passage.includes(term) ? 1 : 0), 0);
+    if (score > best) { best = score; from = start; }
+  }
+  return `${from ? "…" : ""}${text.slice(from, from + length)}${text.length > from + length ? "…" : ""}`;
+};
+
 (() => {
   const trigger = document.querySelector("[data-global-search-open]");
   if (!trigger) return;
@@ -58,9 +81,7 @@
       title.textContent = item.title;
       const excerpt = document.createElement("span");
       excerpt.className = "lux-search-result-excerpt";
-      const at = normalize(item.text).indexOf(terms[0]);
-      const from = Math.max(0, at - 45);
-      excerpt.textContent = `${from ? "…" : ""}${item.text.slice(from, from + 145)}${item.text.length > from + 145 ? "…" : ""}`;
+      excerpt.textContent = luxSearchExcerpt(item.text, terms);
       link.append(meta, title, excerpt);
       fragment.append(link);
     }
