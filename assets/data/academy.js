@@ -4717,5 +4717,166 @@
       .filter((slug) => !removedAcademySlugs.has(slug)),
     articles,
   };
+
+  for (const article of [
+  {
+    "slug": "caviar-nutrition",
+    "lang": "zh",
+    "topic": "caviar",
+    "topicLabel": "鱼子酱学院",
+    "column": "鱼子酱学院",
+    "eyebrow": "鱼子酱学院",
+    "title": "鱼子酱的营养成分",
+    "meta": "鱼子酱学院 · 2026",
+    "archive": "营养成分",
+    "imageFile": "caviar-nutrition-cover.webp",
+    "intro": "鱼子酱由鲟鱼卵制成。每一颗鱼子都含有蛋白质和脂质。不同鲟鱼品种的鱼子酱，在氨基酸和脂肪酸组成上各有特点。",
+    "opening": [
+      "鱼子酱由鲟鱼卵制成。每一颗鱼子都含有蛋白质和脂质。不同鲟鱼品种的鱼子酱，在氨基酸和脂肪酸组成上各有特点。"
+    ],
+    "sections": [
+      [
+        "氨基酸",
+        [
+          "在西伯利亚鲟、施氏鲟和杂交鲟鱼子酱的对比分析中，共检测到18种常见氨基酸，包括亮氨酸、赖氨酸和缬氨酸等人体必需氨基酸。"
+        ]
+      ],
+      [
+        "脂肪酸",
+        [
+          "分析共检测到18种常见脂肪酸，其中包括5种饱和脂肪酸、4种单不饱和脂肪酸和9种多不饱和脂肪酸。鱼子酱中的多不饱和脂肪酸包括Omega-3脂肪酸DHA和EPA。"
+        ]
+      ],
+      [
+        "维生素与矿物质",
+        [
+          "鱼子酱还含有叶酸，以及钙、铁、锌和硒等矿物质。具体营养成分及含量以各款产品的营养标签为准。"
+        ]
+      ]
+    ],
+    "sectionMedia": [],
+    "asideSummary": "鱼子酱由鲟鱼卵制成。每一颗鱼子都含有蛋白质和脂质。不同鲟鱼品种的鱼子酱，在氨基酸和脂肪酸组成上各有特点。",
+    "related": [
+      "zh-academy-caviar-omega-3",
+      "zh-academy-main-types-of-caviar",
+      "zh-academy-caviar-after-opening"
+    ],
+    "cmsHtml": "<p>鱼子酱由鲟鱼卵制成。每一颗鱼子都含有蛋白质和脂质。不同鲟鱼品种的鱼子酱，在氨基酸和脂肪酸组成上各有特点。</p><h2>氨基酸</h2><p>在西伯利亚鲟、施氏鲟和杂交鲟鱼子酱的对比分析中，共检测到18种常见氨基酸，包括亮氨酸、赖氨酸和缬氨酸等人体必需氨基酸。</p><h2>脂肪酸</h2><p>分析共检测到18种常见脂肪酸，其中包括5种饱和脂肪酸、4种单不饱和脂肪酸和9种多不饱和脂肪酸。鱼子酱中的多不饱和脂肪酸包括Omega-3脂肪酸DHA和EPA。</p><h2>维生素与矿物质</h2><p>鱼子酱还含有叶酸，以及钙、铁、锌和硒等矿物质。具体营养成分及含量以各款产品的营养标签为准。</p><figure><img src=\"ASSET/caviar-nutrition-composition.webp\" alt=\"鱼子酱营养成分图示\" loading=\"lazy\" decoding=\"async\"></figure><p><a class=\"lux-recipe-product-link\" href=\"/product/?category=caviar#product-catalogue\">了解更多鱼子酱品种及产品信息</a></p>"
+  },
+  {
+    "slug": "caviar-omega-3",
+    "lang": "zh",
+    "topic": "caviar",
+    "topicLabel": "鱼子酱学院",
+    "column": "鱼子酱学院",
+    "eyebrow": "鱼子酱学院",
+    "title": "鱼子酱与 Omega‑3：一颗鱼子里有什么？",
+    "meta": "鱼子酱学院 · 2026",
+    "archive": "Omega-3",
+    "imageFile": "caviar-omega-3-cover.webp",
+    "intro": "品尝鱼子酱时，我们最先感受到的是鱼子在舌尖轻轻破开的口感，随后是咸鲜与余味。这一颗小小的鱼子，也有值得了解的营养成分。",
+    "opening": [
+      "品尝鱼子酱时，我们最先感受到的是鱼子在舌尖轻轻破开的口感，随后是咸鲜与余味。这一颗小小的鱼子，也有值得了解的营养成分。"
+    ],
+    "sections": [
+      [
+        "为什么研究皮肤的科学家也关注 Omega‑3？",
+        [
+          "一项针对健康志愿者的研究发现，连续十周补充 EPA 或 DHA 后，表皮中一些参与炎症反应的脂类物质发生了变化。食用鱼子酱是否会影响皮肤的保湿能力或弹性，仍需专门的研究来验证。"
+        ]
+      ]
+    ],
+    "sectionMedia": [],
+    "asideSummary": "品尝鱼子酱时，我们最先感受到的是鱼子在舌尖轻轻破开的口感，随后是咸鲜与余味。这一颗小小的鱼子，也有值得了解的营养成分。",
+    "related": [
+      "zh-academy-caviar-nutrition",
+      "zh-academy-baerii-caviar",
+      "zh-academy-oscetra-caviar"
+    ],
+    "cmsHtml": "<p>作者：Roberto Ugolini · Ugolini Group 创始人</p><p>品尝鱼子酱时，我们最先感受到的是鱼子在舌尖轻轻破开的口感，随后是咸鲜与余味。这一颗小小的鱼子，也有值得了解的营养成分。</p><p>鱼子酱由鲟鱼卵制成，含有蛋白质和脂肪，其中包括 EPA 和 DHA，两种 Omega‑3 脂肪酸。它们的含量因鲟鱼品种和具体产品而异。</p><h2>为什么研究皮肤的科学家也关注 Omega‑3？</h2><p>一项针对健康志愿者的研究发现，连续十周补充 EPA 或 DHA 后，表皮中一些参与炎症反应的脂类物质发生了变化。食用鱼子酱是否会影响皮肤的保湿能力或弹性，仍需专门的研究来验证。</p><figure><img src=\"ASSET/caviar-omega-3-tasting.webp\" alt=\"Ugolini 葡萄酒、松露与鱼子酱\" loading=\"lazy\" decoding=\"async\"></figure><p>在 CaviarEat，我喜欢从品尝开始，和大家聊鱼子酱。如果手边有西伯利亚鲟鱼子酱（Baerii）和俄罗斯鲟鱼子酱（Oscietra），不妨先后各尝一口原味。感受鱼子在舌尖破开的瞬间、咸鲜的层次，以及最后留下的余味。这样一对比，两款鱼子酱各自的风味就清楚了。</p><p><a class=\"lux-recipe-product-link\" href=\"/product/?category=caviar#product-catalogue\">了解更多鱼子酱产品</a></p><p>研究来源：<a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC6902719/\" target=\"_blank\" rel=\"noopener\">Dynamics of the human skin mediator lipidome in response to dietary ω-3 fatty acid supplementation (2019)</a></p>"
+  },
+  {
+    "slug": "caviar-nutrition",
+    "lang": "en",
+    "topic": "caviar",
+    "topicLabel": "Caviar Academy",
+    "column": "Caviar Academy",
+    "eyebrow": "Caviar Academy",
+    "title": "Nutritional Composition of Caviar",
+    "meta": "Caviar Academy · 2026",
+    "archive": "Nutrition",
+    "imageFile": "caviar-nutrition-cover.webp",
+    "intro": "Caviar is made from sturgeon roe. Each egg contains proteins and lipids. Caviar from different sturgeon species has its own amino acid and fatty acid profile.",
+    "opening": [
+      "Caviar is made from sturgeon roe. Each egg contains proteins and lipids. Caviar from different sturgeon species has its own amino acid and fatty acid profile."
+    ],
+    "sections": [
+      [
+        "Amino acids",
+        [
+          "A comparative analysis of Siberian, Amur and hybrid sturgeon caviar detected 18 common amino acids, including essential amino acids such as leucine, lysine and valine."
+        ]
+      ],
+      [
+        "Fatty acids",
+        [
+          "The analysis detected 18 common fatty acids: five saturated, four monounsaturated and nine polyunsaturated fatty acids. The polyunsaturated fatty acids in caviar include the Omega-3 fatty acids DHA and EPA."
+        ]
+      ],
+      [
+        "Vitamins and minerals",
+        [
+          "Caviar also contains folate and minerals including calcium, iron, zinc and selenium. Refer to the nutrition label of each product for its specific nutrient composition and quantities."
+        ]
+      ]
+    ],
+    "sectionMedia": [],
+    "asideSummary": "Caviar is made from sturgeon roe. Each egg contains proteins and lipids. Caviar from different sturgeon species has its own amino acid and fatty acid profile.",
+    "related": [
+      "en-academy-caviar-omega-3",
+      "en-academy-main-types-of-caviar",
+      "en-academy-caviar-after-opening"
+    ],
+    "cmsHtml": "<p>Caviar is made from sturgeon roe. Each egg contains proteins and lipids. Caviar from different sturgeon species has its own amino acid and fatty acid profile.</p><h2>Amino acids</h2><p>A comparative analysis of Siberian, Amur and hybrid sturgeon caviar detected 18 common amino acids, including essential amino acids such as leucine, lysine and valine.</p><h2>Fatty acids</h2><p>The analysis detected 18 common fatty acids: five saturated, four monounsaturated and nine polyunsaturated fatty acids. The polyunsaturated fatty acids in caviar include the Omega-3 fatty acids DHA and EPA.</p><h2>Vitamins and minerals</h2><p>Caviar also contains folate and minerals including calcium, iron, zinc and selenium. Refer to the nutrition label of each product for its specific nutrient composition and quantities.</p><figure><img src=\"ASSET/caviar-nutrition-composition.webp\" alt=\"Supplied caviar nutrient composition illustration\" loading=\"lazy\" decoding=\"async\"></figure><p><a class=\"lux-recipe-product-link\" href=\"/en/product/?category=caviar#product-catalogue\">Explore caviar varieties and product information</a></p>"
+  },
+  {
+    "slug": "caviar-omega-3",
+    "lang": "en",
+    "topic": "caviar",
+    "topicLabel": "Caviar Academy",
+    "column": "Caviar Academy",
+    "eyebrow": "Caviar Academy",
+    "title": "Caviar and Omega-3: What Is Inside a Single Egg?",
+    "meta": "Caviar Academy · 2026",
+    "archive": "Omega-3",
+    "imageFile": "caviar-omega-3-cover.webp",
+    "intro": "When tasting caviar, we first notice the gentle burst of each egg on the tongue, followed by its savoury flavour and lingering finish. That tiny egg also has a nutritional composition worth exploring.",
+    "opening": [
+      "When tasting caviar, we first notice the gentle burst of each egg on the tongue, followed by its savoury flavour and lingering finish. That tiny egg also has a nutritional composition worth exploring."
+    ],
+    "sections": [
+      [
+        "Why do skin researchers also study Omega-3?",
+        [
+          "A study in healthy volunteers found that ten weeks of EPA or DHA supplementation changed some epidermal lipids involved in inflammatory responses. Whether eating caviar affects skin hydration or elasticity still requires dedicated research."
+        ]
+      ]
+    ],
+    "sectionMedia": [],
+    "asideSummary": "When tasting caviar, we first notice the gentle burst of each egg on the tongue, followed by its savoury flavour and lingering finish. That tiny egg also has a nutritional composition worth exploring.",
+    "related": [
+      "en-academy-caviar-nutrition",
+      "en-academy-baerii-caviar",
+      "en-academy-oscetra-caviar"
+    ],
+    "cmsHtml": "<p>By Roberto Ugolini · Founder of Ugolini Group</p><p>When tasting caviar, we first notice the gentle burst of each egg on the tongue, followed by its savoury flavour and lingering finish. That tiny egg also has a nutritional composition worth exploring.</p><p>Caviar is made from sturgeon roe and contains protein and fat, including EPA and DHA, two Omega-3 fatty acids. Their quantities vary with the sturgeon species and the individual product.</p><h2>Why do skin researchers also study Omega-3?</h2><p>A study in healthy volunteers found that ten weeks of EPA or DHA supplementation changed some epidermal lipids involved in inflammatory responses. Whether eating caviar affects skin hydration or elasticity still requires dedicated research.</p><figure><img src=\"ASSET/caviar-omega-3-tasting.webp\" alt=\"Ugolini wine, truffles and caviar\" loading=\"lazy\" decoding=\"async\"></figure><p>At CaviarEat, I like to start conversations about caviar with a tasting. If you have Siberian sturgeon caviar (Baerii) and Russian sturgeon caviar (Oscietra) to hand, try a small spoonful of each on its own. Notice the moment the eggs burst on your tongue, the layers of savoury flavour and the lingering finish. Tasting them side by side makes the character of each caviar clear.</p><p><a class=\"lux-recipe-product-link\" href=\"/en/product/?category=caviar#product-catalogue\">Explore caviar products</a></p><p>Research source: <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC6902719/\" target=\"_blank\" rel=\"noopener\">Dynamics of the human skin mediator lipidome in response to dietary ω-3 fatty acid supplementation (2019)</a></p>"
+  }
+]) {
+    article.image = academyImage(article.imageFile);
+    article.cmsHtml = article.cmsHtml.replace(/ASSET\/([a-z0-9.-]+)/g, (_, file) => academyImage(file));
+    const id = `${article.lang}-academy-${article.slug}`;
+    articles[id] = article;
+  }
+  window.LUXUREAT_ACADEMY_DATA.order.unshift('caviar-nutrition', 'caviar-omega-3');
   Object.assign(window.LUXUREAT_ARTICLE_DATA?.articles || {}, articles);
 })();

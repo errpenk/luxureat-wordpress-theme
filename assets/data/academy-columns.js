@@ -211,6 +211,7 @@
         "它从来不是单一产区的故事。"
       ],
       "sections": [
+        ["从托斯卡纳到卡拉布里亚", ["托斯卡纳的穆杰洛、圣米尼亚托，以及莫利塞、阿布鲁佐，也是意大利松露产区。南部还包括卡拉布里亚与巴西利卡塔。", "Sassone Tartufi 介绍，卡拉布里亚—卢卡尼亚亚平宁山区及波利诺一带的林地、水系和微气候孕育白松露、珍贵黑松露、钩孢松露及夏季松露。"]],
         [
           "皮埃蒙特：白松露最知名的名片之一",
           [
@@ -699,6 +700,7 @@
         "Truffle traditions are deeply regional."
       ],
       "sections": [
+        ["From Tuscany to Calabria", ["Tuscany’s Mugello and San Miniato, Molise and Abruzzo also belong on Italy’s truffle map, as do Calabria and Basilicata in the south.", "Sassone Tartufi describes white, prized black, uncinato and summer truffles in the Calabrian–Lucanian Apennines, including Pollino, where woodland, waterways and local microclimates support their growth."]],
         [
           "Piedmont: One of the Great Symbols of White Truffle",
           [
@@ -3312,6 +3314,11 @@
 };
   const academy = window.LUXUREAT_ACADEMY_DATA;
   if (!academy) return;
+  for (const article of additions.articles.filter(article => article.slug === 'truffle-italian-truffle-map')) {
+    const zh = article.lang === 'zh';
+    const escape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    article.cmsHtml = `<p>${escape(article.intro)}</p>${article.opening.map(text => `<p>${escape(text)}</p>`).join('')}${article.sections.map(([heading, paragraphs]) => `<h2>${escape(heading)}</h2>${paragraphs.map(text => `<p>${escape(text)}</p>`).join('')}`).join('')}<p>${zh ? '产区资料来源：' : 'Regional source: '}<a href="https://www.sassonetartufi.com/dove-si-trovano-i-tartufi-in-italia-mappa-e-curiosita/" target="_blank" rel="noopener">Sassone Tartufi — Dove si trovano i tartufi in Italia?</a></p><p><a class="lux-recipe-product-link" href="${zh ? '' : '/en'}/product/?category=truffle#product-catalogue">${zh ? '探索松露产品与料理应用' : 'Explore truffle products and culinary uses'}</a></p>`;
+  }
   for (const article of additions.articles) {
     if (columnCoverFiles[article.slug]) article.image = new URL(`media/academy/${columnCoverFiles[article.slug]}`, assetBase).href;
     if (/[：:]$/.test(article.intro) && article.opening.length) {

@@ -51,7 +51,7 @@ function luxureat_catalog_progress() {
 add_action('admin_menu', function () {
     add_management_page('LuxurEat 产品与媒体同步', 'LuxurEat 产品与媒体同步', 'manage_options', 'luxureat-catalog-sync', function () {
         list($done, $total) = luxureat_catalog_progress();
-        echo '<div class="wrap"><h1>LuxurEat 产品与媒体同步</h1><p>同步鱼子酱、包装与配件和塔塔博客到 WordPress。媒体按源文件去重，已有关联保留；共享素材记录所有使用它的产品。</p><p>已入库媒体：<strong>' . $done . ' / ' . $total . '</strong></p>';
+        echo '<div class="wrap"><h1>LuxurEat 产品与媒体同步</h1><p>同步鱼子酱、包装与配件、鱼子酱学院、松露学院和塔塔博客到 WordPress。媒体按源文件去重，已有关联保留；共享素材记录所有使用它的产品。</p><p>已入库媒体：<strong>' . $done . ' / ' . $total . '</strong></p>';
         if (isset($_GET['synced'])) echo '<div class="notice notice-success"><p>本批已同步。已有媒体已按实际使用情况关联到文章或页面。</p></div>';
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '"><input type="hidden" name="action" value="luxureat_catalog_sync">';
         wp_nonce_field('luxureat-catalog-sync');
@@ -63,7 +63,7 @@ add_action('admin_post_luxureat_catalog_sync', function () {
     if (!current_user_can('manage_options') || !current_user_can('upload_files') || !current_user_can('unfiltered_html')) wp_die('Permission denied.', '', array('response' => 403));
     check_admin_referer('luxureat-catalog-sync');
     $categories = array();
-    foreach (array('luxureat-products' => 'LuxurEat · 产品目录', 'tartare' => '塔塔料理 / Tartare', 'caviar-products' => '鱼子酱', 'packaging-accessories' => '包装与配件') as $slug => $label) {
+    foreach (array('luxureat-products' => 'LuxurEat · 产品目录', 'tartare' => '塔塔料理 / Tartare', 'luxureat-blog' => 'LuxurEat · 知识博客', 'caviar-products' => '鱼子酱', 'caviar-academy' => '鱼子酱学院', 'truffle-academy' => '松露学院', 'packaging-accessories' => '包装与配件') as $slug => $label) {
         $term = get_term_by('slug', $slug, 'category');
         $id = $term ? $term->term_id : wp_insert_term($label, 'category', array('slug' => $slug, 'description' => $slug === 'tartare' ? 'LuxurEat 与 Ugolini Group 的海鲜、鱼肉与肉类塔塔：食材选择、风味搭配和专业呈现。' : $label));
         if (is_wp_error($id)) wp_die(esc_html($id->get_error_message()));
@@ -76,10 +76,14 @@ add_action('admin_post_luxureat_catalog_sync', function () {
         if (is_wp_error($post_id)) wp_die(esc_html($post_id->get_error_message()));
         foreach (array('_luxureat_source_id' => $record['id'], '_luxureat_kind' => $record['kind'], '_luxureat_lang' => $record['lang'], '_luxureat_route' => $record['route'], '_yoast_wpseo_title' => $record['title'] . ' | LuxurEat', '_yoast_wpseo_metadesc' => $record['intro']) as $key => $value) update_post_meta($post_id, $key, $value);
         if ($record['kind'] === 'news') { $news = get_term_by('name', '新闻中心', 'category'); $terms = $news ? array($news->term_id) : array(); }
-        elseif ($record['kind'] === 'blog') $terms = array($categories['tartare']);
+        elseif ($record['kind'] === 'blog') $terms = array($categories[isset($record['topic']) && in_array($record['topic'], array('caviar', 'truffle'), true) ? $record['topic'] . '-academy' : 'tartare']);
         else $terms = array($categories['luxureat-products'], $categories[$record['data']['category'] === 'caviar' ? 'caviar-products' : 'packaging-accessories']);
         if ($record['kind'] === 'blog') { $blog = get_term_by('name', 'LuxurEat · 知识博客', 'category'); if ($blog) $terms[] = $blog->term_id; }
         wp_set_post_categories($post_id, $terms, true);
+        if ($record['kind'] === 'blog' && isset($record['topic']) && in_array($record['topic'], array('caviar', 'truffle'), true)) {
+            update_post_meta($post_id, '_yoast_wpseo_focuskw', $record['title']);
+            update_post_meta($post_id, '_yoast_wpseo_canonical', home_url('/' . trim($record['route'], '/') . '/'));
+        }
         if (isset($record['data'])) update_post_meta($post_id, '_luxureat_product_data', wp_slash(wp_json_encode($record['data'], JSON_UNESCAPED_UNICODE)));
         $urls = array(); $ids = array();
         foreach ($record['media'] as $name) {

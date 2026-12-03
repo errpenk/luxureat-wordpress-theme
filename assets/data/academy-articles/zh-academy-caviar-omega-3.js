@@ -1,0 +1,12 @@
+(() => {
+  const root = new URL("../../../", document.currentScript?.src || location.href);
+  const revive = (value) => {
+    if (typeof value === "string" && value.startsWith("assets/")) return new URL(value, root).href;
+    if (typeof value === "string" && value.includes("<")) return value.replace(/((?:src|poster)=["'])(assets\/[^"']+)/g, (_tag, attribute, asset) => attribute + new URL(asset, root).href);
+    if (Array.isArray(value)) return value.map(revive);
+    if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, revive(item)]));
+    return value;
+  };
+  const data = window.LUXUREAT_ARTICLE_DATA ||= { articles: {} };
+  data.articles["zh-academy-caviar-omega-3"] = revive({"slug":"caviar-omega-3","lang":"zh","topic":"caviar","topicLabel":"鱼子酱学院","column":"鱼子酱学院","eyebrow":"鱼子酱学院","title":"鱼子酱与 Omega‑3：一颗鱼子里有什么？","meta":"鱼子酱学院 · 2026","archive":"Omega-3","imageFile":"caviar-omega-3-cover.webp","intro":"品尝鱼子酱时，我们最先感受到的是鱼子在舌尖轻轻破开的口感，随后是咸鲜与余味。这一颗小小的鱼子，也有值得了解的营养成分。","opening":["品尝鱼子酱时，我们最先感受到的是鱼子在舌尖轻轻破开的口感，随后是咸鲜与余味。这一颗小小的鱼子，也有值得了解的营养成分。"],"sections":[["为什么研究皮肤的科学家也关注 Omega‑3？",["一项针对健康志愿者的研究发现，连续十周补充 EPA 或 DHA 后，表皮中一些参与炎症反应的脂类物质发生了变化。食用鱼子酱是否会影响皮肤的保湿能力或弹性，仍需专门的研究来验证。"]]],"sectionMedia":[],"asideSummary":"品尝鱼子酱时，我们最先感受到的是鱼子在舌尖轻轻破开的口感，随后是咸鲜与余味。这一颗小小的鱼子，也有值得了解的营养成分。","related":["zh-academy-caviar-nutrition","zh-academy-baerii-caviar","zh-academy-oscetra-caviar"],"cmsHtml":"<p>作者：Roberto Ugolini · Ugolini Group 创始人</p><p>品尝鱼子酱时，我们最先感受到的是鱼子在舌尖轻轻破开的口感，随后是咸鲜与余味。这一颗小小的鱼子，也有值得了解的营养成分。</p><p>鱼子酱由鲟鱼卵制成，含有蛋白质和脂肪，其中包括 EPA 和 DHA，两种 Omega‑3 脂肪酸。它们的含量因鲟鱼品种和具体产品而异。</p><h2>为什么研究皮肤的科学家也关注 Omega‑3？</h2><p>一项针对健康志愿者的研究发现，连续十周补充 EPA 或 DHA 后，表皮中一些参与炎症反应的脂类物质发生了变化。食用鱼子酱是否会影响皮肤的保湿能力或弹性，仍需专门的研究来验证。</p><figure><img src=\"assets/media/academy/caviar-omega-3-tasting.webp\" alt=\"Ugolini 葡萄酒、松露与鱼子酱\" loading=\"lazy\" decoding=\"async\"></figure><p>在 CaviarEat，我喜欢从品尝开始，和大家聊鱼子酱。如果手边有西伯利亚鲟鱼子酱（Baerii）和俄罗斯鲟鱼子酱（Oscietra），不妨先后各尝一口原味。感受鱼子在舌尖破开的瞬间、咸鲜的层次，以及最后留下的余味。这样一对比，两款鱼子酱各自的风味就清楚了。</p><p><a class=\"lux-recipe-product-link\" href=\"/product/?category=caviar#product-catalogue\">了解更多鱼子酱产品</a></p><p>研究来源：<a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC6902719/\" target=\"_blank\" rel=\"noopener\">Dynamics of the human skin mediator lipidome in response to dietary ω-3 fatty acid supplementation (2019)</a></p>","image":"assets/media/academy/caviar-omega-3-cover.webp"});
+})();

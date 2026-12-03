@@ -23,7 +23,7 @@
   const strip = document.querySelector('[data-recent-exhibition-strip]');
   if (strip) {
     const recent = [...allEvents].filter((event) => event[lang]?.title)
-      .sort((a, b) => b.startDate.localeCompare(a.startDate) || a.id.localeCompare(b.id)).slice(0, 5);
+      .sort((a, b) => b.startDate.localeCompare(a.startDate) || a.id.localeCompare(b.id));
     if (!recent.length) strip.hidden = true;
     else {
       strip.innerHTML = `<div class="lux-home-exhibitions-track"><div class="lux-home-exhibitions-set" data-marquee-set>${recent.map((event) => `<a class="lux-home-exhibition-card" draggable="false" href="${escapeHtml(`${newsIndexHref}#event-${encodeURIComponent(event.id)}`)}"><img loading="lazy" decoding="async" draggable="false" src="${escapeHtml(event.brandCardImage || event.cardImage || event.image)}" alt=""><span><strong>${escapeHtml(event[lang].cardTitle || event[lang].articleTitle || event[lang].title)}</strong><time datetime="${escapeHtml(event.startDate)}">${escapeHtml(event[lang].date || event[lang].dateIso || event.startDate)}</time></span></a>`).join('')}</div></div>`;

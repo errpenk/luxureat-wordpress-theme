@@ -1157,5 +1157,15 @@
   for (const product of Object.values(products)) {
     if ((product.categories || [product.category]).some(category => ['caviar', 'truffle'].includes(category))) product.cataloguePdf = asset('documents/luxureat-brochure.pdf');
   }
+  for (const [key, product] of Object.entries(products)) {
+    const zh = key.startsWith('zh-');
+    const slugs = product.category === 'caviar' ? [
+      ['caviar-nutrition', '鱼子酱的营养成分', 'Nutritional Composition of Caviar'],
+      ['caviar-omega-3', '鱼子酱与 Omega-3：一颗鱼子里有什么？', 'Caviar and Omega-3: What Is Inside a Single Egg?'],
+    ] : (product.categories || [product.category]).includes('truffle') ? [
+      ['truffle-italian-truffle-map', '意大利松露地图：主要产地不只有阿尔巴', 'The Italian Truffle Map: Beyond Alba'],
+    ] : [];
+    if (slugs.length) product.relatedLinks = [...(product.relatedLinks || []), ...slugs.map(([slug, chinese, english]) => ({label: zh ? chinese : english, href: `${zh ? '' : '/en'}/blog/${slug}/`}))];
+  }
   window.LUXUREAT_PRODUCT_DATA = { images, galleries, products };
 })();

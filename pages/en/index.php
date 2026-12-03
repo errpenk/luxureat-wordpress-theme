@@ -143,7 +143,7 @@ html[lang^="en"] .lux-hero-support{font-family:"Spectral";font-weight:400;line-h
 </div>
 </header>
 <section class="lux-latest-event" id="meet-us" data-latest-event></section>
-<section class="lux-home-exhibitions" data-recent-exhibition-strip aria-label="Recent exhibitions"></section>
+<section class="lux-home-exhibitions" data-recent-exhibition-strip aria-label="All exhibitions"></section>
 <section class="lux-home-services" id="services-overview" aria-labelledby="services-title-en">
 <div class="lux-home-services-inner">
 <header><span>EXPLORE LUXUREAT</span><h2 id="services-title-en">From Product Discovery to <em>Professional Partnerships</em></h2></header>

@@ -13,7 +13,16 @@ const styleLuxEditorialLinks = (root = document) => {
     arrow.setAttribute('viewBox', '0 0 24 24');
     arrow.setAttribute('aria-hidden', 'true');
     arrow.innerHTML = '<path d="M7 17 17 7M7 7h10v10"/>';
-    link.appendChild(arrow);
+    const text = [...link.childNodes].reverse().find(node => node.nodeType === 3 && node.textContent.trim());
+    const ending = text?.textContent.match(/([A-Za-z0-9][A-Za-z0-9?!.:’'‑-]*|[^\s])\s*$/u);
+    if (ending) {
+      const tail = document.createElement('span');
+      tail.className = 'lux-content-link-end';
+      tail.textContent = ending[0];
+      text.textContent = text.textContent.slice(0, ending.index);
+      tail.appendChild(arrow);
+      link.appendChild(tail);
+    } else link.appendChild(arrow);
   });
 };
 styleLuxEditorialLinks();

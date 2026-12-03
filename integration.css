@@ -2370,7 +2370,6 @@ body:has(.lux-nav.open) { overflow-x: hidden; }
     scroll-snap-align: start;
   }
 }
-/* Navigation interaction contract: state changes color only; Title-case labels need a larger optical size; Match the partnership CTA to Explore Partnership; About-page closing statement: restrained KingHwa display treatment; Shared non-home hero: kicker, title and support copy form one centered stack; Editorial hero tail: one horizontal rule followed by a centered fading stem; Mobile editorial heroes: center the copy without the decorative stem; Every page-top hero follows the homepage's 14px / 18px support scale. */
 :root {
   --lux-type-mega: 80px;
   --lux-type-xl: 56px;
@@ -14357,12 +14356,6 @@ html[lang] body .lux-caviar-description :is(h3,h4) { margin: 0 0 12px; color: #0
 .lux-product-storage-gallery.has-videos video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #111; }
 .lux-product-storage-gallery.has-videos .lux-product-storage-thumbs { display: grid; }
 
-.lux-product-storage-gallery.is-caviar > picture > img { object-fit: contain; }
-
-@media (max-width: 720px) {
- .lux-product-storage-gallery.is-caviar > picture { aspect-ratio: 16 / 9; overflow: hidden; }
- .lux-product-storage-gallery.is-caviar > picture > img { width: 100%; height: 100%; object-fit: cover; }
-}
 
 
 .lux-footer-partner { display: inline-block; margin-left: 20px; color: #81d8d0; text-decoration: underline; }
@@ -14379,9 +14372,7 @@ html[lang] body .lux-caviar-description :is(h3,h4) { margin: 0 0 12px; color: #0
 .lux-packaging-gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
 
 html[lang] body a.lux-content-link {
-  display: inline-flex !important;
-  align-items: baseline;
-  gap: 8px;
+  display: inline !important;
   max-width: 100%;
   color: #006a64 !important;
   font-family: var(--lux-zh-body, var(--lux-en-body, serif)) !important;
@@ -14402,12 +14393,14 @@ html[lang] body a.lux-content-link:is(:hover, :focus-visible) {
   text-decoration-color: currentColor !important;
   transform: none !important;
 }
-html[lang] body a.lux-content-link > .lux-content-link-arrow {
+html[lang] body a.lux-content-link .lux-content-link-end { white-space: nowrap; }
+html[lang] body a.lux-content-link .lux-content-link-arrow {
   display: inline-block !important;
   width: 18px !important;
   height: 18px !important;
   flex: none;
-  align-self: center;
+  margin-inline-start: .3em;
+  vertical-align: -.1em;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -14437,11 +14430,9 @@ html[lang] body :is(.lux-page-top-hero,.lux-home-hero,.lux-gallery-hero,#quality
     flex-shrink: 1;
   }
 }
-@media (max-width: 720px) {
-  .lux-product-storage-gallery.is-caviar { grid-template-columns: 1fr; }
-  .lux-product-storage-gallery.is-caviar > picture:not(.is-active) { display: none; }
-  .lux-product-storage-gallery.is-caviar .lux-product-storage-thumbs { display: grid; }
-  /* The first three enlarged photos share the third original's 1076 × 1088 frame. */
+@media (min-width: 721px) {
+  .lux-product-storage-gallery.is-caviar > picture { height: clamp(320px, 45vw, 580px); max-width: 100%; justify-self: center; }
+  .lux-product-storage-gallery.is-caviar > picture > img { width: auto; height: 100%; max-width: 100%; aspect-ratio: auto; object-fit: contain; }
   .lux-product-storage-gallery.is-caviar > picture:nth-of-type(-n + 3) { aspect-ratio: 1076 / 1088; }
-  .lux-product-storage-gallery.is-caviar > picture:nth-of-type(-n + 3) > img { aspect-ratio: 1076 / 1088; object-fit: cover; }
+  .lux-product-storage-gallery.is-caviar > picture:nth-of-type(-n + 3) > img { width: 100%; object-fit: cover; }
 }

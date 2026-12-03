@@ -124,7 +124,7 @@ html[lang^="en"] .lux-hero-support{font-family:"Spectral";font-weight:400;line-h
 </div>
 </header>
 <section class="lux-latest-event" id="meet-us" data-latest-event></section>
-<section class="lux-home-exhibitions" data-recent-exhibition-strip aria-label="最近展览"></section>
+<section class="lux-home-exhibitions" data-recent-exhibition-strip aria-label="全部展览"></section>
 <section class="lux-home-services" id="services-overview" aria-labelledby="services-title-zh">
 <div class="lux-home-services-inner">
 <header><span>EXPLORE LUXUREAT / 探索露意膳</span><h2 id="services-title-zh">从产品发现到<em>专业合作</em></h2></header>
