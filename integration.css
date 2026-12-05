@@ -14436,3 +14436,10 @@ html[lang] body :is(.lux-page-top-hero,.lux-home-hero,.lux-gallery-hero,#quality
   .lux-product-storage-gallery.is-caviar > picture:nth-of-type(-n + 3) { aspect-ratio: 1076 / 1088; }
   .lux-product-storage-gallery.is-caviar > picture:nth-of-type(-n + 3) > img { width: 100%; object-fit: cover; }
 }
+
+body.lux-news-page:has(.lux-brand-news-seo-page) .lux-header {
+  background: #f4f2ee;
+}
+body.lux-news-page:has(.lux-brand-news-seo-page) .lux-header :is(.lux-nav a, button, .lux-language-switch a) {
+  color: #302e2a !important;
+}
