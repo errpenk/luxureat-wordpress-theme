@@ -41,6 +41,169 @@
   };
 
   window.LUXUREAT_BRAND_NEWS = [
+{
+      "id": "italian-truffle-meets-eastern-umami",
+      "date": "2026-12-05",
+      "cardImage": asset("media/brand-news/soy-wasabi-truffle-cover.webp"),
+      "relatedLinks": [
+            {
+                  "zh": "浏览 LuxurEat 产品系列",
+                  "en": "Explore Our Product Collection",
+                  "zhHref": "/product/",
+                  "enHref": "/en/product/"
+            },
+            {
+                  "zh": "探索商务合作",
+                  "en": "Discover Business Opportunities",
+                  "zhHref": "/",
+                  "enHref": "/en/"
+            }
+      ],
+      "zh": {
+            "title": "当意大利松露遇见东方鲜味：一场跨越地域的美食对话",
+            "intro": "从松露芥末酱油到鱼子酱，探索意大利高端食材在现代亚洲料理中的创新表达。",
+            "date": "2026年12月5日",
+            "author": "LuxurEat（露意膳）",
+            "category": "美食文化 / 产品应用",
+            "opening": [
+                  "松露芥末酱油将意大利松露的浓郁香气、东方酱油的醇厚鲜味与芥末的清新辛香结合。搭配海洋食材的天然鲜甜，便构成了一种独特而富有层次的味觉体验。",
+                  "LuxurEat（露意膳）希望通过高品质食材与创新风味的结合，为传统料理带来更多可能性，让意大利美食自然融入亚洲餐桌。\n"
+            ],
+            "sections": [
+                  [
+                        "01｜松露芥末酱油：三种风味的融合",
+                        [
+                              "LuxurEat Soy Wasabi Truffle 松露芥末酱油，将松露风味与酱油、芥末相结合。在东方经典调味方式的基础上，它引入意大利松露的独特香气。",
+                              "酱油提供醇厚的鲜味，芥末带来清新而鲜明的辛香，松露则进一步丰富香气的层次。三种风味相互衬托，为刺身、寿司、海鲜及创意融合料理提供新的调味思路。",
+                              "这种融合并非简单地叠加不同地域的食材，而是在保留食材本身特色的基础上，探索更加丰富的味觉平衡。\n"
+                        ],
+                        [
+                              {
+                                    "type": "image",
+                                    "src": asset("media/brand-news/soy-wasabi-truffle-sashimi.webp"),
+                                    "alt": {
+                                          "zh": "LuxurEat松露芥末酱油搭配日式海鲜刺身",
+                                          "en": "LuxurEat Soy Wasabi Truffle seasoning beside a seafood sashimi platter"
+                                    }
+                              }
+                        ]
+                  ],
+                  [
+                        "02｜当海洋鲜味遇见意大利松露",
+                        [
+                              "三文鱼的丰润、金枪鱼的细腻、红虾的鲜甜、生蚝的海洋气息，每一种海鲜都有独特的风味。",
+                              "松露的加入，可以为这些食材增添新的香气维度。少量松露风味调味汁或薄切黑松露，便能为原本清爽的海鲜料理带来更丰富的层次。",
+                              "在高端餐饮中，松露不仅适用于经典意大利面、烩饭和肉类料理，也可以成为日式料理、现代中餐及亚洲融合菜的重要创意元素。\n"
+                        ],
+                        []
+                  ],
+                  [
+                        "03｜鱼子酱：为鲜味增添细腻层次",
+                        [
+                              "鱼子酱的细腻口感与咸鲜风味，使其成为海鲜料理中极具表现力的食材。",
+                              "搭配扇贝、三文鱼、金枪鱼或生蚝，鱼子酱能够进一步丰富料理的口感与视觉呈现。与松露搭配时，则可以形成海洋鲜味与大地香气之间的独特对比。",
+                              "通过 LuxurEat 的鱼子酱系列与松露系列，专业厨师可以探索更多具有辨识度的菜品组合。\n"
+                        ],
+                        [
+                              {
+                                    "type": "image",
+                                    "src": asset("media/brand-news/soy-wasabi-truffle-table.webp"),
+                                    "alt": {
+                                          "zh": "LuxurEat松露芥末酱油与鱼子酱海鲜刺身拼盘",
+                                          "en": "LuxurEat Soy Wasabi Truffle seasoning with caviar and a seafood sashimi platter"
+                                    }
+                              }
+                        ]
+                  ],
+                  [
+                        "04｜从意大利食材到亚洲餐桌",
+                        [
+                              "随着亚洲高端餐饮市场的发展，越来越多的厨师开始探索不同饮食文化之间的融合。",
+                              "LuxurEat 致力于连接意大利高端食品与中国市场，为酒店、餐厅、专业厨师、经销商及零售合作伙伴提供多样化的食材选择与餐饮应用灵感。",
+                              "从松露风味油、黑松露片到精选鱼子酱，每一种产品都可以成为跨文化料理创新的一部分。",
+                              "真正的美食创新，不在于改变食材原有的特色，而在于发现不同风味之间的联系。",
+                              "让意大利的香气与东方的鲜味，在同一张餐桌上相遇。"
+                        ],
+                        []
+                  ]
+            ],
+            "seoTitle": "意大利松露与东方鲜味的融合｜LuxurEat 露意膳",
+            "metaDescription": "探索LuxurEat松露芥末酱油、鱼子酱与海鲜的创新搭配，了解意大利高端食材在刺身、寿司及亚洲融合料理中的应用。",
+            "focusKeyword": "松露芥末酱油"
+      },
+      "en": {
+            "title": "When Italian Truffle Meets Eastern Umami: A Culinary Dialogue Beyond Borders",
+            "intro": "From soy wasabi truffle seasoning to fine caviar, discover how premium Italian ingredients inspire contemporary Asian cuisine.",
+            "date": "December 5, 2026",
+            "author": "LuxurEat（露意膳）",
+            "category": "Culinary Culture / Product Applications",
+            "opening": [
+                  "Soy Wasabi Truffle brings Italian truffle aroma to the umami of soy sauce and the fresh intensity of wasabi. Together with the natural sweetness of seafood, these flavours create a layered culinary experience.",
+                  "At LuxurEat, the combination of premium ingredients and innovative flavours opens new possibilities for traditional cuisine, bringing Italian gastronomy naturally to Asian tables.\n"
+            ],
+            "sections": [
+                  [
+                        "01｜Soy Wasabi Truffle: Three Flavours in Harmony",
+                        [
+                              "LuxurEat Soy Wasabi Truffle combines truffle with soy sauce and wasabi. It adds an Italian touch to familiar Asian seasoning traditions.",
+                              "Soy sauce provides depth and umami, wasabi brings a refreshing intensity, and truffle adds aromatic complexity. Together, these flavours offer new possibilities for sashimi, sushi, seafood and contemporary fusion cuisine.",
+                              "Rather than simply combining ingredients from different regions, this approach explores the balance between distinctive flavours while respecting the original character of each ingredient.\n"
+                        ],
+                        [
+                              {
+                                    "type": "image",
+                                    "src": asset("media/brand-news/soy-wasabi-truffle-sashimi.webp"),
+                                    "alt": {
+                                          "zh": "LuxurEat松露芥末酱油搭配日式海鲜刺身",
+                                          "en": "LuxurEat Soy Wasabi Truffle seasoning beside a seafood sashimi platter"
+                                    }
+                              }
+                        ]
+                  ],
+                  [
+                        "02｜When Ocean Freshness Meets Italian Truffle",
+                        [
+                              "The richness of salmon, the delicate texture of tuna, the natural sweetness of red prawns and the marine character of oysters each offer a distinctive gastronomic experience.",
+                              "Truffle introduces another aromatic dimension to these ingredients. A small amount of truffle-infused seasoning or thinly sliced black truffle can bring additional depth to delicate seafood preparations.",
+                              "Beyond traditional Italian pasta, risotto and meat dishes, truffle can also become a creative ingredient in Japanese cuisine, contemporary Chinese gastronomy and Asian fusion cooking.\n"
+                        ],
+                        []
+                  ],
+                  [
+                        "03｜Caviar: Adding an Elegant Dimension to Umami",
+                        [
+                              "With its delicate texture and refined savoury character, caviar brings another dimension to seafood dishes.",
+                              "Paired with scallops, salmon, tuna or oysters, caviar enhances both texture and presentation. Combined with truffle, it creates a distinctive contrast between marine freshness and earthy aromas.",
+                              "Through LuxurEat's selection of caviar and truffle products, professional chefs can explore new combinations and create memorable culinary experiences.\n"
+                        ],
+                        [
+                              {
+                                    "type": "image",
+                                    "src": asset("media/brand-news/soy-wasabi-truffle-table.webp"),
+                                    "alt": {
+                                          "zh": "LuxurEat松露芥末酱油与鱼子酱海鲜刺身拼盘",
+                                          "en": "LuxurEat Soy Wasabi Truffle seasoning with caviar and a seafood sashimi platter"
+                                    }
+                              }
+                        ]
+                  ],
+                  [
+                        "04｜From Italian Ingredients to Asian Tables",
+                        [
+                              "As Asia's premium dining sector continues to evolve, culinary professionals are increasingly exploring the connections between different gastronomic traditions.",
+                              "LuxurEat connects premium Italian food products with the Chinese market. It offers ingredient selections and culinary inspiration for hotels, restaurants, chefs, distributors and retail partners.",
+                              "From truffle-flavoured oils and sliced black truffles to selected caviar, each ingredient offers opportunities for cross-cultural culinary innovation.",
+                              "True culinary innovation is not about changing the identity of an ingredient, but discovering the harmony between different flavours.",
+                              "Bringing the aromas of Italy and the umami of the East together at one table."
+                        ],
+                        []
+                  ]
+            ],
+            "seoTitle": "Italian Truffle Meets Eastern Umami | LuxurEat",
+            "metaDescription": "Discover how LuxurEat Soy Wasabi Truffle, fine caviar and premium seafood inspire contemporary Asian fusion cuisine.",
+            "focusKeyword": "Soy Wasabi Truffle"
+      }
+},
     {
       id: "fuyuan-sturgeon-caviar-origin",
       date: "2026-12-01",

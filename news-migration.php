@@ -77,8 +77,13 @@ add_action('admin_post_luxureat_news_migration', function () {
         update_post_meta($id, '_luxureat_source_id', $item['id']);
         update_post_meta($id, '_luxureat_lang', $item['lang']);
         update_post_meta($id, '_luxureat_news_category', $item['category']);
-        update_post_meta($id, '_yoast_wpseo_title', $item['title'] . ' | LuxurEat');
-        update_post_meta($id, '_yoast_wpseo_metadesc', $item['intro']);
+        update_post_meta($id, '_yoast_wpseo_title', $item['seoTitle'] ?? $item['title'] . ' | LuxurEat');
+        update_post_meta($id, '_yoast_wpseo_metadesc', $item['metaDescription'] ?? $item['intro']);
+        if (!empty($item['focusKeyword'])) update_post_meta($id, '_yoast_wpseo_focuskw', $item['focusKeyword']);
+        if (!empty($item['route'])) {
+            update_post_meta($id, '_luxureat_route', $item['route']);
+            update_post_meta($id, '_yoast_wpseo_canonical', home_url('/' . $item['route'] . '/'));
+        }
         $names = array($item['cover']);
         if (preg_match_all('/__LUX_MEDIA__(media\/brand-news\/[a-zA-Z0-9._-]+)/', $body, $found)) $names = array_merge($names, $found[1]);
         $urls = array();
@@ -87,10 +92,23 @@ add_action('admin_post_luxureat_news_migration', function () {
             if (is_wp_error($url)) wp_die(esc_html($url->get_error_message()));
             $urls['__LUX_MEDIA__' . $name] = $url;
         }
-        if (!$existing) wp_update_post(wp_slash(array('ID' => $id, 'post_content' => strtr($body, $urls))));
+        if (!$existing) {
+            $body = strtr($body, $urls);
+            $body = preg_replace_callback('~<img src="([^"]+)" alt="([^"]*)" loading="lazy">~', function ($match) {
+                $attachment = attachment_url_to_postid($match[1]);
+                if (!$attachment) return $match[0];
+                $alt = html_entity_decode($match[2], ENT_QUOTES, 'UTF-8');
+                if (!get_post_meta($attachment, '_wp_attachment_image_alt', true)) update_post_meta($attachment, '_wp_attachment_image_alt', $alt);
+                return wp_get_attachment_image($attachment, 'large', false, array('alt' => $alt, 'loading' => 'lazy', 'decoding' => 'async', 'sizes' => '(max-width: 760px) calc(100vw - 32px), 900px'));
+            }, $body);
+            wp_update_post(wp_slash(array('ID' => $id, 'post_content' => $body)));
+        }
         elseif ($existing->post_status !== 'publish') wp_update_post(array('ID' => $id, 'post_status' => 'publish'));
         $cover = get_posts(array('post_type' => 'attachment', 'post_status' => 'inherit', 'numberposts' => 1, 'meta_key' => '_luxureat_news_asset', 'meta_value' => $item['cover']));
-        if ($cover && !has_post_thumbnail($id)) set_post_thumbnail($id, $cover[0]->ID);
+        if ($cover) {
+            if (!has_post_thumbnail($id)) set_post_thumbnail($id, $cover[0]->ID);
+            if (!get_post_meta($cover[0]->ID, '_wp_attachment_image_alt', true)) update_post_meta($cover[0]->ID, '_wp_attachment_image_alt', $item['focusKeyword'] ?? $item['title']);
+        }
         $completed++;
         if ($completed >= 2) break;
     }

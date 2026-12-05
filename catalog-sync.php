@@ -74,14 +74,14 @@ add_action('admin_post_luxureat_catalog_sync', function () {
         $matches = get_posts(array('post_type' => 'post', 'post_status' => 'any', 'numberposts' => 1, 'meta_query' => array(array('key' => '_luxureat_source_id', 'value' => $record['id']), array('key' => '_luxureat_lang', 'value' => $record['lang']))));
         $post_id = $matches ? $matches[0]->ID : wp_insert_post(wp_slash(array('post_type' => 'post', 'post_status' => 'draft', 'post_title' => $record['title'], 'post_excerpt' => $record['intro'], 'post_content' => $record['body'])), true);
         if (is_wp_error($post_id)) wp_die(esc_html($post_id->get_error_message()));
-        foreach (array('_luxureat_source_id' => $record['id'], '_luxureat_kind' => $record['kind'], '_luxureat_lang' => $record['lang'], '_luxureat_route' => $record['route'], '_yoast_wpseo_title' => isset($record['seoTitle']) ? $record['seoTitle'] : $record['title'] . ' | LuxurEat', '_yoast_wpseo_metadesc' => $record['intro']) as $key => $value) update_post_meta($post_id, $key, $value);
+        foreach (array('_luxureat_source_id' => $record['id'], '_luxureat_kind' => $record['kind'], '_luxureat_lang' => $record['lang'], '_luxureat_route' => $record['route'], '_yoast_wpseo_title' => isset($record['seoTitle']) ? $record['seoTitle'] : $record['title'] . ' | LuxurEat', '_yoast_wpseo_metadesc' => $record['intro']) as $key => $value) { if (strpos($key, '_yoast_') === 0 && get_post_meta($post_id, $key, true) !== '') continue; update_post_meta($post_id, $key, $value); }
         if ($record['kind'] === 'news') { $news = get_term_by('name', '新闻中心', 'category'); $terms = $news ? array($news->term_id) : array(); }
         elseif ($record['kind'] === 'blog') $terms = array($categories[isset($record['topic']) && in_array($record['topic'], array('caviar', 'truffle'), true) ? $record['topic'] . '-academy' : 'tartare']);
         else $terms = array($categories['luxureat-products'], $categories[$record['data']['category'] === 'caviar' ? 'caviar-products' : 'packaging-accessories']);
         if ($record['kind'] === 'blog') { $blog = get_term_by('name', 'LuxurEat · 知识博客', 'category'); if ($blog) $terms[] = $blog->term_id; }
         wp_set_post_categories($post_id, $terms, true);
         if ($record['kind'] === 'blog' && isset($record['topic']) && in_array($record['topic'], array('caviar', 'truffle'), true)) {
-            update_post_meta($post_id, '_yoast_wpseo_focuskw', $record['title']);
+            if (!get_post_meta($post_id, '_yoast_wpseo_focuskw', true)) update_post_meta($post_id, '_yoast_wpseo_focuskw', $record['title']);
             update_post_meta($post_id, '_yoast_wpseo_canonical', home_url('/' . trim($record['route'], '/') . '/'));
         }
         if (isset($record['data'])) update_post_meta($post_id, '_luxureat_product_data', wp_slash(wp_json_encode($record['data'], JSON_UNESCAPED_UNICODE)));

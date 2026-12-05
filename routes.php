@@ -342,6 +342,8 @@ return array(
     'en/recipe/truffle-trout' => 'pages/en/recipe/truffle-trout.php',
     'recipe/truffle-lamb' => 'pages/zh/recipe/truffle-lamb.php',
     'en/recipe/truffle-lamb' => 'pages/en/recipe/truffle-lamb.php',
+    'news/italian-truffle-meets-eastern-umami' => 'pages/zh/news/italian-truffle-meets-eastern-umami.php',
+    'en/news/italian-truffle-meets-eastern-umami' => 'pages/en/news/italian-truffle-meets-eastern-umami.php',
     'news/fuyuan-sturgeon-caviar-origin' => 'pages/zh/news/fuyuan-sturgeon-caviar-origin.php',
     'en/news/fuyuan-sturgeon-caviar-origin' => 'pages/en/news/fuyuan-sturgeon-caviar-origin.php',
     'news/tincaviar-original-tins' => 'pages/zh/news/tincaviar-original-tins.php',
