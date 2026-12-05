@@ -1008,6 +1008,7 @@ function initLuxReader() {
     archiveOrigin = false;
     currentId = `news:${id}`;
     const copy = labels();
+    const cmsHtml = window.LUXUREAT_CMS?.news?.[`${id}:${lang}`]?.cmsHtml;
     const linkedEvent = events.find((event) => event.id === item.eventId);
     const relatedStory = brandNews.find((story) => story.id === item.relatedNewsId);
     const renderMedia = (entry) => {
@@ -1032,6 +1033,7 @@ function initLuxReader() {
             ${article.sourceUrl ? `<a class="lux-brand-news-source" href="${escapeHtml(article.sourceUrl)}" target="_blank" rel="noopener">${escapeHtml(article.source)}<svg class="lux-lucide notranslate" translate="no" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a>` : ""}
           </header>
           <div class="lux-brand-news-copy">
+            ${cmsHtml !== undefined ? cmsHtml : `
             ${article.opening.map(renderParagraph).join("")}
 
             ${(item.relatedLinks || []).filter((link) => !link[`${lang}Href`].includes("?category=caviar")).map((link) => `<p><a class="lux-brand-news-source" href="${escapeHtml(link[`${lang}Href`])}">${escapeHtml(link[lang])}<svg class="lux-lucide notranslate" translate="no" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a></p>`).join("")}
@@ -1042,11 +1044,21 @@ function initLuxReader() {
               ${sectionMedia.map(renderMedia).join("")}
             </section>`).join("")}
             ${(item.relatedLinks || []).filter((link) => link[`${lang}Href`].includes("?category=caviar")).map((link) => `<p><a class="lux-brand-news-source" href="${escapeHtml(link[`${lang}Href`])}">${escapeHtml(link[lang])}<svg class="lux-lucide notranslate" translate="no" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a></p>`).join("")}
+            `}
             ${linkedEvent ? `<a href="${eventHref(linkedEvent.id)}" class="lux-brand-news-event-link" data-event-open="${escapeHtml(linkedEvent.id)}"><img loading="lazy" decoding="async" src="${escapeHtml(linkedEvent.thumbnail || linkedEvent.poster || linkedEvent.image)}" alt=""><span><small>Exhibitions &amp; Events</small><strong>${formatTitle(linkedEvent[lang].articleTitle)}</strong></span><span aria-hidden="true">→</span></a>` : ""}
             ${relatedStory ? `<a href="${newsHref(relatedStory.id)}" class="lux-brand-news-event-link" data-news-open="${escapeHtml(relatedStory.id)}"><img loading="lazy" decoding="async" src="${escapeHtml(relatedStory.cardImage)}" alt=""><span><small>${lang === "zh" ? "相关阅读" : "Related Article"}</small><strong>${escapeHtml(relatedStory[lang].title)}</strong></span><span aria-hidden="true">→</span></a>` : ""}
           </div>
         </div>
       </article>`;
+    if (cmsHtml !== undefined) body.querySelectorAll(".lux-brand-news-copy img").forEach((image) => {
+      if (image.closest("a, button")) return;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.readerImage = image.src.startsWith(`${location.origin}/wp-content/uploads/`) ? image.src.replace(/-\d+x\d+(?=\.[a-z]+(?:\?|$))/i, "") : image.src;
+      button.setAttribute("aria-label", lang === "zh" ? `放大查看：${image.alt}` : `View full size: ${image.alt}`);
+      image.replaceWith(button);
+      button.append(image);
+    });
     history.replaceState(null, "", `#news-${encodeURIComponent(id)}`);
     showReader(copy);
   };
