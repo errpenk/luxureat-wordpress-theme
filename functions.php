@@ -43,6 +43,7 @@ require_once __DIR__ . '/catalog-sync.php';
 require_once __DIR__ . '/content-seed.php';
 require_once __DIR__ . '/public-content.php';
 require_once __DIR__ . '/editorial-maintenance.php';
+require_once __DIR__ . '/content-preparation.php';
 
 function luxureat_static_routes() {
     $routes = require get_template_directory() . '/routes.php';
@@ -2085,7 +2086,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), 'ac522b7c66af135a933dce3c0fd078dc01fc0294')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), 'b9e48c21f7b9032294ffd651a8d19c7b216ed594')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }

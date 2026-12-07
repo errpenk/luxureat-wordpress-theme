@@ -1,0 +1,403 @@
+{
+  "version": 1,
+  "roles": {
+    "china-market-hero": {
+      "path": "media/market-services/china-market-hero.webp",
+      "sha256": "22ac08f341e94e47916b5d0ab4f35aa3737068a3b62bd95af464e7ca3cbbecd5",
+      "bytes": 284978,
+      "selector": ".lux-ms-hero-market .lux-ms-hero-media",
+      "route": "china-market-insights"
+    },
+    "china-services-hero": {
+      "path": "media/market-services/china-services-hero.webp",
+      "sha256": "95cfe003a505544dc20ada5cabe8d18e28551b21ca3c70797d68490477c957be",
+      "bytes": 83808,
+      "selector": ".lux-ms-hero-services .lux-ms-hero-media",
+      "route": "import-export-services"
+    },
+    "market-stat-gdp": {
+      "path": "media/market-services/market-stat-gdp.webp",
+      "sha256": "3a8c5b29b015a1a7aa2afdd1a19bcb38c7b863ba041b9e9ef57ab625624bf53b",
+      "bytes": 16594,
+      "selector": ".lux-market-insights-page #market-overview .lux-ms-stat:nth-child(1)",
+      "route": "china-market-insights"
+    },
+    "market-stat-growth": {
+      "path": "media/market-services/market-stat-growth.webp",
+      "sha256": "7334a0b63d6af841482f46a70572b6f4a0acdd670df93d9950be61eac881fa2c",
+      "bytes": 37780,
+      "selector": ".lux-market-insights-page #market-overview .lux-ms-stat:nth-child(2)",
+      "route": "china-market-insights"
+    },
+    "market-stat-manufacturing": {
+      "path": "media/market-services/market-stat-manufacturing.webp",
+      "sha256": "7276755b73ce93d00f1ac8d23ca77b18031277a004a6fc286ef9a6460909d7ac",
+      "bytes": 36394,
+      "selector": ".lux-market-insights-page #market-overview .lux-ms-stat:nth-child(3)",
+      "route": "china-market-insights"
+    },
+    "market-stat-services": {
+      "path": "media/market-services/market-stat-services.webp",
+      "sha256": "548265d47d22bde54f131f9adcdf8f8a32ce838ac6148b89f5d947b0066d684f",
+      "bytes": 12788,
+      "selector": ".lux-market-insights-page #market-overview .lux-ms-stat:nth-child(4)",
+      "route": "china-market-insights"
+    },
+    "market-stat-digital": {
+      "path": "media/market-services/market-stat-digital.webp",
+      "sha256": "7384c8471d89f815c0dd426ad8ba626c9d444b5847f4476f4d449f04126bcfac",
+      "bytes": 17768,
+      "selector": ".lux-market-insights-page #market-overview .lux-ms-stat:nth-child(5)",
+      "route": "china-market-insights"
+    },
+    "market-stat-hospitality": {
+      "path": "media/market-services/market-stat-hospitality.webp",
+      "sha256": "dd8fcf0dc1ee9cd7705768cd35b76d2476ac3c515c537b370b19ed946b26200b",
+      "bytes": 19868,
+      "selector": ".lux-market-insights-page #market-overview .lux-ms-stat:nth-child(6)",
+      "route": "china-market-insights"
+    },
+    "market-shanghai-night": {
+      "path": "media/market-services/market-shanghai-night.webp",
+      "sha256": "9ac63039a4c9c4783f05c72bcd30af74b878a7de344ec404af5a0ed0a87d9230",
+      "bytes": 129976,
+      "selector": ".lux-market-banner",
+      "route": "china-market-insights"
+    },
+    "market-shanghai-night-mobile": {
+      "path": "media/market-services/market-shanghai-night-mobile.webp",
+      "sha256": "d68ad043fa64d464e4802bd89414a1d03e981f7d13aaee0b3e031a554d18e67c",
+      "bytes": 27450,
+      "selector": ".lux-market-banner",
+      "route": "china-market-insights"
+    },
+    "wine-stat-volume": {
+      "path": "media/market-services/wine-stat-volume.webp",
+      "sha256": "0192421bacf015bd245937e97d1117c51612fe00e99a41032579a3c1c43c5283",
+      "bytes": 8012,
+      "selector": ".lux-market-insights-page #italian-wine .lux-ms-stat:nth-child(1)",
+      "route": "china-market-insights"
+    },
+    "wine-stat-value": {
+      "path": "media/market-services/wine-stat-value.webp",
+      "sha256": "3cd26b339520c63dfad59c3aeed78e15e55b4074f5ec09d511854b851726b253",
+      "bytes": 20392,
+      "selector": ".lux-market-insights-page #italian-wine .lux-ms-stat:nth-child(2)",
+      "route": "china-market-insights"
+    },
+    "wine-stat-sparkling": {
+      "path": "media/market-services/wine-stat-sparkling.webp",
+      "sha256": "b8e5530ed33548130f06b30a8ab57ad67fcbef83cee8e32c0a0248a566d55919",
+      "bytes": 17950,
+      "selector": ".lux-market-insights-page #italian-wine .lux-ms-stat:nth-child(3)",
+      "route": "china-market-insights"
+    },
+    "market-cta-handshake": {
+      "path": "media/market-services/market-cta-handshake.webp",
+      "sha256": "cc6914dd4f5ebb7ee6c6c6c60b73f08d4e838efd4fa9c595521bbee7242f02e7",
+      "bytes": 20424,
+      "selector": ".lux-market-insights-page .lux-ms-cta",
+      "route": "china-market-insights"
+    },
+    "service-nav-import": {
+      "path": "media/market-services/service-nav-import.webp",
+      "sha256": "2ef9ef5ad96da06817d9ffda8d5e666b1440dc548ff3046551d5a9456bb61ff3",
+      "bytes": 180074,
+      "selector": ".lux-service-bento > .lux-service-group:nth-child(1) a.is-media-ready",
+      "route": "import-export-services"
+    },
+    "service-nav-sourcing": {
+      "path": "media/market-services/service-nav-sourcing.webp",
+      "sha256": "2f613e4915cf749b906f4c95a19ffc652ca84407863541a970e272ed5b2b143d",
+      "bytes": 168512,
+      "selector": ".lux-service-bento > .lux-service-group:nth-child(2) a.is-media-ready",
+      "route": "import-export-services"
+    },
+    "service-nav-market-entry": {
+      "path": "media/market-services/service-nav-market-entry.webp",
+      "sha256": "fdc1f273f5b499cfd1caaa6f53d5f750ed788c207a9ed71c272e38ea97069b88",
+      "bytes": 44826,
+      "selector": ".lux-service-bento > .lux-service-group:nth-child(3) a.is-media-ready",
+      "route": "import-export-services"
+    },
+    "service-nav-brand-digital": {
+      "path": "media/market-services/service-nav-brand-digital.webp",
+      "sha256": "0a0def99d1f96f6b2c4d59192bc41ebd61766435325d2f2647b4dff602cdb928",
+      "bytes": 40716,
+      "selector": ".lux-service-bento > .lux-service-group:nth-child(4) a.is-media-ready",
+      "route": "import-export-services"
+    },
+    "service-nav-business-development": {
+      "path": "media/market-services/service-nav-business-development.webp",
+      "sha256": "09da744b2d61f0c942a85b25fc0eff06d72137eb790f50c05cedd7c0c0da13ae",
+      "bytes": 209510,
+      "selector": ".lux-service-bento > .lux-service-group:nth-child(5) a.is-media-ready",
+      "route": "import-export-services"
+    },
+    "service-process-assess": {
+      "path": "media/market-services/service-process-assess.webp",
+      "sha256": "1baab3b6c1ddbcfe6ad5f5ce55dcd8bc4804582bcb37c9964861163180cb5f61",
+      "bytes": 13876,
+      "selector": ".lux-import-export-page #import-into-china .lux-ms-process article.is-media-ready:nth-child(1)::after",
+      "route": "import-export-services"
+    },
+    "service-process-verify": {
+      "path": "media/market-services/service-process-verify.webp",
+      "sha256": "efb626d00b81f285b64b75ca9fb5cdbad4579a769581fe983e3a26aad50e1b9f",
+      "bytes": 4584,
+      "selector": ".lux-import-export-page #import-into-china .lux-ms-process article.is-media-ready:nth-child(2)::after",
+      "route": "import-export-services"
+    },
+    "service-process-prepare": {
+      "path": "media/market-services/service-process-prepare.webp",
+      "sha256": "c18fd152baaccf6ad4f567f663f87bb7ef00f8607174778b93ab88500eac6d54",
+      "bytes": 8198,
+      "selector": ".lux-import-export-page #import-into-china .lux-ms-process article.is-media-ready:nth-child(3)::after",
+      "route": "import-export-services"
+    },
+    "service-process-import": {
+      "path": "media/market-services/service-process-import.webp",
+      "sha256": "a26ea677249ce3380c0f9a83c7c97043b917a615c56861789f0b7005fbf2fdd1",
+      "bytes": 4314,
+      "selector": ".lux-import-export-page #import-into-china .lux-ms-process article.is-media-ready:nth-child(4)::after",
+      "route": "import-export-services"
+    },
+    "service-process-market": {
+      "path": "media/market-services/service-process-market.webp",
+      "sha256": "81754e01a76e5614435898289edfffe3b9cd35e9387f1677f921d6b248bd06cd",
+      "bytes": 6364,
+      "selector": ".lux-import-export-page #import-into-china .lux-ms-process article.is-media-ready:nth-child(5)::after",
+      "route": "import-export-services"
+    },
+    "contact-global-network": {
+      "path": "media/brand/contact-global-network.webp",
+      "sha256": "3fbdda19bee65d586c2b7b06c2719639edb1bcad09750359e97c098017d92a91",
+      "bytes": 83882,
+      "selector": ".lux-flip-orbit-front.is-media-ready.is-company",
+      "route": "import-export-services"
+    },
+    "gifting-global-partnership": {
+      "path": "media/brand/gifting-global-partnership.webp",
+      "sha256": "4886e40db7798fe967668588087c5312b403d29bebc77a85f60afcb95dde24f4",
+      "bytes": 129632,
+      "selector": ".lux-flip-orbit-front.is-media-ready.is-services",
+      "route": "import-export-services"
+    },
+    "home-partnership-fair": {
+      "path": "media/brand/home-partnership-fair.webp",
+      "sha256": "d2f9b395e62601a5968bff8d3be693f838b91e26cbdb66ff7fee260a25f033be",
+      "bytes": 213088,
+      "selector": ".lux-flip-orbit-front.is-media-ready.is-operations",
+      "route": "import-export-services"
+    },
+    "sourcing-suppliers-warehouse": {
+      "path": "media/market-services/sourcing-suppliers-warehouse.webp",
+      "sha256": "41568cb35155015d78934e66187607b5a812f14427c5f78c1612e8570d82ca84",
+      "bytes": 89222,
+      "selector": ".lux-import-export-page #sourcing-export .lux-ms-card.is-media-ready:nth-child(1)::after",
+      "route": "import-export-services"
+    },
+    "sourcing-quality-truffles": {
+      "path": "media/market-services/sourcing-quality-truffles.webp",
+      "sha256": "311d49d3ad353781e7484d794565f4c44c0874f3a70b5c369346ce43290eaea4",
+      "bytes": 50780,
+      "selector": ".lux-import-export-page #sourcing-export .lux-ms-card.is-media-ready:nth-child(2)::after",
+      "route": "import-export-services"
+    },
+    "sourcing-contracts-export": {
+      "path": "media/market-services/sourcing-contracts-export.webp",
+      "sha256": "5837f350d8bfcadc91f22b1ffa20b4f713f9502e0def743dbd05818d8aa6c8d0",
+      "bytes": 58896,
+      "selector": ".lux-import-export-page #sourcing-export .lux-ms-card.is-media-ready:nth-child(3)::after",
+      "route": "import-export-services"
+    },
+    "sourcing-product-experience": {
+      "path": "media/market-services/sourcing-product-experience.webp",
+      "sha256": "bd15738cc99c399fc322473291a3db39ff16587d04ee72ce068eade77cc029e9",
+      "bytes": 24008,
+      "selector": ".lux-import-export-page #sourcing-export .lux-ms-card.is-media-ready:nth-child(4)::after",
+      "route": "import-export-services"
+    },
+    "brand-digital-trademark": {
+      "path": "media/market-services/brand-digital-trademark.webp",
+      "sha256": "68372a3a15f38fea2806d069efd4e5c8d5a4a46263a45d2c084e5339c274cd4b",
+      "bytes": 23350,
+      "selector": ".lux-import-export-page #brand-digital .lux-ms-card.is-media-ready:nth-child(1)::after",
+      "route": "import-export-services"
+    },
+    "brand-digital-china-website": {
+      "path": "media/market-services/brand-digital-china-website.webp",
+      "sha256": "ed32799d27758700ada0265977dcb98b6cbe456d51d092c18f46750e36958bc3",
+      "bytes": 23068,
+      "selector": ".lux-import-export-page #brand-digital .lux-ms-card.is-media-ready:nth-child(2)::after",
+      "route": "import-export-services"
+    },
+    "brand-digital-social-media": {
+      "path": "media/market-services/brand-digital-social-media.webp",
+      "sha256": "aefb1f82ed133735a4917ba912d4e3e8139dd6675b260910553a20724945cc18",
+      "bytes": 17480,
+      "selector": ".lux-import-export-page #brand-digital .lux-ms-card.is-media-ready:nth-child(3)::after",
+      "route": "import-export-services"
+    },
+    "brand-digital-marketplace": {
+      "path": "media/market-services/brand-digital-marketplace.webp",
+      "sha256": "86a71110a68d551408010793e3c5c8426cffbe1f74b0595bff62da881ac0df6a",
+      "bytes": 35440,
+      "selector": ".lux-import-export-page #brand-digital .lux-ms-card.is-media-ready:nth-child(4)::after",
+      "route": "import-export-services"
+    },
+    "business-development-distributors": {
+      "path": "media/market-services/business-development-distributors.webp",
+      "sha256": "9651daffdca371a751d34108ec6db3e126ecb3a464e46b472357563ff7eae66d",
+      "bytes": 20566,
+      "selector": ".lux-import-export-page #business-development .lux-ms-card.is-media-ready:nth-child(1)::before",
+      "route": "import-export-services"
+    },
+    "business-development-events": {
+      "path": "media/market-services/business-development-events.webp",
+      "sha256": "0c23c7ea5a7a427084e3959104f13849433c166f9cced946a4f976d02589aa7d",
+      "bytes": 46510,
+      "selector": ".lux-import-export-page #business-development .lux-ms-card.is-media-ready:nth-child(2)::before",
+      "route": "import-export-services"
+    },
+    "business-development-china-desk": {
+      "path": "media/market-services/business-development-china-desk.webp",
+      "sha256": "02d31f248ccfaccd462d054eb4b6bdeb5a08449b07425db834bc5c3f34c6ec74",
+      "bytes": 44678,
+      "selector": ".lux-import-export-page #business-development .lux-ms-card.is-media-ready:nth-child(3)::before",
+      "route": "import-export-services"
+    },
+    "china-market-hero-mobile": {
+      "path": "media/market-services/china-market-hero-mobile.webp",
+      "sha256": "aab8a7a60e74a61fac2993e8cc5609c98f4b3aa7f0ed0325c13e94c796b54c7c",
+      "bytes": 39588,
+      "selector": ".lux-ms-hero-market .lux-ms-hero-media",
+      "route": "china-market-insights"
+    },
+    "china-services-hero-mobile": {
+      "path": "media/market-services/china-services-hero-mobile.webp",
+      "sha256": "235efd465cc85e80b519ed99a96473aecc970c9a557311df0a563ce882a88293",
+      "bytes": 21322,
+      "selector": ".lux-ms-hero-services .lux-ms-hero-media",
+      "route": "import-export-services"
+    },
+    "service-nav-business-development-720": {
+      "path": "media/market-services/service-nav-business-development-720.webp",
+      "sha256": "7fc304e4a2d0c005dc82f91f4e98a85dd89b77d56a353107640e71d0e8e5b2ad",
+      "bytes": 39026,
+      "selector": ".lux-service-bento > .lux-service-group:nth-child(5) a.is-media-ready",
+      "route": "import-export-services"
+    }
+  },
+  "uiIcons": [
+    "media/market-cities/shanghai.svg",
+    "media/market-cities/beijing.svg",
+    "media/market-cities/guangzhou.svg",
+    "media/market-cities/shenzhen.svg",
+    "media/market-cities/chengdu-chongqing.svg"
+  ],
+  "records": [
+    {
+      "route": "zh/china-market-insights",
+      "roles": [
+        "china-market-hero",
+        "market-stat-gdp",
+        "market-stat-growth",
+        "market-stat-manufacturing",
+        "market-stat-services",
+        "market-stat-digital",
+        "market-stat-hospitality",
+        "market-shanghai-night",
+        "market-shanghai-night-mobile",
+        "wine-stat-volume",
+        "wine-stat-value",
+        "wine-stat-sparkling",
+        "market-cta-handshake",
+        "china-market-hero-mobile"
+      ]
+    },
+    {
+      "route": "zh/import-export-services",
+      "roles": [
+        "china-services-hero",
+        "service-nav-import",
+        "service-nav-sourcing",
+        "service-nav-market-entry",
+        "service-nav-brand-digital",
+        "service-nav-business-development",
+        "service-process-assess",
+        "service-process-verify",
+        "service-process-prepare",
+        "service-process-import",
+        "service-process-market",
+        "contact-global-network",
+        "gifting-global-partnership",
+        "home-partnership-fair",
+        "sourcing-suppliers-warehouse",
+        "sourcing-quality-truffles",
+        "sourcing-contracts-export",
+        "sourcing-product-experience",
+        "brand-digital-trademark",
+        "brand-digital-china-website",
+        "brand-digital-social-media",
+        "brand-digital-marketplace",
+        "business-development-distributors",
+        "business-development-events",
+        "business-development-china-desk",
+        "china-services-hero-mobile",
+        "service-nav-business-development-720"
+      ]
+    },
+    {
+      "route": "en/china-market-insights",
+      "roles": [
+        "china-market-hero",
+        "market-stat-gdp",
+        "market-stat-growth",
+        "market-stat-manufacturing",
+        "market-stat-services",
+        "market-stat-digital",
+        "market-stat-hospitality",
+        "market-shanghai-night",
+        "market-shanghai-night-mobile",
+        "wine-stat-volume",
+        "wine-stat-value",
+        "wine-stat-sparkling",
+        "market-cta-handshake",
+        "china-market-hero-mobile"
+      ]
+    },
+    {
+      "route": "en/import-export-services",
+      "roles": [
+        "china-services-hero",
+        "service-nav-import",
+        "service-nav-sourcing",
+        "service-nav-market-entry",
+        "service-nav-brand-digital",
+        "service-nav-business-development",
+        "service-process-assess",
+        "service-process-verify",
+        "service-process-prepare",
+        "service-process-import",
+        "service-process-market",
+        "contact-global-network",
+        "gifting-global-partnership",
+        "home-partnership-fair",
+        "sourcing-suppliers-warehouse",
+        "sourcing-quality-truffles",
+        "sourcing-contracts-export",
+        "sourcing-product-experience",
+        "brand-digital-trademark",
+        "brand-digital-china-website",
+        "brand-digital-social-media",
+        "brand-digital-marketplace",
+        "business-development-distributors",
+        "business-development-events",
+        "business-development-china-desk",
+        "china-services-hero-mobile",
+        "service-nav-business-development-720"
+      ]
+    }
+  ]
+}
