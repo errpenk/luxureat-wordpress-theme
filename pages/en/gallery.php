@@ -28,37 +28,12 @@
   <nav class="lux-nav" aria-label="navigation"><a href="<?php echo esc_url(luxureat_static_url('en', '')); ?>">Home</a><a href="<?php echo esc_url(luxureat_static_url('en/about-us', '')); ?>">About Us</a><a href="<?php echo esc_url(luxureat_static_url('en/product', '')); ?>">Our Products</a><a href="<?php echo esc_url(luxureat_static_url('en/recipe', '')); ?>">Recipe Art</a><a href="<?php echo esc_url(luxureat_static_url('en/brand', '')); ?>">Brand News</a><a class="active" href="<?php echo esc_url(luxureat_static_url('en/gallery', '')); ?>">Gallery</a><a href="<?php echo esc_url(luxureat_static_url('en/blog', '')); ?>">Blog</a><a href="<?php echo esc_url(luxureat_static_url('en/certification', '')); ?>">Certification</a><a href="<?php echo esc_url(luxureat_static_url('en/china-market-insights', '')); ?>">China Market</a><a href="<?php echo esc_url(luxureat_static_url('en/import-export-services', '')); ?>">China Services</a><a href="<?php echo esc_url(luxureat_static_url('en/cooperation', '')); ?>">Cooperation</a><a href="<?php echo esc_url(luxureat_static_url('en/contact', '')); ?>">Contact</a></nav>
   <div class="lux-actions">
     <button class="lux-icon-action lux-global-search-trigger" type="button" data-global-search-open aria-label="Search site" aria-haspopup="dialog"><svg class="lux-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></button>
-    <span class="lux-lang"><a href="<?php echo esc_url(luxureat_static_url('zh/gallery', '')); ?>">ZH</a><span>/</span><a class="active" href="#">EN</a></span>
+    <span class="lux-lang"><a href="<?php echo esc_url(luxureat_language_url('zh')); ?>">ZH</a><span>/</span><a class="active" href="<?php echo esc_url(luxureat_language_url('en')); ?>">EN</a></span>
     <button class="lux-menu" type="button" data-open="Close" data-closed="Menu" aria-expanded="false">Menu</button>
   </div>
 </header>
 <!-- lux:header:end -->
-<main class="lux-gallery-main">
-  <section class="lux-gallery-hero" aria-labelledby="gallery-title">
-    <div class="lux-gallery-hero-copy">
-      <span class="lux-gallery-kicker">CAPTURING EVERY BRAND MOMENT</span>
-      <h1 id="gallery-title">Company Gallery</h1>
-      <p>From live cooking and food presentations to conversations with industry partners, this gallery captures moments from LuxurEat’s culinary journey. Discover the stories behind them in our <a href="<?php echo esc_url(luxureat_static_url('en/brand', '')); ?>">Brand News</a>.</p>
-    </div>
-    <div class="lux-gallery-hero-images" aria-hidden="true">
-      <img srcset="<?php echo esc_url(get_template_directory_uri() . '/assets/media/events/gallery-hero-caviar-720.webp?v=20261205-soy-seo-performance2'); ?> 720w, <?php echo esc_url(get_template_directory_uri() . '/assets/media/events/gallery-hero-caviar.webp'); ?> 1920w" sizes="100vw" data-lux-mobile-src="<?php echo esc_url(get_template_directory_uri() . '/assets/media/events/gallery-hero-caviar-720.webp?v=20261205-soy-seo-performance2'); ?>" loading="eager" fetchpriority="high" decoding="async" src="<?php echo esc_url(get_template_directory_uri() . '/assets/media/events/gallery-hero-caviar.webp'); ?>" alt="" width="1920" height="1080">
-    </div>
-  </section>
-  <section class="lux-gallery-archive" aria-label="Company gallery media">
-    <form id="gallery-filters" class="lux-gallery-filters" data-gallery-filters role="search">
-      <label class="lux-gallery-search">Search by name<input name="search" type="search" autocomplete="off" placeholder="Media or exhibition name" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="gallery-suggestions"><span id="gallery-suggestions" class="lux-gallery-suggestions" role="listbox" hidden></span></label>
-      <label class="lux-gallery-place">Location<select name="place"><option value="">All locations</option></select></label>
-      <details class="lux-gallery-filter-more"><summary>More filters</summary><div><label>Exhibition<select name="event"><option value="">All exhibitions</option></select></label><label>From<input name="start" type="date"></label><label>Type<select name="kind"><option value="">All types</option><option value="photo">Photos</option><option value="video">Videos</option></select></label></div></details>
-      <button type="reset" class="lux-gallery-reset">Clear filters</button>
-    </form>
-    <div id="gallery-results" class="lux-gallery-results-head"><div class="lux-gallery-layout" role="group" aria-label="Media size"><button type="button" data-gallery-layout="large" aria-label="Large images" title="Large images" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button><button type="button" data-gallery-layout="small" aria-label="Small images" title="Small images" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></button></div></div>
-    <div class="lux-gallery-groups" data-gallery-grid data-layout="large"></div>
-    <p class="lux-gallery-empty" data-gallery-empty hidden>No media matches your filters. Try another search.</p>
-    <nav class="lux-gallery-pagination" data-gallery-pagination></nav>
-    <noscript><p><a href="<?php echo esc_url(luxureat_static_url('en/brand', '#event-sial-paris-2026')); ?>">View SIAL Paris 2026 exhibition videos</a></p></noscript>
-  </section>
-</main>
-<dialog class="lux-gallery-dialog" data-gallery-dialog aria-label="Media viewer"><div class="lux-gallery-dialog-shell"><button type="button" class="lux-gallery-close" data-gallery-close aria-label="Close"><svg class="lux-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12"/><path d="m6 6 12 12"/></svg></button><div class="lux-gallery-stage"><button type="button" class="lux-gallery-arrow" data-gallery-prev aria-label="Previous"><svg class="lux-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><div class="lux-gallery-viewer" data-gallery-viewer></div><button type="button" class="lux-gallery-arrow" data-gallery-next aria-label="Next"><svg class="lux-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div><div class="lux-gallery-caption" data-gallery-caption></div></div></dialog>
+
 <!-- lux:footer:start -->
 <?php echo luxureat_shared_html('newsletter', 'en'); ?>
 <footer class="lux-footer">

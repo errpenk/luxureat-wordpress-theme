@@ -40,65 +40,7 @@ add_action('rest_api_init', function () {
     ));
 });
 
-function luxureat_shared_manifest() {
-    $data = json_decode(file_get_contents(__DIR__ . '/shared-content-manifest.json'), true);
-    if (!is_array($data) || ($data['version'] ?? 0) !== 1 || count($data['records'] ?? array()) !== 28 || count($data['assets'] ?? array()) !== 7) throw new RuntimeException('Invalid audited shared content.');
-    return $data;
-}
 
-function luxureat_seed_shared_content($originals = false) {
-    luxureat_seed_acquire_lock(); $log = array();
-    try {
-        $manifest = luxureat_shared_manifest(); $index = luxureat_seed_hash_index(); $remaining = $originals ? 5 : 0;
-        if ($originals) {
-            foreach ($manifest['assets'] as $path=>$asset) if (!luxureat_seed_attachment($path, $asset, $index, $remaining, $log)) break;
-            return $log;
-        }
-        foreach ($manifest['records'] as $record) {
-            $role = $record['role']; $lang = $record['lang']; $body = $record['body'];
-            if (!in_array($role, luxureat_shared_roles(), true) || !in_array($lang, array('zh', 'en'), true) || !hash_equals($record['sha256'], hash('sha256', $body)) || strpos($body, '<?') !== false || preg_match('~<(?:script|style)\b~i', $body)) throw new RuntimeException('Unreviewed shared content.');
-            $matches = get_posts(array('post_type'=>'wp_block', 'post_status'=>array_keys(get_post_stati()), 'numberposts'=>2, 'meta_query'=>array('relation'=>'AND', array('key'=>'_luxureat_shared_role', 'value'=>$role), array('key'=>'_luxureat_lang', 'value'=>$lang))));
-            if (count($matches) > 1) throw new RuntimeException('Ambiguous shared block identity.');
-            if ($matches) continue;
-            $replacements = array(); $ids = array();
-            preg_match_all('~__LUX_MEDIA__((?:media|documents)/[a-zA-Z0-9/._-]+)~', $body, $refs);
-            foreach (array_unique($refs[1]) as $path) {
-                if (!isset($manifest['assets'][$path])) throw new RuntimeException('Unreviewed shared media.');
-                $id = luxureat_seed_attachment($path, $manifest['assets'][$path], $index, $remaining, $log);
-                if (!$id) throw new RuntimeException('Import shared originals first.');
-                $type = wp_check_filetype($path)['type'];
-                $url = luxureat_product_attachment_url($id, strpos($type, 'image/') === 0 ? 'image' : $type);
-                if (is_wp_error($url)) throw new RuntimeException($url->get_error_message());
-                $used = get_post_meta($id, '_luxureat_used_by', true);
-                if ($used !== '' && !is_array($used)) throw new RuntimeException('Invalid existing shared media usage.');
-                $replacements['__LUX_MEDIA__' . $path] = $url; $ids[] = $id;
-            }
-            foreach ($manifest['uiIcons'] as $path) $replacements['__LUX_UI__' . $path] = get_template_directory_uri() . '/assets/' . $path;
-            $body = strtr($body, $replacements);
-            if (strpos($body, '__LUX_') !== false) throw new RuntimeException('Unresolved shared content binding.');
-            $ids = array_values(array_unique($ids));
-            $content = '<!-- wp:html -->' . $body . '<!-- /wp:html -->';
-            $id = wp_insert_post(wp_slash(array('post_type'=>'wp_block', 'post_status'=>'publish', 'post_name'=>'luxureat-shared-' . $lang . '-' . $role, 'post_title'=>$record['title'], 'post_content'=>$content, 'meta_input'=>array('_luxureat_shared_role'=>$role, '_luxureat_lang'=>$lang, '_luxureat_kind'=>'shared', '_luxureat_media_ids'=>$ids, '_luxureat_origin_sha256'=>$record['sha256']))), true);
-            if (is_wp_error($id)) throw new RuntimeException($id->get_error_message());
-            if (get_post($id)->post_content !== $content) throw new RuntimeException('WordPress changed shared content markup.');
-            foreach ($ids as $attachment_id) { $used = get_post_meta($attachment_id, '_luxureat_used_by', true); update_post_meta($attachment_id, '_luxureat_used_by', array_values(array_unique(array_merge(is_array($used) ? $used : array(), array($id))))); }
-            $log[] = array('action'=>'shared_content', 'id'=>$id, 'role'=>$role, 'lang'=>$lang, 'sha256'=>hash('sha256', $content));
-            if (count($log) >= 2) break;
-        }
-        return $log;
-    } finally {
-        if ($log) { $history = get_option('luxureat_seed_log', array()); $history[] = array('at'=>gmdate('c'), 'records'=>$log); update_option('luxureat_seed_log', $history, false); }
-        delete_option('luxureat_seed_lock');
-    }
-}
-
-foreach (array('shared_originals', 'shared_content') as $shared_action) add_action('admin_post_luxureat_' . $shared_action, function () use ($shared_action) {
-    if (!current_user_can('manage_options') || !current_user_can('upload_files') || !current_user_can('unfiltered_html')) wp_die('Permission denied.', '', array('response'=>403));
-    check_admin_referer('luxureat-' . str_replace('_', '-', $shared_action));
-    try { luxureat_seed_shared_content($shared_action === 'shared_originals'); }
-    catch (Throwable $error) { wp_die(esc_html($error->getMessage())); }
-    wp_safe_redirect(admin_url('tools.php?page=luxureat-shared-content')); exit;
-});
 
 add_action('admin_menu', function () {
     add_management_page('LuxurEat 共享内容', 'LuxurEat 共享内容', 'edit_pages', 'luxureat-shared-content', function () {
@@ -111,10 +53,6 @@ add_action('admin_menu', function () {
             echo '</td></tr>';
         }
         echo '</tbody></table>';
-        if (current_user_can('manage_options')) foreach (array('shared_originals'=>'补齐共享媒体原件（每批最多 5 个）', 'shared_content'=>'补齐共享内容（每批最多 2 项）') as $action=>$label) {
-            echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '"><input type="hidden" name="action" value="luxureat_' . esc_attr($action) . '">';
-            wp_nonce_field('luxureat-' . str_replace('_', '-', $action)); submit_button($label); echo '</form>';
-        }
         echo '</div>';
     });
 });

@@ -80,62 +80,6 @@ function luxureat_seo_canonical($post, $route) {
     return ($url !== '' ? esc_url_raw($url, array('http', 'https')) : '') ?: luxureat_static_url($route);
 }
 
-function luxureat_seed_seo() {
-    luxureat_seed_acquire_lock(); $log = array();
-    try {
-        $manifest = require __DIR__ . '/seo-seed-manifest.php';
-        if (count($manifest['records'] ?? array()) !== 376) throw new RuntimeException('Invalid audited SEO identities.');
-        $pages = luxureat_migration_pages(); $index = null; $remaining = 1;
-        foreach ($manifest['records'] as $route=>$meta) {
-            $page = $meta['cms_kind'] === 'page';
-            $matches = $page ? get_posts(array('post_type'=>'page','post_status'=>array_keys(get_post_stati()),'numberposts'=>-1,'meta_key'=>'_luxureat_migration_route','meta_value'=>$route))
-                : luxureat_seed_matches(array('kind'=>$meta['cms_kind'], 'id'=>$meta['cms_source'], 'lang'=>$meta['lang']));
-            if (count($matches) !== 1) throw new RuntimeException('Ambiguous native SEO identity: ' . $route);
-            $post = $matches[0];
-            if ($post->post_status !== 'publish' || $post->post_password !== '') continue;
-            $values = array('_yoast_wpseo_title'=>$meta['title'], '_yoast_wpseo_metadesc'=>$meta['description']);
-            if (!$page) $values['_luxureat_route'] = $route;
-            else $values['_luxureat_lang'] = $meta['lang'];
-            if (!$meta['indexable']) $values['_yoast_wpseo_meta-robots-noindex'] = '1';
-            $peer = $manifest['records'][$meta['alternate']] ?? null;
-            if ($peer) {
-                $peers = $page ? array_filter(array($pages[$meta['alternate']] ?? null)) : luxureat_seed_matches(array('kind'=>$peer['cms_kind'],'id'=>$peer['cms_source'],'lang'=>$peer['lang']));
-                if (count($peers) !== 1) throw new RuntimeException('Ambiguous translation identity.');
-                $values['_luxureat_translation_id'] = reset($peers)->ID;
-            }
-            if ($page && !empty($meta['image']) && !metadata_exists('post', $post->ID, '_yoast_wpseo_opengraph-image') && !metadata_exists('post', $post->ID, '_yoast_wpseo_opengraph-image-id')) {
-                if ($index === null) $index = luxureat_seed_hash_index();
-                $id = luxureat_seed_attachment($meta['image'], $manifest['image'], $index, $remaining, $log);
-                if (!$id) throw new RuntimeException('SEO original unavailable.');
-                $values['_yoast_wpseo_opengraph-image-id'] = $id;
-            }
-            $fields = array();
-            foreach ($values as $key=>$value) {
-                // Existing fields, including explicitly empty SEO fields, always win.
-                if (metadata_exists('post', $post->ID, $key)) continue;
-                // Yoast text-field sanitizers discard integer IDs as default empty values.
-                $value = (string) $value;
-                if (!add_post_meta($post->ID, $key, wp_slash($value), true)) throw new RuntimeException('SEO changed during preparation.');
-                if (!metadata_exists('post', $post->ID, $key) || get_post_meta($post->ID, $key, true) === '') throw new RuntimeException('SEO field was not persisted; preparation stopped: ' . $key);
-                $fields[] = $key;
-            }
-            if ($fields) $log[] = array('action'=>'seo', 'id'=>$post->ID, 'route'=>$route, 'fields'=>$fields);
-            if (count($log) >= 10) break;
-        }
-        return $log;
-    } finally {
-        if ($log) { $history = get_option('luxureat_seed_log', array()); $history[] = array('at'=>gmdate('c'), 'records'=>$log); update_option('luxureat_seed_log', $history, false); }
-        delete_option('luxureat_seed_lock');
-    }
-}
-
-add_action('admin_post_luxureat_seo', function () {
-    if (!current_user_can('manage_options') || !current_user_can('upload_files') || !current_user_can('unfiltered_html')) wp_die('Permission denied.', '', array('response'=>403));
-    check_admin_referer('luxureat-seo');
-    try { luxureat_seed_seo(); }
-    catch (Throwable $error) { wp_die(esc_html($error->getMessage()), 'SEO preparation stopped', array('response'=>500)); }
-    wp_safe_redirect(admin_url('tools.php?page=luxureat-content-seed')); exit;
-});
 
 add_action('add_meta_boxes', function ($type, $post) {
     if (!in_array($type, array('post', 'page'), true) || (!$post || (!get_post_meta($post->ID, '_luxureat_kind', true) && !get_post_meta($post->ID, '_luxureat_migration_route', true)))) return;

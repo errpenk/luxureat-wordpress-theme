@@ -2,12 +2,18 @@
 defined('ABSPATH') || exit;
 
 function luxureat_page_background_manifest() {
-    static $data;
-    if ($data === null) {
-        $data = json_decode(file_get_contents(__DIR__ . '/page-background-manifest.json'), true);
-        if (!is_array($data) || ($data['version'] ?? 0) !== 1 || count($data['roles'] ?? array()) !== 41 || count($data['records'] ?? array()) !== 4) throw new RuntimeException('Invalid audited page backgrounds.');
+    static $allowed;
+    if ($allowed === null) {
+        $file = __DIR__ . '/assets/css/market-services.css';
+        preg_match_all('/var\(--lux-bg-([a-z0-9-]+), none\)/', is_readable($file) ? file_get_contents($file) : '', $matches);
+        $allowed = array_fill_keys($matches[1], true);
     }
-    return $data;
+    $records = array();
+    foreach (luxureat_migration_pages() as $route=>$page) {
+        $mapping = get_post_meta($page->ID, '_luxureat_page_backgrounds', true);
+        if (is_array($mapping)) $records[] = array('route'=>$route, 'roles'=>array_keys(array_intersect_key($mapping, $allowed)));
+    }
+    return array('records'=>$records);
 }
 
 function luxureat_page_background_roles($route) {
@@ -15,56 +21,6 @@ function luxureat_page_background_roles($route) {
     return array();
 }
 
-function luxureat_seed_page_backgrounds($originals = false) {
-    luxureat_seed_acquire_lock(); $log = array();
-    try {
-        $manifest = luxureat_page_background_manifest(); $index = luxureat_seed_hash_index(); $remaining = $originals ? 5 : 0;
-        if ($originals) {
-            foreach ($manifest['roles'] as $asset) if (!luxureat_seed_attachment($asset['path'], $asset, $index, $remaining, $log)) break;
-            return $log;
-        }
-        foreach ($manifest['records'] as $record) {
-            $matches = get_posts(array('post_type'=>'page', 'post_status'=>array_keys(get_post_stati()), 'numberposts'=>-1, 'meta_key'=>'_luxureat_migration_route', 'meta_value'=>$record['route']));
-            if (count($matches) !== 1) throw new RuntimeException('Ambiguous background page identity.');
-            $post = $matches[0];
-            if ($post->post_status !== 'publish' || $post->post_password !== '') continue;
-            // An existing native selection, including an intentional empty selection, wins.
-            if (metadata_exists('post', $post->ID, '_luxureat_page_backgrounds')) continue;
-            $mapping = array();
-            foreach ($record['roles'] as $role) {
-                $asset = $manifest['roles'][$role];
-                $id = luxureat_seed_attachment($asset['path'], $asset, $index, $remaining, $log);
-                if (!$id) throw new RuntimeException('Import background originals first: ' . $role);
-                $url = luxureat_product_attachment_url($id, 'image');
-                if (is_wp_error($url)) throw new RuntimeException($url->get_error_message());
-                $mapping[$role] = $id;
-            }
-            $ids = array_values(array_unique(array_values($mapping)));
-            $owned = get_post_meta($post->ID, '_luxureat_media_ids', true);
-            if ($owned !== '' && !is_array($owned)) throw new RuntimeException('Invalid existing page media.');
-            foreach ($ids as $id) { $used = get_post_meta($id, '_luxureat_used_by', true); if ($used !== '' && !is_array($used)) throw new RuntimeException('Invalid existing shared media usage.'); }
-            clean_post_cache($post->ID); $current = get_post($post->ID);
-            if ($current->post_status !== 'publish' || $current->post_password !== '' || $current->post_modified !== $post->post_modified || get_post_meta($post->ID, '_luxureat_media_ids', true) !== $owned) throw new RuntimeException('Page changed during background preparation.');
-            if (!add_post_meta($post->ID, '_luxureat_page_backgrounds', $mapping, true)) throw new RuntimeException('Existing background selections were preserved; reload for review.');
-            update_post_meta($post->ID, '_luxureat_media_ids', array_values(array_unique(array_merge(is_array($owned) ? $owned : array(), $ids))));
-            foreach ($ids as $id) { $used = get_post_meta($id, '_luxureat_used_by', true); update_post_meta($id, '_luxureat_used_by', array_values(array_unique(array_merge(is_array($used) ? $used : array(), array($post->ID))))); }
-            $log[] = array('action'=>'page_backgrounds', 'id'=>$post->ID, 'route'=>$record['route'], 'roles'=>count($mapping));
-            if (count($log) >= 2) break;
-        }
-        return $log;
-    } finally {
-        if ($log) { $history = get_option('luxureat_seed_log', array()); $history[] = array('at'=>gmdate('c'), 'records'=>$log); update_option('luxureat_seed_log', $history, false); }
-        delete_option('luxureat_seed_lock');
-    }
-}
-
-foreach (array('background_originals', 'page_backgrounds') as $background_action) add_action('admin_post_luxureat_' . $background_action, function () use ($background_action) {
-    if (!current_user_can('manage_options') || !current_user_can('upload_files') || !current_user_can('unfiltered_html')) wp_die('Permission denied.', '', array('response'=>403));
-    check_admin_referer('luxureat-' . str_replace('_', '-', $background_action));
-    try { luxureat_seed_page_backgrounds($background_action === 'background_originals'); }
-    catch (Throwable $error) { wp_die(esc_html($error->getMessage())); }
-    wp_safe_redirect(admin_url('tools.php?page=luxureat-content-seed')); exit;
-});
 
 function luxureat_page_background_css($post, $route) {
     $mapping = get_post_meta($post->ID, '_luxureat_page_backgrounds', true);

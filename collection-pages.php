@@ -1,11 +1,6 @@
 <?php
 defined('ABSPATH') || exit;
 
-function luxureat_collection_manifest() {
-    $data = json_decode(file_get_contents(__DIR__ . '/collection-pages-manifest.json'), true);
-    if (!is_array($data) || ($data['version'] ?? 0) !== 1 || count($data['records'] ?? array()) !== 2) throw new RuntimeException('Invalid audited collection pages.');
-    return $data['records'];
-}
 
 function luxureat_collection_content($page, $content) {
     if (strpos($content, '<!-- lux:collection-items -->') === false) return $content;
@@ -44,38 +39,6 @@ function luxureat_collection_content($page, $content) {
     return str_replace('<!-- lux:collection-items -->', $html, $content);
 }
 
-function luxureat_seed_collection_pages() {
-    luxureat_seed_acquire_lock(); $log = array();
-    try {
-        foreach (luxureat_collection_manifest() as $record) {
-            $route = $record['route']; $lang = $record['lang'];
-            if (!in_array($route, array('blog/tartare', 'en/blog/tartare'), true) || $lang !== (strpos($route, 'en/') === 0 ? 'en' : 'zh') || !hash_equals($record['sha256'], hash('sha256', $record['body'])) || strpos($record['body'], '<?') !== false || preg_match('~<(?:script|style)\b~i', $record['body'])) throw new RuntimeException('Unreviewed collection page.');
-            $matches = get_posts(array('post_type'=>'page', 'post_status'=>array_keys(get_post_stati()), 'numberposts'=>2, 'meta_key'=>'_luxureat_migration_route', 'meta_value'=>$route));
-            if (count($matches) > 1) throw new RuntimeException('Ambiguous collection identity.');
-            if ($matches) continue;
-            foreach ($record['order'] as $source) if (!luxureat_cms_post($source, $lang, 'blog')) throw new RuntimeException('Missing original collection article.');
-            $body = '<!-- wp:html -->' . str_replace('__LUX_SITE__', home_url(), $record['body']) . '<!-- /wp:html -->';
-            $id = wp_insert_post(wp_slash(array('post_type'=>'page', 'post_status'=>'publish', 'post_name'=>'luxureat-cms-' . str_replace('/', '-', $route), 'post_title'=>($lang === 'zh' ? '中文' : 'English') . ' · ' . $record['title'], 'post_excerpt'=>$record['description'], 'post_content'=>$body, 'meta_input'=>array('_luxureat_migration_route'=>$route, '_luxureat_route'=>$route, '_luxureat_kind'=>'page', '_luxureat_lang'=>$lang, '_luxureat_collection'=>array('topic'=>$record['topic'], 'order'=>$record['order']), '_luxureat_origin_sha256'=>$record['sha256'], '_yoast_wpseo_title'=>$record['seoTitle'], '_yoast_wpseo_metadesc'=>$record['description']))), true);
-            if (is_wp_error($id)) throw new RuntimeException($id->get_error_message());
-            if (get_post($id)->post_content !== $body) throw new RuntimeException('WordPress changed the collection introduction.');
-            $enabled = (array) get_option('luxureat_migration_enabled', array());
-            update_option('luxureat_migration_enabled', array_values(array_unique(array_merge($enabled, array($route)))), false);
-            $log[] = array('action'=>'collection_page', 'id'=>$id, 'route'=>$route, 'sha256'=>hash('sha256', $body));
-        }
-        return $log;
-    } finally {
-        if ($log) { $history = get_option('luxureat_seed_log', array()); $history[] = array('at'=>gmdate('c'), 'records'=>$log); update_option('luxureat_seed_log', $history, false); }
-        delete_option('luxureat_seed_lock');
-    }
-}
-
-add_action('admin_post_luxureat_collection_pages', function () {
-    if (!current_user_can('manage_options') || !current_user_can('unfiltered_html')) wp_die('Permission denied.', '', array('response'=>403));
-    check_admin_referer('luxureat-collection-pages');
-    try { luxureat_seed_collection_pages(); }
-    catch (Throwable $error) { wp_die(esc_html($error->getMessage())); }
-    wp_safe_redirect(admin_url('tools.php?page=luxureat-page-pilot')); exit;
-});
 
 add_action('add_meta_boxes_page', function ($post) {
     if (!metadata_exists('post', $post->ID, '_luxureat_collection')) return;

@@ -38,9 +38,6 @@ function luxureat_cms_responsive_images($content) {
 }
 add_filter('the_content', 'luxureat_cms_responsive_images', PHP_INT_MAX);
 require_once __DIR__ . '/page-migration.php';
-require_once __DIR__ . '/news-migration.php';
-require_once __DIR__ . '/catalog-sync.php';
-require_once __DIR__ . '/content-seed.php';
 require_once __DIR__ . '/content-runtime.php';
 require_once __DIR__ . '/product-detail.php';
 require_once __DIR__ . '/product-editor.php';
@@ -50,20 +47,24 @@ require_once __DIR__ . '/event-runtime.php';
 require_once __DIR__ . '/event-editor.php';
 require_once __DIR__ . '/story-runtime.php';
 require_once __DIR__ . '/story-editor.php';
-require_once __DIR__ . '/page-media.php';
 require_once __DIR__ . '/page-background.php';
 require_once __DIR__ . '/shared-content.php';
 require_once __DIR__ . '/collection-pages.php';
 require_once __DIR__ . '/native-seo.php';
 require_once __DIR__ . '/legacy-media.php';
+require_once __DIR__ . '/native-links.php';
+require_once __DIR__ . '/root-metadata.php';
 add_action('after_setup_theme', function () { add_theme_support('post-thumbnails'); });
-require_once __DIR__ . '/public-content.php';
-require_once __DIR__ . '/editorial-maintenance.php';
-require_once __DIR__ . '/content-preparation.php';
 
 function luxureat_static_routes() {
     $routes = require get_template_directory() . '/routes.php';
-    return is_array($routes) ? $routes : array();
+    foreach (luxureat_static_seo_catalog() as $route=>$meta) {
+        if (!in_array($meta['cms_kind'], array('blog','news','product','recipe'), true)) continue;
+        $kind = $meta['cms_kind'];
+        if ($kind === 'product') { $data = json_decode(get_post_meta($meta['native_id'], '_luxureat_product_data', true), true); if (($data['category'] ?? '') === 'caviar') $kind = 'product-caviar'; }
+        $routes[$route] = 'layouts/' . $meta['lang'] . '/' . $kind . '.php';
+    }
+    return $routes;
 }
 
 function luxureat_cms_posts($kind) {
@@ -246,7 +247,6 @@ function luxureat_static_aliases() {
         'private-selection.html' => 'en/cooperation',
         'product-imperial-beluga' => 'zh/product',
         'product-imperial-beluga.html' => 'zh/product',
-        'trufflelixir-where-truffle-meets-the-world-of-sweets' => 'en/news/truffelixir-sweet-world',
     );
 }
 
@@ -449,34 +449,14 @@ function luxureat_static_disable_consumer_commerce() {
 add_action('template_redirect', 'luxureat_static_disable_consumer_commerce', -50);
 
 function luxureat_static_publish_root_metadata() {
-    if (!is_writable(ABSPATH)) {
-        return;
-    }
-
-    foreach (array('robots.txt', 'llms.txt', 'sitemap.xml', '.well-known/ard.json') as $filename) {
-        $source = get_template_directory() . '/' . $filename;
-        $target = trailingslashit(ABSPATH) . $filename;
-        if (!is_readable($source)) {
-            continue;
-        }
-
-        $contents = $filename === 'sitemap.xml' ? luxureat_seo_sitemap() : file_get_contents($source);
-        $target_hash = is_readable($target) ? hash_file('sha256', $target) : false;
-        if ($contents === false || (is_string($target_hash) && hash_equals(hash('sha256', $contents), $target_hash))) {
-            continue;
-        }
-
-        if (strpos($filename, '/') !== false && !is_dir(dirname($target))) {
-            wp_mkdir_p(dirname($target));
-        }
+    if (!is_writable(ABSPATH)) return;
+    foreach (array('robots.txt','llms.txt','sitemap.xml','.well-known/ard.json') as $filename) {
+        $contents = luxureat_root_metadata($filename); $target = trailingslashit(ABSPATH) . $filename;
+        if (!is_string($contents) || (is_readable($target) && hash_equals(hash('sha256',$contents), hash_file('sha256',$target)))) continue;
+        if (!is_dir(dirname($target)) && !wp_mkdir_p(dirname($target))) continue;
         $temporary = $target . '.luxureat.tmp';
-        if (file_put_contents($temporary, $contents, LOCK_EX) !== false) {
-            @chmod($temporary, 0644);
-            @rename($temporary, $target);
-        }
-        if (is_file($temporary)) {
-            @unlink($temporary);
-        }
+        if (file_put_contents($temporary,$contents,LOCK_EX) !== false) { @chmod($temporary,0644); @rename($temporary,$target); }
+        if (is_file($temporary)) @unlink($temporary);
     }
 }
 add_action('after_setup_theme', 'luxureat_static_publish_root_metadata', 1);
@@ -490,18 +470,16 @@ function luxureat_static_search_metadata_endpoint() {
         '/llms.txt' => array('llms.txt', 'text/plain; charset=UTF-8'),
         '/.well-known/ard.json' => array('.well-known/ard.json', 'application/ard+json; charset=UTF-8'),
         '/sitemap.xml' => array('sitemap.xml', 'application/xml; charset=UTF-8'),
-        '/catalogues/tin-caviar-brochure.pdf' => array('assets/documents/tin-caviar-brochure.pdf', 'application/pdf'),
-        '/catalogues/luxureat-brochure.pdf' => array('assets/documents/luxureat-brochure.pdf', 'application/pdf'),
     );
 
     if (!isset($files[$request_path])) {
         return;
     }
 
-    if ($request_path === '/sitemap.xml') {
-        status_header(200); nocache_headers();
-        header('Content-Type: application/xml; charset=UTF-8');
-        if (strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'HEAD') echo luxureat_seo_sitemap();
+    $native_metadata = luxureat_root_metadata($request_path);
+    if (is_string($native_metadata)) {
+        status_header(200); nocache_headers(); header('Content-Type: ' . $files[$request_path][1]);
+        if (strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'HEAD') echo $native_metadata;
         exit;
     }
     $file = get_template_directory() . '/' . $files[$request_path][0];
@@ -782,7 +760,7 @@ function luxureat_static_assets() {
     $theme_dir = get_template_directory();
     $theme_uri = get_template_directory_uri();
     $path = luxureat_static_current_path();
-    $path = $path === '' ? 'zh' : $path;
+    $path = $path === '' || $path === '__home' ? 'zh' : $path;
     $aliases = luxureat_static_aliases();
     $path = isset($aliases[$path]) ? $aliases[$path] : $path;
 
@@ -797,17 +775,17 @@ function luxureat_static_assets() {
     }
 
     $catalog = array(
-        'image-variants' => array('src' => 'assets/data/image-variants.js', 'dependencies' => array()),
+        'image-variants' => array('src' => false, 'dependencies' => array()),
         'certification-ui' => array('src' => 'assets/js/certification-ui.js', 'dependencies' => array()),
         'market-insights-ui' => array('src' => 'assets/js/market-insights.js', 'dependencies' => array()),
         'import-export-ui' => array('src' => 'assets/js/import-export.js', 'dependencies' => array()),
-        'product-data' => array('src' => 'assets/data/products.js', 'dependencies' => array()),
-        'event-data' => array('src' => 'assets/data/events.js', 'dependencies' => array()),
-        'gallery-data' => array('src' => 'assets/data/gallery.js', 'dependencies' => array()),
-        'brand-news-data' => array('src' => 'assets/data/brand-news.js', 'dependencies' => array()),
-        'journal-data' => array('src' => 'assets/data/journal.js', 'dependencies' => array()),
-        'academy-index' => array('src' => 'assets/data/academy-index.js', 'dependencies' => array()),
-        'brand-data' => array('src' => 'assets/data/brand.js', 'dependencies' => array()),
+        'product-data' => array('src' => false, 'dependencies' => array()),
+        'event-data' => array('src' => false, 'dependencies' => array()),
+        'gallery-data' => array('src' => false, 'dependencies' => array()),
+        'brand-news-data' => array('src' => false, 'dependencies' => array()),
+        'journal-data' => array('src' => false, 'dependencies' => array()),
+        'academy-index' => array('src' => false, 'dependencies' => array()),
+        'brand-data' => array('src' => false, 'dependencies' => array()),
         'core' => array('src' => 'assets/js/core.js', 'dependencies' => array('image-variants')),
         'content-links' => array('src' => 'assets/js/content-links.js', 'dependencies' => array()),
         'search' => array('src' => 'assets/js/search.js', 'dependencies' => array()),
@@ -852,361 +830,16 @@ function luxureat_static_assets() {
         'en/contact' => array('image-variants', 'core', 'content-links', 'search', 'chat', 'brand-data', 'brand'),
         'blog/tartare' => array('image-variants', 'core', 'content-links', 'search', 'chat', 'academy-index', 'reader-share', 'academy'),
         'en/blog/tartare' => array('image-variants', 'core', 'content-links', 'search', 'chat', 'academy-index', 'reader-share', 'academy'),
-        'blog/caviar-after-opening' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/caviar-after-opening' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/baerii-caviar' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/baerii-caviar' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/beluga-caviar' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/beluga-caviar' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/kaluga-amur-caviar' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/kaluga-amur-caviar' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/oscetra-caviar' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/oscetra-caviar' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/sevruga-caviar' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/sevruga-caviar' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/white-sturgeon-caviar' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/white-sturgeon-caviar' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/history-of-caviar' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/history-of-caviar' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/main-types-of-caviar' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/main-types-of-caviar' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/caviar-processing' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/caviar-processing' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/olive-oil-basics' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/olive-regions' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/olive-tasting' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/gelato-vs-ice-cream' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/gelato-history' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/ugolini-gelato-mix' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/olive-oil-basics' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/olive-regions' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/olive-tasting' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/gelato-vs-ice-cream' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/gelato-history' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/ugolini-gelato-mix' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/italian-food-culture' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/italian-food-culture' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/italy-regions' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/italy-regions' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/regional-traditions' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/regional-traditions' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/ingredients-territory' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/ingredients-territory' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/table-etiquette' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/table-etiquette' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/cooking-techniques' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/cooking-techniques' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/pasta-academy' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/pasta-academy' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/pairings-class' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/pairings-class' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/olive-nutrition' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/olive-nutrition' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/olive-cultivars' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/olive-cultivars' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/olive-how-to-choose' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/olive-how-to-choose' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/olive-storage' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/olive-storage' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/olive-fasting' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/olive-fasting' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/olive-myths' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/olive-myths' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/olive-recipes-guide' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/olive-recipes-guide' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/pizza-fundamentals' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/pizza-fundamentals' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/gelato-flavours' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/gelato-flavours' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/nutrition-labels' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/nutrition-labels' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/allergens-guide' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/allergens-guide' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/clean-label' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/clean-label' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/nutrition-myths' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/nutrition-myths' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/italian-gelato-vs-ice-cream' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/story-of-italian-gelato' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/truffle-meets-dessert' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/evo-vs-common-cooking-oil' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/story-of-italian-evo' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/evo-chocolate-dessert' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/choose-use-store-evo' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/neapolitan-roman-pizza-styles' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/story-of-italian-pizza' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/modern-pinsa-romana' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/truffle-gelato-at-home' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/pizza-pinsa-at-home' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/china-italian-gelato' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/china-italian-evo' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/china-pizza-pinsa' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/italian-gelato-vs-ice-cream' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/story-of-italian-gelato' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/truffle-meets-dessert' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/evo-vs-common-cooking-oil' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/story-of-italian-evo' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/evo-chocolate-dessert' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/choose-use-store-evo' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/neapolitan-roman-pizza-styles' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/story-of-italian-pizza' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/modern-pinsa-romana' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/truffle-gelato-at-home' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/pizza-pinsa-at-home' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/china-italian-gelato' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/china-italian-evo' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/china-pizza-pinsa' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/dictionary-spaghetti-history' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/dictionary-spaghetti-history' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/caviar-nutrition' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/caviar-omega-3' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/caviar-nutrition' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/caviar-omega-3' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/truffle-what-is-truffle' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/truffle-truffle-types' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/truffle-italian-truffle-map' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/truffle-truffle-aroma-pairing' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/truffle-buying-truffle-products' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/truffle-what-is-truffle' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/truffle-truffle-types' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/truffle-italian-truffle-map' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/truffle-truffle-aroma-pairing' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/truffle-buying-truffle-products' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/dictionary-italian-menu' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/dictionary-pasta-risotto' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/dictionary-cheese-cured-meat' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/dictionary-cooking-methods' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/dictionary-food-labels' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/dictionary-italian-menu' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/dictionary-pasta-risotto' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/dictionary-cheese-cured-meat' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/dictionary-cooking-methods' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/dictionary-food-labels' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/producers-truffle-hunters' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/producers-parmigiano-cheesemakers' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/producers-modena-acetaia' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/producers-neapolitan-pizzaiuolo' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/producers-modern-gelatiere' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/producers-truffle-hunters' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/producers-parmigiano-cheesemakers' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/producers-modena-acetaia' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/producers-neapolitan-pizzaiuolo' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/producers-modern-gelatiere' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/luxureat-seafood-tartare-professional-table' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/luxureat-seafood-tartare-professional-table' => array('image-variants', 'core', 'content-links', 'search'),
-        'blog/ugolini-luxureat-tartare-presentation' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/blog/ugolini-luxureat-tartare-presentation' => array('image-variants', 'core', 'content-links', 'search'),
-        'product/beluga' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/beluga' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/amur' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/amur' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/royal-baerii' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/royal-baerii' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/russian-oscetra' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/russian-oscetra' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/royal-kaluga' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/royal-kaluga' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/royal-oscetra' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/royal-oscetra' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/white-truffle-oil-60ml' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/white-truffle-oil-60ml' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/white-truffle-oil-250ml' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/white-truffle-oil-250ml' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/white-truffle-evoo-60ml' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/white-truffle-evoo-60ml' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/white-truffle-evoo-250ml' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/white-truffle-evoo-250ml' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/summer-truffle-slices-50g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/summer-truffle-slices-50g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/summer-truffle-slices-80g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/summer-truffle-slices-80g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/summer-truffle-slices-180g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/summer-truffle-slices-180g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/summer-truffle-slices-water-350g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/summer-truffle-slices-water-350g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/summer-truffle-slices-oil-350g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/summer-truffle-slices-oil-350g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/truffle-honey-50g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/truffle-honey-50g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/truffle-honey-170g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/truffle-honey-170g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/white-truffle-sauce-80g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/white-truffle-sauce-80g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/white-truffle-sauce-500g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/white-truffle-sauce-500g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/black-truffle-sauce-80g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/black-truffle-sauce-80g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/black-truffle-sauce-180g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/black-truffle-sauce-180g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/black-truffle-sauce-500g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/black-truffle-sauce-500g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/whole-summer-truffles-35g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/whole-summer-truffles-35g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/whole-summer-truffles-55g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/whole-summer-truffles-55g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/whole-summer-truffles-110g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/whole-summer-truffles-110g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/whole-summer-truffles-275g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/whole-summer-truffles-275g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/winter-black-truffle-sauce-80g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/winter-black-truffle-sauce-80g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/winter-black-truffle-sauce-180g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/winter-black-truffle-sauce-180g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/winter-black-truffle-sauce-500g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/winter-black-truffle-sauce-500g' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/winter-black-truffle-juice-350ml' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/winter-black-truffle-juice-350ml' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/maccheroncini-di-campofilone-pgi' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/maccheroncini-di-campofilone-pgi' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/linguine-di-campofilone' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/linguine-di-campofilone' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/fettuccine-di-campofilone' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/fettuccine-di-campofilone' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/tagliatelle-di-campofilone' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/tagliatelle-di-campofilone' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/chitarrine-di-campofilone' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/chitarrine-di-campofilone' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/pappardelle-di-campofilone' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/pappardelle-di-campofilone' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/sfoglia-di-campofilone' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/sfoglia-di-campofilone' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/saffron-fettuccine' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/saffron-fettuccine' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/truffle-fettuccine' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/truffle-fettuccine' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/porcini-mushroom-fettuccine' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/porcini-mushroom-fettuccine' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/squid-ink-fettuccine' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/squid-ink-fettuccine' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/chili-pepper-fettuccine' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/chili-pepper-fettuccine' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/sage-fettuccine' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/sage-fettuccine' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/spinach-fettuccine' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/spinach-fettuccine' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/nettle-fettuccine' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/nettle-fettuccine' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/lemon-fettuccine' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/lemon-fettuccine' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/rigatoni' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/rigatoni' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/penne-triangolari' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/penne-triangolari' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/mezze-maniche' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/mezze-maniche' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/fusilloni' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/fusilloni' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/spaghetti-ad-archetto' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/spaghetti-ad-archetto' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/spaghetti-quadrati-ad-archetto' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/spaghetti-quadrati-ad-archetto' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/bucatini-ad-archetto' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/bucatini-ad-archetto' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/truffelixir-dark-chocolate-100ml' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/truffelixir-dark-chocolate-100ml' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/truffelixir-strawberry-100ml' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/truffelixir-strawberry-100ml' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/truffelixir-spicy-mango-100ml' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/truffelixir-spicy-mango-100ml' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/truffelixir-pistachio-100ml' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/truffelixir-pistachio-100ml' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/truffelixir-tamarind-100ml' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/truffelixir-tamarind-100ml' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/truffelixir-madagascar-vanilla-100ml' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/truffelixir-madagascar-vanilla-100ml' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'product/tincaviar-packaging' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'en/product/tincaviar-packaging' => array('image-variants', 'core', 'content-links', 'search', 'buy-soon'),
-        'recipe/truffle-eggs' => array('image-variants', 'core', 'content-links', 'search'),
-        'recipe/truffle-toast' => array('image-variants', 'core', 'content-links', 'search'),
-        'recipe/truffle-tagliolini' => array('image-variants', 'core', 'content-links', 'search'),
-        'recipe/truffle-ravioli' => array('image-variants', 'core', 'content-links', 'search'),
-        'recipe/black-truffle-risotto' => array('image-variants', 'core', 'content-links', 'search'),
-        'recipe/mushroom-soup' => array('image-variants', 'core', 'content-links', 'search'),
-        'recipe/beef-carpaccio-scallop-truffle' => array('image-variants', 'core', 'content-links', 'search'),
-        'recipe/shrimp-tartare-truffle' => array('image-variants', 'core', 'content-links', 'search'),
-        'recipe/sweet-bread-butter-caviar' => array('image-variants', 'core', 'content-links', 'search'),
-        'recipe/truffle-tiramisu' => array('image-variants', 'core', 'content-links', 'search'),
-        'recipe/olive-bruschetta' => array('image-variants', 'core', 'content-links', 'search'),
-        'recipe/olive-pasta' => array('image-variants', 'core', 'content-links', 'search'),
-        'recipe/pizza-margherita' => array('image-variants', 'core', 'content-links', 'search'),
-        'recipe/gelato-classic' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/recipe/truffle-eggs' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/recipe/truffle-toast' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/recipe/truffle-tagliolini' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/recipe/truffle-ravioli' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/recipe/black-truffle-risotto' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/recipe/mushroom-soup' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/recipe/beef-carpaccio-scallop-truffle' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/recipe/shrimp-tartare-truffle' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/recipe/sweet-bread-butter-caviar' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/recipe/truffle-tiramisu' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/recipe/olive-bruschetta' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/recipe/olive-pasta' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/recipe/pizza-margherita' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/recipe/gelato-classic' => array('image-variants', 'core', 'content-links', 'search'),
-        'recipe/olive-panzanella' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/recipe/olive-panzanella' => array('image-variants', 'core', 'content-links', 'search'),
-        'recipe/olive-pinzimonio' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/recipe/olive-pinzimonio' => array('image-variants', 'core', 'content-links', 'search'),
-        'recipe/light-fennel-orange-salad' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/recipe/light-fennel-orange-salad' => array('image-variants', 'core', 'content-links', 'search'),
-        'recipe/light-grilled-zucchini' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/recipe/light-grilled-zucchini' => array('image-variants', 'core', 'content-links', 'search'),
-        'recipe/light-sea-bass-acqua-pazza' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/recipe/light-sea-bass-acqua-pazza' => array('image-variants', 'core', 'content-links', 'search'),
-        'recipe/family-spaghetti-pomodoro' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/recipe/family-spaghetti-pomodoro' => array('image-variants', 'core', 'content-links', 'search'),
-        'recipe/family-zucchini-frittata' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/recipe/family-zucchini-frittata' => array('image-variants', 'core', 'content-links', 'search'),
-        'recipe/family-chicken-cacciatora' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/recipe/family-chicken-cacciatora' => array('image-variants', 'core', 'content-links', 'search'),
-        'recipe/truffle-summer-crostini' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/recipe/truffle-summer-crostini' => array('image-variants', 'core', 'content-links', 'search'),
-        'recipe/truffle-trout' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/recipe/truffle-trout' => array('image-variants', 'core', 'content-links', 'search'),
-        'recipe/truffle-lamb' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/recipe/truffle-lamb' => array('image-variants', 'core', 'content-links', 'search'),
-        'news/italian-truffle-meets-eastern-umami' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/news/italian-truffle-meets-eastern-umami' => array('image-variants', 'core', 'content-links', 'search'),
-        'news/fuyuan-sturgeon-caviar-origin' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/news/fuyuan-sturgeon-caviar-origin' => array('image-variants', 'core', 'content-links', 'search'),
-        'news/tincaviar-original-tins' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/news/tincaviar-original-tins' => array('image-variants', 'core', 'content-links', 'search'),
-        'news/thai-durian-white-truffle' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/news/thai-durian-white-truffle' => array('image-variants', 'core', 'content-links', 'search'),
-        'news/truffelixir-sweet-world' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/news/truffelixir-sweet-world' => array('image-variants', 'core', 'content-links', 'search'),
-        'news/fhc-shanghai-2026-new-products' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/news/fhc-shanghai-2026-new-products' => array('image-variants', 'core', 'content-links', 'search'),
-        'news/sial-paris-2026-lazio-global' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/news/sial-paris-2026-lazio-global' => array('image-variants', 'core', 'content-links', 'search'),
-        'news/fhc-shanghai-2026-breakfast' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/news/fhc-shanghai-2026-breakfast' => array('image-variants', 'core', 'content-links', 'search'),
-        'news/fhc-shanghai-2026-pancakes' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/news/fhc-shanghai-2026-pancakes' => array('image-variants', 'core', 'content-links', 'search'),
-        'news/sial-paris-2026-preview' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/news/sial-paris-2026-preview' => array('image-variants', 'core', 'content-links', 'search'),
-        'news/cifce-changsha-2026-spotlight' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/news/cifce-changsha-2026-spotlight' => array('image-variants', 'core', 'content-links', 'search'),
-        'news/roma-bar-show-2026' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/news/roma-bar-show-2026' => array('image-variants', 'core', 'content-links', 'search'),
-        'news/marca-china-2026-recap' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/news/marca-china-2026-recap' => array('image-variants', 'core', 'content-links', 'search'),
-        'news/marca-china-2026-countdown' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/news/marca-china-2026-countdown' => array('image-variants', 'core', 'content-links', 'search'),
-        'news/marca-china-2026-italian-pavilion' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/news/marca-china-2026-italian-pavilion' => array('image-variants', 'core', 'content-links', 'search'),
-        'news/marca-china-2026-taste-of-italy' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/news/marca-china-2026-taste-of-italy' => array('image-variants', 'core', 'content-links', 'search'),
-        'news/cicc-member-luxureat-2025' => array('image-variants', 'core', 'content-links', 'search'),
-        'en/news/cicc-member-luxureat-2025' => array('image-variants', 'core', 'content-links', 'search'),
     );
+    $native = luxureat_static_seo_catalog()[$path] ?? null;
+    if ($native && $native['cms_kind'] !== 'page') $assets_by_path[$path] = array_merge(array('image-variants','core','content-links','search'), $native['cms_kind'] === 'product' ? array('buy-soon') : array());
+
 
     foreach (isset($assets_by_path[$path]) ? $assets_by_path[$path] : array('image-variants', 'core', 'content-links') as $handle) {
         if (!isset($catalog[$handle])) {
             continue;
         }
-        if ($handle === 'brand-data') { wp_register_script('luxureat-brand-data', false, array(), null, true); wp_enqueue_script('luxureat-brand-data'); continue; }
+        if (in_array($handle, array('image-variants','brand-data'), true)) { wp_register_script('luxureat-' . $handle, false, array(), null, true); wp_enqueue_script('luxureat-' . $handle); continue; }
         if ($handle === 'event-data') {
             wp_register_script('luxureat-event-utils', $theme_uri . '/assets/js/event-utils.js', array(), filemtime($theme_dir . '/assets/js/event-utils.js'), true);
             wp_register_script('luxureat-event-data', false, array('luxureat-event-utils'), null, true);
@@ -1538,7 +1171,7 @@ function luxureat_static_contact_ajax() {
         . "Messaggio:
 " . $content;
     $headers = $email !== '' ? array('Reply-To: ' . $name . ' <' . $email . '>') : array();
-    if (!wp_mail('roberto@ugolinigroup.com', $subject, $body, $headers)) {
+    if (!wp_mail(get_option('admin_email'), $subject, $body, $headers)) {
         wp_send_json_error(array('message' => $message('暂时无法发送，请稍后再试。', 'Your message could not be sent. Please try again later.')), 500);
     }
     set_transient($rate_key, 1, 30);
@@ -1672,7 +1305,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '58f71128ff3d3ad3cd312cdffcc1de7e8d505fa0')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '907e6f614122828ba77788ad77f98679918a6773')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }

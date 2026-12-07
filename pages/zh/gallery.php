@@ -28,37 +28,12 @@
   <nav class="lux-nav" aria-label="navigation"><a href="<?php echo esc_url(luxureat_static_url('zh', '')); ?>">首页</a><a href="<?php echo esc_url(luxureat_static_url('zh/about-us', '')); ?>">关于我们</a><a href="<?php echo esc_url(luxureat_static_url('zh/product', '')); ?>">我们的产品</a><a href="<?php echo esc_url(luxureat_static_url('zh/recipe', '')); ?>">食谱艺术</a><a href="<?php echo esc_url(luxureat_static_url('zh/brand', '')); ?>">品牌新闻</a><a class="active" href="<?php echo esc_url(luxureat_static_url('zh/gallery', '')); ?>">企业画廊</a><a href="<?php echo esc_url(luxureat_static_url('zh/blog', '')); ?>">知识博客</a><a href="<?php echo esc_url(luxureat_static_url('zh/certification', '')); ?>">品质认证</a><a href="<?php echo esc_url(luxureat_static_url('zh/china-market-insights', '')); ?>">中国市场</a><a href="<?php echo esc_url(luxureat_static_url('zh/import-export-services', '')); ?>">中国服务</a><a href="<?php echo esc_url(luxureat_static_url('zh/cooperation', '')); ?>">商务合作</a><a href="<?php echo esc_url(luxureat_static_url('zh/contact', '')); ?>">联系我们</a></nav>
   <div class="lux-actions">
     <button class="lux-icon-action lux-global-search-trigger" type="button" data-global-search-open aria-label="全站搜索" aria-haspopup="dialog"><svg class="lux-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></button>
-    <span class="lux-lang"><a class="active" href="#">ZH</a><span>/</span><a href="<?php echo esc_url(luxureat_static_url('en/gallery', '')); ?>">EN</a></span>
+    <span class="lux-lang"><a class="active" href="<?php echo esc_url(luxureat_language_url('zh')); ?>">ZH</a><span>/</span><a href="<?php echo esc_url(luxureat_language_url('en')); ?>">EN</a></span>
     <button class="lux-menu" type="button" data-open="关闭" data-closed="菜单" aria-expanded="false">菜单</button>
   </div>
 </header>
 <!-- lux:header:end -->
-<main class="lux-gallery-main">
-  <section class="lux-gallery-hero" aria-labelledby="gallery-title">
-    <div class="lux-gallery-hero-copy">
-      <span class="lux-gallery-kicker">记录品牌每一刻</span>
-      <h1 id="gallery-title">企业画廊</h1>
-      <p>从展会现场的烹饪演示、菜品展示，到与行业伙伴的交流，这里记录 LuxurEat 的美食旅程。想了解影像背后的故事，请阅读<a href="<?php echo esc_url(luxureat_static_url('zh/brand', '')); ?>">品牌新闻</a>。</p>
-    </div>
-    <div class="lux-gallery-hero-images" aria-hidden="true">
-      <img srcset="<?php echo esc_url(get_template_directory_uri() . '/assets/media/events/gallery-hero-caviar-720.webp?v=20261205-soy-seo-performance2'); ?> 720w, <?php echo esc_url(get_template_directory_uri() . '/assets/media/events/gallery-hero-caviar.webp'); ?> 1920w" sizes="100vw" data-lux-mobile-src="<?php echo esc_url(get_template_directory_uri() . '/assets/media/events/gallery-hero-caviar-720.webp?v=20261205-soy-seo-performance2'); ?>" loading="eager" fetchpriority="high" decoding="async" src="<?php echo esc_url(get_template_directory_uri() . '/assets/media/events/gallery-hero-caviar.webp'); ?>" alt="" width="1920" height="1080">
-    </div>
-  </section>
-  <section class="lux-gallery-archive" aria-label="企业画廊素材">
-    <form id="gallery-filters" class="lux-gallery-filters" data-gallery-filters role="search">
-      <label class="lux-gallery-search">名称搜索<input name="search" type="search" autocomplete="off" placeholder="素材或展会名称" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="gallery-suggestions"><span id="gallery-suggestions" class="lux-gallery-suggestions" role="listbox" hidden></span></label>
-      <label class="lux-gallery-place">地点<select name="place"><option value="">全部地点</option></select></label>
-      <details class="lux-gallery-filter-more"><summary>更多筛选</summary><div><label>展会<select name="event"><option value="">全部展会</option></select></label><label>开始日期<input name="start" type="date"></label><label>类型<select name="kind"><option value="">全部类型</option><option value="photo">图片</option><option value="video">视频</option></select></label></div></details>
-      <button type="reset" class="lux-gallery-reset">清除筛选</button>
-    </form>
-    <div id="gallery-results" class="lux-gallery-results-head"><div class="lux-gallery-layout" role="group" aria-label="影像大小"><button type="button" data-gallery-layout="large" aria-label="大图" title="大图" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button><button type="button" data-gallery-layout="small" aria-label="小图" title="小图" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></button></div></div>
-    <div class="lux-gallery-groups" data-gallery-grid data-layout="large"></div>
-    <p class="lux-gallery-empty" data-gallery-empty hidden>没有符合条件的素材，请调整筛选条件。</p>
-    <nav class="lux-gallery-pagination" data-gallery-pagination></nav>
-    <noscript><p><a href="<?php echo esc_url(luxureat_static_url('zh/brand', '#event-sial-paris-2026')); ?>">查看 SIAL Paris 2026 展览现场视频</a></p></noscript>
-  </section>
-</main>
-<dialog class="lux-gallery-dialog" data-gallery-dialog aria-label="影像查看器"><div class="lux-gallery-dialog-shell"><button type="button" class="lux-gallery-close" data-gallery-close aria-label="关闭"><svg class="lux-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12"/><path d="m6 6 12 12"/></svg></button><div class="lux-gallery-stage"><button type="button" class="lux-gallery-arrow" data-gallery-prev aria-label="上一条"><svg class="lux-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><div class="lux-gallery-viewer" data-gallery-viewer></div><button type="button" class="lux-gallery-arrow" data-gallery-next aria-label="下一条"><svg class="lux-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div><div class="lux-gallery-caption" data-gallery-caption></div></div></dialog>
+
 <!-- lux:footer:start -->
 <?php echo luxureat_shared_html('newsletter', 'zh'); ?>
 <footer class="lux-footer">

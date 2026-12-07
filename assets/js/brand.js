@@ -153,8 +153,10 @@
     const config = window.LuxureatContact;
 
     if (!config?.ajaxUrl || !config?.nonce) {
+      const recipient = document.querySelector('[data-brand-field="email"]')?.closest('a[href^="mailto:"]')?.href || document.querySelector('a[href^="mailto:"]')?.href;
+      if (!recipient) { setFeedback(text.failed); return; }
       setFeedback(text.opening, true);
-      window.location.href = `mailto:roberto@ugolinigroup.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = `${recipient.split("?")[0]}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       return;
     }
 

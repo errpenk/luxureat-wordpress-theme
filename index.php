@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-$routes = require get_template_directory() . '/routes.php';
+$routes = luxureat_static_routes();
 $path = luxureat_static_current_path();
 $request_path = $path;
 $aliases = luxureat_static_aliases();
