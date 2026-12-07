@@ -40,6 +40,7 @@ add_filter('the_content', 'luxureat_cms_responsive_images', PHP_INT_MAX);
 require_once __DIR__ . '/page-migration.php';
 require_once __DIR__ . '/news-migration.php';
 require_once __DIR__ . '/catalog-sync.php';
+require_once __DIR__ . '/content-seed.php';
 require_once __DIR__ . '/editorial-maintenance.php';
 
 function luxureat_static_routes() {
@@ -51,7 +52,7 @@ function luxureat_cms_posts($kind) {
     static $cache = array();
     if (isset($cache[$kind])) return $cache[$kind];
     $posts = get_posts(array(
-        'post_type' => 'post', 'post_status' => array('publish', 'draft'),
+        'post_type' => 'post', 'post_status' => 'publish',
         'numberposts' => -1, 'meta_key' => '_luxureat_kind', 'meta_value' => $kind,
     ));
     $result = array();
@@ -1034,8 +1035,7 @@ function luxureat_cms_seo_overrides($route) {
     } elseif ($route === 'en/news/truffelixir-sweet-world') {
         $post = get_page_by_path('trufflelixir-where-truffle-meets-the-world-of-sweets', OBJECT, 'post');
     }
-    // Imported blog/product drafts deliberately supply their existing public theme routes.
-    if (!$post || ($post->post_status !== 'publish' && !in_array($meta['cms_kind'] ?? '', array('blog', 'product'), true))) return $cache[$route];
+    if (!$post || $post->post_status !== 'publish') return $cache[$route];
     foreach (array('title' => '_yoast_wpseo_title', 'description' => '_yoast_wpseo_metadesc') as $field => $key) {
         $value = get_post_meta($post->ID, $key, true);
         if (!is_string($value) || trim($value) === '') continue;
@@ -2084,7 +2084,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '787a385973357901fa562da9736fe26f65a31675')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '983afde6f9b0255677080c098553f3f92414afaf')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }

@@ -171,7 +171,6 @@ function luxureat_migration_refresh_partnership() {
     }
     update_option('luxureat_partnership_content_version', '20261201-content9', false);
 }
-add_action('admin_init', 'luxureat_migration_refresh_partnership');
 
 function luxureat_migration_refresh_tincaviar_logo() {
     if (get_option('luxureat_tincaviar_logo_version') === '20261203-black') return;
@@ -186,7 +185,6 @@ function luxureat_migration_refresh_tincaviar_logo() {
     }
     update_option('luxureat_tincaviar_logo_version', '20261203-black', false);
 }
-add_action('admin_init', 'luxureat_migration_refresh_tincaviar_logo');
 
 
 function luxureat_migration_preview_url($route, $id) {
