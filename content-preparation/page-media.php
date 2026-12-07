@@ -107,12 +107,13 @@ function luxureat_prepare_seed_page_controls() {
     luxureat_prepare_seed_acquire_lock(); $log = array();
     try {
         foreach (luxureat_prepare_migration_manifest() as $route => $item) {
+            if (!in_array($route, array('zh', 'en', 'zh/product', 'en/product'), true)) continue;
             $matches = get_posts(array('post_type' => 'page', 'post_status' => array_keys(get_post_stati()), 'numberposts' => -1, 'meta_key' => '_luxureat_migration_route', 'meta_value' => $route));
             if (count($matches) !== 1) throw new RuntimeException('Ambiguous page identity: ' . $route);
             $post = $matches[0];
             if ($post->post_status !== 'publish' || $post->post_password !== '') continue;
-            $file = realpath(__DIR__ . '/' . $item['file']);
-            $root = realpath(__DIR__ . '/pages');
+            $file = realpath(get_template_directory() . '/' . $item['file']);
+            $root = realpath(get_template_directory() . '/pages');
             if (!$root || !$file || strpos($file, $root . DIRECTORY_SEPARATOR) !== 0) throw new RuntimeException('Invalid reviewed page template.');
             $source = file_get_contents($file);
             $after = luxureat_prepare_page_controls_from_template($source, $post->post_content);

@@ -2,7 +2,7 @@
 defined('ABSPATH') || exit;
 
 function luxureat_prepare_shared_roles() {
-    return array('header-logo', 'footer-brand', 'footer-social', 'footer-contact', 'footer-bottom', 'privacy', 'cookie', 'terms', 'shipping', 'wechat', 'product-wechat', 'cookie-banner', 'event-atlas');
+    return array('header-logo', 'footer-brand', 'footer-social', 'footer-contact', 'footer-bottom', 'privacy', 'cookie', 'terms', 'shipping', 'wechat', 'product-wechat', 'cookie-banner', 'event-atlas', 'newsletter');
 }
 
 function luxureat_prepare_shared_post($role, $lang, $public = true) {
@@ -42,7 +42,7 @@ luxureat_preparation_ignore_hook('rest_api_init', function () {
 
 function luxureat_prepare_shared_manifest() {
     $data = json_decode(file_get_contents(__DIR__ . '/shared-content-manifest.json'), true);
-    if (!is_array($data) || ($data['version'] ?? 0) !== 1 || count($data['records'] ?? array()) !== 26 || count($data['assets'] ?? array()) !== 7) throw new RuntimeException('Invalid audited shared content.');
+    if (!is_array($data) || ($data['version'] ?? 0) !== 1 || count($data['records'] ?? array()) !== 28 || count($data['assets'] ?? array()) !== 7) throw new RuntimeException('Invalid audited shared content.');
     return $data;
 }
 
