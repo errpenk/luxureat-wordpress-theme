@@ -34,9 +34,29 @@ const loadAcademyArticle = (id) => {
   const articles = window.LUXUREAT_ARTICLE_DATA?.articles || {};
   const cached = Object.hasOwn(articles, id) ? articles[id] : undefined;
   const cms = window.LUXUREAT_CMS?.blog?.[`${id}:${id.startsWith('zh-') ? 'zh' : 'en'}`];
-  if (cached?.sections && (!cms || cached.cmsHtml || cached.cmsFallback)) return loadAcademyReader();
+  if (window.LUXUREAT_WP_CONTENT && cached?.cmsHtml !== undefined) return loadAcademyReader();
+  if (!window.LUXUREAT_WP_CONTENT && cached?.sections && (!cms || cached.cmsHtml)) return loadAcademyReader();
   if (academyArticleLoading.has(id)) return academyArticleLoading.get(id);
   const loading = (async () => {
+    if (window.LUXUREAT_WP_CONTENT) {
+      try {
+        const lang = id.startsWith('zh-') ? 'zh' : 'en';
+        const response = await fetch(`${window.LUXUREAT_WP_CONTENT}blog/${lang}/${encodeURIComponent(id)}`, { cache: 'no-store' });
+        if (!response.ok) throw new Error('Article request failed');
+        const record = await response.json();
+        if (record.source !== id || record.lang !== lang || record.kind !== 'blog' || typeof record.cmsHtml !== 'string') throw new Error('Article identity mismatch');
+        window.LUXUREAT_CMS ||= {};
+        window.LUXUREAT_CMS.blog ||= {};
+        window.LUXUREAT_CMS.blog[`${id}:${lang}`] = record;
+        const index = window.LUXUREAT_ACADEMY_DATA?.articles?.[id];
+        if (!index) return false;
+        window.LUXUREAT_ARTICLE_DATA ||= { articles: {} };
+        window.LUXUREAT_ARTICLE_DATA.articles[id] = { ...index, ...record, sections: [] };
+        return await loadAcademyReader();
+      } catch {
+        return false;
+      }
+    }
     const ready = await loadScript(`../data/academy-articles/${encodeURIComponent(id)}.js`);
     if (ready) {
       applyAcademyCms();
@@ -52,13 +72,14 @@ const loadAcademyArticle = (id) => {
           if (!content) throw new Error('Article content missing');
           article.cmsHtml = content.innerHTML;
         } catch {
-          article.cmsFallback = true; // Use bundled sections if WordPress content cannot be fetched.
+          return false;
         }
       }
     }
     return ready && loadAcademyReader();
   })();
   academyArticleLoading.set(id, loading);
+  loading.then((ready) => { if (!ready) academyArticleLoading.delete(id); });
   return loading;
 };
 window.luxLoadAcademyArticle = loadAcademyArticle;
@@ -77,7 +98,7 @@ document.addEventListener("click", (event) => {
   if (!id) return;
   const article = window.LUXUREAT_ARTICLE_DATA?.articles?.[id];
   const cms = window.LUXUREAT_CMS?.blog?.[`${id}:${id.startsWith('zh-') ? 'zh' : 'en'}`];
-  if (window.luxReaderReady && article?.sections && (!cms || article.cmsHtml || article.cmsFallback)) return;
+  if (window.luxReaderReady && article?.sections && (window.LUXUREAT_WP_CONTENT ? article.cmsHtml !== undefined : (!cms || article.cmsHtml))) return;
   event.preventDefault();
   event.stopImmediatePropagation();
   loadAcademyArticle(id).then((ready) => {
@@ -129,7 +150,7 @@ function initCaviarAcademy() {
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
   }[char]));
   const articles = data.order.map((slug) => data.articles[`${lang}-academy-${slug}`]).filter(Boolean)
-    .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    .sort((a, b) => data.ordered ? 0 : (b.date || "").localeCompare(a.date || ""));
   const articleHref = (article) => location.pathname.endsWith(".html")
     ? `blog.html?article=${encodeURIComponent(article.slug)}`
     : `${encodeURIComponent(article.slug)}/`;

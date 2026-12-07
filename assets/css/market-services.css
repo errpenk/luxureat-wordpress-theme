@@ -17,8 +17,8 @@ html[lang="en"] .lux-market-services-page {
   opacity: .62;
   transform: scale(1.01);
 }
-.lux-ms-hero-market .lux-ms-hero-media { background-image: url("../media/market-services/china-market-hero.webp"); }
-.lux-ms-hero-services .lux-ms-hero-media { background-image: url("../media/market-services/china-services-hero.webp"); }
+.lux-ms-hero-market .lux-ms-hero-media { background-image: var(--lux-bg-china-market-hero, none); }
+.lux-ms-hero-services .lux-ms-hero-media { background-image: var(--lux-bg-china-services-hero, none); }
 .lux-ms-hero .lux-page-hero-content { width: min(100%, 1040px); }
 .lux-ms-hero .lux-hero-support { max-width: 780px; margin-inline: auto; }
 .lux-ms-cta a:focus-visible,
@@ -327,12 +327,12 @@ html[lang="en"] .lux-market-insights-page #market-overview .lux-ms-stat[data-mar
   filter: saturate(1.08) brightness(1.06);
   box-shadow: 0 22px 48px rgba(20, 17, 12, .28);
 }
-.lux-market-insights-page #market-overview .lux-ms-stat:nth-child(1) { background-image: linear-gradient(rgba(8, 9, 8, .72), rgba(8, 9, 8, .72)), url("../media/market-services/market-stat-gdp.webp"); }
-.lux-market-insights-page #market-overview .lux-ms-stat:nth-child(2) { background-image: linear-gradient(rgba(8, 9, 8, .72), rgba(8, 9, 8, .72)), url("../media/market-services/market-stat-growth.webp"); }
-.lux-market-insights-page #market-overview .lux-ms-stat:nth-child(3) { background-image: linear-gradient(rgba(8, 9, 8, .72), rgba(8, 9, 8, .72)), url("../media/market-services/market-stat-manufacturing.webp"); }
-.lux-market-insights-page #market-overview .lux-ms-stat:nth-child(4) { background-image: linear-gradient(rgba(8, 9, 8, .72), rgba(8, 9, 8, .72)), url("../media/market-services/market-stat-services.webp"); }
-.lux-market-insights-page #market-overview .lux-ms-stat:nth-child(5) { background-image: linear-gradient(rgba(8, 9, 8, .72), rgba(8, 9, 8, .72)), url("../media/market-services/market-stat-digital.webp"); }
-.lux-market-insights-page #market-overview .lux-ms-stat:nth-child(6) { background-image: linear-gradient(rgba(8, 9, 8, .72), rgba(8, 9, 8, .72)), url("../media/market-services/market-stat-hospitality.webp"); }
+.lux-market-insights-page #market-overview .lux-ms-stat:nth-child(1) { background-image: linear-gradient(rgba(8, 9, 8, .72), rgba(8, 9, 8, .72)), var(--lux-bg-market-stat-gdp, none); }
+.lux-market-insights-page #market-overview .lux-ms-stat:nth-child(2) { background-image: linear-gradient(rgba(8, 9, 8, .72), rgba(8, 9, 8, .72)), var(--lux-bg-market-stat-growth, none); }
+.lux-market-insights-page #market-overview .lux-ms-stat:nth-child(3) { background-image: linear-gradient(rgba(8, 9, 8, .72), rgba(8, 9, 8, .72)), var(--lux-bg-market-stat-manufacturing, none); }
+.lux-market-insights-page #market-overview .lux-ms-stat:nth-child(4) { background-image: linear-gradient(rgba(8, 9, 8, .72), rgba(8, 9, 8, .72)), var(--lux-bg-market-stat-services, none); }
+.lux-market-insights-page #market-overview .lux-ms-stat:nth-child(5) { background-image: linear-gradient(rgba(8, 9, 8, .72), rgba(8, 9, 8, .72)), var(--lux-bg-market-stat-digital, none); }
+.lux-market-insights-page #market-overview .lux-ms-stat:nth-child(6) { background-image: linear-gradient(rgba(8, 9, 8, .72), rgba(8, 9, 8, .72)), var(--lux-bg-market-stat-hospitality, none); }
 .lux-market-insights-page #market-overview .lux-ms-stat span { color: rgba(255, 255, 255, .86); }
 .lux-market-insights-page #cities .lux-ms-card-grid {
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -448,7 +448,7 @@ html[lang="en"] .lux-market-growth .lux-ms-stat strong {
   height: clamp(240px, 34vw, 470px);
   margin: 0;
   overflow: hidden;
-  background: #111 url("../media/market-services/market-shanghai-night.webp") center 46% / cover fixed no-repeat;
+  background: #111 var(--lux-bg-market-shanghai-night, none) center 46% / cover fixed no-repeat;
 }
 .lux-market-banner::after {
   content: "";
@@ -458,7 +458,7 @@ html[lang="en"] .lux-market-growth .lux-ms-stat strong {
 }
 @media (max-width: 960px) {
   .lux-market-banner {
-    background-image: url("../media/market-services/market-shanghai-night-mobile.webp");
+    background-image: var(--lux-bg-market-shanghai-night-mobile, none);
     background-attachment: scroll;
     background-position: center;
     background-size: 100% auto;
@@ -664,9 +664,9 @@ html[lang="en"] .lux-market-metric-popover { font-family: var(--lux-en-body) !im
   background-size: cover;
   box-shadow: none;
 }
-.lux-market-insights-page #italian-wine .lux-ms-stat:nth-child(1) { background-image: linear-gradient(rgba(4,6,5,.7), rgba(4,6,5,.78)), url("../media/market-services/wine-stat-volume.webp"); }
-.lux-market-insights-page #italian-wine .lux-ms-stat:nth-child(2) { background-image: linear-gradient(rgba(4,6,5,.7), rgba(4,6,5,.78)), url("../media/market-services/wine-stat-value.webp"); }
-.lux-market-insights-page #italian-wine .lux-ms-stat:nth-child(3) { background-image: linear-gradient(rgba(4,6,5,.7), rgba(4,6,5,.78)), url("../media/market-services/wine-stat-sparkling.webp"); }
+.lux-market-insights-page #italian-wine .lux-ms-stat:nth-child(1) { background-image: linear-gradient(rgba(4,6,5,.7), rgba(4,6,5,.78)), var(--lux-bg-wine-stat-volume, none); }
+.lux-market-insights-page #italian-wine .lux-ms-stat:nth-child(2) { background-image: linear-gradient(rgba(4,6,5,.7), rgba(4,6,5,.78)), var(--lux-bg-wine-stat-value, none); }
+.lux-market-insights-page #italian-wine .lux-ms-stat:nth-child(3) { background-image: linear-gradient(rgba(4,6,5,.7), rgba(4,6,5,.78)), var(--lux-bg-wine-stat-sparkling, none); }
 .lux-market-insights-page #italian-wine .lux-ms-stat :is(strong, span) { transition: color .28s ease; }
 .lux-market-insights-page #italian-wine .lux-ms-stat :is(strong, span) { color: #f0d46f; }
 .lux-market-insights-page #italian-wine .lux-ms-stat:is(:hover, :focus-visible, .is-scroll-active) {
@@ -781,7 +781,7 @@ html[lang="en"] .lux-market-insights-page #market-judgement .lux-ms-card[data-ma
   padding: clamp(78px, 8vw, 112px) 0;
   background:
     linear-gradient(rgba(7, 9, 8, .84), rgba(7, 9, 8, .88)),
-    url("../media/market-services/market-cta-handshake.webp") center / cover no-repeat;
+    var(--lux-bg-market-cta-handshake, none) center / cover no-repeat;
 }
 .lux-market-insights-page .lux-ms-cta h2 { color: #f3efe8; }
 
@@ -1000,11 +1000,11 @@ html[lang="en"] .lux-section-flip-back :is(strong, small) { font-family: var(--l
 .lux-service-bento > .lux-service-group:nth-child(3) { grid-column: span 4; }
 .lux-service-bento > .lux-service-group:nth-child(4) { grid-column: span 4; }
 .lux-service-bento > .lux-service-group:nth-child(5) { grid-column: span 4; }
-.lux-service-bento > .lux-service-group:nth-child(1) a.is-media-ready { background-image: url("../media/market-services/service-nav-import.webp"); }
-.lux-service-bento > .lux-service-group:nth-child(2) a.is-media-ready { background-image: url("../media/market-services/service-nav-sourcing.webp"); }
-.lux-service-bento > .lux-service-group:nth-child(3) a.is-media-ready { background-image: url("../media/market-services/service-nav-market-entry.webp"); }
-.lux-service-bento > .lux-service-group:nth-child(4) a.is-media-ready { background-image: url("../media/market-services/service-nav-brand-digital.webp"); }
-.lux-service-bento > .lux-service-group:nth-child(5) a.is-media-ready { background-image: url("../media/market-services/service-nav-business-development.webp"); background-position: center 60%; }
+.lux-service-bento > .lux-service-group:nth-child(1) a.is-media-ready { background-image: var(--lux-bg-service-nav-import, none); }
+.lux-service-bento > .lux-service-group:nth-child(2) a.is-media-ready { background-image: var(--lux-bg-service-nav-sourcing, none); }
+.lux-service-bento > .lux-service-group:nth-child(3) a.is-media-ready { background-image: var(--lux-bg-service-nav-market-entry, none); }
+.lux-service-bento > .lux-service-group:nth-child(4) a.is-media-ready { background-image: var(--lux-bg-service-nav-brand-digital, none); }
+.lux-service-bento > .lux-service-group:nth-child(5) a.is-media-ready { background-image: var(--lux-bg-service-nav-business-development, none); background-position: center 60%; }
 .lux-service-group > a span {
   color: #fff;
   font: 400 clamp(25px, 3vw, 42px)/1.12 var(--lux-page-heading);
@@ -1151,11 +1151,11 @@ html[lang="en"] .lux-service-group > a small { font-family: var(--lux-en-body); 
 }
 .lux-import-export-page #import-into-china .lux-ms-process article:is(:hover, :focus, .is-tapped) h3 { color: #006f68; }
 .lux-import-export-page #import-into-china .lux-ms-process article:is(:hover, :focus, .is-tapped)::after { border-color: #9c7415; transform: scale(1.1) rotate(3deg); }
-.lux-import-export-page #import-into-china .lux-ms-process article.is-media-ready:nth-child(1)::after { background-image: url("../media/market-services/service-process-assess.webp"); }
-.lux-import-export-page #import-into-china .lux-ms-process article.is-media-ready:nth-child(2)::after { background-image: url("../media/market-services/service-process-verify.webp"); }
-.lux-import-export-page #import-into-china .lux-ms-process article.is-media-ready:nth-child(3)::after { background-image: url("../media/market-services/service-process-prepare.webp"); }
-.lux-import-export-page #import-into-china .lux-ms-process article.is-media-ready:nth-child(4)::after { background-image: url("../media/market-services/service-process-import.webp"); }
-.lux-import-export-page #import-into-china .lux-ms-process article.is-media-ready:nth-child(5)::after { background-image: url("../media/market-services/service-process-market.webp"); }
+.lux-import-export-page #import-into-china .lux-ms-process article.is-media-ready:nth-child(1)::after { background-image: var(--lux-bg-service-process-assess, none); }
+.lux-import-export-page #import-into-china .lux-ms-process article.is-media-ready:nth-child(2)::after { background-image: var(--lux-bg-service-process-verify, none); }
+.lux-import-export-page #import-into-china .lux-ms-process article.is-media-ready:nth-child(3)::after { background-image: var(--lux-bg-service-process-prepare, none); }
+.lux-import-export-page #import-into-china .lux-ms-process article.is-media-ready:nth-child(4)::after { background-image: var(--lux-bg-service-process-import, none); }
+.lux-import-export-page #import-into-china .lux-ms-process article.is-media-ready:nth-child(5)::after { background-image: var(--lux-bg-service-process-market, none); }
 .lux-import-export-page #import-into-china .lux-ms-process article::before {
   content: counter(service-step, decimal-leading-zero);
   position: absolute;
@@ -1234,9 +1234,9 @@ html[lang="en"] .lux-service-group > a small { font-family: var(--lux-en-body); 
   backface-visibility: hidden;
 }
 .lux-flip-orbit-front { background-position: center; background-size: cover; }
-.lux-flip-orbit-front.is-media-ready.is-company { background-image: url("../media/brand/contact-global-network.webp"); }
-.lux-flip-orbit-front.is-media-ready.is-services { background-image: url("../media/brand/gifting-global-partnership.webp"); }
-.lux-flip-orbit-front.is-media-ready.is-operations { background-image: url("../media/brand/home-partnership-fair.webp"); }
+.lux-flip-orbit-front.is-media-ready.is-company { background-image: var(--lux-bg-contact-global-network, none); }
+.lux-flip-orbit-front.is-media-ready.is-services { background-image: var(--lux-bg-gifting-global-partnership, none); }
+.lux-flip-orbit-front.is-media-ready.is-operations { background-image: var(--lux-bg-home-partnership-fair, none); }
 .lux-flip-orbit-back {
   align-content: center;
   gap: 7px;
@@ -1288,14 +1288,14 @@ html[lang="en"] .lux-service-group > a small { font-family: var(--lux-en-body); 
   pointer-events: none;
 }
 .lux-import-export-page :is(#sourcing-export, #brand-digital) .lux-ms-card.is-auto-revealed::after { clip-path: inset(0); }
-.lux-import-export-page #sourcing-export .lux-ms-card.is-media-ready:nth-child(1)::after { background-image: url("../media/market-services/sourcing-suppliers-warehouse.webp"); }
-.lux-import-export-page #sourcing-export .lux-ms-card.is-media-ready:nth-child(2)::after { background-image: url("../media/market-services/sourcing-quality-truffles.webp"); }
-.lux-import-export-page #sourcing-export .lux-ms-card.is-media-ready:nth-child(3)::after { background-image: url("../media/market-services/sourcing-contracts-export.webp"); }
-.lux-import-export-page #sourcing-export .lux-ms-card.is-media-ready:nth-child(4)::after { background-image: url("../media/market-services/sourcing-product-experience.webp"); }
-.lux-import-export-page #brand-digital .lux-ms-card.is-media-ready:nth-child(1)::after { background-image: url("../media/market-services/brand-digital-trademark.webp"); }
-.lux-import-export-page #brand-digital .lux-ms-card.is-media-ready:nth-child(2)::after { background-image: url("../media/market-services/brand-digital-china-website.webp"); }
-.lux-import-export-page #brand-digital .lux-ms-card.is-media-ready:nth-child(3)::after { background-image: url("../media/market-services/brand-digital-social-media.webp"); }
-.lux-import-export-page #brand-digital .lux-ms-card.is-media-ready:nth-child(4)::after { background-image: url("../media/market-services/brand-digital-marketplace.webp"); }
+.lux-import-export-page #sourcing-export .lux-ms-card.is-media-ready:nth-child(1)::after { background-image: var(--lux-bg-sourcing-suppliers-warehouse, none); }
+.lux-import-export-page #sourcing-export .lux-ms-card.is-media-ready:nth-child(2)::after { background-image: var(--lux-bg-sourcing-quality-truffles, none); }
+.lux-import-export-page #sourcing-export .lux-ms-card.is-media-ready:nth-child(3)::after { background-image: var(--lux-bg-sourcing-contracts-export, none); }
+.lux-import-export-page #sourcing-export .lux-ms-card.is-media-ready:nth-child(4)::after { background-image: var(--lux-bg-sourcing-product-experience, none); }
+.lux-import-export-page #brand-digital .lux-ms-card.is-media-ready:nth-child(1)::after { background-image: var(--lux-bg-brand-digital-trademark, none); }
+.lux-import-export-page #brand-digital .lux-ms-card.is-media-ready:nth-child(2)::after { background-image: var(--lux-bg-brand-digital-china-website, none); }
+.lux-import-export-page #brand-digital .lux-ms-card.is-media-ready:nth-child(3)::after { background-image: var(--lux-bg-brand-digital-social-media, none); }
+.lux-import-export-page #brand-digital .lux-ms-card.is-media-ready:nth-child(4)::after { background-image: var(--lux-bg-brand-digital-marketplace, none); }
 
 .lux-import-export-page #business-development .lux-ms-heading,
 .lux-import-export-page #why-luxureat-china .lux-ms-heading { max-width: 930px; margin-inline: auto; text-align: center; grid-template-columns: 1fr; }
@@ -1317,9 +1317,9 @@ html[lang="en"] .lux-service-group > a small { font-family: var(--lux-en-body); 
   background-size: cover;
   transition: transform .55s cubic-bezier(.2,.7,.2,1), filter .4s ease;
 }
-.lux-import-export-page #business-development .lux-ms-card.is-media-ready:nth-child(1)::before { background-image: linear-gradient(rgba(8,10,9,.18),rgba(8,10,9,.18)), url("../media/market-services/business-development-distributors.webp"); }
-.lux-import-export-page #business-development .lux-ms-card.is-media-ready:nth-child(2)::before { background-image: linear-gradient(rgba(8,10,9,.18),rgba(8,10,9,.18)), url("../media/market-services/business-development-events.webp"); }
-.lux-import-export-page #business-development .lux-ms-card.is-media-ready:nth-child(3)::before { background-image: linear-gradient(rgba(8,10,9,.18),rgba(8,10,9,.18)), url("../media/market-services/business-development-china-desk.webp"); }
+.lux-import-export-page #business-development .lux-ms-card.is-media-ready:nth-child(1)::before { background-image: linear-gradient(rgba(8,10,9,.18),rgba(8,10,9,.18)), var(--lux-bg-business-development-distributors, none); }
+.lux-import-export-page #business-development .lux-ms-card.is-media-ready:nth-child(2)::before { background-image: linear-gradient(rgba(8,10,9,.18),rgba(8,10,9,.18)), var(--lux-bg-business-development-events, none); }
+.lux-import-export-page #business-development .lux-ms-card.is-media-ready:nth-child(3)::before { background-image: linear-gradient(rgba(8,10,9,.18),rgba(8,10,9,.18)), var(--lux-bg-business-development-china-desk, none); }
 .lux-import-export-page #business-development .lux-ms-card:is(:hover, :focus, .is-tapped)::before { transform: scale(1.045); filter: brightness(.72) saturate(1.08); }
 .lux-import-export-page #business-development .lux-service-card-icon {
   margin: 0 auto 14px;
@@ -1729,10 +1729,10 @@ html[lang="en"] .lux-market-services-page :is(h1, h2, h3, h4, .lux-ms-eyebrow, .
 
 @media (max-width: 640px) {
   .lux-ms-hero-market .lux-ms-hero-media {
-    background-image: url("../media/market-services/china-market-hero-mobile.webp");
+    background-image: var(--lux-bg-china-market-hero-mobile, none);
     background-position: center;
   }
-  .lux-ms-hero-services .lux-ms-hero-media { background-image: url("../media/market-services/china-services-hero-mobile.webp"); }
+  .lux-ms-hero-services .lux-ms-hero-media { background-image: var(--lux-bg-china-services-hero-mobile, none); }
   .lux-market-insights-page #market-overview .lux-ms-stat.is-scroll-active {
     transform: translateY(-5px) scale(1.01);
   }
@@ -1743,7 +1743,7 @@ html[lang="en"] .lux-market-services-page :is(h1, h2, h3, h4, .lux-ms-eyebrow, .
 }
 
 @media (max-width: 640px) {
-  .lux-service-bento > .lux-service-group:nth-child(5) a.is-media-ready { background-image: url("../media/market-services/service-nav-business-development-720.webp"); }
+  .lux-service-bento > .lux-service-group:nth-child(5) a.is-media-ready { background-image: var(--lux-bg-service-nav-business-development-720, none); }
 }
 
 .lux-service-detail-list { list-style: none; margin: 14px 0 0; padding: 0; color: #37372f; font: 400 16px/1.6 var(--lux-zh-body); }

@@ -1,0 +1,35 @@
+{
+    "version": 1,
+    "records": [
+        {
+            "route": "blog/tartare",
+            "lang": "zh",
+            "title": "塔塔料理：海鲜、鱼肉与肉类塔塔",
+            "description": "探索 LuxurEat 与 Ugolini Group 的塔塔系列、食材选择、风味搭配与专业餐桌呈现。",
+            "seoTitle": "塔塔料理：海鲜、鱼肉与肉类塔塔 | LuxurEat",
+            "topic": "tartare",
+            "order": [
+                "zh-academy-luxureat-seafood-tartare-professional-table",
+                "zh-academy-ugolini-luxureat-tartare-presentation"
+            ],
+            "body": "\n<main class=\"lux-article-page\"><nav class=\"lux-breadcrumb\" aria-label=\"面包屑导航\"><a href=\"__LUX_SITE__/\">首页</a><span aria-hidden=\"true\">/</span><a href=\"__LUX_SITE__/blog/\">知识博客</a><span aria-hidden=\"true\">/</span><span aria-current=\"page\">塔塔料理：海鲜、鱼肉与肉类塔塔</span></nav><h1>塔塔料理：海鲜、鱼肉与肉类塔塔</h1><p>探索 LuxurEat 与 Ugolini Group 的塔塔系列、食材选择、风味搭配与专业餐桌呈现。</p><div class=\"lux-academy-list\"><!-- lux:collection-items --></div></main>\n",
+            "sha256": "7ef84ba338ddebe1e9a553fce9d55ce84c9d0fa8c50eb8803ccc04a17b4f163f",
+            "source_body_sha256": "8532170774d17cff7249192ecbbe6d3a5f0f7658e32853bf54afd13906bc890a"
+        },
+        {
+            "route": "en/blog/tartare",
+            "lang": "en",
+            "title": "Tartare: Seafood, Fish and Meat",
+            "description": "Explore LuxurEat and Ugolini Group tartare, ingredient selection, flavour pairings and professional presentation.",
+            "seoTitle": "Tartare: Seafood, Fish and Meat | LuxurEat",
+            "topic": "tartare",
+            "order": [
+                "en-academy-luxureat-seafood-tartare-professional-table",
+                "en-academy-ugolini-luxureat-tartare-presentation"
+            ],
+            "body": "\n<main class=\"lux-article-page\"><nav class=\"lux-breadcrumb\" aria-label=\"Breadcrumb\"><a href=\"__LUX_SITE__/en/\">Home</a><span aria-hidden=\"true\">/</span><a href=\"__LUX_SITE__/en/blog/\">Knowledge Blog</a><span aria-hidden=\"true\">/</span><span aria-current=\"page\">Tartare: Seafood, Fish and Meat</span></nav><h1>Tartare: Seafood, Fish and Meat</h1><p>Explore LuxurEat and Ugolini Group tartare, ingredient selection, flavour pairings and professional presentation.</p><div class=\"lux-academy-list\"><!-- lux:collection-items --></div></main>\n",
+            "sha256": "b5397eef5f5e2eb3166ac64513b235415ce1e119100f44a4977281723209335f",
+            "source_body_sha256": "0a018f3d66d129612d1e12efe3ba086aabebd4ba001accee3052eae0c7db866b"
+        }
+    ]
+}

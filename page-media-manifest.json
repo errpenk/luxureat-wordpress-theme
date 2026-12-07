@@ -1,0 +1,2541 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "route": "zh",
+      "paths": [
+        "media/brand/home-advantage-consistency.webp",
+        "media/brand/home-advantage-flavour.webp",
+        "media/brand/home-advantage-health.webp",
+        "media/brand/home-advantage-safety.webp",
+        "media/brand/home-brand-journey-background.webp",
+        "media/brand/home-china-partnership-caviar-mobile.webp",
+        "media/brand/home-china-partnership-caviar.webp",
+        "media/brand/home-china-partnership-roberto-mobile.webp",
+        "media/brand/home-china-partnership-roberto.jpg",
+        "media/brand/home-china-partnership-truffles-mobile.webp",
+        "media/brand/home-china-partnership-truffles.jpg",
+        "media/brand/home-flavour-caviar-720.webp",
+        "media/brand/home-flavour-caviar.webp",
+        "media/brand/home-flavour-truffle-one-720.webp",
+        "media/brand/home-flavour-truffle-one.webp",
+        "media/brand/home-flavour-truffle-two-720.webp",
+        "media/brand/home-flavour-truffle-two.webp",
+        "media/brand/home-hero-truffle-mobile.m4v",
+        "media/brand/home-hero-truffle-poster-lite-v2.webp",
+        "media/brand/home-hero-truffle.mp4",
+        "media/brand/home-maison-sturgeon-background-720.webp",
+        "media/brand/home-maison-sturgeon-background.webp",
+        "media/brand/home-partnership-caviar-beluga.webp",
+        "media/brand/home-partnership-caviar-tasting.mp4",
+        "media/brand/home-partnership-fair-mobile.webp",
+        "media/brand/home-partnership-fair.webp",
+        "media/brand/home-partnership-italy-fair-mobile.webp",
+        "media/brand/home-partnership-italy-fair.webp",
+        "media/brand/home-partnership-italy-pavilion-mobile.webp",
+        "media/brand/home-partnership-italy-pavilion.webp",
+        "media/brand/home-partnership-luxureat-team-720.webp",
+        "media/brand/home-partnership-luxureat-team.webp",
+        "media/brand/home-partnership-parallax.webp",
+        "media/brand/home-partnership-process.webp",
+        "media/brand/home-partnership-real-parallax.webp",
+        "media/brand/home-partnership-roberto-ugolini.webp",
+        "media/brand/home-partnership-tasting-mobile.webp",
+        "media/brand/home-partnership-tasting.webp",
+        "media/brand/home-partnership-truffle-origin.mp4",
+        "media/brand/home-partnership-truffle-poster.webp",
+        "media/brand/home-selected-caviar-480.webp",
+        "media/brand/home-selected-caviar.webp",
+        "media/brand/home-selected-curated-background.webp",
+        "media/brand/home-selected-products-background.webp",
+        "media/brand/home-selected-seasoning-oil-720.webp",
+        "media/brand/home-selected-seasoning-oil-960.webp",
+        "media/brand/home-selected-truffle-720.webp",
+        "media/brand/home-selected-truffle-960.webp",
+        "media/brand/home-service-foodservice-420.webp",
+        "media/brand/home-service-foodservice-mobile.webp",
+        "media/brand/home-service-partnership-420.webp",
+        "media/brand/home-service-partnership-mobile.webp",
+        "media/brand/home-service-selection-420.webp",
+        "media/brand/home-service-selection-mobile.webp",
+        "media/brand/home-timeline-cooperation-mobile.webp",
+        "media/brand/home-timeline-cooperation.webp",
+        "media/brand/home-timeline-experience-mobile.webp",
+        "media/brand/home-timeline-experience.jpg",
+        "media/brand/home-timeline-vision-mobile.webp",
+        "media/brand/home-timeline-vision.webp",
+        "media/brand/home-values-background-720.webp",
+        "media/brand/home-values-background.webp",
+        "media/brand/luxureat-logo-144.webp",
+        "media/brand/portfolio/caviareat-logo-white.webp",
+        "media/brand/portfolio/luxureat-logo-white.png",
+        "media/brand/portfolio/truffleat-logo.avif",
+        "media/brand/portfolio/ugolini-logo-white.webp",
+        "media/brand/tin-caviar-logo.png",
+        "media/products/truffelixir/series-pancakes.webp"
+      ]
+    },
+    {
+      "route": "zh/about-us",
+      "paths": [
+        "media/about/about-heritage-gift-720.webp",
+        "media/about/about-heritage-gift.webp",
+        "media/about/brand-promise/brand-promise-craft.webp",
+        "media/about/brand-promise/brand-promise-hero-720.webp",
+        "media/about/brand-promise/brand-promise-hero.webp",
+        "media/about/brand-promise/brand-promise-seasonal-720.webp",
+        "media/about/brand-promise/brand-promise-seasonal.webp",
+        "media/about/brand-promise/brand-promise-service-720.webp",
+        "media/about/brand-promise/brand-promise-service.webp",
+        "media/about/brand-promise/brand-promise-traceability.webp",
+        "media/brand/about-china-operations-mobile.m4v",
+        "media/brand/about-china-operations-poster.webp",
+        "media/brand/about-china-operations.m4v",
+        "media/brand/about-consumer-needs-mobile.m4v",
+        "media/brand/about-consumer-needs-poster.webp",
+        "media/brand/about-consumer-needs.m4v",
+        "media/brand/about-hero-chi-siamo-mobile.m4v",
+        "media/brand/about-hero-chi-siamo-poster.webp",
+        "media/brand/about-hero-chi-siamo.mp4",
+        "media/journal/about-truffle-products.webp",
+        "media/journal/italian-caviar-market-720.webp",
+        "media/journal/italian-caviar-market.webp"
+      ]
+    },
+    {
+      "route": "zh/product",
+      "paths": [
+        "media/brand/products-hero-caviar.jpg",
+        "media/brand/recipe-art-banner.webp"
+      ]
+    },
+    {
+      "route": "zh/new",
+      "paths": [
+        "media/journal/recipe-gelato-classic-720.webp",
+        "media/journal/recipe-gelato-classic.webp",
+        "media/journal/recipe-olive-bruschetta-720.webp",
+        "media/journal/recipe-olive-bruschetta.webp",
+        "media/journal/recipe-pizza-margherita-720.webp",
+        "media/journal/recipe-pizza-margherita.webp",
+        "media/new-arrivals/brand-purpose-01-720.webp",
+        "media/new-arrivals/brand-purpose-01.jpg",
+        "media/new-arrivals/brand-purpose-02-720.webp",
+        "media/new-arrivals/brand-purpose-02.jpg",
+        "media/new-arrivals/brand-purpose-03-720.webp",
+        "media/new-arrivals/brand-purpose-03.webp",
+        "media/new-arrivals/brand-purpose-04-720.webp",
+        "media/new-arrivals/brand-purpose-04.webp",
+        "media/new-arrivals/brand-purpose-05-720.webp",
+        "media/new-arrivals/brand-purpose-05.jpg",
+        "media/new-arrivals/chef-gelato-720.webp",
+        "media/new-arrivals/chef-gelato.webp",
+        "media/new-arrivals/chef-olive-oil-720.webp",
+        "media/new-arrivals/chef-olive-oil.webp",
+        "media/new-arrivals/chef-pizza-720.webp",
+        "media/new-arrivals/chef-pizza.webp",
+        "media/new-arrivals/editorial-mosaic/mosaic-gelato-cone.webp",
+        "media/new-arrivals/editorial-mosaic/mosaic-gelato-cup-720.webp",
+        "media/new-arrivals/editorial-mosaic/mosaic-gelato-cup.webp",
+        "media/new-arrivals/editorial-mosaic/mosaic-olive-grove-720.webp",
+        "media/new-arrivals/editorial-mosaic/mosaic-olive-grove.webp",
+        "media/new-arrivals/editorial-mosaic/mosaic-olive-salad-720.webp",
+        "media/new-arrivals/editorial-mosaic/mosaic-olive-salad.webp",
+        "media/new-arrivals/editorial-mosaic/mosaic-pizza-oven-720.webp",
+        "media/new-arrivals/editorial-mosaic/mosaic-pizza-oven.webp",
+        "media/new-arrivals/editorial-mosaic/mosaic-pizza-prep.webp",
+        "media/new-arrivals/editorial-mosaic/mosaic-pizza-video-01.mp4",
+        "media/new-arrivals/editorial-mosaic/mosaic-pizza-video-02.mp4",
+        "media/new-arrivals/feature-foodservice-720.webp",
+        "media/new-arrivals/feature-foodservice.webp",
+        "media/new-arrivals/feature-gelato.webp",
+        "media/new-arrivals/feature-olive-oil-720.webp",
+        "media/new-arrivals/feature-olive-oil.webp",
+        "media/new-arrivals/feature-origin-720.webp",
+        "media/new-arrivals/feature-origin.webp",
+        "media/new-arrivals/feature-pizza-720.webp",
+        "media/new-arrivals/feature-pizza.webp",
+        "media/new-arrivals/feature-supply-720.webp",
+        "media/new-arrivals/feature-supply.webp",
+        "media/new-arrivals/filmstrip-exhibition-01-720.webp",
+        "media/new-arrivals/filmstrip-exhibition-01.webp",
+        "media/new-arrivals/filmstrip-exhibition-02-720.webp",
+        "media/new-arrivals/filmstrip-exhibition-02.jpg",
+        "media/new-arrivals/filmstrip-exhibition-03-720.webp",
+        "media/new-arrivals/filmstrip-exhibition-03.webp",
+        "media/new-arrivals/filmstrip-exhibition-04-720.webp",
+        "media/new-arrivals/filmstrip-exhibition-04.jpg",
+        "media/new-arrivals/gelato.webp",
+        "media/new-arrivals/hero-italy.webp",
+        "media/new-arrivals/italian-table-sharing-720.webp",
+        "media/new-arrivals/italian-table-sharing.webp",
+        "media/new-arrivals/olive-oil.webp",
+        "media/new-arrivals/pizza.webp"
+      ]
+    },
+    {
+      "route": "zh/recipe",
+      "paths": [
+        "media/brand/craftsmanship-truffle-chef.webp",
+        "media/brand/ingredient-purchase-banner.webp",
+        "media/brand/rituals-hero-cooking.webp",
+        "media/journal/recipe-beef-carpaccio-scallop-truffle.webp",
+        "media/journal/recipe-black-truffle-risotto.webp",
+        "media/journal/recipe-family-chicken-cacciatora-720.webp",
+        "media/journal/recipe-family-chicken-cacciatora.webp",
+        "media/journal/recipe-family-spaghetti-pomodoro.webp",
+        "media/journal/recipe-family-zucchini-frittata-720.webp",
+        "media/journal/recipe-family-zucchini-frittata.webp",
+        "media/journal/recipe-light-fennel-orange-salad.webp",
+        "media/journal/recipe-light-grilled-zucchini.webp",
+        "media/journal/recipe-light-sea-bass-acqua-pazza.webp",
+        "media/journal/recipe-mushroom-soup.webp",
+        "media/journal/recipe-olive-aglio-olio.webp",
+        "media/journal/recipe-olive-bruschetta-720.webp",
+        "media/journal/recipe-olive-bruschetta.webp",
+        "media/journal/recipe-olive-panzanella.webp",
+        "media/journal/recipe-olive-pinzimonio-720.webp",
+        "media/journal/recipe-olive-pinzimonio.webp",
+        "media/journal/recipe-shrimp-tartare-truffle.webp",
+        "media/journal/recipe-sweet-bread-butter-caviar.webp",
+        "media/journal/recipe-truffle-eggs.webp",
+        "media/journal/recipe-truffle-lamb-720.webp",
+        "media/journal/recipe-truffle-lamb.webp",
+        "media/journal/recipe-truffle-ravioli.webp",
+        "media/journal/recipe-truffle-summer-crostini-720.webp",
+        "media/journal/recipe-truffle-summer-crostini.webp",
+        "media/journal/recipe-truffle-tagliolini.webp",
+        "media/journal/recipe-truffle-tiramisu.webp",
+        "media/journal/recipe-truffle-toast.webp",
+        "media/journal/recipe-truffle-trout.webp"
+      ]
+    },
+    {
+      "route": "zh/brand",
+      "paths": [
+        "media/events/brand-news-global.webp"
+      ]
+    },
+    {
+      "route": "zh/gallery",
+      "paths": [
+        "media/events/gallery-hero-caviar-720.webp",
+        "media/events/gallery-hero-caviar.webp"
+      ]
+    },
+    {
+      "route": "zh/blog",
+      "paths": [
+        "media/academy/caviar-academy-hero.webp"
+      ]
+    },
+    {
+      "route": "zh/certification",
+      "paths": [
+        "media/brand/cert-capability-background-mobile.m4v",
+        "media/brand/cert-capability-background-poster.webp",
+        "media/brand/cert-capability-background.m4v",
+        "media/brand/cert-gallery-airline-caviar-mobile.webp",
+        "media/brand/cert-gallery-airline-caviar.webp",
+        "media/brand/cert-gallery-caviar-production-mobile.webp",
+        "media/brand/cert-gallery-caviar-production.webp",
+        "media/brand/cert-gallery-truffle-hand.webp",
+        "media/brand/cert-gallery-truffle-scale-mobile.webp",
+        "media/brand/cert-gallery-truffle-scale.webp",
+        "media/brand/cert-hero-contract.webp",
+        "media/brand/cert-laboratory-control-mobile.webp",
+        "media/brand/cert-laboratory-control.webp",
+        "media/brand/cert-morel-selection-mobile.webp",
+        "media/brand/cert-morel-selection.webp",
+        "media/brand/cert-network-authentic-festival-mobile.webp",
+        "media/brand/cert-network-authentic-festival.webp",
+        "media/brand/cert-network-chef-partnership-mobile.webp",
+        "media/brand/cert-network-chef-partnership.webp",
+        "media/brand/cert-network-global-partners-mobile.webp",
+        "media/brand/cert-network-global-partners.webp",
+        "media/brand/cert-network-product-presentation-mobile.webp",
+        "media/brand/cert-network-product-presentation.webp",
+        "media/brand/cert-network-shanghai-expo-mobile.webp",
+        "media/brand/cert-network-shanghai-expo.webp",
+        "media/brand/cert-network-trade-fair-mobile.webp",
+        "media/brand/cert-network-trade-fair.webp",
+        "media/brand/cert-partnership-gallery-01-720.webp",
+        "media/brand/cert-partnership-gallery-01.webp",
+        "media/brand/cert-partnership-gallery-02.webp",
+        "media/brand/cert-partnership-gallery-03-720.webp",
+        "media/brand/cert-partnership-gallery-03.webp",
+        "media/brand/cert-partnership-gallery-04.webp",
+        "media/brand/cert-partnership-gallery-05-720.webp",
+        "media/brand/cert-partnership-gallery-05.webp",
+        "media/brand/cert-partnership-gallery-06-720.webp",
+        "media/brand/cert-partnership-gallery-06.webp",
+        "media/brand/cert-partnership-gallery-07-720.webp",
+        "media/brand/cert-partnership-gallery-07.webp",
+        "media/brand/cert-partnership-gallery-08.webp",
+        "media/brand/cert-partnership-gallery-09.webp",
+        "media/brand/cert-partnership-gallery-10-720.webp",
+        "media/brand/cert-partnership-gallery-10.webp",
+        "media/brand/cert-partnership-gallery-11-720.webp",
+        "media/brand/cert-partnership-gallery-11.webp",
+        "media/brand/cert-partnership-gallery-12.webp",
+        "media/brand/cert-partnership-gallery-13.webp",
+        "media/brand/cert-partnership-gallery-14.webp",
+        "media/brand/cert-partnership-gallery-15.webp",
+        "media/brand/cert-partnership-gallery-16-720.webp",
+        "media/brand/cert-partnership-gallery-16.webp",
+        "media/brand/cert-partnership-gallery-17-720.webp",
+        "media/brand/cert-partnership-gallery-17.webp",
+        "media/brand/cert-partnership-gallery-18-720.webp",
+        "media/brand/cert-partnership-gallery-18.webp",
+        "media/brand/cert-partnership-gallery-19-720.webp",
+        "media/brand/cert-partnership-gallery-19.webp",
+        "media/brand/cert-quality-production-mobile.webp",
+        "media/brand/cert-quality-production.webp",
+        "media/brand/cert-quality-products-mobile.webp",
+        "media/brand/cert-quality-products.webp",
+        "media/brand/cert-quality-system-mobile.m4v",
+        "media/brand/cert-quality-system-poster.webp",
+        "media/brand/cert-quality-system.m4v",
+        "media/brand/cert-responsible-white-truffle-gift.jpg",
+        "media/brand/cert-results-caviar-truffle-mobile.webp",
+        "media/brand/cert-results-caviar-truffle.jpg",
+        "media/brand/cert-system-packaging-mobile.webp",
+        "media/brand/cert-system-packaging.jpg",
+        "media/brand/cert-system-production-mobile.webp",
+        "media/brand/cert-system-production.jpg",
+        "media/brand/cert-system-truffle-sizing.jpg",
+        "media/brand/cert-thailand-leadership-caviar-720.webp",
+        "media/brand/cert-thailand-leadership-caviar.webp",
+        "media/brand/cert-thailand-leadership-display-720.webp",
+        "media/brand/cert-thailand-leadership-display.webp",
+        "media/brand/cert-thailand-leadership-lexus-720.webp",
+        "media/brand/cert-thailand-leadership-lexus.webp",
+        "media/brand/cert-thailand-leadership-service-720.webp",
+        "media/brand/cert-thailand-leadership-service.webp",
+        "media/brand/cert-thailand-leadership-tasting-720.webp",
+        "media/brand/cert-thailand-leadership-tasting.webp",
+        "media/brand/portfolio/appennino-food-group.webp",
+        "media/brand/portfolio/caviareat-logo-white.webp",
+        "media/brand/portfolio/luxureat-logo-white.png",
+        "media/brand/portfolio/truffleat-logo.avif",
+        "media/brand/portfolio/ugolini-logo-white.webp",
+        "media/certification/quality-production-mobile.m4v",
+        "media/certification/quality-production-poster.webp",
+        "media/certifications/appennino/brcgs-certificate.pdf",
+        "media/certifications/appennino/brcgs-mobile.webp",
+        "media/certifications/appennino/brcgs.webp",
+        "media/certifications/appennino/fssc-22000-certificate.pdf",
+        "media/certifications/appennino/fssc-22000-mobile.webp",
+        "media/certifications/appennino/fssc-22000.webp",
+        "media/certifications/appennino/ifs-food-certificate.pdf",
+        "media/certifications/appennino/ifs-food-mobile.webp",
+        "media/certifications/appennino/ifs-food.webp",
+        "media/certifications/brcgs.png",
+        "media/certifications/cites.png",
+        "media/certifications/demeter-720.webp",
+        "media/certifications/demeter.png",
+        "media/certifications/eccellenze-italiane-2025.png",
+        "media/certifications/eu-organic.png",
+        "media/certifications/excellent-taste-2025.avif",
+        "media/certifications/fda-2026.png",
+        "media/certifications/haccp.png",
+        "media/certifications/halal-2026.png",
+        "media/certifications/ifs-720.webp",
+        "media/certifications/ifs.png",
+        "media/certifications/ou-kosher-2026.png",
+        "media/certifications/usda-organic.png",
+        "media/certifications/vegan-2026.png"
+      ]
+    },
+    {
+      "route": "zh/cooperation",
+      "paths": [
+        "media/brand/cooperation-business-team.webp",
+        "media/brand/cooperation-foodservice-chefs.jpg",
+        "media/brand/gifting-channel-truffle-products.webp",
+        "media/brand/gifting-channel-truffle-sauce-mobile.webp",
+        "media/brand/gifting-channel-truffle-sauce.webp",
+        "media/brand/gifting-channel-truffles-in-hand.webp",
+        "media/brand/gifting-collab-feature-caviar-mobile.webp",
+        "media/brand/gifting-collab-feature-caviar.jpg",
+        "media/brand/gifting-collab-gallery-01-mobile.webp",
+        "media/brand/gifting-collab-gallery-01.jpg",
+        "media/brand/gifting-collab-gallery-02-mobile.webp",
+        "media/brand/gifting-collab-gallery-02.webp",
+        "media/brand/gifting-collab-gallery-03-mobile.webp",
+        "media/brand/gifting-collab-gallery-03.webp",
+        "media/brand/gifting-collab-gallery-04-mobile.webp",
+        "media/brand/gifting-collab-gallery-04.jpg",
+        "media/brand/gifting-collab-lead-caviar-mobile.webp",
+        "media/brand/gifting-collab-lead-caviar.jpg",
+        "media/brand/gifting-global-partnership.webp",
+        "media/brand/gifting-importer-partnership-mobile.webp",
+        "media/brand/gifting-importer-partnership.webp",
+        "media/brand/gifting-wholesale-truffle-salt-mobile.webp",
+        "media/brand/gifting-wholesale-truffle-salt.webp",
+        "media/brand/luxureat-contact-qr-transparent.webp",
+        "media/brand/luxureat-domestic-contact-qr-transparent.webp",
+        "media/brand/partnership-cases/airport-mobile.webp",
+        "media/brand/partnership-cases/airport.jpg",
+        "media/brand/partnership-cases/casino-mobile.webp",
+        "media/brand/partnership-cases/casino.webp",
+        "media/brand/partnership-cases/cruise-ship-mobile.webp",
+        "media/brand/partnership-cases/cruise-ship.webp",
+        "media/brand/partnership-cases/fresh-truffle-mobile.webp",
+        "media/brand/partnership-cases/fresh-truffle.webp",
+        "media/brand/partnership-cases/hotel-restaurant-mobile.webp",
+        "media/brand/partnership-cases/hotel-restaurant.webp",
+        "media/brand/partnership-cases/specialty-operation-mobile.webp",
+        "media/brand/partnership-cases/specialty-operation.webp",
+        "media/brand/partnership-cases/street-food-mobile.webp",
+        "media/brand/partnership-cases/street-food.webp",
+        "media/brand/partnership-cases/train-station-mobile.webp",
+        "media/brand/partnership-cases/train-station.webp",
+        "media/brand/partnership-solution-caviar-service.jpg",
+        "media/brand/partnership-solution-retail-bag-mobile.webp",
+        "media/brand/partnership-solution-retail-bag.jpg",
+        "media/brand/partnership-solution-vodka-mobile.webp",
+        "media/brand/partnership-solution-vodka.jpg",
+        "media/brand/partnership-solution-white-truffle-gift-mobile.webp",
+        "media/brand/partnership-solution-white-truffle-gift.jpg",
+        "media/brand/value-ribbed-texture.webp",
+        "media/brand/wechat-qr.webp"
+      ]
+    },
+    {
+      "route": "zh/china-market-insights",
+      "paths": [
+        "media/market-services/market-mosaic-dining.webp",
+        "media/market-services/market-mosaic-hospitality.webp",
+        "media/market-services/market-mosaic-meeting.webp",
+        "media/market-services/market-mosaic-teamwork.webp",
+        "media/market-services/market-mosaic-wine-corks.webp",
+        "media/market-services/market-mosaic-wine-grapes.webp",
+        "media/market-services/market-wine-cellar-strip.webp"
+      ]
+    },
+    {
+      "route": "zh/import-export-services",
+      "paths": [
+        "documents/tin-caviar-brochure.pdf",
+        "media/brand/luxureat-catalogue-logo.png",
+        "media/brand/tin-caviar-logo.png",
+        "media/market-services/brand-business-round-consulting.webp",
+        "media/market-services/brand-business-round-hospitality.webp",
+        "media/market-services/brand-digital-main-mobile.webp",
+        "media/market-services/brand-digital-main.webp",
+        "media/market-services/china-project-cta-mobile.webp",
+        "media/market-services/china-project-cta.webp",
+        "media/market-services/faq-cuisine-mobile.webp",
+        "media/market-services/faq-cuisine.webp",
+        "media/market-services/market-entry-caviareat-mobile.webp",
+        "media/market-services/market-entry-caviareat.webp",
+        "media/market-services/market-entry-strip-caviar-display.webp",
+        "media/market-services/market-entry-strip-caviar-pair.webp",
+        "media/market-services/market-entry-strip-caviar-serving.webp",
+        "media/market-services/service-bridge-caviar-dish-mobile.webp",
+        "media/market-services/service-bridge-caviar-dish.webp",
+        "media/market-services/service-bridge-caviar-retail-mobile.webp",
+        "media/market-services/service-bridge-caviar-retail.webp",
+        "media/market-services/service-bridge-caviar-tasting-mobile.webp",
+        "media/market-services/service-bridge-caviar-tasting.webp",
+        "media/market-services/service-bridge-warehouse-mobile.webp",
+        "media/market-services/service-bridge-warehouse.webp",
+        "media/market-services/service-import-truffle-salt.webp",
+        "media/market-services/sourcing-team-mobile.webp",
+        "media/market-services/sourcing-team.webp",
+        "media/market-services/tin-caviar-catalogue-preview.webp"
+      ]
+    },
+    {
+      "route": "zh/contact",
+      "paths": [
+        "media/brand/contact-global-footprint-mobile.m4v",
+        "media/brand/contact-global-footprint-poster.webp",
+        "media/brand/contact-global-footprint.m4v",
+        "media/brand/contact-hero-consulting.webp",
+        "media/brand/contact-market-logo.png",
+        "media/brand/contact-partnership-caviar.webp",
+        "media/brand/contact-partnership-dining.webp",
+        "media/brand/contact-partnership-fresh-truffles-mobile.webp",
+        "media/brand/contact-partnership-fresh-truffles.webp",
+        "media/brand/contact-partnership-market-mobile.webp",
+        "media/brand/contact-partnership-market.webp",
+        "media/brand/contact-partnership-selection-mobile.webp",
+        "media/brand/contact-partnership-selection.webp",
+        "media/brand/contact-partnership-truffle-sauce-mobile.webp",
+        "media/brand/contact-partnership-truffle-sauce.webp",
+        "media/brand/gifting-service-private-label.webp",
+        "media/brand/global-footprint-map.webp",
+        "media/brand/partnership-cases/hotel-restaurant.webp"
+      ]
+    },
+    {
+      "route": "en",
+      "paths": [
+        "media/brand/home-advantage-consistency.webp",
+        "media/brand/home-advantage-flavour.webp",
+        "media/brand/home-advantage-health.webp",
+        "media/brand/home-advantage-safety.webp",
+        "media/brand/home-brand-journey-background.webp",
+        "media/brand/home-china-partnership-caviar-mobile.webp",
+        "media/brand/home-china-partnership-caviar.webp",
+        "media/brand/home-china-partnership-roberto-mobile.webp",
+        "media/brand/home-china-partnership-roberto.jpg",
+        "media/brand/home-china-partnership-truffles-mobile.webp",
+        "media/brand/home-china-partnership-truffles.jpg",
+        "media/brand/home-flavour-caviar-720.webp",
+        "media/brand/home-flavour-caviar.webp",
+        "media/brand/home-flavour-truffle-one-720.webp",
+        "media/brand/home-flavour-truffle-one.webp",
+        "media/brand/home-flavour-truffle-two-720.webp",
+        "media/brand/home-flavour-truffle-two.webp",
+        "media/brand/home-hero-truffle-mobile.m4v",
+        "media/brand/home-hero-truffle-poster-lite-v2.webp",
+        "media/brand/home-hero-truffle.mp4",
+        "media/brand/home-maison-sturgeon-background-720.webp",
+        "media/brand/home-maison-sturgeon-background.webp",
+        "media/brand/home-partnership-caviar-beluga.webp",
+        "media/brand/home-partnership-caviar-tasting.mp4",
+        "media/brand/home-partnership-fair-mobile.webp",
+        "media/brand/home-partnership-fair.webp",
+        "media/brand/home-partnership-italy-fair-mobile.webp",
+        "media/brand/home-partnership-italy-fair.webp",
+        "media/brand/home-partnership-italy-pavilion-mobile.webp",
+        "media/brand/home-partnership-italy-pavilion.webp",
+        "media/brand/home-partnership-luxureat-team-720.webp",
+        "media/brand/home-partnership-luxureat-team.webp",
+        "media/brand/home-partnership-parallax.webp",
+        "media/brand/home-partnership-process.webp",
+        "media/brand/home-partnership-real-parallax.webp",
+        "media/brand/home-partnership-roberto-ugolini.webp",
+        "media/brand/home-partnership-tasting-mobile.webp",
+        "media/brand/home-partnership-tasting.webp",
+        "media/brand/home-partnership-truffle-origin.mp4",
+        "media/brand/home-partnership-truffle-poster.webp",
+        "media/brand/home-selected-caviar-480.webp",
+        "media/brand/home-selected-caviar.webp",
+        "media/brand/home-selected-curated-background.webp",
+        "media/brand/home-selected-products-background.webp",
+        "media/brand/home-selected-seasoning-oil-720.webp",
+        "media/brand/home-selected-seasoning-oil-960.webp",
+        "media/brand/home-selected-truffle-720.webp",
+        "media/brand/home-selected-truffle-960.webp",
+        "media/brand/home-service-foodservice-420.webp",
+        "media/brand/home-service-foodservice-mobile.webp",
+        "media/brand/home-service-partnership-420.webp",
+        "media/brand/home-service-partnership-mobile.webp",
+        "media/brand/home-service-selection-420.webp",
+        "media/brand/home-service-selection-mobile.webp",
+        "media/brand/home-timeline-cooperation-mobile.webp",
+        "media/brand/home-timeline-cooperation.webp",
+        "media/brand/home-timeline-experience-mobile.webp",
+        "media/brand/home-timeline-experience.jpg",
+        "media/brand/home-timeline-vision-mobile.webp",
+        "media/brand/home-timeline-vision.webp",
+        "media/brand/home-values-background-720.webp",
+        "media/brand/home-values-background.webp",
+        "media/brand/luxureat-logo-144.webp",
+        "media/brand/portfolio/caviareat-logo-white.webp",
+        "media/brand/portfolio/luxureat-logo-white.png",
+        "media/brand/portfolio/truffleat-logo.avif",
+        "media/brand/portfolio/ugolini-logo-white.webp",
+        "media/brand/tin-caviar-logo.png",
+        "media/products/truffelixir/series-pancakes.webp"
+      ]
+    },
+    {
+      "route": "en/about-us",
+      "paths": [
+        "media/about/about-heritage-gift-720.webp",
+        "media/about/about-heritage-gift.webp",
+        "media/about/brand-promise/brand-promise-craft.webp",
+        "media/about/brand-promise/brand-promise-hero-720.webp",
+        "media/about/brand-promise/brand-promise-hero.webp",
+        "media/about/brand-promise/brand-promise-seasonal-720.webp",
+        "media/about/brand-promise/brand-promise-seasonal.webp",
+        "media/about/brand-promise/brand-promise-service-720.webp",
+        "media/about/brand-promise/brand-promise-service.webp",
+        "media/about/brand-promise/brand-promise-traceability.webp",
+        "media/brand/about-china-operations-mobile.m4v",
+        "media/brand/about-china-operations-poster.webp",
+        "media/brand/about-china-operations.m4v",
+        "media/brand/about-consumer-needs-mobile.m4v",
+        "media/brand/about-consumer-needs-poster.webp",
+        "media/brand/about-consumer-needs.m4v",
+        "media/brand/about-hero-chi-siamo-mobile.m4v",
+        "media/brand/about-hero-chi-siamo-poster.webp",
+        "media/brand/about-hero-chi-siamo.mp4",
+        "media/journal/about-truffle-products.webp",
+        "media/journal/italian-caviar-market-720.webp",
+        "media/journal/italian-caviar-market.webp"
+      ]
+    },
+    {
+      "route": "en/product",
+      "paths": [
+        "media/brand/products-hero-caviar.jpg",
+        "media/brand/recipe-art-banner.webp"
+      ]
+    },
+    {
+      "route": "en/new",
+      "paths": [
+        "media/journal/recipe-gelato-classic-720.webp",
+        "media/journal/recipe-gelato-classic.webp",
+        "media/journal/recipe-olive-bruschetta-720.webp",
+        "media/journal/recipe-olive-bruschetta.webp",
+        "media/journal/recipe-pizza-margherita-720.webp",
+        "media/journal/recipe-pizza-margherita.webp",
+        "media/new-arrivals/brand-purpose-01-720.webp",
+        "media/new-arrivals/brand-purpose-01.jpg",
+        "media/new-arrivals/brand-purpose-02-720.webp",
+        "media/new-arrivals/brand-purpose-02.jpg",
+        "media/new-arrivals/brand-purpose-03-720.webp",
+        "media/new-arrivals/brand-purpose-03.webp",
+        "media/new-arrivals/brand-purpose-04-720.webp",
+        "media/new-arrivals/brand-purpose-04.webp",
+        "media/new-arrivals/brand-purpose-05-720.webp",
+        "media/new-arrivals/brand-purpose-05.jpg",
+        "media/new-arrivals/chef-gelato-720.webp",
+        "media/new-arrivals/chef-gelato.webp",
+        "media/new-arrivals/chef-olive-oil-720.webp",
+        "media/new-arrivals/chef-olive-oil.webp",
+        "media/new-arrivals/chef-pizza-720.webp",
+        "media/new-arrivals/chef-pizza.webp",
+        "media/new-arrivals/editorial-mosaic/mosaic-gelato-cone.webp",
+        "media/new-arrivals/editorial-mosaic/mosaic-gelato-cup-720.webp",
+        "media/new-arrivals/editorial-mosaic/mosaic-gelato-cup.webp",
+        "media/new-arrivals/editorial-mosaic/mosaic-olive-grove-720.webp",
+        "media/new-arrivals/editorial-mosaic/mosaic-olive-grove.webp",
+        "media/new-arrivals/editorial-mosaic/mosaic-olive-salad-720.webp",
+        "media/new-arrivals/editorial-mosaic/mosaic-olive-salad.webp",
+        "media/new-arrivals/editorial-mosaic/mosaic-pizza-oven-720.webp",
+        "media/new-arrivals/editorial-mosaic/mosaic-pizza-oven.webp",
+        "media/new-arrivals/editorial-mosaic/mosaic-pizza-prep.webp",
+        "media/new-arrivals/editorial-mosaic/mosaic-pizza-video-01.mp4",
+        "media/new-arrivals/editorial-mosaic/mosaic-pizza-video-02.mp4",
+        "media/new-arrivals/feature-foodservice-720.webp",
+        "media/new-arrivals/feature-foodservice.webp",
+        "media/new-arrivals/feature-gelato.webp",
+        "media/new-arrivals/feature-olive-oil-720.webp",
+        "media/new-arrivals/feature-olive-oil.webp",
+        "media/new-arrivals/feature-origin-720.webp",
+        "media/new-arrivals/feature-origin.webp",
+        "media/new-arrivals/feature-pizza-720.webp",
+        "media/new-arrivals/feature-pizza.webp",
+        "media/new-arrivals/feature-supply-720.webp",
+        "media/new-arrivals/feature-supply.webp",
+        "media/new-arrivals/filmstrip-exhibition-01-720.webp",
+        "media/new-arrivals/filmstrip-exhibition-01.webp",
+        "media/new-arrivals/filmstrip-exhibition-02-720.webp",
+        "media/new-arrivals/filmstrip-exhibition-02.jpg",
+        "media/new-arrivals/filmstrip-exhibition-03-720.webp",
+        "media/new-arrivals/filmstrip-exhibition-03.webp",
+        "media/new-arrivals/filmstrip-exhibition-04-720.webp",
+        "media/new-arrivals/filmstrip-exhibition-04.jpg",
+        "media/new-arrivals/gelato.webp",
+        "media/new-arrivals/hero-italy.webp",
+        "media/new-arrivals/italian-table-sharing-720.webp",
+        "media/new-arrivals/italian-table-sharing.webp",
+        "media/new-arrivals/olive-oil.webp",
+        "media/new-arrivals/pizza.webp"
+      ]
+    },
+    {
+      "route": "en/recipe",
+      "paths": [
+        "media/brand/craftsmanship-truffle-chef.webp",
+        "media/brand/ingredient-purchase-banner.webp",
+        "media/brand/rituals-hero-cooking.webp",
+        "media/journal/recipe-beef-carpaccio-scallop-truffle.webp",
+        "media/journal/recipe-black-truffle-risotto.webp",
+        "media/journal/recipe-family-chicken-cacciatora-720.webp",
+        "media/journal/recipe-family-chicken-cacciatora.webp",
+        "media/journal/recipe-family-spaghetti-pomodoro.webp",
+        "media/journal/recipe-family-zucchini-frittata-720.webp",
+        "media/journal/recipe-family-zucchini-frittata.webp",
+        "media/journal/recipe-light-fennel-orange-salad.webp",
+        "media/journal/recipe-light-grilled-zucchini.webp",
+        "media/journal/recipe-light-sea-bass-acqua-pazza.webp",
+        "media/journal/recipe-mushroom-soup.webp",
+        "media/journal/recipe-olive-aglio-olio.webp",
+        "media/journal/recipe-olive-bruschetta-720.webp",
+        "media/journal/recipe-olive-bruschetta.webp",
+        "media/journal/recipe-olive-panzanella.webp",
+        "media/journal/recipe-olive-pinzimonio-720.webp",
+        "media/journal/recipe-olive-pinzimonio.webp",
+        "media/journal/recipe-shrimp-tartare-truffle.webp",
+        "media/journal/recipe-sweet-bread-butter-caviar.webp",
+        "media/journal/recipe-truffle-eggs.webp",
+        "media/journal/recipe-truffle-lamb-720.webp",
+        "media/journal/recipe-truffle-lamb.webp",
+        "media/journal/recipe-truffle-ravioli.webp",
+        "media/journal/recipe-truffle-summer-crostini-720.webp",
+        "media/journal/recipe-truffle-summer-crostini.webp",
+        "media/journal/recipe-truffle-tagliolini.webp",
+        "media/journal/recipe-truffle-tiramisu.webp",
+        "media/journal/recipe-truffle-toast.webp",
+        "media/journal/recipe-truffle-trout.webp"
+      ]
+    },
+    {
+      "route": "en/brand",
+      "paths": [
+        "media/events/brand-news-global.webp"
+      ]
+    },
+    {
+      "route": "en/gallery",
+      "paths": [
+        "media/events/gallery-hero-caviar-720.webp",
+        "media/events/gallery-hero-caviar.webp"
+      ]
+    },
+    {
+      "route": "en/blog",
+      "paths": [
+        "media/academy/caviar-academy-hero.webp"
+      ]
+    },
+    {
+      "route": "en/certification",
+      "paths": [
+        "media/brand/cert-capability-background-mobile.m4v",
+        "media/brand/cert-capability-background-poster.webp",
+        "media/brand/cert-capability-background.m4v",
+        "media/brand/cert-gallery-airline-caviar-mobile.webp",
+        "media/brand/cert-gallery-airline-caviar.webp",
+        "media/brand/cert-gallery-caviar-production-mobile.webp",
+        "media/brand/cert-gallery-caviar-production.webp",
+        "media/brand/cert-gallery-truffle-hand.webp",
+        "media/brand/cert-gallery-truffle-scale-mobile.webp",
+        "media/brand/cert-gallery-truffle-scale.webp",
+        "media/brand/cert-hero-contract.webp",
+        "media/brand/cert-laboratory-control-mobile.webp",
+        "media/brand/cert-laboratory-control.webp",
+        "media/brand/cert-morel-selection-mobile.webp",
+        "media/brand/cert-morel-selection.webp",
+        "media/brand/cert-network-authentic-festival-mobile.webp",
+        "media/brand/cert-network-authentic-festival.webp",
+        "media/brand/cert-network-chef-partnership-mobile.webp",
+        "media/brand/cert-network-chef-partnership.webp",
+        "media/brand/cert-network-global-partners-mobile.webp",
+        "media/brand/cert-network-global-partners.webp",
+        "media/brand/cert-network-product-presentation-mobile.webp",
+        "media/brand/cert-network-product-presentation.webp",
+        "media/brand/cert-network-shanghai-expo-mobile.webp",
+        "media/brand/cert-network-shanghai-expo.webp",
+        "media/brand/cert-network-trade-fair-mobile.webp",
+        "media/brand/cert-network-trade-fair.webp",
+        "media/brand/cert-partnership-gallery-01-720.webp",
+        "media/brand/cert-partnership-gallery-01.webp",
+        "media/brand/cert-partnership-gallery-02.webp",
+        "media/brand/cert-partnership-gallery-03-720.webp",
+        "media/brand/cert-partnership-gallery-03.webp",
+        "media/brand/cert-partnership-gallery-04.webp",
+        "media/brand/cert-partnership-gallery-05-720.webp",
+        "media/brand/cert-partnership-gallery-05.webp",
+        "media/brand/cert-partnership-gallery-06-720.webp",
+        "media/brand/cert-partnership-gallery-06.webp",
+        "media/brand/cert-partnership-gallery-07-720.webp",
+        "media/brand/cert-partnership-gallery-07.webp",
+        "media/brand/cert-partnership-gallery-08.webp",
+        "media/brand/cert-partnership-gallery-09.webp",
+        "media/brand/cert-partnership-gallery-10-720.webp",
+        "media/brand/cert-partnership-gallery-10.webp",
+        "media/brand/cert-partnership-gallery-11-720.webp",
+        "media/brand/cert-partnership-gallery-11.webp",
+        "media/brand/cert-partnership-gallery-12.webp",
+        "media/brand/cert-partnership-gallery-13.webp",
+        "media/brand/cert-partnership-gallery-14.webp",
+        "media/brand/cert-partnership-gallery-15.webp",
+        "media/brand/cert-partnership-gallery-16-720.webp",
+        "media/brand/cert-partnership-gallery-16.webp",
+        "media/brand/cert-partnership-gallery-17-720.webp",
+        "media/brand/cert-partnership-gallery-17.webp",
+        "media/brand/cert-partnership-gallery-18-720.webp",
+        "media/brand/cert-partnership-gallery-18.webp",
+        "media/brand/cert-partnership-gallery-19-720.webp",
+        "media/brand/cert-partnership-gallery-19.webp",
+        "media/brand/cert-quality-production-mobile.webp",
+        "media/brand/cert-quality-production.webp",
+        "media/brand/cert-quality-products-mobile.webp",
+        "media/brand/cert-quality-products.webp",
+        "media/brand/cert-quality-system-mobile.m4v",
+        "media/brand/cert-quality-system-poster.webp",
+        "media/brand/cert-quality-system.m4v",
+        "media/brand/cert-responsible-white-truffle-gift.jpg",
+        "media/brand/cert-results-caviar-truffle-mobile.webp",
+        "media/brand/cert-results-caviar-truffle.jpg",
+        "media/brand/cert-system-packaging-mobile.webp",
+        "media/brand/cert-system-packaging.jpg",
+        "media/brand/cert-system-production-mobile.webp",
+        "media/brand/cert-system-production.jpg",
+        "media/brand/cert-system-truffle-sizing.jpg",
+        "media/brand/cert-thailand-leadership-caviar-720.webp",
+        "media/brand/cert-thailand-leadership-caviar.webp",
+        "media/brand/cert-thailand-leadership-display-720.webp",
+        "media/brand/cert-thailand-leadership-display.webp",
+        "media/brand/cert-thailand-leadership-lexus-720.webp",
+        "media/brand/cert-thailand-leadership-lexus.webp",
+        "media/brand/cert-thailand-leadership-service-720.webp",
+        "media/brand/cert-thailand-leadership-service.webp",
+        "media/brand/cert-thailand-leadership-tasting-720.webp",
+        "media/brand/cert-thailand-leadership-tasting.webp",
+        "media/brand/portfolio/appennino-food-group.webp",
+        "media/brand/portfolio/caviareat-logo-white.webp",
+        "media/brand/portfolio/luxureat-logo-white.png",
+        "media/brand/portfolio/truffleat-logo.avif",
+        "media/brand/portfolio/ugolini-logo-white.webp",
+        "media/certification/quality-production-mobile.m4v",
+        "media/certification/quality-production-poster.webp",
+        "media/certifications/appennino/brcgs-certificate.pdf",
+        "media/certifications/appennino/brcgs-mobile.webp",
+        "media/certifications/appennino/brcgs.webp",
+        "media/certifications/appennino/fssc-22000-certificate.pdf",
+        "media/certifications/appennino/fssc-22000-mobile.webp",
+        "media/certifications/appennino/fssc-22000.webp",
+        "media/certifications/appennino/ifs-food-certificate.pdf",
+        "media/certifications/appennino/ifs-food-mobile.webp",
+        "media/certifications/appennino/ifs-food.webp",
+        "media/certifications/brcgs.png",
+        "media/certifications/cites.png",
+        "media/certifications/demeter-720.webp",
+        "media/certifications/demeter.png",
+        "media/certifications/eccellenze-italiane-2025.png",
+        "media/certifications/eu-organic.png",
+        "media/certifications/excellent-taste-2025.avif",
+        "media/certifications/fda-2026.png",
+        "media/certifications/haccp.png",
+        "media/certifications/halal-2026.png",
+        "media/certifications/ifs-720.webp",
+        "media/certifications/ifs.png",
+        "media/certifications/ou-kosher-2026.png",
+        "media/certifications/usda-organic.png",
+        "media/certifications/vegan-2026.png"
+      ]
+    },
+    {
+      "route": "en/cooperation",
+      "paths": [
+        "media/brand/cooperation-business-team.webp",
+        "media/brand/cooperation-foodservice-chefs.jpg",
+        "media/brand/gifting-channel-truffle-products.webp",
+        "media/brand/gifting-channel-truffle-sauce-mobile.webp",
+        "media/brand/gifting-channel-truffle-sauce.webp",
+        "media/brand/gifting-channel-truffles-in-hand.webp",
+        "media/brand/gifting-collab-feature-caviar-mobile.webp",
+        "media/brand/gifting-collab-feature-caviar.jpg",
+        "media/brand/gifting-collab-gallery-01-mobile.webp",
+        "media/brand/gifting-collab-gallery-01.jpg",
+        "media/brand/gifting-collab-gallery-02-mobile.webp",
+        "media/brand/gifting-collab-gallery-02.webp",
+        "media/brand/gifting-collab-gallery-03-mobile.webp",
+        "media/brand/gifting-collab-gallery-03.webp",
+        "media/brand/gifting-collab-gallery-04-mobile.webp",
+        "media/brand/gifting-collab-gallery-04.jpg",
+        "media/brand/gifting-collab-lead-caviar-mobile.webp",
+        "media/brand/gifting-collab-lead-caviar.jpg",
+        "media/brand/gifting-global-partnership.webp",
+        "media/brand/gifting-importer-partnership-mobile.webp",
+        "media/brand/gifting-importer-partnership.webp",
+        "media/brand/gifting-wholesale-truffle-salt-mobile.webp",
+        "media/brand/gifting-wholesale-truffle-salt.webp",
+        "media/brand/luxureat-contact-qr-transparent.webp",
+        "media/brand/luxureat-domestic-contact-qr-transparent.webp",
+        "media/brand/partnership-cases/airport-mobile.webp",
+        "media/brand/partnership-cases/airport.jpg",
+        "media/brand/partnership-cases/casino-mobile.webp",
+        "media/brand/partnership-cases/casino.webp",
+        "media/brand/partnership-cases/cruise-ship-mobile.webp",
+        "media/brand/partnership-cases/cruise-ship.webp",
+        "media/brand/partnership-cases/fresh-truffle-mobile.webp",
+        "media/brand/partnership-cases/fresh-truffle.webp",
+        "media/brand/partnership-cases/hotel-restaurant-mobile.webp",
+        "media/brand/partnership-cases/hotel-restaurant.webp",
+        "media/brand/partnership-cases/specialty-operation-mobile.webp",
+        "media/brand/partnership-cases/specialty-operation.webp",
+        "media/brand/partnership-cases/street-food-mobile.webp",
+        "media/brand/partnership-cases/street-food.webp",
+        "media/brand/partnership-cases/train-station-mobile.webp",
+        "media/brand/partnership-cases/train-station.webp",
+        "media/brand/partnership-solution-caviar-service.jpg",
+        "media/brand/partnership-solution-retail-bag-mobile.webp",
+        "media/brand/partnership-solution-retail-bag.jpg",
+        "media/brand/partnership-solution-vodka-mobile.webp",
+        "media/brand/partnership-solution-vodka.jpg",
+        "media/brand/partnership-solution-white-truffle-gift-mobile.webp",
+        "media/brand/partnership-solution-white-truffle-gift.jpg",
+        "media/brand/value-ribbed-texture.webp",
+        "media/brand/wechat-qr.webp"
+      ]
+    },
+    {
+      "route": "en/china-market-insights",
+      "paths": [
+        "media/market-services/market-mosaic-dining.webp",
+        "media/market-services/market-mosaic-hospitality.webp",
+        "media/market-services/market-mosaic-meeting.webp",
+        "media/market-services/market-mosaic-teamwork.webp",
+        "media/market-services/market-mosaic-wine-corks.webp",
+        "media/market-services/market-mosaic-wine-grapes.webp",
+        "media/market-services/market-wine-cellar-strip.webp"
+      ]
+    },
+    {
+      "route": "en/import-export-services",
+      "paths": [
+        "documents/tin-caviar-brochure.pdf",
+        "media/brand/luxureat-catalogue-logo.png",
+        "media/brand/tin-caviar-logo.png",
+        "media/market-services/brand-business-round-consulting.webp",
+        "media/market-services/brand-business-round-hospitality.webp",
+        "media/market-services/brand-digital-main-mobile.webp",
+        "media/market-services/brand-digital-main.webp",
+        "media/market-services/china-project-cta-mobile.webp",
+        "media/market-services/china-project-cta.webp",
+        "media/market-services/faq-cuisine-mobile.webp",
+        "media/market-services/faq-cuisine.webp",
+        "media/market-services/market-entry-caviareat-mobile.webp",
+        "media/market-services/market-entry-caviareat.webp",
+        "media/market-services/market-entry-strip-caviar-display.webp",
+        "media/market-services/market-entry-strip-caviar-pair.webp",
+        "media/market-services/market-entry-strip-caviar-serving.webp",
+        "media/market-services/service-bridge-caviar-dish-mobile.webp",
+        "media/market-services/service-bridge-caviar-dish.webp",
+        "media/market-services/service-bridge-caviar-retail-mobile.webp",
+        "media/market-services/service-bridge-caviar-retail.webp",
+        "media/market-services/service-bridge-caviar-tasting-mobile.webp",
+        "media/market-services/service-bridge-caviar-tasting.webp",
+        "media/market-services/service-bridge-warehouse-mobile.webp",
+        "media/market-services/service-bridge-warehouse.webp",
+        "media/market-services/service-import-truffle-salt.webp",
+        "media/market-services/sourcing-team-mobile.webp",
+        "media/market-services/sourcing-team.webp",
+        "media/market-services/tin-caviar-catalogue-preview.webp"
+      ]
+    },
+    {
+      "route": "en/contact",
+      "paths": [
+        "media/brand/contact-global-footprint-mobile.m4v",
+        "media/brand/contact-global-footprint-poster.webp",
+        "media/brand/contact-global-footprint.m4v",
+        "media/brand/contact-hero-consulting.webp",
+        "media/brand/contact-market-logo.png",
+        "media/brand/contact-partnership-caviar.webp",
+        "media/brand/contact-partnership-dining.webp",
+        "media/brand/contact-partnership-fresh-truffles-mobile.webp",
+        "media/brand/contact-partnership-fresh-truffles.webp",
+        "media/brand/contact-partnership-market-mobile.webp",
+        "media/brand/contact-partnership-market.webp",
+        "media/brand/contact-partnership-selection-mobile.webp",
+        "media/brand/contact-partnership-selection.webp",
+        "media/brand/contact-partnership-truffle-sauce-mobile.webp",
+        "media/brand/contact-partnership-truffle-sauce.webp",
+        "media/brand/gifting-service-private-label.webp",
+        "media/brand/global-footprint-map.webp",
+        "media/brand/partnership-cases/hotel-restaurant.webp"
+      ]
+    }
+  ],
+  "assets": {
+    "media/brand/home-hero-truffle-poster-lite-v2.webp": {
+      "sha256": "05cc9a7fd26d5f930a3f4378da86d12ab679c76032e9af4d0a1153f0e6e62fd1",
+      "bytes": 8572
+    },
+    "media/brand/home-hero-truffle-mobile.m4v": {
+      "sha256": "308fab99f0b2fccff51572094597871df69d59d35d551d415a93f0b5f4cdb3a1",
+      "bytes": 313074
+    },
+    "media/brand/home-hero-truffle.mp4": {
+      "sha256": "b267df8452339da67122d87746f81265c9f84b5b149efa3e4a2d6e6abbbf76af",
+      "bytes": 958052
+    },
+    "media/brand/luxureat-logo-144.webp": {
+      "sha256": "68686d2457fb94a6de0a40753a034e1a4933f2c5d255bb8b091599531ac848b5",
+      "bytes": 4640
+    },
+    "media/brand/home-service-selection-mobile.webp": {
+      "sha256": "cd4fe9f00f8d5c98f447db228966f6ba0ec0813cbef0633735eaa376254f0096",
+      "bytes": 27384
+    },
+    "media/brand/home-service-selection-420.webp": {
+      "sha256": "bc948004b1287ef4458cf07d7b99bc4077f7dbbb3ca350ad4833e2d5ac69f872",
+      "bytes": 13684
+    },
+    "media/brand/home-service-partnership-mobile.webp": {
+      "sha256": "ca4f5e01e13366d155c19e4e90b13efb9206df88aedd53630c0b8e3eea5c9cef",
+      "bytes": 13364
+    },
+    "media/brand/home-service-partnership-420.webp": {
+      "sha256": "af80e8efa328da5bc2d3babe960ee8e8436ed0f874d7d0f9109d595b403146a9",
+      "bytes": 7026
+    },
+    "media/brand/home-service-foodservice-mobile.webp": {
+      "sha256": "31881f2fe32fae6fb617f71ae882405ab7f7314f92d9eedc82ee17e8c37229f5",
+      "bytes": 30858
+    },
+    "media/brand/home-service-foodservice-420.webp": {
+      "sha256": "b4d651e9878cee7e0421787bb8b4c8b0199ef5d8613a5556a72ea186a036ff26",
+      "bytes": 22436
+    },
+    "media/products/truffelixir/series-pancakes.webp": {
+      "sha256": "e8565c98715e4eef3c0e9b59c9e4d3484b4d6f030a747d8cb6f968d85d61176b",
+      "bytes": 56702
+    },
+    "media/brand/home-selected-curated-background.webp": {
+      "sha256": "364a4ac3836bd4ab636b6d4cd09c929599daedf9109cdf244a550563a045731b",
+      "bytes": 118476
+    },
+    "media/brand/home-selected-caviar.webp": {
+      "sha256": "6c17590bec963f3bfe6e77fb77ae47c6334e2e130d8986e15646bce5668eb8c0",
+      "bytes": 65372
+    },
+    "media/brand/home-selected-caviar-480.webp": {
+      "sha256": "f3e7fdde54512daecd1be4fd919b9ffe20f117d8f0fcc4b29066355bbb383330",
+      "bytes": 17446
+    },
+    "media/brand/home-selected-truffle-720.webp": {
+      "sha256": "211febc00b90979e2ace35fc2c84a6490d6865ddbffa87f66d7d4d9e0bc4ff14",
+      "bytes": 41878
+    },
+    "media/brand/home-selected-truffle-960.webp": {
+      "sha256": "eaa90d3d2ae82060e83b68022ffc4224c4a9aeb7e3f7d1659fe793b9a0817454",
+      "bytes": 71916
+    },
+    "media/brand/home-selected-seasoning-oil-720.webp": {
+      "sha256": "e0d049ff02d4cbd04eed980421486b56ce1756e24c2b78f8e86ac40c1432ea42",
+      "bytes": 33982
+    },
+    "media/brand/home-selected-seasoning-oil-960.webp": {
+      "sha256": "2cb809393b4527ca6222fb3f70296e98768968deac400a8614e04a9e8f33dde7",
+      "bytes": 62994
+    },
+    "media/brand/home-maison-sturgeon-background-720.webp": {
+      "sha256": "c6945a66256572f51afcf77ed50c96d63194ba32c4967967d0c4b8e577994f72",
+      "bytes": 13600
+    },
+    "media/brand/home-maison-sturgeon-background.webp": {
+      "sha256": "6b9c10db3192aa2facef6cd6070d4fc2e6b10e42e2ca0296f4e83dbe7e0efea6",
+      "bytes": 205656
+    },
+    "media/brand/portfolio/caviareat-logo-white.webp": {
+      "sha256": "85ad876bb7ef66fb66a50be43f2b4618f04deae790f9fbbec1a06e2495fcafb6",
+      "bytes": 5566
+    },
+    "media/brand/portfolio/truffleat-logo.avif": {
+      "sha256": "4ad3aaf22ee7d59c7028b6723f5ba4f16a99b4e6538c18331a6bc6925c0c8838",
+      "bytes": 5642
+    },
+    "media/brand/portfolio/luxureat-logo-white.png": {
+      "sha256": "c4f3d157676cc0bb31a92cbaad554006e46149ede02d9e4e107ed597015d67b5",
+      "bytes": 11250
+    },
+    "media/brand/tin-caviar-logo.png": {
+      "sha256": "5bba0c29c38b148d69614ee75575f64e760b60dfcd5f2e1cb19381fbdc12c394",
+      "bytes": 37934
+    },
+    "media/brand/portfolio/ugolini-logo-white.webp": {
+      "sha256": "8d9d285dc772679416bf682f24e8f6ed81633aba2adbc6e03628623d792588b4",
+      "bytes": 4162
+    },
+    "media/brand/home-advantage-safety.webp": {
+      "sha256": "225f3cb38795f44cfda4d8148563452709521c02809c792702c338ed9a86202b",
+      "bytes": 27982
+    },
+    "media/brand/home-advantage-consistency.webp": {
+      "sha256": "beb8b33327ad9e5fb5a2cb095f4f7000876bae9f97e796395bc1fc9400458ae3",
+      "bytes": 52436
+    },
+    "media/brand/home-advantage-flavour.webp": {
+      "sha256": "d80825bce075d0dae3cca916888c5b076a7ccbcaf3b1378fac36707581f08e9d",
+      "bytes": 65522
+    },
+    "media/brand/home-advantage-health.webp": {
+      "sha256": "716badc6c7feec353bad84604e3800509e5cb85f2e55c34fc7a2b8460da6a51c",
+      "bytes": 16670
+    },
+    "media/brand/home-values-background.webp": {
+      "sha256": "29436cfc6e22132ed9a9237669c2ab0c18dbcae4efe0faa2c3609807bb014239",
+      "bytes": 185494
+    },
+    "media/brand/home-values-background-720.webp": {
+      "sha256": "24e4a3cf4b519a6b58bab9710191c8532400d393c8e5a8745d56b29a1d2b3088",
+      "bytes": 22352
+    },
+    "media/brand/home-flavour-caviar-720.webp": {
+      "sha256": "5665a26b7934b09d1f9d138694c7d54986f9b0d55afbff47e4f9e9be482f3546",
+      "bytes": 32360
+    },
+    "media/brand/home-flavour-caviar.webp": {
+      "sha256": "774740209de3dcb0e72f0daaf0258a057d3e34dba3d7d4973fcd63eebd13bace",
+      "bytes": 161704
+    },
+    "media/brand/home-flavour-truffle-one-720.webp": {
+      "sha256": "5b37b32f20e0a00313ee453c2242baa10f26e9f5ec4085abb7f7cd5ebde22e32",
+      "bytes": 42632
+    },
+    "media/brand/home-flavour-truffle-one.webp": {
+      "sha256": "f67652ce9ac5c72b5e630629f90e66286eabfc8574eab2d503f18113875b1819",
+      "bytes": 179152
+    },
+    "media/brand/home-flavour-truffle-two-720.webp": {
+      "sha256": "9d2cd8f06f10cf5bce136afda66127389e051dc806d3cf5ec5a38cef344bc32f",
+      "bytes": 32574
+    },
+    "media/brand/home-flavour-truffle-two.webp": {
+      "sha256": "69bf154c833750bc8cb88a92d1ab0c431e8ba1e28de8425affe5e06928d581c8",
+      "bytes": 129604
+    },
+    "media/brand/home-selected-products-background.webp": {
+      "sha256": "133edd82c907b02ba5ec108acca5e892e339243e2fe9cce1ed1b465b125a1284",
+      "bytes": 116912
+    },
+    "media/brand/home-brand-journey-background.webp": {
+      "sha256": "b009592c985caf5cc0ecca64b067731a423fa4a9059753e636ed5f4cb586b054",
+      "bytes": 173892
+    },
+    "media/brand/home-china-partnership-roberto-mobile.webp": {
+      "sha256": "336bf34491fd56b98b023ae9a60527c43d00823ac8d3efce53a861a85e2ab86f",
+      "bytes": 21432
+    },
+    "media/brand/home-china-partnership-roberto.jpg": {
+      "sha256": "3168f591be8fca4db7f83d525c0efe08bfd414d6b2a8e03d707a7905bbb466ea",
+      "bytes": 69778
+    },
+    "media/brand/home-timeline-experience-mobile.webp": {
+      "sha256": "2a2b06f2a699f3ff27e79a16701aaba680b2468d1fbadc78ec45601d24f23b85",
+      "bytes": 36712
+    },
+    "media/brand/home-timeline-experience.jpg": {
+      "sha256": "bbdd0d17ba24a62c3cf35205fd7aece5b25b2c56b04e00ed482784e58b16348a",
+      "bytes": 148324
+    },
+    "media/brand/home-timeline-cooperation-mobile.webp": {
+      "sha256": "ef2d886888f4609949024c675fe9f474bfb4b0963555a7e5d34a37e4ecf67742",
+      "bytes": 31664
+    },
+    "media/brand/home-timeline-cooperation.webp": {
+      "sha256": "326912afe3cff9ea28086d8d8ba931ab837ba8c2b60b8ca15ef6bc75e9b6156e",
+      "bytes": 345486
+    },
+    "media/brand/home-timeline-vision-mobile.webp": {
+      "sha256": "cd275416e733bc910a6cf1478c89318ee0dfb7c69a7cc85e2820fd82558085fa",
+      "bytes": 45102
+    },
+    "media/brand/home-timeline-vision.webp": {
+      "sha256": "ba9e651ca9c983c75269ac44957a7e1bca17871156515e5960aa7206f67a11a5",
+      "bytes": 261430
+    },
+    "media/brand/home-partnership-parallax.webp": {
+      "sha256": "9d62696674deed391dfe98029d7b4a5b7cc7e3cdac94fc676f73094333343d06",
+      "bytes": 431510
+    },
+    "media/brand/home-china-partnership-caviar-mobile.webp": {
+      "sha256": "0393689a187c03ecf7cb7682961fb06f4fb63b1c8f1d507c8888cfb9e1e46ca0",
+      "bytes": 47778
+    },
+    "media/brand/home-china-partnership-caviar.webp": {
+      "sha256": "9fdb72677fcf932a2b2d20b9010e0adbebba817f5284a47274074c428bb0fbf4",
+      "bytes": 368504
+    },
+    "media/brand/home-china-partnership-truffles-mobile.webp": {
+      "sha256": "674cdb391a12614e9c8d67144fe495421a057864c1fe9b482e1af31ec0fc0ad2",
+      "bytes": 13928
+    },
+    "media/brand/home-china-partnership-truffles.jpg": {
+      "sha256": "d3e052590e078602248ee7cf676fb0bb2e80395515a5b1501e3488af4e8fd38f",
+      "bytes": 80043
+    },
+    "media/brand/home-partnership-real-parallax.webp": {
+      "sha256": "c89cd01c38c50266795888a1ab62270786e73907f522aed033314c0068304e4a",
+      "bytes": 446654
+    },
+    "media/brand/home-partnership-italy-pavilion-mobile.webp": {
+      "sha256": "e078b5a8184294db144d4982758495763f1b7c0d76a3ef470acb5ca28fa0ba2f",
+      "bytes": 41902
+    },
+    "media/brand/home-partnership-italy-pavilion.webp": {
+      "sha256": "5fdf80bd8d9f3792fcca4fbb42fef5a9a9d96603ee3a5b132ebd86bb06d4d391",
+      "bytes": 157984
+    },
+    "media/brand/home-partnership-fair-mobile.webp": {
+      "sha256": "1a6542c8a7dc245d7df145e8e17386e3b07d53bcb57d2be70f3bcd98538974e7",
+      "bytes": 33620
+    },
+    "media/brand/home-partnership-fair.webp": {
+      "sha256": "d2f9b395e62601a5968bff8d3be693f838b91e26cbdb66ff7fee260a25f033be",
+      "bytes": 213088
+    },
+    "media/brand/home-partnership-italy-fair-mobile.webp": {
+      "sha256": "e9f310545f0e503b419888903e2f95c5a73623eb12f4375ca49ea77a9e44ad09",
+      "bytes": 42566
+    },
+    "media/brand/home-partnership-italy-fair.webp": {
+      "sha256": "b3e96bfc5868fab4d1c7480c221d8e6b3850668e9a0f2c9d5946403c2d61f9ff",
+      "bytes": 315202
+    },
+    "media/brand/home-partnership-tasting-mobile.webp": {
+      "sha256": "03dbeb80e6fa8c6c8bff9679b938546ed617fad81f0c6171852c97ff785af727",
+      "bytes": 42874
+    },
+    "media/brand/home-partnership-tasting.webp": {
+      "sha256": "d8481591a9004052b61796f9e694e87911122660166db939e4386d67909b5a27",
+      "bytes": 132028
+    },
+    "media/brand/home-partnership-roberto-ugolini.webp": {
+      "sha256": "58553c0fd6f4da1a35ebcdf007a0da8078d3af4d67feb803f213bce778f79863",
+      "bytes": 26046
+    },
+    "media/brand/home-partnership-truffle-poster.webp": {
+      "sha256": "0482d505918acd4cc80082b8d04fb3255fb90d685c765c8dc4a282f5e94eb914",
+      "bytes": 34400
+    },
+    "media/brand/home-partnership-truffle-origin.mp4": {
+      "sha256": "62f899cb95f0e8eae64f96b87ac4fccd2ce08fea596fcc842de56463477d1095",
+      "bytes": 1294345
+    },
+    "media/brand/home-partnership-caviar-beluga.webp": {
+      "sha256": "82b56270821bc7a7c7209ccfc61686ce91fb34c0d5558f6f8fd46e71b40bc22b",
+      "bytes": 98708
+    },
+    "media/brand/home-partnership-caviar-tasting.mp4": {
+      "sha256": "05ed858759f522d804109b1ccd79f837fac0aa806dd3561818c0d46156122018",
+      "bytes": 1719905
+    },
+    "media/brand/home-partnership-luxureat-team-720.webp": {
+      "sha256": "54bec1450c24f251c1df26079510d8f8b26f3c86db139e8d896b3ba3057a99b9",
+      "bytes": 47290
+    },
+    "media/brand/home-partnership-luxureat-team.webp": {
+      "sha256": "3bf9994961380341f2ca2d4dffa1fffa78349b9e969763db96820f7ff3e5881e",
+      "bytes": 220342
+    },
+    "media/brand/home-partnership-process.webp": {
+      "sha256": "6257f84b6710e934f75a9c7424bc21d2fc43542a0ce18cb4b4e6db5e86d4fea6",
+      "bytes": 265732
+    },
+    "media/brand/about-hero-chi-siamo-poster.webp": {
+      "sha256": "a73e9ee243fb6a1c1d5e4c86835eeeed226a52ac9b5005d9161f24f1db2b6391",
+      "bytes": 17188
+    },
+    "media/brand/about-hero-chi-siamo-mobile.m4v": {
+      "sha256": "e42f79401970d0102843f560c7e29c849f861dedfda0949ab0787d7283ae00d0",
+      "bytes": 642492
+    },
+    "media/brand/about-hero-chi-siamo.mp4": {
+      "sha256": "2fb13c760e1a2321f7001931d82ad4c1138fc8ae75e121cabbb5a49c0ca29087",
+      "bytes": 1902247
+    },
+    "media/brand/about-china-operations-poster.webp": {
+      "sha256": "859eb63028409f788731130182e1a23e34daf2d9a94eae61dbbfdc89bb9e9b8c",
+      "bytes": 13106
+    },
+    "media/brand/about-china-operations-mobile.m4v": {
+      "sha256": "8cdf097da9e3ab8f0812d09ba2caea0b59fea52d971fd0460e81830e56333fe6",
+      "bytes": 103891
+    },
+    "media/brand/about-china-operations.m4v": {
+      "sha256": "b13310e41f66ecf452cf0b0098fd4c9bc1245aa2c1337fa507f108bff29fc6ea",
+      "bytes": 503962
+    },
+    "media/brand/about-consumer-needs-poster.webp": {
+      "sha256": "a60b7dae2866d78ab90bd313f65120a018f187d110e6d5fd446bde1477cea112",
+      "bytes": 9894
+    },
+    "media/brand/about-consumer-needs-mobile.m4v": {
+      "sha256": "c7af422d2d1751a8ca4dfdae8dd59231910d71f41ce81d0e776bde6825e6e555",
+      "bytes": 216818
+    },
+    "media/brand/about-consumer-needs.m4v": {
+      "sha256": "426cd88146dc4422eb90811838cfe98e2faa1586dbe60c629b7ed3779f5e14fc",
+      "bytes": 916233
+    },
+    "media/about/about-heritage-gift-720.webp": {
+      "sha256": "ee03002697eb73e3853358f6952b11518166b67311b9254efacf377e322e7cdc",
+      "bytes": 30104
+    },
+    "media/about/about-heritage-gift.webp": {
+      "sha256": "5473a9f58089c6d36fd9380b1deae1d9c0336b565400d07c42767b97bd7fa303",
+      "bytes": 140378
+    },
+    "media/about/brand-promise/brand-promise-hero-720.webp": {
+      "sha256": "a8e5fcf50b544aaf3f514fcc71d93943aacd95b2c6945a8988f67ece95a73c4e",
+      "bytes": 34894
+    },
+    "media/about/brand-promise/brand-promise-hero.webp": {
+      "sha256": "36b970f1d8c441a0fe5ab4d9eec1f2d59881c3b64601901b7625b91a3e0b9701",
+      "bytes": 202500
+    },
+    "media/about/brand-promise/brand-promise-traceability.webp": {
+      "sha256": "618038ff9a49fa249fc70c39814e0ce12df428bd513f2ccbe45e780bed2713c0",
+      "bytes": 61824
+    },
+    "media/about/brand-promise/brand-promise-craft.webp": {
+      "sha256": "2b5e6ea24745272c04cc51a500c8300d8add338c02ad3099f0d1b402b545647d",
+      "bytes": 73124
+    },
+    "media/about/brand-promise/brand-promise-seasonal-720.webp": {
+      "sha256": "5fa38ceb76376f1f1d31b3e7811ce616e2789b8d2673c349549ee2b274a39e4b",
+      "bytes": 47146
+    },
+    "media/about/brand-promise/brand-promise-seasonal.webp": {
+      "sha256": "0f012870a68c3a85ba51a29a5c6999f3e845d2df76299d007933639fdf3e2fcc",
+      "bytes": 151898
+    },
+    "media/about/brand-promise/brand-promise-service-720.webp": {
+      "sha256": "3b76a085204922411ab2208389eef9fe8cd018ea46bcd17cad903b8038bd78eb",
+      "bytes": 44346
+    },
+    "media/about/brand-promise/brand-promise-service.webp": {
+      "sha256": "ec5901ab3d6e10fb5393365361fb3f9da5a53e96664649e5c13b2c96c28144b3",
+      "bytes": 141194
+    },
+    "media/journal/about-truffle-products.webp": {
+      "sha256": "7d7d306d1cd831913036c97d4a1c7947ea6437c5641a17bfd5d44de806ba19f4",
+      "bytes": 46564
+    },
+    "media/journal/italian-caviar-market-720.webp": {
+      "sha256": "0b198d473ab085970e2d9c2da89c0d20b229cc78d4d990ab2e6a50c73c76f994",
+      "bytes": 48226
+    },
+    "media/journal/italian-caviar-market.webp": {
+      "sha256": "7c0ba25dedd11531ed8c2b2d2a7bf3f6b5289f30c230d1b810f8d6ce292532e1",
+      "bytes": 239836
+    },
+    "media/brand/products-hero-caviar.jpg": {
+      "sha256": "87985425c93d09df9dfb95acb6e3aae57a273412452d0a4c0e16d6a6be34e237",
+      "bytes": 157927
+    },
+    "media/brand/recipe-art-banner.webp": {
+      "sha256": "e9dc84aec1c19e978561fe590843d5aeab52c6880e195a2fde2ebb1fc29dc44f",
+      "bytes": 103142
+    },
+    "media/new-arrivals/hero-italy.webp": {
+      "sha256": "34d626411600935fc6813f6954c963184d97fe166ee80cb9a8c447616a30707d",
+      "bytes": 82906
+    },
+    "media/new-arrivals/olive-oil.webp": {
+      "sha256": "4c02ad6e69d65587aa21d287c9a0db7c0d4becacca7243b1411492e6951dfa5d",
+      "bytes": 43040
+    },
+    "media/new-arrivals/pizza.webp": {
+      "sha256": "c32ecb2f38a5ba5fb7abdc3d50cc0fecdd153bd602ee1a6904c256e2bfa90b30",
+      "bytes": 81436
+    },
+    "media/new-arrivals/gelato.webp": {
+      "sha256": "d94815cb89f4a6981ceff619da13eaac911b2da9181da2b6e17b41209db43fec",
+      "bytes": 40150
+    },
+    "media/new-arrivals/feature-olive-oil-720.webp": {
+      "sha256": "d80895e9db1f9b0626d22913bef27cd199c7a416f0972e54142cefe9e75adf24",
+      "bytes": 25666
+    },
+    "media/new-arrivals/feature-olive-oil.webp": {
+      "sha256": "cd519cc556d9495ecccd933fe7c6acc543a407f807dc01515677a4e5d4e6e17c",
+      "bytes": 151348
+    },
+    "media/new-arrivals/feature-pizza-720.webp": {
+      "sha256": "688bc734c6257feb1ffa1aac2d2bd413d1e45ed92a31659c37578218a51ce1b3",
+      "bytes": 18796
+    },
+    "media/new-arrivals/feature-pizza.webp": {
+      "sha256": "7ef0077b850d77a408db153518351bce338bdb755bea7efbdb6fd600d7840a71",
+      "bytes": 158876
+    },
+    "media/new-arrivals/feature-gelato.webp": {
+      "sha256": "38292ce919d3c19ae9bf88e56ab2e0fefcf729b718db87aa3d97216d1e8ac04a",
+      "bytes": 80384
+    },
+    "media/new-arrivals/filmstrip-exhibition-01-720.webp": {
+      "sha256": "e334df7b893e2ff309eb1cd275577d5926c98820bb3cb8f93e6442a9045b16a8",
+      "bytes": 45740
+    },
+    "media/new-arrivals/filmstrip-exhibition-01.webp": {
+      "sha256": "7d8e989bfa9f4964484b50ce2cc6c622e35e0bb6b7bbcc0b3c8d8b1624dc494f",
+      "bytes": 231972
+    },
+    "media/new-arrivals/filmstrip-exhibition-02-720.webp": {
+      "sha256": "93ea4e434dc7a4066348878f37ee3ff29ec38baaa050952687098e8c6b3998f4",
+      "bytes": 37466
+    },
+    "media/new-arrivals/filmstrip-exhibition-02.jpg": {
+      "sha256": "068edd42c73c7246d54fdce46f2b7448925f6428dffeec86c94232f932bda704",
+      "bytes": 181593
+    },
+    "media/new-arrivals/filmstrip-exhibition-03-720.webp": {
+      "sha256": "8d5ded37403f9729e445df51818a99e68106b01219729c7582928cdacc150d87",
+      "bytes": 44942
+    },
+    "media/new-arrivals/filmstrip-exhibition-03.webp": {
+      "sha256": "89492636c00503130d80c1906a90c086d20860a7382527066dd703fe5e0ba57b",
+      "bytes": 306886
+    },
+    "media/new-arrivals/filmstrip-exhibition-04-720.webp": {
+      "sha256": "530094157445f7e01ca8fed5d975be7866983fdb3a2d506ff8c57bd10c444f87",
+      "bytes": 48410
+    },
+    "media/new-arrivals/filmstrip-exhibition-04.jpg": {
+      "sha256": "34faa50897671f9803527ac40b1d7096a74401bad1ea674068deb7e13d0db648",
+      "bytes": 169863
+    },
+    "media/new-arrivals/italian-table-sharing-720.webp": {
+      "sha256": "f2fb4efb7e97b4cf01c3905d4421d836d95af96475cf1a59f16da074a1c858e5",
+      "bytes": 46148
+    },
+    "media/new-arrivals/italian-table-sharing.webp": {
+      "sha256": "1134a3890ff86bcd320210ad0e4b97d18c4cb30533b7204fa38e5a0e9530b221",
+      "bytes": 424056
+    },
+    "media/journal/recipe-olive-bruschetta-720.webp": {
+      "sha256": "3c216e7abba75c551458f91624462e269925fdd7659af550a57dee267b403816",
+      "bytes": 22384
+    },
+    "media/journal/recipe-olive-bruschetta.webp": {
+      "sha256": "414e8ef114e0ed4b19774992b6e4a611017766c36f8d97309ce1b5e230322808",
+      "bytes": 194048
+    },
+    "media/journal/recipe-pizza-margherita-720.webp": {
+      "sha256": "b4ada2cb00193422af1d4ec90685a8e6a7511fe427acadea289467aacb24280a",
+      "bytes": 48758
+    },
+    "media/journal/recipe-pizza-margherita.webp": {
+      "sha256": "f4aebd6b0471f3bfebcdd7cc54fd9ba4460719ccf65f350dc53c66602db35974",
+      "bytes": 508112
+    },
+    "media/journal/recipe-gelato-classic-720.webp": {
+      "sha256": "a472ee1f9b4cb1778c9b144392c0f215884d6268622ab388a38e8ea6902f0eb2",
+      "bytes": 36530
+    },
+    "media/journal/recipe-gelato-classic.webp": {
+      "sha256": "a03802dccb4f925652e58027626c02f1656aa5a51fd6c961cebeece5818eb672",
+      "bytes": 238292
+    },
+    "media/new-arrivals/brand-purpose-04-720.webp": {
+      "sha256": "5958d3da374821c47fd687cea0b7a8d0e79c0b92031b80641ffa456c64755cc4",
+      "bytes": 42820
+    },
+    "media/new-arrivals/brand-purpose-04.webp": {
+      "sha256": "2f5b7e2f18680fc77807ef325b0e95ef4bb3bb290edfd5c6f57bf422a462aacf",
+      "bytes": 217876
+    },
+    "media/new-arrivals/brand-purpose-05-720.webp": {
+      "sha256": "0c3472ac0fe5026e81ff3ada73344dca6720f5315096c4b4f57c3cd355363d03",
+      "bytes": 42562
+    },
+    "media/new-arrivals/brand-purpose-05.jpg": {
+      "sha256": "2d5ecfa2a4ba611dd0e728454feff03db8db3c8a78ccd89db835ce4456b7fc48",
+      "bytes": 125605
+    },
+    "media/new-arrivals/brand-purpose-03-720.webp": {
+      "sha256": "07ccd86b229b84819d714cf952b47772bca679aa8cacbd4889834fa1c2c6d1d8",
+      "bytes": 44156
+    },
+    "media/new-arrivals/brand-purpose-03.webp": {
+      "sha256": "376f7c96df18f4368bb30282e0c964f5373df5a8094bb1de848a96efb4d45055",
+      "bytes": 330712
+    },
+    "media/new-arrivals/brand-purpose-01-720.webp": {
+      "sha256": "e6569a46d718b5010c29f537a36667de72d64b2093b5cb092f059484da95d56a",
+      "bytes": 46796
+    },
+    "media/new-arrivals/brand-purpose-01.jpg": {
+      "sha256": "1c029253ec6b44d5421deb658ebe2c93a65ff8f5677f5451997f0d14b18cc3c0",
+      "bytes": 136284
+    },
+    "media/new-arrivals/brand-purpose-02-720.webp": {
+      "sha256": "0db44602da6bebea092c579df9973c5907bdb053c70e87405f4155acf16591b0",
+      "bytes": 38250
+    },
+    "media/new-arrivals/brand-purpose-02.jpg": {
+      "sha256": "10e4957a0190eee42f6fe046a9a38291c2cd37de6b88d85add383e963414c4e4",
+      "bytes": 103376
+    },
+    "media/new-arrivals/chef-olive-oil-720.webp": {
+      "sha256": "0e9395ee59e385cb189aa790f4c58afbd98c7864bf3c7bc2d5985c3886df2b3b",
+      "bytes": 45962
+    },
+    "media/new-arrivals/chef-olive-oil.webp": {
+      "sha256": "863b223479a56ac91e15af2cac3f90196eb8e7d8201a21ccf975eb86b25c3ab2",
+      "bytes": 428558
+    },
+    "media/new-arrivals/chef-pizza-720.webp": {
+      "sha256": "32200ed0b3065495c8b0ef6f478cd71cdb74e80683046c79dcfcf96f9600551e",
+      "bytes": 38766
+    },
+    "media/new-arrivals/chef-pizza.webp": {
+      "sha256": "81788d5276a2c3aa1a5a329d96c4383aa2367685e5c739cbb853bf8cca717da6",
+      "bytes": 139130
+    },
+    "media/new-arrivals/chef-gelato-720.webp": {
+      "sha256": "836291e53486d88645bbb8d69c0bc462f1387f13ce7853c944d268267b5c1f41",
+      "bytes": 42698
+    },
+    "media/new-arrivals/chef-gelato.webp": {
+      "sha256": "56e7af5182258dd287e81f443718ed1b4ca31e275adbcc54bce8871de7125a43",
+      "bytes": 287736
+    },
+    "media/new-arrivals/editorial-mosaic/mosaic-pizza-video-01.mp4": {
+      "sha256": "6447503c4296f033aaf54d4e29219ac9e67489673bd12ef9baa70161ae1d0c38",
+      "bytes": 737004
+    },
+    "media/new-arrivals/editorial-mosaic/mosaic-pizza-video-02.mp4": {
+      "sha256": "4472aab757426f37b525ccdc842c06560458525465725d158900440fdd4cf071",
+      "bytes": 1085143
+    },
+    "media/new-arrivals/editorial-mosaic/mosaic-pizza-oven-720.webp": {
+      "sha256": "eab7cb10cd2a1f0c279a4c25b738c0af958d36b86bb3005c42468ed571d7002b",
+      "bytes": 34904
+    },
+    "media/new-arrivals/editorial-mosaic/mosaic-pizza-oven.webp": {
+      "sha256": "0e9674c42f5e414b3e3402faf14cd5ea0fc0cb58b0f32949ecc8840759ab0975",
+      "bytes": 169524
+    },
+    "media/new-arrivals/editorial-mosaic/mosaic-pizza-prep.webp": {
+      "sha256": "d575ce49c51a743934c551d36a59cb5b59267130a99eac430d26a0188f536233",
+      "bytes": 82862
+    },
+    "media/new-arrivals/editorial-mosaic/mosaic-gelato-cup-720.webp": {
+      "sha256": "b8993ae48bfa9fc65e5b86d401c9920bc8bb3c2a4a666dfda59c1137b8b08f86",
+      "bytes": 16910
+    },
+    "media/new-arrivals/editorial-mosaic/mosaic-gelato-cup.webp": {
+      "sha256": "fa57f4f7a911c5094616640235f7f1e0c8c6b1412737a3a576cf73e9c242e44a",
+      "bytes": 191590
+    },
+    "media/new-arrivals/editorial-mosaic/mosaic-olive-grove-720.webp": {
+      "sha256": "f8a34462030fa70e8150f9addd3b863ab423d3a51ccbe95fd0ab49fd794d9ae0",
+      "bytes": 14738
+    },
+    "media/new-arrivals/editorial-mosaic/mosaic-olive-grove.webp": {
+      "sha256": "03076922eced7ad5566d93130d21e8d4d81b85757f8eb256dc5fbe471d0f6ad7",
+      "bytes": 115056
+    },
+    "media/new-arrivals/editorial-mosaic/mosaic-gelato-cone.webp": {
+      "sha256": "2fd939883fca576cbad82778ce07644efafa23a6f52f2f01e0f50718f0302186",
+      "bytes": 77588
+    },
+    "media/new-arrivals/editorial-mosaic/mosaic-olive-salad-720.webp": {
+      "sha256": "2fe676e369025ce1267af1a54a0f54bb8d53f477fab6380ac79d28edf7b1c287",
+      "bytes": 41010
+    },
+    "media/new-arrivals/editorial-mosaic/mosaic-olive-salad.webp": {
+      "sha256": "23c2ab7a9f147ed8ee4c7d8a079f2fdecb3e328488ff78a72df033f66fa0d2b9",
+      "bytes": 310392
+    },
+    "media/new-arrivals/feature-origin-720.webp": {
+      "sha256": "25ec0744da5a6808492123b762bbf069502e0c5220da4d2f22e1fecd29875262",
+      "bytes": 41228
+    },
+    "media/new-arrivals/feature-origin.webp": {
+      "sha256": "a0cbee6fafdd7ea2de9768f153d993184cdc863c6d717fccd6531ccbe639ba6f",
+      "bytes": 144320
+    },
+    "media/new-arrivals/feature-foodservice-720.webp": {
+      "sha256": "86384bba1e02b18bdef2d74fd75e9d3c4b13ac6283070a93ab95ec1a133408ff",
+      "bytes": 21792
+    },
+    "media/new-arrivals/feature-foodservice.webp": {
+      "sha256": "77219ce7afd1903b18e76c9f99f053a947105bc25ab994d6ccfdd36e6e3e778c",
+      "bytes": 129614
+    },
+    "media/new-arrivals/feature-supply-720.webp": {
+      "sha256": "48d8a89929bc2875682e08cdf3a91468a4e7c68052c3cf6332e47833539ac89c",
+      "bytes": 34698
+    },
+    "media/new-arrivals/feature-supply.webp": {
+      "sha256": "7ca84923b6d24304795936eaccc89d5f6add7926140b73d71dc858b42cdf205e",
+      "bytes": 134222
+    },
+    "media/brand/rituals-hero-cooking.webp": {
+      "sha256": "88d0694c0cb65df1740e14823b4e84db6dfd354f9fff0bb382f3142549deedec",
+      "bytes": 142328
+    },
+    "media/brand/craftsmanship-truffle-chef.webp": {
+      "sha256": "c7d622d6c998e21e32a8e09e60fc0caed831a9027628013ec669634184319658",
+      "bytes": 223270
+    },
+    "media/journal/recipe-truffle-eggs.webp": {
+      "sha256": "a7e1ccac3114379a5c55060a71a45d377b4aef34e30baec68f3e3bc8e5e94846",
+      "bytes": 107256
+    },
+    "media/journal/recipe-truffle-toast.webp": {
+      "sha256": "b4e38447cacb075f740122b3ed17a072e214f1c5e268cde28d751e8e2b9c4ab9",
+      "bytes": 50126
+    },
+    "media/journal/recipe-truffle-tagliolini.webp": {
+      "sha256": "a76fef16e63f482a22b50f16078c006a795b08b0a6183ee813928bcea4afc8e2",
+      "bytes": 69996
+    },
+    "media/journal/recipe-truffle-ravioli.webp": {
+      "sha256": "e1f2dc709b1757ec4547013c6287bb87d180e709d11ef58d0e3c25dbf3b76ecc",
+      "bytes": 57032
+    },
+    "media/journal/recipe-black-truffle-risotto.webp": {
+      "sha256": "9d42cdf5e9cbd3b632ffa6741b83faa9e70024b55e6c824f85bbb4641b9ec5c2",
+      "bytes": 26138
+    },
+    "media/journal/recipe-mushroom-soup.webp": {
+      "sha256": "70e4c3316d426afb07aaa9be5087dd12658b5fd6cdec38cbc71af9b2d1560a24",
+      "bytes": 40112
+    },
+    "media/journal/recipe-beef-carpaccio-scallop-truffle.webp": {
+      "sha256": "fa61a6bb7eea7b99a147034001b45803519fb2197ed2010da408063bde136438",
+      "bytes": 81276
+    },
+    "media/journal/recipe-shrimp-tartare-truffle.webp": {
+      "sha256": "6bc095728d4cd99fb695470c8fd57b5b0e43b237d5e1d206624ca9ae8ad7b502",
+      "bytes": 37598
+    },
+    "media/journal/recipe-sweet-bread-butter-caviar.webp": {
+      "sha256": "e0cecf2e96f97f6ef33498a3dd98610eda1c3e958e161ce905b64dd3a3551e50",
+      "bytes": 29928
+    },
+    "media/journal/recipe-truffle-tiramisu.webp": {
+      "sha256": "f9754010e9d9c858f2c1f65fe469dd466d3d46b4f6d831f2812f3721c3e7feff",
+      "bytes": 25020
+    },
+    "media/journal/recipe-olive-aglio-olio.webp": {
+      "sha256": "c784c5a7c0f83d59cb08df9ca967a6eb7e7e80a053c07a1e3993e2ac0c81b1e4",
+      "bytes": 34874
+    },
+    "media/journal/recipe-olive-panzanella.webp": {
+      "sha256": "de937e30293bf7f8072cf84bdb9a3cf40bc836078611dd93c2c8af956c0b660b",
+      "bytes": 21560
+    },
+    "media/journal/recipe-olive-pinzimonio-720.webp": {
+      "sha256": "046236ddaa1c78dabf3e3dbbdf1ed985d962ebe66a90aeff08ac6529006797ab",
+      "bytes": 46208
+    },
+    "media/journal/recipe-olive-pinzimonio.webp": {
+      "sha256": "d7618084ba779014dbfa7b906f814177d1485bfed8605bb462713fb6cd7d157e",
+      "bytes": 320862
+    },
+    "media/journal/recipe-truffle-lamb-720.webp": {
+      "sha256": "41c25cbcdef2be9a2bac13b0440240f0fba00dcfb098379014c7f192187c6be3",
+      "bytes": 34782
+    },
+    "media/journal/recipe-truffle-lamb.webp": {
+      "sha256": "31a70ac29c62b9f8a8a2c0aef66410fbbfb0ec302b7a68ea0a08f5d746977794",
+      "bytes": 126560
+    },
+    "media/journal/recipe-truffle-trout.webp": {
+      "sha256": "ffb7f92854b24e3cce2acd74956d5f293c56824018beb43ce12ffe2094b4c951",
+      "bytes": 37436
+    },
+    "media/journal/recipe-truffle-summer-crostini-720.webp": {
+      "sha256": "ccd18e5f14484a24effe9f45666c7fdbd519f825bbce9e8f8e4d2cba90097508",
+      "bytes": 48340
+    },
+    "media/journal/recipe-truffle-summer-crostini.webp": {
+      "sha256": "eeed418d5908360c152a5c169333fe42ea0c3ef9b86c020e81fceb71a98d5f20",
+      "bytes": 272182
+    },
+    "media/journal/recipe-light-fennel-orange-salad.webp": {
+      "sha256": "288d65d22d6c5eb65aad3427c59509f892f81e7f3719fd7ab04f3c61aa301496",
+      "bytes": 51712
+    },
+    "media/journal/recipe-light-grilled-zucchini.webp": {
+      "sha256": "a8d4d5b75846be3d4b03f74a8a656d9f9a4c2eadfbe892a02f8c5cb33cdd2d42",
+      "bytes": 38222
+    },
+    "media/journal/recipe-light-sea-bass-acqua-pazza.webp": {
+      "sha256": "2feac6312ff38f4b13a568124c1700c471ee7d84e5f811edae9bee8b4a5108c9",
+      "bytes": 88052
+    },
+    "media/journal/recipe-family-spaghetti-pomodoro.webp": {
+      "sha256": "ff5cbca260e1c8537428ac9ecbe62e3be159906840d659cb2dd06e6c7b4c111e",
+      "bytes": 78564
+    },
+    "media/journal/recipe-family-zucchini-frittata-720.webp": {
+      "sha256": "505b69febedc72775239f986c06b5bfeaf23ac22da10ec692c4dcc59b668e239",
+      "bytes": 31630
+    },
+    "media/journal/recipe-family-zucchini-frittata.webp": {
+      "sha256": "ef079bf3274100a36d262fcafcf35e2dcc86160d8aebae845a5d310e2cbbf1dc",
+      "bytes": 224608
+    },
+    "media/journal/recipe-family-chicken-cacciatora-720.webp": {
+      "sha256": "73149aaec8749fb09f100827598664c0f23fa21aab49e536d1efe0efbb8cebc9",
+      "bytes": 46116
+    },
+    "media/journal/recipe-family-chicken-cacciatora.webp": {
+      "sha256": "2321a5fd2e116997cc281ee64a8da2774b805b860b28b3493bf7200573a80de5",
+      "bytes": 126630
+    },
+    "media/brand/ingredient-purchase-banner.webp": {
+      "sha256": "f751ad3e09368916a327f8b8e4b9139d6b73cbf9b8f6a605cdea7eb8bdd251dd",
+      "bytes": 179362
+    },
+    "media/events/brand-news-global.webp": {
+      "sha256": "5b8d2187412b9ca283b63bc29961af6b8b21e7964c8f3d78de934c9d134d722c",
+      "bytes": 95282
+    },
+    "media/events/gallery-hero-caviar-720.webp": {
+      "sha256": "22f2002c5f87de7b52051f7118d2b37a94d35d3a03fd6ea8bf34fe3185446827",
+      "bytes": 29580
+    },
+    "media/events/gallery-hero-caviar.webp": {
+      "sha256": "c0ae81a7dc12c618b641b9507d91f5a6d89e2c32446dd03e8ed2dc3b5c7bfc52",
+      "bytes": 145382
+    },
+    "media/academy/caviar-academy-hero.webp": {
+      "sha256": "5164d7026b30331cb97ad1ca442e4904bb3e4a5b5da94b0ca5b8b9833ae86582",
+      "bytes": 278950
+    },
+    "media/brand/cert-hero-contract.webp": {
+      "sha256": "5c1cf3e30aeedf6ac2cc106847d29611cdf7bbf874bf973ad15ac0df6aad21cb",
+      "bytes": 42546
+    },
+    "media/brand/cert-responsible-white-truffle-gift.jpg": {
+      "sha256": "741d18eecd7a6ec721c722aa3506984f3b9160ef8c241dabe381e4021faa1dd2",
+      "bytes": 145912
+    },
+    "media/brand/cert-quality-system-poster.webp": {
+      "sha256": "4246d081a81cacef5550bf3c181abd77de00f834d4da25dfd4ea634b5d63c9d1",
+      "bytes": 13782
+    },
+    "media/brand/cert-quality-system-mobile.m4v": {
+      "sha256": "75c66cf772b5f115fd4aa9873223b3c4cf8819ed917e8a96c2a17d3b7d2fd4c8",
+      "bytes": 155253
+    },
+    "media/brand/cert-quality-system.m4v": {
+      "sha256": "9402c7027470868ef51eba4939109905938415a3780e96d533aa8b028bbae31f",
+      "bytes": 559974
+    },
+    "media/certification/quality-production-poster.webp": {
+      "sha256": "360a117d7352ec8bd840113abba1b60f89c0090d0d4c37f246b1caeb55fa94dd",
+      "bytes": 29116
+    },
+    "media/certification/quality-production-mobile.m4v": {
+      "sha256": "c9a4e041d7fa44a0511ca5ffc50c15d3f1230071552eec9ea6cdbb1ad4a56345",
+      "bytes": 3501914
+    },
+    "media/brand/cert-system-production-mobile.webp": {
+      "sha256": "5b9c01068937bebfd8960500f927a0a237e98deb1d739160e90166257a473767",
+      "bytes": 24714
+    },
+    "media/brand/cert-system-production.jpg": {
+      "sha256": "94c42d3c4eb65ad68b6b818deaf6f5696dd34dc342e38ef9935b877091416b95",
+      "bytes": 124935
+    },
+    "media/brand/cert-system-truffle-sizing.jpg": {
+      "sha256": "c400c251432dd07dc2ed367d7d4af43f4f95a8b0aa83568565778eaf24c67ba6",
+      "bytes": 97978
+    },
+    "media/brand/cert-system-packaging-mobile.webp": {
+      "sha256": "e71548edd9f78e58bed2ff880c6ea6bc74c4098183c2e0bf72b9672594cef783",
+      "bytes": 28306
+    },
+    "media/brand/cert-system-packaging.jpg": {
+      "sha256": "bc74ba34600312310fd41dfe90641de71461cc3bfa84e5cf21941c469bf4be7d",
+      "bytes": 99136
+    },
+    "media/brand/cert-capability-background-poster.webp": {
+      "sha256": "963620e0230118fa12f9c60831ad658b50fbc174b8b8bf86d64662dd9be0af79",
+      "bytes": 13394
+    },
+    "media/brand/cert-capability-background-mobile.m4v": {
+      "sha256": "72d33d6296b0252c273c7e2555bac8ae34f60854c69e55cf5c873b6c63239815",
+      "bytes": 83635
+    },
+    "media/brand/cert-capability-background.m4v": {
+      "sha256": "4586632111b9e567407bd8e8121cf3d6ca422f012c14e4b572f9dd50d9d5f695",
+      "bytes": 459741
+    },
+    "media/brand/cert-quality-production-mobile.webp": {
+      "sha256": "a6c64d0ea0881386b0629bb2509e517e55776987b0fc8c16e151f571c9e2214a",
+      "bytes": 44638
+    },
+    "media/brand/cert-quality-production.webp": {
+      "sha256": "ffaa19e1b46385ff3e5182c073b9326c10a8cfa25d2576813fcc506c2f3c89c6",
+      "bytes": 180278
+    },
+    "media/brand/cert-morel-selection-mobile.webp": {
+      "sha256": "2db89ad2f3ce86c2cbddc03c5e0e8fa5f5bed02bb095961cdae1f834cf8f1108",
+      "bytes": 44104
+    },
+    "media/brand/cert-morel-selection.webp": {
+      "sha256": "cf6e083a668bae63c9a8a6c3f1e286843a1336af685603c15ab2aa2156835306",
+      "bytes": 196326
+    },
+    "media/brand/cert-laboratory-control-mobile.webp": {
+      "sha256": "6b6abe22d539d93550bdffbd3bc9530ad24714178a8c2cc1e15b72fd3f357808",
+      "bytes": 25240
+    },
+    "media/brand/cert-laboratory-control.webp": {
+      "sha256": "a5fef8f205a64bffc7e2e0a4961d3ee9d86699675510b38d1f716b4c928e8bc7",
+      "bytes": 98352
+    },
+    "media/brand/cert-network-authentic-festival-mobile.webp": {
+      "sha256": "f357e1e67d680e6b99b1bddc9fd14366fd5b01e95eb6dc3ff94973db7190dc14",
+      "bytes": 39082
+    },
+    "media/brand/cert-network-authentic-festival.webp": {
+      "sha256": "ee24fad622ab928700c5d385362ddde9e312e235908d3a9fd9070d3f579603b5",
+      "bytes": 242584
+    },
+    "media/brand/cert-network-product-presentation-mobile.webp": {
+      "sha256": "d03f4d7975799399b964a0ad7cf301256f788cd35520a054e85831b789f999f4",
+      "bytes": 43942
+    },
+    "media/brand/cert-network-product-presentation.webp": {
+      "sha256": "780c11ca43691ea8971219a43791fd7f207035f5123024a633fd0659e9353ae9",
+      "bytes": 263682
+    },
+    "media/brand/cert-network-shanghai-expo-mobile.webp": {
+      "sha256": "3e0bccd50375e85890e9f21d39f327a02603b676c6be7c4467d3658c6e97ad37",
+      "bytes": 36752
+    },
+    "media/brand/cert-network-shanghai-expo.webp": {
+      "sha256": "1100b94a6960a5bc114b7c26309caaab368c52cf3b266abb1578fb4343421325",
+      "bytes": 137452
+    },
+    "media/brand/cert-network-chef-partnership-mobile.webp": {
+      "sha256": "535b5354c994a34a2f2d7de9ef328e4252ec4463d8c7229186fdc905daf77dda",
+      "bytes": 16226
+    },
+    "media/brand/cert-network-chef-partnership.webp": {
+      "sha256": "7c739b83a5a92847f2e219eb2d7c7a26d43f6a4236ac36151167934bb9268b52",
+      "bytes": 89696
+    },
+    "media/brand/cert-network-trade-fair-mobile.webp": {
+      "sha256": "1dfd82af557b331dd8bc4609390b97e30787eb66e0a692da2043d5875b5dc782",
+      "bytes": 36802
+    },
+    "media/brand/cert-network-trade-fair.webp": {
+      "sha256": "9d26fdb69b6470bf4542502a06b5ac4fa4db8c236a5f225a48a7b23e39316bf7",
+      "bytes": 84474
+    },
+    "media/brand/cert-network-global-partners-mobile.webp": {
+      "sha256": "7bde92273ca3fc7e0a9bd637d3158905d7cad0ad2eba1a93bbf322347601d0b6",
+      "bytes": 32816
+    },
+    "media/brand/cert-network-global-partners.webp": {
+      "sha256": "6b2252a845aeb54d2cb6ea73f658abb0e6facbd5b3c90226155b647168747f8d",
+      "bytes": 149214
+    },
+    "media/brand/cert-quality-products-mobile.webp": {
+      "sha256": "04c3377dd91c09814b8c6012366748738b228f17bef712599c3bc85196aef4ae",
+      "bytes": 33698
+    },
+    "media/brand/cert-quality-products.webp": {
+      "sha256": "5a65f7558ee4f1a531b7cc4975293f675174b8f40be9edf706a5e3e7609e0431",
+      "bytes": 256362
+    },
+    "media/brand/cert-results-caviar-truffle-mobile.webp": {
+      "sha256": "2a0df07c23031a5ff5de581066b3e6fa3596196c919be3360ba176d6881de775",
+      "bytes": 41892
+    },
+    "media/brand/cert-results-caviar-truffle.jpg": {
+      "sha256": "56c6d7c096a1fe43477715f5560bb80cb54f06828835b60c8b7dce3c73550d22",
+      "bytes": 154039
+    },
+    "media/brand/cert-gallery-truffle-hand.webp": {
+      "sha256": "89e205a0df7e06cdb0e94c10eff1848c4d764a19ee1a8ddedba932de6e4e783f",
+      "bytes": 45854
+    },
+    "media/brand/cert-gallery-airline-caviar-mobile.webp": {
+      "sha256": "20601102a14c7b2a956af6129e6be1aadbd1ff0763b90f87a899b241a58d3e91",
+      "bytes": 42530
+    },
+    "media/brand/cert-gallery-airline-caviar.webp": {
+      "sha256": "7882e9d496db84ee7550bae3fe900f0f218739e1932c50706c0f6e7b4480a31b",
+      "bytes": 242966
+    },
+    "media/brand/cert-gallery-caviar-production-mobile.webp": {
+      "sha256": "77dfb4ac93b03ca808a6804fe6668b00dbd4b0ee08b822917acb2ee2aa9e329a",
+      "bytes": 47860
+    },
+    "media/brand/cert-gallery-caviar-production.webp": {
+      "sha256": "0f478770033712faaa16adb5d1651ec2e81b75472fc09b1c91510a19b57d5e10",
+      "bytes": 377264
+    },
+    "media/brand/cert-gallery-truffle-scale-mobile.webp": {
+      "sha256": "171ef96a210b76ae39135729b14113ca2e7556340c8d89e2192a76234cd2fe02",
+      "bytes": 31516
+    },
+    "media/brand/cert-gallery-truffle-scale.webp": {
+      "sha256": "922c0f84425a108440c59d987758482376f985b5ff7875308e00dc3d8e1adca1",
+      "bytes": 171682
+    },
+    "media/brand/portfolio/appennino-food-group.webp": {
+      "sha256": "b90207c329e9960b09d918e11419baee5b40bcf2948e8d1559241ea8aeb79b42",
+      "bytes": 2200
+    },
+    "media/certifications/appennino/brcgs-certificate.pdf": {
+      "sha256": "33f66e09698b40ef9ecb98068fe762b682e8b620a9862a408ca66ce5141cc767",
+      "bytes": 1794917
+    },
+    "media/certifications/appennino/brcgs-mobile.webp": {
+      "sha256": "e8f669d600bf8fe339cb765ec0cdd0af63a3c4d8f5a5407ace5bd68f0a4c8032",
+      "bytes": 46136
+    },
+    "media/certifications/appennino/brcgs.webp": {
+      "sha256": "41f5c778642d834344d5b212316f6fe37eb45fa9c4228edc90e77cf4bf8ec9b6",
+      "bytes": 209348
+    },
+    "media/certifications/appennino/fssc-22000-certificate.pdf": {
+      "sha256": "fa75554b2a0f98c3c25c9a9835ec1522e046f3e9758eb7beed423c0360114c4e",
+      "bytes": 1836209
+    },
+    "media/certifications/appennino/fssc-22000-mobile.webp": {
+      "sha256": "61157b6e55eee77ea31f1fa15d581afc48fb3b90de5e757b350c83d6a1caa8b4",
+      "bytes": 48274
+    },
+    "media/certifications/appennino/fssc-22000.webp": {
+      "sha256": "f7f1531a6326e221315df4061246c6e9368c95dac331cba4faa406730fe7acf4",
+      "bytes": 210746
+    },
+    "media/certifications/appennino/ifs-food-certificate.pdf": {
+      "sha256": "0fbe2cb3a48d327076a1c4269627bebb181c7f9712e8380ecc2ae0b0273604be",
+      "bytes": 1779091
+    },
+    "media/certifications/appennino/ifs-food-mobile.webp": {
+      "sha256": "e63104138b343e52f0cc391daf0b862921fca9a96a0fd942750731af2f316976",
+      "bytes": 45714
+    },
+    "media/certifications/appennino/ifs-food.webp": {
+      "sha256": "61098866d424d7907afb2f120d6150592d23013b64a4e3233f5d92fd190f99cd",
+      "bytes": 228766
+    },
+    "media/brand/cert-thailand-leadership-caviar-720.webp": {
+      "sha256": "828ab6806f789d7586dcb0bb962a610464cc070473695dbf7cfb96d0892352e6",
+      "bytes": 46154
+    },
+    "media/brand/cert-thailand-leadership-caviar.webp": {
+      "sha256": "7aed44f7654ee8084b6c6dfd6077f0b0c012fa1502d7db7cf977eaafa73b573c",
+      "bytes": 250322
+    },
+    "media/brand/cert-thailand-leadership-tasting-720.webp": {
+      "sha256": "5a91b41a6961db1863e4bd8869f3e2c7cc065b5b3bc24a6d4ce96432ce5ea060",
+      "bytes": 48530
+    },
+    "media/brand/cert-thailand-leadership-tasting.webp": {
+      "sha256": "38ef8f60c3c03da999ec015b62f4dde5ea0ab5f7f596664e86c99e32280f3f6b",
+      "bytes": 163054
+    },
+    "media/brand/cert-thailand-leadership-display-720.webp": {
+      "sha256": "31b9c5acfe64ed31507853b084fa48a29d52e4dcc59b3deefae34fa3e936b2fb",
+      "bytes": 45428
+    },
+    "media/brand/cert-thailand-leadership-display.webp": {
+      "sha256": "b357c13fc94dccb2c0d9f4597e2e3ab670c1a3c208aeb288666f085537b0d902",
+      "bytes": 138890
+    },
+    "media/brand/cert-thailand-leadership-lexus-720.webp": {
+      "sha256": "3b707b941b11fef464e9c535a4debd1f4ec3f8a550e21ddfd390b7ee629a80d3",
+      "bytes": 39846
+    },
+    "media/brand/cert-thailand-leadership-lexus.webp": {
+      "sha256": "5ee7e2b12388705536aae64a91b2fbe570d89549a69637e20fc9962b4cd56cfb",
+      "bytes": 118496
+    },
+    "media/brand/cert-thailand-leadership-service-720.webp": {
+      "sha256": "64937c786544b08e5a1d24c454fd7f1671e99cade64761c2383da1e498753678",
+      "bytes": 47460
+    },
+    "media/brand/cert-thailand-leadership-service.webp": {
+      "sha256": "7878742faa7d0393ca8658c50d36b5b259c5130a6a916da4a0f501a706f5f132",
+      "bytes": 156008
+    },
+    "media/certifications/ou-kosher-2026.png": {
+      "sha256": "45df65a016a3a10fcc6bb1e85d6acba49da3a0af5ae34437d4404c0a5141fd72",
+      "bytes": 67390
+    },
+    "media/certifications/demeter-720.webp": {
+      "sha256": "c411afd2c56f60d110f99cfccd2e06d78ceddb9be563d693b5dae7cb3cc444e3",
+      "bytes": 12296
+    },
+    "media/certifications/demeter.png": {
+      "sha256": "85b42300b537a6a07eb7f2d627fea664153698b86b147a34701cf3bf2218a802",
+      "bytes": 108637
+    },
+    "media/certifications/cites.png": {
+      "sha256": "7fc38d7fbe5f60f0c939d27b5fc4718c9b205381303efa172de0abe3d8e208ba",
+      "bytes": 13715
+    },
+    "media/certifications/excellent-taste-2025.avif": {
+      "sha256": "f6a2f7c120d632fbcf97e6c259c5bf26a648b8c99f010e76b193e9e98970025f",
+      "bytes": 6926
+    },
+    "media/certifications/eccellenze-italiane-2025.png": {
+      "sha256": "f7e85885ac3e3ab429588b029480f694d69fe4e92d6c74ffa74dd2d57ddfbb15",
+      "bytes": 50745
+    },
+    "media/certifications/fda-2026.png": {
+      "sha256": "f11b6de2a4d228a3baa5d68c77c6e3e840c98ddfba7d7fe1177697a15311e7af",
+      "bytes": 2441
+    },
+    "media/certifications/haccp.png": {
+      "sha256": "c8c76fbf315a472775785d1f9074ec280596c033ec4f026d463fd1ec78711bb2",
+      "bytes": 49431
+    },
+    "media/certifications/vegan-2026.png": {
+      "sha256": "9d71aff3b418183a01549eedcad28b816273c1d7c906d870154af39096d80e7a",
+      "bytes": 71348
+    },
+    "media/certifications/usda-organic.png": {
+      "sha256": "b739e9ebafcc8f0fe54781cefbb4501e4ee9f75b649b4a8bb10fd851f7b83f92",
+      "bytes": 37637
+    },
+    "media/certifications/halal-2026.png": {
+      "sha256": "eff7186d3a94921be1fcb0cd28865c900f8d358a0dbb4d35640f77cced639712",
+      "bytes": 190146
+    },
+    "media/certifications/eu-organic.png": {
+      "sha256": "a66e12e194c85c2c43dd2d1e09da0f972aa5f0994bbd9381a2bbe5669d344859",
+      "bytes": 21555
+    },
+    "media/certifications/brcgs.png": {
+      "sha256": "3c12100665e05736a01c6f54e00ab51a18bc0d62ead143f854d9978b45f4fc41",
+      "bytes": 27932
+    },
+    "media/certifications/ifs-720.webp": {
+      "sha256": "30b469c37fdcb59ccc382e4b5e87fbea00ab2e1365c0b578d78c44970da58b27",
+      "bytes": 32994
+    },
+    "media/certifications/ifs.png": {
+      "sha256": "07f137ae7a48e0749b961fcbe7f1d86f0aa4c92d3abd826e107ae051d5c12928",
+      "bytes": 109061
+    },
+    "media/brand/cert-partnership-gallery-01-720.webp": {
+      "sha256": "14d64b39949c4e1f023a737a0be4f000d039238c8d3e81bd31be84c8d4693b24",
+      "bytes": 27698
+    },
+    "media/brand/cert-partnership-gallery-01.webp": {
+      "sha256": "7feb373f418e194b6302d4766cac39318800b37004f17648242762af41f4c81e",
+      "bytes": 140406
+    },
+    "media/brand/cert-partnership-gallery-02.webp": {
+      "sha256": "228732f503345c52f705d603259f6a1560f75fd943c862a086261c45c2967a15",
+      "bytes": 68860
+    },
+    "media/brand/cert-partnership-gallery-03.webp": {
+      "sha256": "bc508559ebea1b5c88268a6883cc4a39d55641fc22ee8c10cd5236fe1cadd4cc",
+      "bytes": 156458
+    },
+    "media/brand/cert-partnership-gallery-03-720.webp": {
+      "sha256": "0c282cbe40af53a04d31b21d7b47097459d8d8f2a68d46a33ba3763c03770888",
+      "bytes": 34082
+    },
+    "media/brand/cert-partnership-gallery-04.webp": {
+      "sha256": "2a2f0bf63a6a4a0bf2ddc823ab45125f3004268ce0489c8e1f1e460ef8cf9b9f",
+      "bytes": 94642
+    },
+    "media/brand/cert-partnership-gallery-05.webp": {
+      "sha256": "f532a154a7d47ad780015c2922b2718da460f0f8edc72b8e15ffa7f9ce8edcf8",
+      "bytes": 123456
+    },
+    "media/brand/cert-partnership-gallery-05-720.webp": {
+      "sha256": "e309fb899e2cae63a02b37be8179d76b2a31a0e00db9c13f3e85a4f6bf21c790",
+      "bytes": 25142
+    },
+    "media/brand/cert-partnership-gallery-06.webp": {
+      "sha256": "1e61c17ed663561671462f0e9a1189cdd9b68c4f991c976255dc9ad65989a592",
+      "bytes": 183720
+    },
+    "media/brand/cert-partnership-gallery-06-720.webp": {
+      "sha256": "a326d18d5515fe3482afdf7d89916fdca78107f54683876d54f0ffafccf0c66d",
+      "bytes": 35268
+    },
+    "media/brand/cert-partnership-gallery-07.webp": {
+      "sha256": "4715b36f9f9c031a55054e92371ecdb140ccc4fd51a356cd97d80464f5475611",
+      "bytes": 166890
+    },
+    "media/brand/cert-partnership-gallery-07-720.webp": {
+      "sha256": "54dc6db71b9b38977e07df8b9eb66231ca0537a535a15ef8b6371346b040fe52",
+      "bytes": 30222
+    },
+    "media/brand/cert-partnership-gallery-08.webp": {
+      "sha256": "32fcbf18e674d04a3bcc447f5a1bbf9f8a6b24cb9932f7dcfe50f35993243a3e",
+      "bytes": 69912
+    },
+    "media/brand/cert-partnership-gallery-09.webp": {
+      "sha256": "9f258ed4bdbb794667aa3c066add4edebb9d8c895d6802b810697f764018eff5",
+      "bytes": 86706
+    },
+    "media/brand/cert-partnership-gallery-10.webp": {
+      "sha256": "729c35f6e297287d7663a4d24c27aac24687eca1395771c94703270dc14bfc7c",
+      "bytes": 106270
+    },
+    "media/brand/cert-partnership-gallery-10-720.webp": {
+      "sha256": "73e1e3adceeaf779dcf068eac4f68286a574de9da7b24aa4c9220e5e1ee19032",
+      "bytes": 33772
+    },
+    "media/brand/cert-partnership-gallery-11.webp": {
+      "sha256": "93f89ec8ca72b7ee9244d2adbfc5ebca0ad0563d90dbf2843431ba28970ec08b",
+      "bytes": 265470
+    },
+    "media/brand/cert-partnership-gallery-11-720.webp": {
+      "sha256": "4c197f80faaab1db89efb39282318accd85edb21adb7c183c42207ed33c914bd",
+      "bytes": 26296
+    },
+    "media/brand/cert-partnership-gallery-12.webp": {
+      "sha256": "b48cbf2d34f3f0042eeb7f850dd6b459cdd7255cf5f6dfe68d6fc4e419ca78ee",
+      "bytes": 98150
+    },
+    "media/brand/cert-partnership-gallery-13.webp": {
+      "sha256": "147f2639d8f04c5ba7593e7f14d7913acc82b5afb6fa054781f150aba081b6ce",
+      "bytes": 83146
+    },
+    "media/brand/cert-partnership-gallery-14.webp": {
+      "sha256": "5cc0581ade88ec1b09d532d457371dbbd32f7b09f18def4207ffa19bfac286a8",
+      "bytes": 55826
+    },
+    "media/brand/cert-partnership-gallery-15.webp": {
+      "sha256": "0bce04b29cf14724087762b3bd4858fdab26b2e6fa04988268a8db3d2a464f5b",
+      "bytes": 81136
+    },
+    "media/brand/cert-partnership-gallery-16.webp": {
+      "sha256": "7ffef734b14203105a89fbc9a071c62c1171445afb27669df9c07faeefb1a89e",
+      "bytes": 137734
+    },
+    "media/brand/cert-partnership-gallery-16-720.webp": {
+      "sha256": "4c7e07328568a40fe5f431d3167b030a56b763b4d00b77b6650c130b3dc4036d",
+      "bytes": 35008
+    },
+    "media/brand/cert-partnership-gallery-17.webp": {
+      "sha256": "4fbe3e8af86c89812cd1d76031cdd924fb7dcd303648e7f109a878c9bdcb0c46",
+      "bytes": 154646
+    },
+    "media/brand/cert-partnership-gallery-17-720.webp": {
+      "sha256": "2a40754a17c0e4020786a6e06d665136ab43229f458a0f01a635d9a24ee66561",
+      "bytes": 31108
+    },
+    "media/brand/cert-partnership-gallery-18.webp": {
+      "sha256": "8d4773326769bed341b8353dd07aa33a135ee07b1ff1b5bf050d3c6d360961c3",
+      "bytes": 128848
+    },
+    "media/brand/cert-partnership-gallery-18-720.webp": {
+      "sha256": "ab6893443a2ef2358a33cd2b5967a08a58510b6c3335920008112d4ad4bdec3f",
+      "bytes": 24034
+    },
+    "media/brand/cert-partnership-gallery-19.webp": {
+      "sha256": "fe6143775923ada4039ab9cb89fd98847688818d5efce74e8bfeb96e7a3ab2b6",
+      "bytes": 104684
+    },
+    "media/brand/cert-partnership-gallery-19-720.webp": {
+      "sha256": "3bab58cf79e4e42c487e2bda5b740c23208437a450410ffd1a1a8468c5f4344e",
+      "bytes": 48398
+    },
+    "media/brand/cooperation-business-team.webp": {
+      "sha256": "97caf78ea4d0bd2b262b872693e6bbc267ec37e2eb71341f94a5d7fed3ffed7c",
+      "bytes": 124260
+    },
+    "media/brand/value-ribbed-texture.webp": {
+      "sha256": "8ca87735f604dc110c590494db88f3711fe45bc33d6a6b5b110850266cc56c47",
+      "bytes": 104812
+    },
+    "media/brand/gifting-global-partnership.webp": {
+      "sha256": "4886e40db7798fe967668588087c5312b403d29bebc77a85f60afcb95dde24f4",
+      "bytes": 129632
+    },
+    "media/brand/partnership-cases/hotel-restaurant-mobile.webp": {
+      "sha256": "1f4b0015a2fa5c4b98f2faf5fb500596bc91a03259556a64beae26ccf052d3a1",
+      "bytes": 38268
+    },
+    "media/brand/partnership-cases/hotel-restaurant.webp": {
+      "sha256": "4b8608f52e3f413233a593b6d1b65c9d2227f650f9e09aaf7d841f7a518cfac1",
+      "bytes": 127584
+    },
+    "media/brand/partnership-cases/cruise-ship-mobile.webp": {
+      "sha256": "fe37336f6b306f40a9553835d41a0d1f08b3f66022d9b3bf4cd3b9ac2feda4c6",
+      "bytes": 35892
+    },
+    "media/brand/partnership-cases/cruise-ship.webp": {
+      "sha256": "644b6b6db1c90f7fd9e78592df121086943e4c20fef8b0643adb8ac7d697e98e",
+      "bytes": 143372
+    },
+    "media/brand/partnership-cases/airport-mobile.webp": {
+      "sha256": "4a77b354c23f95e709c8bd96974067bcd8bef87f46069100e066ecd4a9ff96a5",
+      "bytes": 34566
+    },
+    "media/brand/partnership-cases/airport.jpg": {
+      "sha256": "f1fb27a70ffcfc4164ede29ab7c1be076237b02d8c6049364258404cc7b7c4a0",
+      "bytes": 185502
+    },
+    "media/brand/partnership-cases/train-station-mobile.webp": {
+      "sha256": "9f51e532ee263f3b450d40a9e138d23d16a85e9f3b0f0044a7197f8d891bfb71",
+      "bytes": 44966
+    },
+    "media/brand/partnership-cases/train-station.webp": {
+      "sha256": "ca4c208cea5712c7f7194b258bfa0ecf82a0e18bb3828f398e92a6e41ae12f0a",
+      "bytes": 150994
+    },
+    "media/brand/partnership-cases/casino-mobile.webp": {
+      "sha256": "aa1d3072a239d7dab421f2a7c3251e3f94832c3b82f2739618fc1e6ee59afe47",
+      "bytes": 29336
+    },
+    "media/brand/partnership-cases/casino.webp": {
+      "sha256": "583e11ccfe6ab1e1f16622b9fea63f534376947ff29e4fe0761e410df93a5627",
+      "bytes": 128826
+    },
+    "media/brand/partnership-cases/street-food-mobile.webp": {
+      "sha256": "d990bf014983b52cde45a64cc1eca5e72fd458d81d8e95717b4e1d0f76e71c63",
+      "bytes": 41482
+    },
+    "media/brand/partnership-cases/street-food.webp": {
+      "sha256": "36d966a06faaec337e6bac67f745a4f0a197bf59a3a5e50a9e4c8890c85ceb99",
+      "bytes": 150360
+    },
+    "media/brand/partnership-cases/specialty-operation-mobile.webp": {
+      "sha256": "ac346192e7eba4b01d5da6be19e2dcf2838963da501c3c6d37153bf164e00d80",
+      "bytes": 42398
+    },
+    "media/brand/partnership-cases/specialty-operation.webp": {
+      "sha256": "2c023314c7563907500ff12cbda56f4f9287d0d7d8b46f8774a60e252eb0fd8e",
+      "bytes": 116250
+    },
+    "media/brand/partnership-cases/fresh-truffle-mobile.webp": {
+      "sha256": "4eef38794e798d0708be48cd88e09c6f54554037d256a645904f0231baf68aab",
+      "bytes": 40598
+    },
+    "media/brand/partnership-cases/fresh-truffle.webp": {
+      "sha256": "7f8ca6382b6a1c6c9fda213458696459b33b8eab80ded66585b3e48e834ba2b2",
+      "bytes": 137962
+    },
+    "media/brand/gifting-collab-lead-caviar-mobile.webp": {
+      "sha256": "450d5d7fa639bb4ead74494c759632baa3d6e1e85704e390738c9b0a5f728fdf",
+      "bytes": 37460
+    },
+    "media/brand/gifting-collab-lead-caviar.jpg": {
+      "sha256": "4c4f0371dfe49a496e8e37e1ed1e6f0b0c79546c39140bd89c3869ee16cbd0f1",
+      "bytes": 154334
+    },
+    "media/brand/gifting-collab-feature-caviar-mobile.webp": {
+      "sha256": "6718e1d2d74159a91caf8be9d310ecdc2a85b134b4b1ac87071ebf54a18f8695",
+      "bytes": 34258
+    },
+    "media/brand/gifting-collab-feature-caviar.jpg": {
+      "sha256": "3b6188c483d8848314a76454123a886dbb212f2ab0a855a765934093fcb751ab",
+      "bytes": 177062
+    },
+    "media/brand/gifting-collab-gallery-01-mobile.webp": {
+      "sha256": "c79bd3082ad3ee046fad7a66d223c5663b1d6a4c1ac46d8ee010dce68d6f5dd6",
+      "bytes": 32208
+    },
+    "media/brand/gifting-collab-gallery-01.jpg": {
+      "sha256": "17d097bb94cc6a7e4572d637137f18d5171438917f6063b9a2db4994b9b0dd7b",
+      "bytes": 133572
+    },
+    "media/brand/gifting-collab-gallery-02-mobile.webp": {
+      "sha256": "1462c5aadc991bcea3474c6c7ec6ae25b091a9ee372104014ed3a27b27e7f944",
+      "bytes": 39848
+    },
+    "media/brand/gifting-collab-gallery-02.webp": {
+      "sha256": "536ef8b1b1b00c2247a9a6b589ee7b4c829e75b0363419100192c9de9017822f",
+      "bytes": 286860
+    },
+    "media/brand/gifting-collab-gallery-03-mobile.webp": {
+      "sha256": "983d7fbb42316b713a48f18b308b6b116eca5b5400d7a63a66ccb6cd576e05c0",
+      "bytes": 46048
+    },
+    "media/brand/gifting-collab-gallery-03.webp": {
+      "sha256": "1430f3d143c8c70ac8d58d8ffb813503a06e16084d1ec0178c6e49d850e72eff",
+      "bytes": 231242
+    },
+    "media/brand/gifting-collab-gallery-04-mobile.webp": {
+      "sha256": "b63eae679b01c653047361bf4f8397e91462f366e57c556dbf796584c8f8f5dd",
+      "bytes": 28944
+    },
+    "media/brand/gifting-collab-gallery-04.jpg": {
+      "sha256": "718e977dedc83a705afd30790a63316a93c0004fc161c9df7910d41e2458115e",
+      "bytes": 140200
+    },
+    "media/brand/partnership-solution-vodka-mobile.webp": {
+      "sha256": "a859768881de477bbe3569fef9759aacdbca67e143dc9a216118b029f7584179",
+      "bytes": 19232
+    },
+    "media/brand/partnership-solution-vodka.jpg": {
+      "sha256": "9e3b6e8811c73816baf6e7c2ea6bac98b1ff78fb2dadd9dc9ec73052740ccaf0",
+      "bytes": 114658
+    },
+    "media/brand/gifting-wholesale-truffle-salt-mobile.webp": {
+      "sha256": "124edf6346210d12da8aac60930c500067b3bbd990edc48ec8b94cf1953fd13f",
+      "bytes": 35576
+    },
+    "media/brand/gifting-wholesale-truffle-salt.webp": {
+      "sha256": "59d61f4aa390c41c8d3bb96f286f55ac04529695bc21e7981f162487283875f2",
+      "bytes": 317802
+    },
+    "media/brand/partnership-solution-retail-bag-mobile.webp": {
+      "sha256": "f3c18ca8507571b4b456fd628dda58b17594cc81d1090d21a493a8b91d006955",
+      "bytes": 19092
+    },
+    "media/brand/partnership-solution-retail-bag.jpg": {
+      "sha256": "ee25b2ccfa6edc6019b04d4dc56a7338874259a6c8717535f793aa5034bc5da4",
+      "bytes": 74557
+    },
+    "media/brand/cooperation-foodservice-chefs.jpg": {
+      "sha256": "0980978f57f519b2f24563e6020e69b5ee19f6cd23e8af85085cd52959ad4cda",
+      "bytes": 54090
+    },
+    "media/brand/partnership-solution-white-truffle-gift-mobile.webp": {
+      "sha256": "038a16b76b8294d35a1900bbcae066cbff03178213b5051783e7a49dddfc90c5",
+      "bytes": 32972
+    },
+    "media/brand/partnership-solution-white-truffle-gift.jpg": {
+      "sha256": "70d8a5e6c25f870cf0e74fe474af52e83e9fb5403b710478bbfc91813bfd3b54",
+      "bytes": 79673
+    },
+    "media/brand/gifting-channel-truffles-in-hand.webp": {
+      "sha256": "44bda1df82fe868c4c1f7a0c5b0258449a62f9305fedf0d312a540f030a4d1fc",
+      "bytes": 9496
+    },
+    "media/brand/gifting-channel-truffle-products.webp": {
+      "sha256": "8a438e1b285a2343c42e10f71fb7745c85ac5f28ce75cd6e2b90bc502be17833",
+      "bytes": 56204
+    },
+    "media/brand/gifting-channel-truffle-sauce-mobile.webp": {
+      "sha256": "0436f345adef079bb59e239111190562843487d63d3cbef30cc2c834257ea3ca",
+      "bytes": 28872
+    },
+    "media/brand/gifting-channel-truffle-sauce.webp": {
+      "sha256": "c6c3e81d19501aa672ffca791fa567c67c1fdd4127c543612b352ce36b86ee44",
+      "bytes": 128294
+    },
+    "media/brand/partnership-solution-caviar-service.jpg": {
+      "sha256": "3d7186cedb8a5e4982172f8f9bc60f7807cf09898a8d6db0dcc861cee2ab2809",
+      "bytes": 97326
+    },
+    "media/brand/gifting-importer-partnership-mobile.webp": {
+      "sha256": "04e731d53ad3dcfd768c2745378d4658ff5b8ce2bf05bc72ee08c848883f0fa8",
+      "bytes": 13640
+    },
+    "media/brand/gifting-importer-partnership.webp": {
+      "sha256": "fded942e8b54dec4929dc6842c3046f62028b88088cb01f6c055ff942dd13192",
+      "bytes": 65812
+    },
+    "media/brand/luxureat-contact-qr-transparent.webp": {
+      "sha256": "09176172bf71c6467b8c1de24810f241badac220abcb2570874d4f94030d7eb0",
+      "bytes": 69252
+    },
+    "media/brand/luxureat-domestic-contact-qr-transparent.webp": {
+      "sha256": "d7b6c90f96eb33c00585bd0dae7b756268a950e2325d4decf1d1d2e28b8bc5e9",
+      "bytes": 101142
+    },
+    "media/brand/wechat-qr.webp": {
+      "sha256": "db4c9be04be18dd1be91f6e04ce96050a83304875353d057f8d0d16362a4befa",
+      "bytes": 68926
+    },
+    "media/market-services/market-mosaic-hospitality.webp": {
+      "sha256": "0b561ea925968a6a62cef65c48ae62269742d954598d8fdb95d5263a8044ba92",
+      "bytes": 26404
+    },
+    "media/market-services/market-mosaic-dining.webp": {
+      "sha256": "b86ece590ba57ded9797b320839be8325907d01f5b80eb151c5d6f2ffa911ec2",
+      "bytes": 23634
+    },
+    "media/market-services/market-mosaic-meeting.webp": {
+      "sha256": "ef0317bbcd86fb7292f48f71ba0be32f19030db1dab21624bab50d34e61178c4",
+      "bytes": 25248
+    },
+    "media/market-services/market-mosaic-wine-grapes.webp": {
+      "sha256": "6798e8fb0c7d1e5ddf7db90ca92cbe741a0cd0ae4c237bed4b24d0a2079e94f6",
+      "bytes": 23886
+    },
+    "media/market-services/market-mosaic-wine-corks.webp": {
+      "sha256": "fc85d040d0511006ce5fcbee4b69f8bffdd01b66594340491418e418a13074fe",
+      "bytes": 13406
+    },
+    "media/market-services/market-mosaic-teamwork.webp": {
+      "sha256": "9645606ccb1c6714e620ef327ce750492a73e00c87d856ca56bd977461f5adc5",
+      "bytes": 19116
+    },
+    "media/market-services/market-wine-cellar-strip.webp": {
+      "sha256": "0cf69236a5d6d783cd772f31dd230bf22a292f9d7ddc0cbacda5a30747a021fa",
+      "bytes": 27524
+    },
+    "media/market-services/tin-caviar-catalogue-preview.webp": {
+      "sha256": "a9b3d2f57f6988e215be464d413e4b8bd356876aab144df04ccec8a2d4cc74c6",
+      "bytes": 70480
+    },
+    "documents/tin-caviar-brochure.pdf": {
+      "sha256": "74d59e84f3692266f9dc11d37d82a4db08c2af71b0bc3e95d3470e64c4adbdf6",
+      "bytes": 1056188
+    },
+    "media/brand/luxureat-catalogue-logo.png": {
+      "sha256": "a8ef4cff45aa20691b18f4a26522107563e7c62706745359721a2e0c36abb534",
+      "bytes": 5086
+    },
+    "media/market-services/service-import-truffle-salt.webp": {
+      "sha256": "ad2aa1f84eaae7c4afd04ff6fda75bb72f1b29899804b5984ce7b372e59d4f83",
+      "bytes": 42730
+    },
+    "media/market-services/sourcing-team-mobile.webp": {
+      "sha256": "cf9c13b3207a683a05618f239e1d8e872a981a465df305d7c8aa3c57c4deedc4",
+      "bytes": 20044
+    },
+    "media/market-services/sourcing-team.webp": {
+      "sha256": "3d0f1456ba4f7062ef6c1359c164fc5708b4ca5901b56bbb130ee6479b79ffcd",
+      "bytes": 57628
+    },
+    "media/market-services/market-entry-caviareat-mobile.webp": {
+      "sha256": "2be2ff4c3b39bc66ce2db2c8ea5192c10c99a912b269fb24e12fddde6c59bf29",
+      "bytes": 26748
+    },
+    "media/market-services/market-entry-caviareat.webp": {
+      "sha256": "a6d8e96e8f04cc6903670c6380b86000e09c2e6403df9eecbc2ff3f677945691",
+      "bytes": 66934
+    },
+    "media/market-services/market-entry-strip-caviar-pair.webp": {
+      "sha256": "2bb1014721782f2a94008c007bbb37d9719de1d2fd4100d52593660bf39b8acf",
+      "bytes": 65606
+    },
+    "media/market-services/market-entry-strip-caviar-display.webp": {
+      "sha256": "fedee31ea7c28ae1377ccb3e4eedb8fc3ef63ab37a29f0af71da1f37764c2571",
+      "bytes": 63678
+    },
+    "media/market-services/market-entry-strip-caviar-serving.webp": {
+      "sha256": "9127c3014d999360d4081ccda7b898eeb69b29a9b6e94e6de8577f1c20a8ee33",
+      "bytes": 53966
+    },
+    "media/market-services/service-bridge-caviar-tasting-mobile.webp": {
+      "sha256": "5912e724b6854565d9c76aa540a8455ecb273814d7ca84def8d542524aab898a",
+      "bytes": 21396
+    },
+    "media/market-services/service-bridge-caviar-tasting.webp": {
+      "sha256": "379e3b4f7c2b5b048054b370b722205229e08a5b887c6d0b9601c695005d9f98",
+      "bytes": 53320
+    },
+    "media/market-services/service-bridge-caviar-retail-mobile.webp": {
+      "sha256": "d8d767ecae8b70272cb727c3dfd998e1970047f6f4851f7db9118b32c3a30f1c",
+      "bytes": 35594
+    },
+    "media/market-services/service-bridge-caviar-retail.webp": {
+      "sha256": "43feef7ff323fbf7cbe6cb0bb3aaad72a70acd92cac6d4f98fb5afa0341e6a70",
+      "bytes": 73736
+    },
+    "media/market-services/service-bridge-warehouse-mobile.webp": {
+      "sha256": "5ff036ce08a6ff15397c6f4ae16d369055ec883eb0e0e2aa704d74423602b0ab",
+      "bytes": 48166
+    },
+    "media/market-services/service-bridge-warehouse.webp": {
+      "sha256": "c515cb33a6b3a38d5c76056ae4502f67d39b31b8978eabdca8e4557b376ea97e",
+      "bytes": 119898
+    },
+    "media/market-services/service-bridge-caviar-dish-mobile.webp": {
+      "sha256": "cccf631d36dfe269163831f74b866ce63e54725a98a0eb6e6e65f0113e593c5d",
+      "bytes": 36784
+    },
+    "media/market-services/service-bridge-caviar-dish.webp": {
+      "sha256": "bc74b2d2961d36b9a6dd54dbcf09e5f8681c9c185683cf1c06c563185771b7a7",
+      "bytes": 81316
+    },
+    "media/market-services/brand-digital-main-mobile.webp": {
+      "sha256": "53b8f3906fd8317a6debeb97f7d93c51045dfa8946bb7b2ffebc1c318e880684",
+      "bytes": 33612
+    },
+    "media/market-services/brand-digital-main.webp": {
+      "sha256": "34e8bb2678e19b98611583b821d8be3e5a591a803608d0588341f026d9f92223",
+      "bytes": 53562
+    },
+    "media/market-services/brand-business-round-consulting.webp": {
+      "sha256": "e32af55f7ec9ab10dda5b4356cd8edce2d1b1a0f32a091acd5c9a405d0ce7f03",
+      "bytes": 20176
+    },
+    "media/market-services/brand-business-round-hospitality.webp": {
+      "sha256": "ebe78a469bf106ee9189ecda9132ddce16e08d031eb87a5e546a2739dda165c2",
+      "bytes": 25168
+    },
+    "media/market-services/faq-cuisine-mobile.webp": {
+      "sha256": "9180d89958414a5ceb1a84305f98f71d337e65692becac6a22270dd5e9c7bd6a",
+      "bytes": 48516
+    },
+    "media/market-services/faq-cuisine.webp": {
+      "sha256": "da785c05764f62444063b47d82f8adf7cfcf542fd478de399b38c65594c719e2",
+      "bytes": 137748
+    },
+    "media/market-services/china-project-cta-mobile.webp": {
+      "sha256": "a83b32614c1c0a0daf2fc87fd29898cf3145529cc64897e4d84a0c0b34d5244a",
+      "bytes": 29894
+    },
+    "media/market-services/china-project-cta.webp": {
+      "sha256": "b335f29a4115b6b3c35a2c93ffaa6c0304dfc46f46d5cd1117c3109857219b90",
+      "bytes": 65956
+    },
+    "media/brand/contact-hero-consulting.webp": {
+      "sha256": "fc5b222b2d594eea89e6cfd2c5865b92d6417a71e6bdba57b3a001ee5a6959e0",
+      "bytes": 117036
+    },
+    "media/brand/gifting-service-private-label.webp": {
+      "sha256": "6f631b05af7a94d091a4e024352b17d5c805d30776b25672430c721a0b1c360e",
+      "bytes": 51076
+    },
+    "media/brand/global-footprint-map.webp": {
+      "sha256": "516a5f136ca02f57f855669a68a65865f91a820ed38492b02b874094a9656bcb",
+      "bytes": 132574
+    },
+    "media/brand/contact-partnership-dining.webp": {
+      "sha256": "ec83bd2d579caea322832131db1c7d7c49c32eaaae9dc53fee1f0d4dc12a7628",
+      "bytes": 50420
+    },
+    "media/brand/contact-partnership-market-mobile.webp": {
+      "sha256": "c07f5d3f9e573e7aaf3c117deb059db52f27cf5ee3adf489f9efff41e9cf9aae",
+      "bytes": 35452
+    },
+    "media/brand/contact-partnership-market.webp": {
+      "sha256": "186e116fe22cc7f414cff3f70330d413f308d8ea16e87bcac418ffd10541bf1c",
+      "bytes": 114402
+    },
+    "media/brand/contact-partnership-truffle-sauce-mobile.webp": {
+      "sha256": "dc37e31e8b13b02bb5cfd46d1a353d978e45f7f472d047bbefe9bfd068de0f84",
+      "bytes": 21470
+    },
+    "media/brand/contact-partnership-truffle-sauce.webp": {
+      "sha256": "2e6436fc04a78e7d2c14bde0a7136137147f8ec619b88c6a276c5d9a50c77aa0",
+      "bytes": 84200
+    },
+    "media/brand/contact-partnership-fresh-truffles-mobile.webp": {
+      "sha256": "ff5e3acd00c786dd8a53e62fd134003560b660d663cf288d42422573b0813db4",
+      "bytes": 28590
+    },
+    "media/brand/contact-partnership-fresh-truffles.webp": {
+      "sha256": "d49fdadc5314952224edfb8f07cbdf6b598b2f5c526e483e86920a8253432ede",
+      "bytes": 112578
+    },
+    "media/brand/contact-partnership-selection-mobile.webp": {
+      "sha256": "77b3904c7555a8ca727c4348377906ea904a4c903784facd2794e688cc39ceb8",
+      "bytes": 27602
+    },
+    "media/brand/contact-partnership-selection.webp": {
+      "sha256": "24e140971a370120a400fc7e03ad61dc5e15762f7bf7ee803ba465931b9e43a5",
+      "bytes": 89776
+    },
+    "media/brand/contact-partnership-caviar.webp": {
+      "sha256": "4a46e6b5f0905ad95b9a84093d9c6293cae0f3a48cce6f01841f1595c1c688b5",
+      "bytes": 49232
+    },
+    "media/brand/contact-global-footprint-poster.webp": {
+      "sha256": "cdf58e3141d0725a20ad09822232d6b7d4488bbbe52893fdd8096557db5bec1c",
+      "bytes": 9858
+    },
+    "media/brand/contact-global-footprint-mobile.m4v": {
+      "sha256": "cb0956870ebf7bc39b5337dfc1a63408f7c5821546dc0a8c0109381e9e672617",
+      "bytes": 242815
+    },
+    "media/brand/contact-global-footprint.m4v": {
+      "sha256": "f0fbbe4a86790072ec94268c1190b8b5d747dc2340bd82df60ca12a6cca17ba3",
+      "bytes": 885921
+    },
+    "media/brand/contact-market-logo.png": {
+      "sha256": "b2bd5010fc0821307d7ecb406d4a073f44b5de20235bd9c7662f9f2a15b35289",
+      "bytes": 24621
+    }
+  },
+  "uiIcons": [
+    "media/flags/eu.svg",
+    "media/flags/thailand.svg",
+    "media/flags/japan.svg",
+    "media/flags/south-korea.svg",
+    "media/flags/china.svg",
+    "media/flags/singapore.svg",
+    "media/flags/uae.svg",
+    "media/flags/saudi-arabia.svg",
+    "media/flags/united-states.svg",
+    "media/brand/newsletter-envelope-gold.svg"
+  ]
+}

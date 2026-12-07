@@ -18,7 +18,7 @@ $is_zh_page = $page_language === 'zh';
 <?php wp_body_open(); ?>
 <header class="lux-wp-page-header">
     <a class="lux-wp-page-brand" href="<?php echo esc_url(home_url('/')); ?>">
-        <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/media/brand/luxureat-logo.png'); ?>" alt="LuxurEat">
+        <img src="<?php echo esc_url(luxureat_shared_logo_url($page_language)); ?>" alt="LuxurEat">
         <span>LuxurEat <i aria-hidden="true">｜</i> <small>露意膳</small></span>
     </a>
     <nav class="lux-wp-page-actions" aria-label="<?php echo esc_attr($is_zh_page ? '页面导航' : 'Page navigation'); ?>">

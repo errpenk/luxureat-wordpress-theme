@@ -36,8 +36,8 @@ const luxSearchExcerpt = (text, terms) => {
     count: (n) => `${n} results`,
     types: { page: "Page", blog: "Knowledge Blog", recipe: "Recipe", article: "Article", product: "Product", news: "Brand News", event: "Event", gallery: "Gallery" },
   };
-  const indexUrl = new URL(`../data/search-index-${zh ? "zh" : "en"}.json`, document.currentScript.src);
-  indexUrl.search = new URL(document.currentScript.src).search;
+  const indexUrl = window.LUXUREAT_WP_SEARCH || new URL(`../data/search-index-${zh ? "zh" : "en"}.json`, document.currentScript.src);
+  if (!window.LUXUREAT_WP_SEARCH) indexUrl.search = new URL(document.currentScript.src).search;
   const dialog = document.createElement("dialog");
   dialog.className = "lux-search-dialog";
   dialog.id = "lux-global-search";
@@ -51,7 +51,7 @@ const luxSearchExcerpt = (text, terms) => {
   const results = dialog.querySelector(".lux-search-results");
   const pages = dialog.querySelector('.lux-search-pages');
   const hrefFor = (item) => {
-    if (location.pathname.endsWith(".html")) return item.href;
+    if (window.LUXUREAT_WP_SEARCH || location.pathname.endsWith(".html")) return item.href;
     const prefix = zh ? "" : "/en";
     const detail = item.href.match(/^(blog|recipe|product)\.html\?(?:article|recipe|product)=([^&#]+)/);
     if (detail) return `${prefix}/${detail[1]}/${detail[2]}/`;
@@ -61,7 +61,7 @@ const luxSearchExcerpt = (text, terms) => {
     return `${prefix}/${page === "index.html" ? "" : `${page.replace(/\.html$/, "")}/`}${suffix}`;
   };
   const normalize = (value) => value.normalize("NFKC").toLocaleLowerCase();
-  const blogDates = () => location.pathname.endsWith(".html") ? Promise.resolve({}) : fetch("/luxureat-search-dates.json")
+  const blogDates = () => window.LUXUREAT_WP_SEARCH || location.pathname.endsWith(".html") ? Promise.resolve({}) : fetch("/luxureat-search-dates.json")
     .then((response) => response.ok ? response.json() : {}).catch(() => ({}));
   let records;
   let loading;
@@ -101,13 +101,13 @@ const luxSearchExcerpt = (text, terms) => {
     dialog.focus();
     if (records) return;
     status.textContent = labels.start;
-    loading ||= Promise.all([fetch(indexUrl).then((response) => {
+    loading ||= Promise.all([fetch(indexUrl, window.LUXUREAT_WP_SEARCH ? { cache: "no-store" } : {}).then((response) => {
       if (!response.ok) throw new Error(`Search index: ${response.status}`);
       return response.json();
     }), blogDates()]).then(([items, dates]) => { records = items.map((item) => {
       const slug = item.type === "blog" && item.href.match(/^blog\.html\?article=([^&#]+)/)?.[1];
       const published = slug ? dates[`${zh ? "zh" : "en"}-academy-${slug}`] : undefined;
-      return { ...item, date: published?.slice(0, 10) || item.date, sortDate: published || item.date, searchText: normalize(`${item.title} ${item.text}`) };
+      return { ...item, date: published?.slice(0, 10) || item.date, sortDate: published || item.sortDate || item.date, searchText: normalize(`${item.title} ${item.text}`) };
     }); render(); });
     try { await loading; } catch { loading = undefined; status.textContent = labels.error; }
   });

@@ -102,5 +102,13 @@
   "en/contact": {
     "title": "English · Contact",
     "file": "pages/en/contact.php"
+  },
+  "blog/tartare": {
+    "title": "中文 · 塔塔料理：海鲜、鱼肉与肉类塔塔",
+    "file": "pages/zh/blog/tartare.php"
+  },
+  "en/blog/tartare": {
+    "title": "English · Tartare: Seafood, Fish and Meat",
+    "file": "pages/en/blog/tartare.php"
   }
 }

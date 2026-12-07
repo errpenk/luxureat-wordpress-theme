@@ -57,5 +57,12 @@ if (!isset($routes[$path])) {
     exit;
 }
 
-status_header(200);
+if (!luxureat_content_route_available($path) && !luxureat_migration_is_preview($path)) {
+    if (!defined('DONOTCACHEPAGE')) define('DONOTCACHEPAGE', true);
+    status_header(404);
+    nocache_headers();
+    header('X-Robots-Tag: noindex, nofollow', true);
+} else {
+    status_header(200);
+}
 include get_template_directory() . '/' . $routes[$path];

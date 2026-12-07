@@ -6,8 +6,6 @@ const luxEscapeProductHtml = (value) => String(value).replace(/[&<>"']/g, (char)
 
 window.luxResponsiveData?.(window.LUXUREAT_PRODUCT_DATA);
 
-const luxProductVideoBase = new URL("../media/products/videos/", document.currentScript?.src || location.href);
-const luxWechatQrUrl = new URL("../media/brand/wechat-qr.webp", document.currentScript?.src || location.href);
 const luxQuoteHref = () => {
   const url = new URL(document.querySelector('.lux-nav a[href$="/cooperation/"], .lux-nav a[href$="cooperation.html"]')?.href || (document.documentElement.lang?.startsWith("zh") ? "/cooperation/" : "/en/cooperation/"), location.href);
   url.hash = "inquiry";
@@ -44,7 +42,7 @@ function renderLuxProductCatalog() {
   grid.innerHTML = entries.map(([key, product], index) => `
     <article class="group cursor-pointer flex flex-col gap-6${product.catalogOnly ? " is-catalog-only" : ""}" data-caviar-item data-species="${luxEscapeProductHtml((product.categories || [product.category || speciesFor(key)]).join(" "))}" data-product-type="${luxEscapeProductHtml(product.typeKey || "")}" data-price="${Number(product.amount) || 0}" data-recommendation="${index + 1}" data-title="${luxEscapeProductHtml(product.title)}">
       <div class="relative w-full aspect-[4/3] overflow-hidden bg-surface-container-low" data-product-open="${luxEscapeProductHtml(key)}" role="button" tabindex="0" aria-label="${luxEscapeProductHtml(labels.detail)}: ${luxEscapeProductHtml(product.title)}">
-        <img class="absolute inset-0 w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" width="720" height="540" loading="lazy" decoding="async" src="${luxEscapeProductHtml(window.luxImageSource(product.image, true))}" alt="">
+        <img class="absolute inset-0 w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" width="720" height="540" loading="lazy" decoding="async" src="${luxEscapeProductHtml(window.luxImageSource(product.thumbnail || product.image, true))}" alt="">
       </div>
       <div class="flex flex-col gap-2 border-t border-secondary/20 pt-4">
         <div class="flex justify-between items-start">
@@ -333,6 +331,26 @@ renderLuxProductCatalog();
 syncLuxProductBindings();
 initLuxCaviarControls();
 
+function luxProductBodyHtml(html) {
+  const source = document.createElement('div');
+  source.innerHTML = html;
+  if (![...source.children].some(node => node.tagName === 'H2')) return source.innerHTML;
+  const result = document.createElement('div');
+  result.className = 'lux-caviar-description';
+  let section;
+  for (const node of [...source.childNodes]) {
+    if (node.nodeName === 'H2') {
+      section = document.createElement('section');
+      const heading = document.createElement('h4');
+      for (const attribute of node.attributes) heading.setAttribute(attribute.name, attribute.value);
+      heading.innerHTML = node.innerHTML;
+      section.append(heading);
+      result.append(section);
+    } else (section || result).append(node);
+  }
+  return result.outerHTML;
+}
+
 function initLuxProductDetails() {
   const productData = window.LUXUREAT_PRODUCT_DATA || {};
   const galleries = productData.galleries || {};
@@ -342,26 +360,6 @@ function initLuxProductDetails() {
   const lang = document.documentElement.lang?.startsWith("zh") ? "zh" : "en";
   const requestedProduct = new URLSearchParams(location.search).get("product");
   const localized = (zh, en) => lang === "zh" ? zh : en;
-  const detailHref = (page, hash) => `${document.querySelector(`.lux-nav a[href$="${page}.html"], .lux-nav a[href$="/${page}/"]`)?.href || `${page}.html`}#${hash}`;
-  const recipeRef = (slug, zh, en) => [localized(zh, en), detailHref("recipe", `reader-${lang}-recipe-${slug}`)];
-  const guideRef = (slug, zh, en) => [localized(zh, en), detailHref("blog", `reader-${lang}-academy-${slug}`)];
-  const related = (links) => ({
-    title: localized("相关食谱与知识", "Related Recipes & Guides"),
-    links,
-  });
-  const productContentRules = [
-    [/truffelixir-/, related([recipeRef("truffle-tiramisu", "松露提拉米苏：甜点搭配灵感", "Truffle Tiramisu: Dessert Inspiration"), [localized("TrufflElixir：当松露邂逅甜蜜世界", "TrufflElixir: Where Truffle Meets the World of Sweets"), lang === "zh" ? "/news/truffelixir-sweet-world/" : "/en/news/truffelixir-sweet-world/"]])],
-    [/truffle-honey-/, related([recipeRef("truffle-tiramisu", "用松露蜂蜜制作提拉米苏", "Make Tiramisu with Truffle Honey"), recipeRef("truffle-toast", "在烤面包上搭配松露蜂蜜", "Pair Truffle Honey with Toast"), guideRef("truffle-meets-dessert", "松露蜂蜜与甜点的风味平衡", "Balancing Truffle Honey in Desserts"), guideRef("truffle-truffle-aroma-pairing", "控制松露蜂蜜的用量与香气", "Controlling Truffle Honey Quantity and Aroma")])],
-    [/whole-summer-truffles-/, related([recipeRef("truffle-summer-crostini", "用整颗夏季松露制作烤面包", "Make Crostini with Whole Summer Truffle"), recipeRef("truffle-tagliolini", "把夏季松露刨在细面上", "Shave Summer Truffle over Tagliolini"), guideRef("truffle-truffle-types", "夏季松露与白松露、黑松露的区别", "How Summer Truffle Differs from White and Black Truffle"), guideRef("truffle-buying-truffle-products", "整颗松露的选择与使用方法", "How to Choose and Use Whole Truffle")])],
-    [/summer-truffle-slices-/, related([recipeRef("black-truffle-risotto", "在烩饭中使用夏季松露片", "Use Summer Truffle Slices in Risotto"), recipeRef("truffle-tagliolini", "在细面中加入夏季松露片", "Add Summer Truffle Slices to Tagliolini"), guideRef("truffle-truffle-types", "认识夏季松露的香气与适用菜式", "Understanding Summer Truffle Aroma and Uses"), guideRef("truffle-buying-truffle-products", "松露片的选择、用量与保存", "Choosing, Portioning and Storing Truffle Slices")])],
-    [/(?:white|black|winter-black)-truffle-sauce-/, related([recipeRef("truffle-ravioli", "在松露馄饨中使用松露酱", "Use Truffle Sauce in Ravioli"), recipeRef("mushroom-soup", "用松露酱提升菌菇汤香气", "Add Truffle Sauce to Mushroom Soup"), guideRef("truffle-buying-truffle-products", "根据菜式选择白松露酱或黑松露酱", "Choosing White or Black Truffle Sauce for a Dish"), guideRef("truffle-truffle-aroma-pairing", "松露酱与黄油、奶油和菌菇的搭配", "Pairing Truffle Sauce with Butter, Cream and Mushrooms")])],
-    [/winter-black-truffle-juice-/, related([recipeRef("black-truffle-risotto", "用冬季黑松露汁调味烩饭", "Season Risotto with Winter Black Truffle Juice"), guideRef("truffle-truffle-aroma-pairing", "松露汁的温度、用量与香气控制", "Temperature, Quantity and Aroma Control for Truffle Juice"), guideRef("truffle-truffle-types", "冬季黑松露的风味特征", "Flavour Characteristics of Winter Black Truffle")])],
-    [/white-truffle-(?:oil|evoo)-/, related([recipeRef("truffle-eggs", "用白松露油调味炒蛋", "Season Eggs with White Truffle Oil"), recipeRef("truffle-tagliolini", "在细面出锅后加入白松露油", "Finish Tagliolini with White Truffle Oil"), guideRef("truffle-truffle-aroma-pairing", "白松露油与鸡蛋、意面的搭配逻辑", "Why White Truffle Oil Suits Eggs and Pasta")])],
-    [/truffle-fettuccine/, related([recipeRef("truffle-tagliolini", "用松露宽面实践经典松露意面", "Make a Classic Truffle Pasta with Truffle Fettuccine"), guideRef("truffle-truffle-aroma-pairing", "掌握松露意面的温度与风味平衡", "Balance Temperature and Aroma in Truffle Pasta"), guideRef("pasta-academy", "根据面型、酱汁与火候完成意面", "Match Pasta Shape, Sauce and Cooking Time")])],
-  ];
-  const caviarContent = related([guideRef("caviar-after-opening", "鱼子酱开封后的保存方法", "How to Keep Your Caviar at Its Best After Opening")]);
-  const oliveContent = related([recipeRef("olive-pasta", "用特级初榨橄榄油制作蒜香意面", "Make Garlic Pasta with Extra Virgin Olive Oil"), recipeRef("olive-bruschetta", "用烤面包品鉴橄榄油", "Taste Olive Oil with Bruschetta"), guideRef("choose-use-store-evo", "特级初榨橄榄油的选择、使用与保存", "Choosing, Using and Storing Extra Virgin Olive Oil")]);
-  const pastaContent = related([recipeRef("olive-pasta", "用意面实践酱汁乳化与出锅收汁", "Practise Sauce Emulsification and Finishing with Pasta"), guideRef("pasta-academy", "根据意面形状、酱汁与火候做选择", "Choose by Pasta Shape, Sauce and Cooking Time"), guideRef("dictionary-pasta-risotto", "认识长面、宽面与管状意面的区别", "Understand Long, Ribbon and Tubular Pasta Shapes"), guideRef("cooking-techniques", "掌握面水、火候与乳化的基础技巧", "Master Pasta Water, Timing and Emulsification")]);
 
   const formatMoney = (currency, amount) => `${currency}${Math.round(Number(amount) || 0)}`;
   const copy = () => document.documentElement.lang?.startsWith("zh")
@@ -369,7 +367,7 @@ function initLuxProductDetails() {
     : { back: "Back", close: "Close", add: "Buy Now", unavailable: "Out of Stock", inStock: "In Stock", stock: "in stock", detail: "View Details", recent: "More Recommendations", specs: ["Manufacturer", "China Registration", "Category / HS", "Valid Until"], story: "Product Information" };
   const galleryFor = (product) => {
     if (product.gallery?.length) return product.gallery;
-    if (product.id.includes("truffle")) return galleries.truffle;
+    if (!window.LUXUREAT_WP_CONTENT && product.id.includes("truffle")) return galleries.truffle;
     return [product.image];
   };
 
@@ -422,21 +420,35 @@ function initLuxProductDetails() {
         : /(?:sauce|juice)/.test(productId) ? "sauce"
           : "";
 
-  const render = (id, push) => {
+  let detailRequest = 0;
+  const render = async (id, push) => {
+    const request = ++detailRequest;
     const product = products[id];
     if (!product) return;
+    if (window.LUXUREAT_WP_CONTENT) {
+      try {
+        const response = await fetch(`${window.LUXUREAT_WP_CONTENT}product/${lang}/${encodeURIComponent(id)}`, { cache: "no-store" });
+        if (!response.ok) throw new Error("Product request failed");
+        const record = await response.json();
+        if (record.source !== id || record.lang !== lang || record.kind !== "product" || record.product?.id !== product.id || typeof record.product.bodySlots?.proseHtml !== "string" || !Array.isArray(record.product.bodySlots?.facts)) throw new Error("Product identity mismatch");
+        if (request !== detailRequest) return;
+        Object.assign(product, record.product);
+      } catch {
+        if (request === detailRequest) location.assign(`${lang === "zh" ? "/" : "/en/"}product/${encodeURIComponent(product.id)}/`);
+        return;
+      }
+    }
+    if (request !== detailRequest) return;
     if (push && !detail.hidden && currentProductId && currentProductId !== id) productStack.push(currentProductId);
     currentProductId = id;
     const labels = copy();
-    const videos = product.videoIds || [];
+    const videos = product.videoUrls || [];
+    const videoType = src => luxEscapeProductHtml(product.mediaMimeTypes?.[src] || "video/mp4");
     const renderMediaRow = (items, story = false) => items?.length ? `<div class="${story ? "lux-product-videos lux-elixir-story-videos" : `lux-product-showcase-videos is-mixed-media${items.length === 5 ? " has-five" : ""}`}" aria-label="${luxEscapeProductHtml(localized("产品影像", "Product media"))}">${items.map((media, index) => media.type === "image"
-      ? `${story ? '<button type="button" class="lux-product-story-image" data-product-image-zoom>' : ""}<img style="--lux-media-ratio: ${media.ratio}; flex-grow: ${media.ratio}; aspect-ratio: ${media.ratio}" src="${luxEscapeProductHtml(media.src)}" alt="${luxEscapeProductHtml(product.title)} ${luxEscapeProductHtml(localized("风味示意", "flavour inspiration"))} ${index + 1}" loading="lazy" decoding="async">${story ? "</button>" : ""}`
-      : `<video style="${story ? "" : `--lux-media-ratio: ${media.ratio}; flex-grow: ${media.ratio}; aspect-ratio: ${media.ratio}`}" data-lux-autoplay muted loop playsinline webkit-playsinline preload="none" controls poster="${luxEscapeProductHtml(media.poster)}" aria-label="${luxEscapeProductHtml(product.title)} ${luxEscapeProductHtml(localized("视频", "video"))} ${index + 1}"><source data-src="${luxEscapeProductHtml(media.src)}" type="video/mp4"></video>`).join("")}</div>` : "";
+      ? `${story ? '<button type="button" class="lux-product-story-image" data-product-image-zoom>' : ""}<img style="--lux-media-ratio: ${media.ratio}; flex-grow: ${media.ratio}; aspect-ratio: ${media.ratio}" src="${luxEscapeProductHtml(media.src)}" alt="${luxEscapeProductHtml(media.alt ?? `${product.title} ${localized("风味示意", "flavour inspiration")} ${index + 1}`)}" loading="lazy" decoding="async">${story ? "</button>" : ""}`
+      : `<video style="${story ? "" : `--lux-media-ratio: ${media.ratio}; flex-grow: ${media.ratio}; aspect-ratio: ${media.ratio}`}" data-lux-autoplay muted loop playsinline webkit-playsinline preload="none" controls poster="${luxEscapeProductHtml(media.poster)}" aria-label="${luxEscapeProductHtml(product.title)} ${luxEscapeProductHtml(localized("视频", "video"))} ${index + 1}"><source data-src="${luxEscapeProductHtml(media.src)}" type="${videoType(media.src)}"></video>`).join("")}</div>` : "";
     const mediaRow = renderMediaRow(product.showcaseMedia);
-    const content = productContentRules.find(([pattern]) => pattern.test(product.id))?.[1]
-      || (product.categories?.includes("caviar") || /(?:beluga|oscetra|caviar)/.test(product.id) ? caviarContent : null)
-      || (product.categories?.includes("olive-oil") ? oliveContent : null)
-      || (product.categories?.includes("pasta") ? pastaContent : null);
+    const content = product.relatedContent;
     const galleryImages = Array.from(new Set(galleryFor(product).filter(Boolean)));
     const prefix = id.startsWith("zh-") ? "zh-" : "en-";
     const recommendations = Object.entries(products)
@@ -474,25 +486,25 @@ function initLuxProductDetails() {
               <button type="button" class="lux-product-buy-link" data-buy-soon>${luxEscapeProductHtml(localized("立即购买", "Buy Now"))}</button>
               <a class="lux-product-quote-link" href="${luxEscapeProductHtml(luxQuoteHref())}">${luxEscapeProductHtml(localized("企业报价", "Business Quote"))}</a>
             </div>
-            <aside class="lux-product-wechat" aria-label="${luxEscapeProductHtml(localized("微信：LuxurEatChina", "WeChat: LuxurEatChina"))}"><img width="104" height="104" loading="lazy" decoding="async" src="${luxWechatQrUrl}" alt="${luxEscapeProductHtml(localized("微信二维码", "WeChat QR code"))}"><span class="lux-wechat-copy"><span lang="${lang}">${luxEscapeProductHtml(localized("更多详情与合作细节，也可搜索我们的微信号：", "More details or more information, you can also search for our WeChat ID:"))}</span><b lang="en">LuxurEatChina</b></span></aside>
+            ${window.LUXUREAT_SHARED?.productWechatHtml || ""}
           </div>
         </section>
         ${mediaRow}
-        ${product.showcaseVideoIds?.length ? `<div class="lux-product-showcase-videos${product.showcaseVideoIds.length === 5 ? " has-five" : ""}${product.showcaseLayout === "portrait" ? " is-portrait" : ""}" aria-label="${luxEscapeProductHtml(localized("产品视频", "Product videos"))}">${product.showcaseVideoIds.map((videoId, index) => `<video style="--lux-media-ratio: ${product.showcaseVideoRatios[index]}; flex-grow: ${product.showcaseVideoRatios[index]}; aspect-ratio: ${product.showcaseVideoRatios[index]}" data-lux-autoplay muted loop playsinline webkit-playsinline preload="none" controls poster="${luxEscapeProductHtml(product.image)}" aria-label="${luxEscapeProductHtml(product.title)} ${luxEscapeProductHtml(localized("视频", "video"))} ${index + 1}"><source data-src="${luxProductVideoBase}${videoId}.mp4" type="video/mp4"></video>`).join("")}</div>` : ""}
+        ${product.showcaseVideoUrls?.length ? `<div class="lux-product-showcase-videos${product.showcaseVideoUrls.length === 5 ? " has-five" : ""}${product.showcaseLayout === "portrait" ? " is-portrait" : ""}" aria-label="${luxEscapeProductHtml(localized("产品视频", "Product videos"))}">${product.showcaseVideoUrls.map((videoId, index) => `<video style="--lux-media-ratio: ${product.showcaseVideoRatios[index]}; flex-grow: ${product.showcaseVideoRatios[index]}; aspect-ratio: ${product.showcaseVideoRatios[index]}" data-lux-autoplay muted loop playsinline webkit-playsinline preload="none" controls poster="${luxEscapeProductHtml(product.image)}" aria-label="${luxEscapeProductHtml(product.title)} ${luxEscapeProductHtml(localized("视频", "video"))} ${index + 1}"><source data-src="${luxEscapeProductHtml(videoId)}" type="${videoType(videoId)}"></video>`).join("")}</div>` : ""}
         <section class="lux-product-specs${product.details ? " has-label-details" : ""}">
-          ${(product.details || product.specs.map((value, index) => ({ label: labels.specs[index], value }))).map((item) => `<div${item.values ? ' class="lux-product-nutrition"' : ""}><span>${luxEscapeProductHtml(item.label)}</span>${item.values ? `<strong>${item.values.map(luxEscapeProductHtml).join(lang === "zh" ? "；" : "; ")}</strong>` : `<strong>${luxEscapeProductHtml(item.value)}</strong>`}</div>`).join("")}
+          ${(product.bodySlots?.facts || product.details || product.specs.map((value, index) => ({ label: labels.specs[index], value }))).map((item) => `<div${item.values || item.nutrition ? ' class="lux-product-nutrition"' : ""}><span>${item.labelHtml ?? luxEscapeProductHtml(item.label)}</span>${item.values ? `<strong>${item.values.map(luxEscapeProductHtml).join(lang === "zh" ? "；" : "; ")}</strong>` : `<strong>${item.valueHtml ?? luxEscapeProductHtml(item.value)}</strong>`}</div>`).join("")}
         </section>
         <section class="lux-product-story">
           <h3>${labels.story}</h3>
 
-          ${product.descriptionSections ? `<div class="lux-caviar-description">${product.descriptionSections.map((section) => `<section><h4>${luxEscapeProductHtml(section.title)}</h4><ul>${section.items.map((item) => `<li>${luxEscapeProductHtml(item)}</li>`).join("")}</ul></section>`).join("")}</div>` : (product.detailDescription || product.desc).split(/\n\s*\n/).map((paragraph) => `<p>${luxEscapeProductHtml(paragraph)}</p>`).join("")}
+          ${product.bodySlots ? luxProductBodyHtml(product.bodySlots.proseHtml) : product.descriptionSections ? `<div class="lux-caviar-description">${product.descriptionSections.map((section) => `<section><h4>${luxEscapeProductHtml(section.title)}</h4><ul>${section.items.map((item) => `<li>${luxEscapeProductHtml(item)}</li>`).join("")}</ul></section>`).join("")}</div>` : (product.detailDescription || product.desc).split(/\n\s*\n/).map((paragraph) => `<p>${luxEscapeProductHtml(paragraph)}</p>`).join("")}
           ${renderMediaRow(product.storyMedia, true)}
           ${content ? `<nav class="lux-reader-article-links" aria-label="${luxEscapeProductHtml(content.title)}">${content.links.map(([label, href]) => `<a class="lux-recipe-product-link" href="${luxEscapeProductHtml(href)}" data-lux-cta data-lux-cta-type="content" data-lux-cta-id="${luxEscapeProductHtml(product.id)}" data-lux-cta-location="product-story-related">${luxEscapeProductHtml(label)}<svg class="lux-lucide" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a>`).join("")}</nav>` : ""}
           ${product.relatedLinks ? `<nav class="lux-reader-article-links">${product.relatedLinks.map((link) => `<a class="lux-recipe-product-link" href="${luxEscapeProductHtml(link.href)}">${luxEscapeProductHtml(link.label)} ↗</a>`).join("")}</nav>` : ""}
           ${product.brochure ? `<nav class="lux-reader-article-links"><a class="lux-recipe-product-link" href="${luxEscapeProductHtml(product.brochure)}" target="_blank" rel="noopener">${localized("阅读 LuxurEat 产品目录", "Read the LuxurEat product brochure")}<svg class="lux-lucide" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a></nav>` : ""}
-          ${videos.length ? `<div class="lux-product-videos" aria-label="${luxEscapeProductHtml(localized("产品视频", "Product videos"))}">${videos.map((videoId, index) => `<video data-lux-autoplay muted loop playsinline webkit-playsinline preload="none" poster="${luxEscapeProductHtml(product.image)}" aria-label="${luxEscapeProductHtml(product.title)} ${luxEscapeProductHtml(localized("视频", "video"))} ${index + 1}"><source data-src="${luxProductVideoBase}${videoId}.mp4" type="video/mp4"></video>`).join("")}</div>` : ""}
+          ${videos.length ? `<div class="lux-product-videos" aria-label="${luxEscapeProductHtml(localized("产品视频", "Product videos"))}">${videos.map((videoId, index) => `<video data-lux-autoplay muted loop playsinline webkit-playsinline preload="none" poster="${luxEscapeProductHtml(product.image)}" aria-label="${luxEscapeProductHtml(product.title)} ${luxEscapeProductHtml(localized("视频", "video"))} ${index + 1}"><source data-src="${luxEscapeProductHtml(videoId)}" type="${videoType(videoId)}"></video>`).join("")}</div>` : ""}
           ${product.videoNotes ? `<div class="lux-product-video-notes">${product.videoNotes.split(/\n\s*\n/).map((paragraph) => `<p>${luxEscapeProductHtml(paragraph)}</p>`).join("")}</div>` : ""}
-          ${product.storageImages?.length ? `<div class="lux-product-storage-gallery${product.category === "caviar" ? " is-caviar" : ""}${product.storageImages.some((image) => image.type === "video") ? " has-videos" : ""}" style="--lux-storage-count: ${product.storageImages.length}">${product.storageImages.map((image, index) => image.type === "video" ? `<div data-storage-image="${index}" class="${index === 0 ? "is-active" : ""}"><video data-lux-autoplay muted loop playsinline webkit-playsinline preload="none" poster="${luxEscapeProductHtml(image.poster)}" aria-label="${luxEscapeProductHtml(product.title)} ${index + 1}"><source data-src="${luxEscapeProductHtml(image.src)}" type="video/mp4"></video></div>` : `<picture data-storage-image="${index}" class="${index === 0 ? 'is-active' : ''}"><source media="(max-width: 720px)" srcset="${luxEscapeProductHtml(image.mobileSrc)}"><img width="1200" height="675" loading="lazy" decoding="async" src="${luxEscapeProductHtml(image.src)}" alt="${luxEscapeProductHtml(`${product.title} · ${localized("料理应用参考", "Serving inspiration")} ${index + 1}`)}"></picture>`).join("")}<div class="lux-product-storage-thumbs">${product.storageImages.map((image, index) => `<button type="button" data-storage-index="${index}" aria-pressed="${index === 0}" aria-label="${luxEscapeProductHtml(`${product.title} · ${localized("料理应用参考", "Serving inspiration")} ${index + 1}`)}"><img width="120" height="120" loading="lazy" decoding="async" src="${luxEscapeProductHtml(image.poster || image.thumbSrc || image.mobileSrc)}" alt=""></button>`).join("")}</div></div>` : ""}
+          ${product.storageImages?.length ? `<div class="lux-product-storage-gallery${product.category === "caviar" ? " is-caviar" : ""}${product.storageImages.some((image) => image.type === "video") ? " has-videos" : ""}" style="--lux-storage-count: ${product.storageImages.length}">${product.storageImages.map((image, index) => image.type === "video" ? `<div data-storage-image="${index}" class="${index === 0 ? "is-active" : ""}"><video data-lux-autoplay muted loop playsinline webkit-playsinline preload="none" poster="${luxEscapeProductHtml(image.poster)}" aria-label="${luxEscapeProductHtml(product.title)} ${index + 1}"><source data-src="${luxEscapeProductHtml(image.src)}" type="${videoType(image.src)}"></video></div>` : `<picture data-storage-image="${index}" class="${index === 0 ? 'is-active' : ''}"><source media="(max-width: 720px)" srcset="${luxEscapeProductHtml(image.mobileSrc)}"><img width="1200" height="675" loading="lazy" decoding="async" src="${luxEscapeProductHtml(image.src)}" alt="${luxEscapeProductHtml(image.alt ?? `${product.title} · ${localized("料理应用参考", "Serving inspiration")} ${index + 1}`)}"></picture>`).join("")}<div class="lux-product-storage-thumbs">${product.storageImages.map((image, index) => `<button type="button" data-storage-index="${index}" aria-pressed="${index === 0}" aria-label="${luxEscapeProductHtml(`${product.title} · ${localized("料理应用参考", "Serving inspiration")} ${index + 1}`)}"><img width="120" height="120" loading="lazy" decoding="async" src="${luxEscapeProductHtml(image.poster || image.thumbSrc || image.mobileSrc)}" alt=""></button>`).join("")}</div></div>` : ""}
           ${product.storageNotes ? `<div class="lux-product-storage-notes">${product.storageNotes.split(/\n\s*\n/).map((paragraph) => `<p>${luxEscapeProductHtml(paragraph)}</p>`).join("")}</div>` : ""}
         </section>
         ${recommendations.length ? `<section class="lux-product-recent">
@@ -576,6 +588,7 @@ function initLuxProductDetails() {
     }
   });
   const close = () => {
+    detailRequest++;
     window.LuxureatCloseInternalLink?.();
     detail.hidden = true;
     detail.querySelector("[data-share-qr]").hidden = true;
@@ -608,7 +621,8 @@ function initLuxProductDetails() {
   });
   detail.querySelectorAll("[data-product-close]").forEach((button) => button.addEventListener("click", close));
   window.addEventListener("popstate", () => {
-    if (!detail.hidden) close();
+    if (detail.hidden) detailRequest++;
+    else close();
   });
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
@@ -617,7 +631,8 @@ function initLuxProductDetails() {
       imageLightbox.close();
       return;
     }
-    if (!detail.hidden) close();
+    if (detail.hidden) detailRequest++;
+    else close();
   });
 
   const initialId = hash.replace(/^#product-/, "") || Object.keys(products).find((key) => key.startsWith(`${lang}-`) && products[key].id === requestedProduct) || "";

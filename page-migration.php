@@ -18,32 +18,6 @@ function luxureat_migration_extract($source) {
 }
 
 function luxureat_migration_replace($html, $content) {
-    if (preg_match('~<aside class="lux-product-filter-panel"[^>]*>.*?</aside>~s', $html, $filters)) {
-        $content = preg_replace_callback('~<aside class="lux-product-filter-panel"[^>]*>.*?</aside>~s', function () use ($filters) { return $filters[0]; }, $content);
-    }
-    preg_match_all('~<section class="lux-newsletter(?: [^"]*)?".*?</section>~s', $html, $newsletters);
-    foreach ($newsletters[0] as $newsletter) {
-        if (!preg_match('~aria-labelledby="([^"]+)"~', $newsletter, $id)) continue;
-        $content = preg_replace_callback('~<section class="lux-newsletter(?: [^"]*)?"[^>]*aria-labelledby="' . preg_quote($id[1], '~') . '".*?</section>~s', function () use ($newsletter) { return $newsletter; }, $content);
-    }
-    preg_match_all('~<a class="lux-core-shop[^"]*"[^>]*>.*?</a>~s', $html, $shop_links);
-    foreach ($shop_links[0] as $shop_link) {
-        if (!preg_match('~aria-label="([^"]+)"~', $shop_link, $label)) continue;
-        $content = preg_replace_callback('~<a class="lux-core-shop[^"]*"[^>]*aria-label="' . preg_quote($label[1], '~') . '"[^>]*>.*?</a>~s', function () use ($shop_link) { return $shop_link; }, $content);
-    }
-    $sources_by_poster = array();
-    preg_match_all('~<video\b[^>]*>.*?</video>~si', $html, $theme_videos);
-    foreach ($theme_videos[0] as $video) {
-        if (!preg_match('~\bposter="([^"]+)"~i', $video, $poster)) continue;
-        preg_match_all('~<source\b[^>]*>~i', $video, $sources);
-        if ($sources[0]) $sources_by_poster[$poster[1]] = implode('', $sources[0]);
-    }
-    $content = preg_replace_callback('~<video\b[^>]*>.*?</video>~si', function ($match) use ($sources_by_poster) {
-        $video = $match[0];
-        if (stripos($video, '<source') !== false || !preg_match('~\bposter="([^"]+)"~i', $video, $poster)) return $video;
-        if (!isset($sources_by_poster[$poster[1]])) return $video;
-        return preg_replace('~</video>~i', $sources_by_poster[$poster[1]] . '</video>', $video, 1);
-    }, $content);
     return preg_replace_callback('~(<!-- lux:header:end -->).*?(<!-- lux:footer:start -->)~s', function ($match) use ($content) {
         return $match[1] . $content . $match[2];
     }, $html, 1);
@@ -202,19 +176,21 @@ add_action('admin_menu', function () {
         $pages = luxureat_migration_pages();
         $enabled = (array) get_option('luxureat_migration_enabled', array());
         echo '<div class="wrap"><h1>LuxurEat 页面迁移</h1><p>沿用原主题的页头、页脚、样式和脚本。正文存入独立的 HTML 区块；编辑时请保留原有结构、类名和交互属性。</p>';
-        echo '<p>已迁入：<strong>' . count($pages) . ' / ' . count($manifest) . '</strong>；已启用：<strong>' . count($enabled) . '</strong>。启用会发布页面；撤销会恢复原版并退回草稿，保留修改和糖浆更新。</p>';
+        echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '"><input type="hidden" name="action" value="luxureat_collection_pages">';
+        wp_nonce_field('luxureat-collection-pages'); submit_button('迁入两个原有公开专题页', 'secondary'); echo '</form>';
+        echo '<p>已迁入：<strong>' . count($pages) . ' / ' . count($manifest) . '</strong>；已启用：<strong>' . count($enabled) . '</strong>。启用会发布页面；停用会保留内容并设为草稿。未公开内容显示不可用。</p>';
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '"><input type="hidden" name="action" value="luxureat_page_migration">';
         wp_nonce_field('luxureat-page-migration');
         if (count($pages) < count($manifest)) echo '<button class="button button-primary" name="migration_action" value="import">迁入下一批页面（最多 4 页）</button> ';
         if (count($pages) === count($manifest)) echo '<button class="button button-primary" name="migration_action" value="enable_all">启用全部已迁入页面</button> ';
-        echo '<button class="button" name="migration_action" value="revert_all">撤销全部迁移（保留糖浆更新和草稿）</button>';
+        echo '<button class="button" name="migration_action" value="revert_all">停用全部页面（保留内容）</button>';
         echo '<table class="widefat striped" style="margin-top:20px"><thead><tr><th>页面</th><th>原网址</th><th>状态与操作</th></tr></thead><tbody>';
         foreach ($manifest as $route => $item) {
             echo '<tr><td>' . esc_html($item['title']) . '</td><td><a href="' . esc_url(luxureat_static_url($route)) . '">' . esc_html($route) . '</a></td><td>';
             if (isset($pages[$route])) {
                 $id = $pages[$route]->ID;
-                echo (in_array($route, $enabled, true) ? '已启用' : '原版') . ' · <a href="' . esc_url(get_edit_post_link($id, 'raw')) . '">编辑</a> · <a href="' . esc_url(luxureat_migration_preview_url($route, $id)) . '">原样预览</a>';
-                echo ' <button class="button-link" name="migration_action" value="' . esc_attr((in_array($route, $enabled, true) ? 'revert:' : 'enable:') . $route) . '">' . (in_array($route, $enabled, true) ? '撤销此页' : '启用此页') . '</button>';
+                echo (in_array($route, $enabled, true) ? '已启用' : '停用') . ' · <a href="' . esc_url(get_edit_post_link($id, 'raw')) . '">编辑</a> · <a href="' . esc_url(luxureat_migration_preview_url($route, $id)) . '">原样预览</a>';
+                echo ' <button class="button-link" name="migration_action" value="' . esc_attr((in_array($route, $enabled, true) ? 'revert:' : 'enable:') . $route) . '">' . (in_array($route, $enabled, true) ? '停用此页' : '启用此页') . '</button>';
             } else echo '尚未迁入';
             echo '</td></tr>';
         }
@@ -265,6 +241,14 @@ add_action('admin_post_luxureat_page_migration', function () {
     exit;
 });
 
+function luxureat_migration_is_preview($route, $page = null) {
+    if (!isset(luxureat_migration_manifest()[$route])) return false;
+    if (!$page) { $pages = luxureat_migration_pages(); $page = $pages[$route] ?? null; }
+    $id = isset($_GET['luxureat_migration_preview']) ? absint($_GET['luxureat_migration_preview']) : 0;
+    return $page && strpos($page->post_content, '<?') === false && $id === $page->ID && current_user_can('edit_post', $page->ID)
+        && isset($_GET['_wpnonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['_wpnonce'])), 'luxureat-migration-preview-' . $page->ID);
+}
+
 add_filter('template_include', function ($template) {
     $route = luxureat_static_current_path();
     $aliases = luxureat_static_aliases();
@@ -272,19 +256,22 @@ add_filter('template_include', function ($template) {
     $manifest = luxureat_migration_manifest();
     if (!isset($manifest[$route])) return $template;
     $pages = luxureat_migration_pages();
-    if (!isset($pages[$route])) return $template;
-    $page = $pages[$route];
-    $preview_id = isset($_GET['luxureat_migration_preview']) ? absint($_GET['luxureat_migration_preview']) : 0;
-    $preview = $preview_id === $page->ID && current_user_can('edit_post', $page->ID)
-        && isset($_GET['_wpnonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['_wpnonce'])), 'luxureat-migration-preview-' . $page->ID);
-    $published = $page->post_status === 'publish' && in_array($route, (array) get_option('luxureat_migration_enabled', array()), true);
-    if (!$published && !$preview) return $template;
+    $page = $pages[$route] ?? null;
+    $preview = luxureat_migration_is_preview($route, $page);
+    $published = $page && $page->post_status === 'publish' && $page->post_password === '' && in_array($route, (array) get_option('luxureat_migration_enabled', array()), true);
     if ($preview) {
         if (!defined('DONOTCACHEPAGE')) define('DONOTCACHEPAGE', true);
         nocache_headers();
+        header('X-Robots-Tag: noindex, nofollow', true);
     }
-    $content = do_blocks($page->post_content);
-    if (!trim($content) || strpos($content, '<?') !== false) return $template;
+    $content = $published || $preview ? do_blocks($page->post_content) : null;
+    if ($content !== null && strpos($content, '<?') === false && function_exists('luxureat_collection_content')) $content = luxureat_collection_content($page, $content);
+    if ($content === null || strpos($content, '<?') !== false) {
+        status_header(404);
+        nocache_headers();
+        $message = strpos($route, 'en') === 0 ? 'Content is unavailable. Please try again later.' : '内容暂时无法访问，请稍后重试。';
+        $content = '<main class="lux-article-page"><p role="status">' . $message . '</p></main>';
+    }
     $content = luxureat_page_image_sizes($content);
     header('X-LuxurEat-Content-Source: wordpress');
     ob_start(function ($html) use ($content) { return luxureat_migration_replace($html, $content); });

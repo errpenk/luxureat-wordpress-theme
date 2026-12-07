@@ -3,201 +3,8 @@ function initLuxFooterActions() {
   if (!triggers.length) return;
 
   const isZh = document.documentElement.lang?.startsWith("zh");
-  const privacyZh = `最后更新日期：2026年8月12日
-
-LuxurEat（露意膳）尊重并保护您的个人信息。本政策说明我们在您访问网站、注册账户、购买商品、参加活动或联系我们时，如何收集、使用、存储、共享和保护个人信息，以及您依法享有的权利。
-
-一、个人信息处理者基本信息
-个人信息处理者：露意膳（上海）贸易有限公司
-统一社会信用代码：91310000MAERED2X1W
-法定代表人：UGOLINI ROBERTO
-注册地址：上海市金山区枫泾镇曹黎路38弄19号5312室
-联系邮箱：info@luxureat.com
-
-二、本隐私政策的适用与变更
-本政策适用于 LuxurEat（露意膳）网站及相关在线服务。若处理目的、方式或个人信息种类发生重大变化，我们将更新政策并以显著方式通知您；法律要求取得单独同意的，我们将另行征得同意。
-
-三、我们收集哪些个人信息
-1. 您主动提供的信息：咨询或联系时提供的姓名、公司、职位、邮箱、电话及沟通内容；注册账户时提供的邮箱、密码及账户设置；下单时提供的商品、数量、金额、订单状态、优惠与备注；配送和开票所需的收货人、电话、地址及发票信息；支付状态、交易编号及退款状态（完整银行卡信息由支付机构处理）；客服、投诉、退换货材料；报名活动或订阅营销时提供的信息。
-2. 自动收集的信息：IP 地址、浏览器与操作系统、设备类型、访问时间、页面浏览、点击、来源页面、Cookie、登录和安全日志、购物车及偏好设置。
-3. 第三方提供的信息：支付、物流、活动平台或依法授权的合作伙伴为完成交易、配送、安全与合规目的提供的必要信息。
-
-四、我们如何使用个人信息
-我们仅在法律允许的范围内，将个人信息用于提供账户、订单、支付、配送、售后和活动服务；运营分析与体验改进；回复咨询与发送交易通知；在您选择同意后发送活动提醒和产品上新信息；防范欺诈、滥用和安全风险；履行会计、税务、监管及争议处理等法定义务。营销同意为可选项，撤回同意不影响其他服务。
-
-五、Cookie 及类似技术
-我们使用必要 Cookie 维持登录、购物车、安全防护和网站基本功能；经您允许后，可使用分析或偏好 Cookie 改进服务。您可以通过浏览器管理 Cookie，但停用必要 Cookie 可能影响网站功能。
-
-六、委托处理和共享
-我们可能委托云服务、支付、物流、客服、邮件、网站维护、安全、审计和专业顾问处理必要信息，并通过合同要求其按我们的指示采取安全措施。我们不会出售个人信息。除取得您的同意、履行合同、依法履责或法律另有规定外，不向其他主体共享个人信息。
-
-七、公开披露
-原则上我们不会公开披露您的个人信息。确需公开披露时，将告知披露目的、类型和范围，并依法取得单独同意，法律法规另有规定的除外。
-
-八、存储期限
-我们仅在实现处理目的所需的最短期限内保存个人信息。账户信息通常保存至账户注销后合理期限；订单、支付、发票和售后记录按会计、税务及消费者保护要求保存；安全日志按合理安全周期保存。期限届满后将删除或匿名化，法律要求继续保存的将仅用于法定目的。
-
-九、存储地点及跨境
-我们在中华人民共和国境内运营中收集和产生的个人信息原则上存储在境内。如确需向境外提供个人信息，我们将依法履行安全评估、认证、标准合同或其他程序，告知境外接收方、处理目的、方式、信息种类和行使权利方式，并在需要时取得单独同意。
-
-十、信息安全
-我们采取访问控制、最小权限、传输保护、备份、日志审计、员工培训和供应商管理等合理措施保护个人信息。互联网环境无法保证绝对安全；发生或可能发生泄露、篡改、丢失时，我们将依法采取补救措施并履行通知和报告义务。
-
-十一、您的权利
-您依法享有知情、决定、限制或拒绝处理、查阅复制、更正补充、删除、撤回同意、注销账户、获取个人信息转移说明以及要求解释处理规则等权利。撤回同意不影响撤回前基于同意进行的处理。
-
-十二、如何行使权利
-您可通过账户功能或发送邮件至 info@luxureat.com 提交请求。为保护账户安全，我们可能核验您的身份。通常将在15个工作日内答复；复杂情形将说明延期原因。对于重复、超出合理限度或法律允许拒绝的请求，我们可能依法处理。
-
-十三、未成年人保护
-本网站主要面向成年人。我们不会主动收集不满14周岁未成年人的个人信息。若发现未经监护人同意收集了儿童信息，将及时删除或采取其他必要措施。
-
-十四、第三方网站与服务
-网站可能包含第三方链接或服务。第三方依其自身规则处理个人信息，不受本政策约束。请在使用前阅读其隐私政策。
-
-十五、投诉与争议
-如您认为个人信息权益受到侵害，可通过 info@luxureat.com 联系我们，也可向有管辖权的监管部门投诉或依法寻求其他救济。
-
-十六、联系我们
-露意膳（上海）贸易有限公司
-注册地址：上海市金山区枫泾镇曹黎路38弄19号5312室
-联系邮箱：info@luxureat.com`;
-  const privacyEn = `Last updated: August 12, 2026
-
-LuxurEat (露意膳) respects and protects your personal information. This policy explains how we collect, use, store, share and protect information when you visit our website, register an account, place an order, attend an event or contact us.
-
-1. Controller
-LuxurEat (Shanghai) Trading Co., Ltd.; Unified Social Credit Code: 91310000MAERED2X1W; Legal representative: UGOLINI ROBERTO; Registered address: Room 5312, Lane 38, Caoli Road, Fengjing Town, Jinshan District, Shanghai; Email: info@luxureat.com.
-
-2. Scope and updates
-This policy applies to the LuxurEat (露意膳) website and related online services. Material changes will be prominently notified, and separate consent will be obtained where required by law.
-
-3. Information collected
-We may collect information you provide for inquiries, accounts, orders, delivery, invoicing, payment status, support, returns, events and subscriptions; technical information such as IP address, browser, device, access logs, cookies, cart and preferences; and necessary information from payment, logistics, event and authorized partners.
-
-4. Uses
-Information is used to provide account, ordering, payment, delivery, after-sales and event services; improve operations; communicate with you; send marketing only when you opt in; prevent fraud and security risks; and meet accounting, tax, regulatory and dispute-resolution obligations.
-
-5. Cookies
-Necessary cookies support sign-in, cart, security and core features. Optional analytics or preference cookies may be used with permission. Disabling necessary cookies can affect functionality.
-
-6. Processors and sharing
-Cloud, payment, logistics, support, email, maintenance, security, audit and professional providers may process only necessary information under contractual security duties. We do not sell personal information and share it only with consent, to perform a contract, comply with law or as otherwise legally permitted.
-
-7. Public disclosure
-We do not normally disclose personal information publicly. Where disclosure is necessary, we will provide the legally required notice and obtain separate consent unless an exception applies.
-
-8. Retention
-Information is kept only for the shortest period needed for its purpose. Account, order, payment, invoice, support and security records are retained as required by applicable accounting, tax, consumer-protection and security rules, then deleted or anonymized.
-
-9. Location and cross-border transfers
-Information collected in mainland China is generally stored there. Any required overseas transfer will follow applicable assessment, certification, standard-contract and notice requirements, including separate consent where required.
-
-10. Security
-We use access controls, least privilege, transmission protection, backups, audit logs, staff training and supplier controls. If an incident occurs, we will take remedial action and comply with notification and reporting duties.
-
-11–12. Your rights and requests
-You may request access, copies, correction, deletion, restriction, withdrawal of consent, account closure, transfer information and an explanation of processing rules. Send requests to info@luxureat.com. We may verify identity and normally respond within 15 business days.
-
-13. Minors
-The site is intended primarily for adults. We do not knowingly collect personal information from children under 14 without guardian consent.
-
-14–15. Third parties, complaints and disputes
-Third-party services follow their own privacy rules. For complaints, contact info@luxureat.com or the competent regulator.
-
-16. Contact
-LuxurEat (Shanghai) Trading Co., Ltd.
-Room 5312, Lane 38, Caoli Road, Fengjing Town, Jinshan District, Shanghai
-info@luxureat.com`;
-  const cookieZh = `最后更新日期：2026年8月12日
-
-本 Cookie政策说明 LuxurEat（露意膳）网站使用 Cookie、本地存储及类似技术的方式，并帮助您自行选择是否允许分析功能。
-
-一、必要 Cookie 与本地存储
-必要技术用于维持网站安全、表单防滥用、登录会话、购物袋、订阅请求及保存您的 Cookie 选择。它们仅为提供您主动请求的基本功能而使用；停用后，网站部分功能可能无法正常工作。由于这些技术属于网站运行所必需，不能通过下方分析选项关闭，但您仍可在浏览器中清除它们。
-
-二、分析 Cookie
-只有在您选择“接受分析 Cookie”后，网站才会加载 Google Analytics／Google tag，用于了解页面访问、来源、浏览器和设备类别、近似地区及站内互动等汇总使用情况，以评估内容和性能。Google LLC 可能根据其服务规则处理相关技术信息，且处理地点可能位于中国大陆境外。您可通过 Google 隐私政策了解其处理规则及权利渠道。
-
-三、您的选择
-您可以在首次出现的 Cookie 提示中选择“仅使用必要 Cookie”或“接受分析 Cookie”。前者不会影响一般浏览和核心功能，后者会启用上述分析功能。如需重新选择，请清除浏览器中的本站数据，网站会再次询问您的选择。
-
-四、联系我们
-如需了解或行使与个人信息有关的权利，请联系 info@luxureat.com。`;
-  const cookieEn = `Last updated: August 12, 2026
-
-This Cookie Policy explains how the LuxurEat (露意膳) website uses cookies, local storage and similar technologies, and lets you decide whether analytics may be enabled.
-
-1. Necessary cookies and local storage
-Necessary technologies support site security, anti-abuse checks, sign-in sessions, the shopping bag, subscription requests and storage of your Cookie choice. They are used only to provide core features you request. Some functions may not work if they are disabled. They cannot be switched off through the analytics choice below, but you can clear them in your browser.
-
-2. Analytics cookies
-Google Analytics / Google tag loads only after you choose “Accept analytics”. It may collect page visits, referral source, browser and device category, approximate region and site interactions in order to assess content and performance. Google LLC may process related technical information under its service terms, including outside mainland China. Please see the Google Privacy Policy for its practices and rights channels.
-
-3. Your choice
-On the initial Cookie notice, you may choose “Necessary only” or “Accept analytics”. The first does not affect ordinary browsing or core features; the second enables the analytics described above. To choose again, clear this website’s data in your browser and the website will ask again.
-
-4. Contact
-For information or requests concerning personal information, contact info@luxureat.com.`;
-  const termsZh = `本销售条款适用于通过 LuxurEat（露意膳）网站或经双方确认的其他渠道进行的商品交易，并与订单页面、商品说明及双方另行确认的内容共同构成交易约定。
-
-商品名称、规格、配料、产地、价格、库存及适用条件以提交订单时展示并最终确认的信息为准。因页面更新、库存变化或明显错误需要调整的，我们会及时与您沟通，未经确认不会更换为实质不同的商品。
-
-订单、付款、发票及优惠依实际确认记录处理。商品图片可能因拍摄、屏幕显示或批次包装存在合理差异，但不影响依法应当符合的质量、安全和标签要求。请在购买和食用前查看标签、配料、过敏原、保存条件及食用说明。
-
-消费者依法享有退换货、质量保障和售后服务权利。鲜活易腐、定制、开封后可能影响食品安全或品质的商品，是否适用无理由退货，按照商品性质、购买时的显著提示、消费者确认及中国大陆现行法律规定处理。若收到的商品存在质量、错发、缺损或运输异常，请妥善保存商品、包装及相关凭证并尽快联系我们，我们将依法核实并提供适当处理。
-
-在法律允许的范围内，因不可抗力、公共管理措施、承运环节异常或其他合理不可控因素影响履约的，双方可协商延期、替代履行、取消或退款。任何条款均不排除或限制消费者依法享有的强制性权利。
-
-本条款适用中华人民共和国大陆地区法律。争议优先通过友好协商解决；协商不成的，可依法向有管辖权的机构投诉、请求调解或通过司法途径解决。`;
-  const termsEn = `These Terms of Sale apply to purchases made through the LuxurEat (露意膳) website or other channels confirmed by both parties, together with the order page, product information and any separately agreed terms.
-
-Product name, specification, ingredients, origin, price, availability and applicable conditions are based on the information displayed and finally confirmed when an order is placed. If an update, stock change or obvious error requires adjustment, we will contact you and will not substitute a materially different product without confirmation.
-
-Orders, payment, invoices and promotions are handled according to the confirmed transaction record. Images may reasonably differ because of photography, screen display or packaging batches, without affecting applicable quality, safety and labelling duties. Please review labels, ingredients, allergens, storage conditions and serving instructions before purchase and consumption.
-
-Consumers retain all statutory rights concerning returns, quality and after-sales service. Whether fresh, perishable, customised or opened food products qualify for a change-of-mind return depends on product characteristics, prominent pre-purchase notice, customer confirmation and applicable mainland China law. For quality issues, incorrect items, damage or delivery abnormalities, preserve the product, packaging and relevant evidence and contact us promptly so that an appropriate remedy can be provided under law.
-
-Where performance is affected by force majeure, public measures, carrier disruption or other reasonably uncontrollable events, the parties may agree on delay, replacement, cancellation or refund. Nothing in these terms excludes or restricts mandatory consumer rights.
-
-These terms are governed by the laws applicable in mainland China. Disputes should first be addressed through good-faith consultation and may otherwise be referred to a competent complaint, mediation or judicial channel.`;
-  const shippingZh = `我们根据商品属性、收货地区、季节和订单要求选择适当的包装、温控措施及承运服务。可配送范围、运费、预计安排和特殊限制以订单页面或下单前的实际确认为准。
-
-请提供真实、完整且可联系的收货信息，并在需要预约或温控交付时保持通讯正常。因地址错误、无人接收、拒收或未按约定配合收货造成的额外安排，我们会与您联系并依实际情况处理。
-
-配送时间为合理预计，可能受库存、天气、交通、节假日、公共管理措施、承运能力及偏远地区条件影响。出现明显延误或无法按原计划交付时，我们将尽力提供可行的更新或解决方案。
-
-签收时请合理检查外包装、数量及可见状态。若发现破损、渗漏、温控异常、错发或缺失，请保留商品、包装、运单及影像等凭证并尽快联系我们。食品应按标签及商品说明及时冷藏、冷冻或以其他适当方式保存。
-
-商品交付、风险承担、损失处理及售后责任，按照订单约定、商品性质、实际履行情况及中华人民共和国大陆地区现行法律规定确定。`;
-  const shippingEn = `We select suitable packaging, temperature-control measures and carriers according to product characteristics, destination, season and order requirements. Delivery coverage, charges, estimated arrangements and special restrictions are those shown or confirmed before the order is placed.
-
-Please provide accurate, complete and reachable delivery information and remain available where scheduled or temperature-controlled delivery is required. If an incorrect address, absence, refusal or failure to cooperate with an agreed delivery requires further arrangements, we will contact you and handle the matter according to the circumstances.
-
-Delivery dates are reasonable estimates and may be affected by inventory, weather, traffic, public holidays, public measures, carrier capacity and remote-area conditions. If a material delay or inability to follow the original plan occurs, we will make reasonable efforts to provide an update or solution.
-
-On delivery, reasonably inspect the outer packaging, quantity and visible condition. For damage, leakage, temperature concerns, incorrect items or shortages, retain the goods, packaging, waybill and relevant images and contact us promptly. Food should be refrigerated, frozen or otherwise stored as stated on its label and product information.
-
-Delivery, transfer of risk, loss handling and after-sales responsibility are determined by the order terms, product characteristics, actual performance and applicable mainland China law.`;
-  const scriptSrc = document.querySelector("script[src*='assets/js/engagement.js']")?.src || location.href;
-  const asset = (file) => new URL(`../media/brand/${file}`, scriptSrc).href;
-  const copy = isZh
-    ? {
-      close: "关闭",
-      privacy: ["隐私政策", privacyZh],
-      cookie: ["Cookie政策", cookieZh],
-      terms: ["销售条款", termsZh],
-      shipping: ["配送说明", shippingZh],
-      wechat: ["微信", "请扫描二维码联系 LuxurEat（露意膳） 中国顾问。", "您也可以通过微信 ID：", " 与我们联系。"],
-    }
-    : {
-      close: "Close",
-      privacy: ["Privacy Policy", privacyEn],
-      cookie: ["Cookie Policy", cookieEn],
-      terms: ["Terms of Sale", termsEn],
-      shipping: ["Shipping", shippingEn],
-      wechat: ["WeChat", "Scan the QR code to contact the LuxurEat (露意膳) concierge.", "You can also reach us via WeChat ID: ", "."],
-    };
+  const copy = isZh ? { close: "关闭", loading: "正在载入内容…", unavailable: "内容暂时无法访问，请稍后重试。" } : { close: "Close", loading: "Loading content…", unavailable: "Content is unavailable. Please try again later." };
+  const endpoint = window.LUXUREAT_SHARED?.endpoint;
 
   const modal = document.createElement("div");
   modal.className = "lux-footer-modal";
@@ -213,28 +20,44 @@ Delivery, transfer of risk, loss handling and after-sales responsibility are det
   const panel = modal.querySelector(".lux-footer-modal-panel");
   const body = modal.querySelector(".lux-footer-modal-body");
   const closeButton = modal.querySelector(".lux-footer-modal-close");
-  const open = (key) => {
-    const item = copy[key];
-    if (!item) return;
+  let controller;
+  let requestId = 0;
+  const open = async (key) => {
+    if (!["privacy", "cookie", "terms", "shipping", "wechat"].includes(key)) return;
+    controller?.abort();
+    controller = new AbortController();
+    const currentRequest = ++requestId;
     const isLegal = ["privacy", "cookie", "terms", "shipping"].includes(key);
-    const qr = key === "wechat" ? `<img loading="eager" fetchpriority="high" decoding="async" class="lux-footer-qr" src="${asset("wechat-qr.webp")}" alt="WeChat QR">` : "";
-    const wechatId = key === "wechat" ? '<strong class="lux-footer-wechat-id-value" lang="en">LuxurEatChina</strong>' : "";
-    const note = item[2] ? `<p class="lux-footer-wechat-id">${luxEscapeCoreHtml(item[2])}${wechatId}${luxEscapeCoreHtml(item[3] || "")}</p>` : "";
     body.classList.toggle("is-wechat", key === "wechat");
     body.classList.toggle("is-legal", isLegal);
     panel.classList.toggle("is-legal", isLegal);
-    const cookieActions = key === "cookie" ? `<p class="lux-cookie-provider"><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a></p>` : "";
-    body.innerHTML = `<h2${key === "cookie" ? ' class="lux-cookie-policy-title"' : ""}>${luxEscapeCoreHtml(item[0])}</h2><p>${luxEscapeCoreHtml(item[1])}</p>${cookieActions}${note}${qr}`;
+    body.innerHTML = `<p role="status">${luxEscapeCoreHtml(copy.loading)}</p>`;
+    body.setAttribute("aria-busy", "true");
     closeButton.textContent = copy.close;
     modal.hidden = false;
     document.body.classList.add("lux-reader-open");
     if (isLegal) body.scrollTop = 0;
-    requestAnimationFrame(() => {
+    requestAnimationFrame(() => { if (!modal.hidden && currentRequest === requestId) body.focus({ preventScroll: true }); });
+    try {
+      if (!endpoint) throw new Error("Missing shared content endpoint");
+      const response = await fetch(`${endpoint}${key}`, { cache: "no-store", credentials: "same-origin", signal: controller.signal });
+      if (!response.ok) throw new Error("Shared content unavailable");
+      const data = await response.json();
+      if (typeof data.html !== "string") throw new Error("Invalid shared content response");
+      if (currentRequest !== requestId || modal.hidden) return;
+      body.innerHTML = data.html;
       if (isLegal) body.scrollTop = 0;
-      body.focus({ preventScroll: true });
-    });
+    } catch (error) {
+      if (error.name === "AbortError" || currentRequest !== requestId || modal.hidden) return;
+      body.innerHTML = `<p role="status">${luxEscapeCoreHtml(copy.unavailable)}</p>`;
+    } finally {
+      if (currentRequest === requestId) body.removeAttribute("aria-busy");
+    }
   };
   const close = () => {
+    controller?.abort();
+    requestId += 1;
+    body.removeAttribute("aria-busy");
     modal.hidden = true;
     document.body.classList.remove("lux-reader-open");
   };

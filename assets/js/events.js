@@ -1,7 +1,5 @@
 (function () {
   window.luxResponsiveData?.(window.LUXUREAT_EVENT_DATA);
-  const assetBase = new URL("../", document.currentScript?.src || location.href);
-  const asset = (path) => new URL(path, assetBase).href;
   const section = document.querySelector("[data-latest-event]");
   const allEvents = window.LUXUREAT_EVENT_DATA?.events || [];
   const events = window.LUXUREAT_EVENT_UTILS?.getHomeEvents(allEvents) || [];
@@ -12,8 +10,8 @@
     ? "brand.html"
     : lang === "zh" ? "/brand/" : "/en/brand/";
   const carouselLabels = lang === "zh"
-    ? { carousel: "最新活动轮播", previous: "上一个活动", next: "下一个活动", select: "切换至", meet: "与我们见面", meetCopy: "查看 LuxurEat（露意膳）即将参与及已经结束的国际展会。", map: "查看展会地图" }
-    : { carousel: "Latest events carousel", previous: "Previous event", next: "Next event", select: "Show", meet: "Meet Us", meetCopy: "Explore upcoming and completed LuxurEat exhibitions around the world.", map: "View exhibition map" };
+    ? { carousel: "最新活动轮播", previous: "上一个活动", next: "下一个活动", select: "切换至" }
+    : { carousel: "Latest events carousel", previous: "Previous event", next: "Next event", select: "Show" };
   const atlasLabels = lang === "zh"
     ? { title: "各地区展会数量与月份", count: "场展览" }
     : { title: "Exhibitions by region and month", count: "exhibitions" };
@@ -95,13 +93,7 @@
       </div>` : ""}
     </div>
     <div class="lux-meet-map">
-      <video class="lux-meet-map-video" data-lux-autoplay muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture disableremoteplayback poster="${escapeHtml(asset("media/events/exhibition-atlas-globe-poster.webp"))}" aria-hidden="true" tabindex="-1"><source media="(max-width: 640px)" data-src="${escapeHtml(asset("media/events/exhibition-atlas-globe-mobile.m4v"))}" type="video/mp4"><source data-src="${escapeHtml(asset("media/events/exhibition-atlas-globe.mp4"))}" type="video/mp4"></video>
-      <div class="lux-meet-map-card">
-        <span>EXHIBITION ATLAS</span>
-        <h2>${escapeHtml(carouselLabels.meet)}</h2>
-        <p>${escapeHtml(carouselLabels.meetCopy)}</p>
-        <a class="lux-narrative-link" href="${newsIndexHref}#exhibition-map">${escapeHtml(carouselLabels.map)}${icons.arrow}</a>
-      </div>
+      ${window.LUXUREAT_SHARED?.eventAtlasHtml || ""}
       <aside class="lux-meet-map-summary" aria-label="${escapeHtml(atlasLabels.title)}">
         <dl>${regionStats.map(([city, count, months]) => `<div><dt><span>${escapeHtml(months)}</span>${escapeHtml(city)}</dt><dd><b>${count}</b> ${escapeHtml(atlasLabels.count)}</dd></div>`).join("")}</dl>
       </aside>

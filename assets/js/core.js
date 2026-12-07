@@ -198,27 +198,13 @@ document.addEventListener("submit", (event) => {
 }, true);
 (() => {
   const isEn = document.documentElement.lang.toLowerCase().startsWith("en");
-  const copy = isEn ? {
-    label: "Cookie preferences",
-    text: "We use necessary cookies for core features. With your permission, analytics cookies help us improve the website.",
-    privacy: "Privacy Policy",
-    cookie: "Cookie Policy",
-    necessary: "Necessary only",
-    accept: "Accept analytics",
-  } : {
-    label: "Cookie 设置",
-    text: "我们使用必要 Cookie 保障基本功能；经您同意后，分析 Cookie 将帮助我们改进网站。",
-    privacy: "隐私政策",
-    cookie: "Cookie政策",
-    necessary: "仅使用必要 Cookie",
-    accept: "接受分析 Cookie",
-  };
+  const label = isEn ? "Cookie preferences" : "Cookie 设置";
   const banner = document.createElement("section");
   banner.className = "lux-cookie-banner";
   banner.setAttribute("role", "region");
-  banner.setAttribute("aria-label", copy.label);
+  banner.setAttribute("aria-label", label);
   banner.hidden = true;
-  banner.innerHTML = `<img width="64" height="64" src="${new URL("../media/brand/luxureat-logo-64.webp", luxCoreUrl)}" alt="LuxurEat"><div><p>${copy.text}</p><span class="lux-cookie-policy-links"><button type="button" data-footer-modal="privacy">${copy.privacy}</button><span aria-hidden="true">/</span><button type="button" data-footer-modal="cookie">${copy.cookie}</button></span></div><div class="lux-cookie-actions"><button type="button" data-cookie-choice="analytics">${copy.accept}</button><button type="button" data-cookie-choice="necessary">${copy.necessary}</button></div>`;
+  banner.innerHTML = window.LUXUREAT_SHARED?.cookieHtml || "";
   document.body.appendChild(banner);
 
   document.addEventListener("click", (event) => {
@@ -298,33 +284,49 @@ if (luxDeferredScripts) {
   const deferredUrl = (path) => {
     const url = new URL(path, coreUrl);
     url.search = coreUrl.search;
-    url.searchParams.set("content", "20261105-product-copy7");
     return url.href;
   };
-  const data = ["../data/products.js", "../data/journal.js"].map(deferredUrl);
+  const loadCatalog = async (kind) => {
+    const endpoint = window.LUXUREAT_SHARED?.catalogEndpoint;
+    if (!endpoint) throw new Error("Missing WordPress catalog endpoint");
+    const response = await fetch(`${endpoint}${kind}`, {cache: "no-store", credentials: "same-origin"});
+    if (!response.ok) throw new Error("WordPress catalog unavailable");
+    const value = await response.json();
+    const [globalName, field] = {products: ["LUXUREAT_PRODUCT_DATA", "products"], journal: ["LUXUREAT_ARTICLE_DATA", "articles"], events: ["LUXUREAT_EVENT_DATA", "events"]}[kind];
+    if (!value || typeof value !== "object" || !value[field] || typeof value[field] !== "object" || Array.isArray(value[field]) !== (kind === "events")) throw new Error("Invalid WordPress catalog");
+    window[globalName] = value;
+  };
   const runtimes = ["journal.js", "products.js"].map(deferredUrl);
   let loaded = false;
   let loading;
   let eventLoading;
-  const loadScript = (src) => new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = src;
-    script.onload = resolve;
-    script.onerror = reject;
-    document.body.append(script);
-  });
-  const loadHomeEvents = () => eventLoading ||= loadScript(deferredUrl("../data/events.js"))
-    .then(() => loadScript(deferredUrl("events.js")));
+  const scriptRequests = new Map();
+  const loadScript = (src) => {
+    if (scriptRequests.has(src)) return scriptRequests.get(src);
+    const request = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = (error) => { scriptRequests.delete(src); reject(error); };
+      document.body.append(script);
+    });
+    scriptRequests.set(src, request);
+    return request;
+  };
+  const loadHomeEvents = () => eventLoading ||= loadCatalog("events")
+    .then(() => loadScript(deferredUrl("event-utils.js")))
+    .then(() => loadScript(deferredUrl("events.js")))
+    .catch((error) => { eventLoading = null; throw error; });
   const loadDeferredScripts = () => {
     if (loading) return loading;
-    loading = Promise.all([loadHomeEvents(), ...data.map(loadScript)])
+    loading = Promise.all([loadHomeEvents(), loadCatalog("products"), loadCatalog("journal")])
       .then(() => loadScript(deferredUrl("reader-share.js")))
       .then(() => Promise.all(runtimes.map(loadScript)))
       .then(() => {
         loaded = true;
         return true;
       })
-      .catch(() => false);
+      .catch(() => { loading = null; return false; });
     return loading;
   };
   if (!luxIsMobile && "IntersectionObserver" in window) {
@@ -477,11 +479,11 @@ document.querySelectorAll(".lux-home-market-system").forEach((section) => {
   observer.observe(section);
 });
 
-const initLuxScrollReveal = () => {
+const initLuxScrollReveal = (root = document) => {
   if (document.querySelector(".lux-products-main")) return;
   if (document.body.classList.contains("lux-academy-page") || document.body.classList.contains("lux-new-page")) return;
   if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const elements = document.querySelectorAll([
+  const elements = root.querySelectorAll([
     "body > header:not(.lux-header)",
     "body > section",
     "main > header",
