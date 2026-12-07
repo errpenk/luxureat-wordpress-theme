@@ -113,7 +113,10 @@ function luxureat_prepare_seed_seo() {
             foreach ($values as $key=>$value) {
                 // Existing fields, including explicitly empty SEO fields, always win.
                 if (metadata_exists('post', $post->ID, $key)) continue;
+                // Yoast text-field sanitizers discard integer IDs as default empty values.
+                $value = (string) $value;
                 if (!add_post_meta($post->ID, $key, wp_slash($value), true)) throw new RuntimeException('SEO changed during preparation.');
+                if (!metadata_exists('post', $post->ID, $key) || get_post_meta($post->ID, $key, true) === '') throw new RuntimeException('SEO field was not persisted; preparation stopped: ' . $key);
                 $fields[] = $key;
             }
             if ($fields) $log[] = array('action'=>'seo', 'id'=>$post->ID, 'route'=>$route, 'fields'=>$fields);

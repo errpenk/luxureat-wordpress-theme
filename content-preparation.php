@@ -42,7 +42,7 @@ add_action('admin_menu', function () {
     add_management_page('LuxurEat 生产迁移', 'LuxurEat 生产迁移', 'manage_options', 'luxureat-native-prepare', function () {
         echo '<div class="wrap"><h1>LuxurEat 生产迁移</h1><p>补齐本次已核对的公开内容、原图、媒体角色、语言关联和 SEO；保留原草稿、已有正文与已有设置。每次请求只执行一个有数量上限的批次，出错立即停止。</p>';
         $progress = get_option('luxureat_native_prepare_progress', array('step'=>0,'batches'=>0,'changes'=>0));
-        echo '<p>阶段 ' . (int) $progress['step'] . '/22；已执行批次 ' . (int) $progress['batches'] . '；已记录变更 ' . (int) $progress['changes'] . '。</p>';
+        echo '<p>阶段 ' . (int) $progress['step'] . '/22；已执行批次 ' . (int) $progress['batches'] . '；已记录操作 ' . (int) $progress['changes'] . '。</p>';
         luxureat_preparation_form(); echo '</div>';
     });
 });
@@ -75,7 +75,7 @@ add_action('admin_post_luxureat_native_prepare', function () {
     nocache_headers();
     if ($error !== '') status_header(500);
     echo '<!doctype html><html lang="zh"><meta charset="utf-8"><title>LuxurEat 生产迁移</title><body style="font:18px/1.7 system-ui;max-width:900px;margin:50px auto"><h1>LuxurEat 生产迁移</h1>';
-    echo '<p>阶段 ' . (int) $progress['step'] . '/22；批次 ' . (int) $progress['batches'] . '；已记录变更 ' . (int) $progress['changes'] . '。</p>';
+    echo '<p>阶段 ' . (int) $progress['step'] . '/22；批次 ' . (int) $progress['batches'] . '；已记录操作 ' . (int) $progress['changes'] . '。</p>';
     if ($error !== '') { echo '<p role="alert">迁移已停止：' . esc_html($error) . '</p>'; }
     elseif ($progress['step'] >= count($steps)) echo '<p role="status">受控生产数据准备已完成。现有前端仍保持运行，可以切换 WordPress 原生读取版本。</p>';
     else { echo '<p role="status">当前阶段：' . esc_html($steps[$progress['step']]) . '；上批 ' . count($log) . ' 条变更。</p>'; luxureat_preparation_form(true); echo '<script>setTimeout(function(){document.querySelector("form").requestSubmit()},800)</script>'; }
