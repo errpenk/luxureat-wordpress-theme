@@ -50,7 +50,7 @@ function luxureat_page_image_sizes($content) {
         // Native auto sizing uses the real card width, including narrow gallery thumbnails.
         if (strpos($sizes, 'auto') !== 0) $tags->set_attribute('sizes', 'auto, ' . $sizes);
     }
-    return $tags->get_updated_html();
+    return luxureat_cms_responsive_images($tags->get_updated_html());
 }
 
 function luxureat_migration_pages() {

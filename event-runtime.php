@@ -40,6 +40,13 @@ function luxureat_event_record($post) {
         if (is_wp_error($url)) return $url;
         $data[$key] = $url;
     }
+    $data['cardImageHtml'] = '';
+    foreach (array('brandCardImage', 'cardImage', 'image') as $role) {
+        if (empty($data[$role])) continue;
+        $id = in_array($role, $featured_roles, true) ? get_post_thumbnail_id($post->ID) : ($data['mediaAttachmentIds'][$role] ?? 0);
+        $data['cardImageHtml'] = luxureat_origin_upload_images(wp_get_attachment_image($id, 'medium_large', false, array('alt'=>'', 'loading'=>'lazy', 'decoding'=>'async', 'draggable'=>'false', 'sizes'=>'auto, (max-width: 760px) calc(100vw - 36px), 600px')) ?: '');
+        break;
+    }
     $copy = $data[$lang];
     $title = html_entity_decode(get_the_title($post), ENT_QUOTES | ENT_HTML5, 'UTF-8');
     if (!($copy['independentTitle'] ?? (($copy['title'] ?? '') !== ($copy['articleTitle'] ?? '')))) $copy['title'] = $title;
