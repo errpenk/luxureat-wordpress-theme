@@ -25,6 +25,27 @@ function luxureat_knowledge_parts() {
     return $parts;
 }
 
+function luxureat_knowledge_availability() {
+    $sections = array();
+    $enabled = (array) get_option('luxureat_migration_enabled', array());
+    $pages = luxureat_migration_pages();
+    if ((string) get_option('blog_public', '1') !== '0') foreach (array('zh', 'en') as $lang) {
+        $route = $lang . '/new'; $post = $pages[$route] ?? null;
+        if (!$post || !in_array($route, $enabled, true) || $post->post_status !== 'publish' || $post->post_password !== '' || strpos($post->post_content, '<?') !== false) continue;
+        $dom = new DOMDocument(); $errors = libxml_use_internal_errors(true);
+        $dom->loadHTML('<?xml encoding="utf-8" ?>' . $post->post_content, LIBXML_NONET);
+        libxml_clear_errors(); libxml_use_internal_errors($errors);
+        $nodes = (new DOMXPath($dom))->query('//*[contains(concat(" ",normalize-space(@class)," ")," lux-page-hero-subtitle ")]');
+        $html = '';
+        foreach ($nodes as $node) $html .= $dom->saveHTML($node) . ' ';
+        $body = trim(html_entity_decode(wp_strip_all_tags(preg_replace('~>~', '> ', $html), true), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        if ($body !== '') $sections[] = $post->post_title . "\n" . luxureat_static_url($route) . "\n" . $body;
+    }
+    $text = implode("\n\n", $sections);
+    $characters = preg_match_all('/./us', $text, $unused);
+    return $text !== '' && $characters !== false && $characters <= 900 ? $text : '新品供应状态摘要暂不可用，请核对官网当前产品与新品页或联系团队确认。Current availability summary unavailable; consult the current website or support.';
+}
+
 function luxureat_publish_knowledge_feed() {
     $directory = trailingslashit(ABSPATH) . '.well-known/luxureat-knowledge';
     if (!wp_mkdir_p($directory)) { update_option('luxureat_knowledge_feed_error', 'write', false); update_option('luxureat_knowledge_feed_version', 0, false); return false; }
@@ -35,7 +56,8 @@ function luxureat_publish_knowledge_feed() {
     $GLOBALS['luxureat_seo_catalog'] = null;
     $dirty = get_option('luxureat_knowledge_feed_dirty', '');
     $parts = luxureat_knowledge_parts();
-    $version = hash('sha256', implode("\n", $parts));
+    $availability = luxureat_knowledge_availability();
+    $version = hash('sha256', implode("\n", $parts) . "\n" . $availability);
     $files = array();
     foreach ($parts as $index=>$body) {
         $files[sprintf('part-%02d.html', $index + 1)] = '<!-- WordPress version ' . $version . ' -->' . ($body ?: '<p>此分片目前没有公开内容。No public content in this part.</p>');
@@ -45,6 +67,7 @@ function luxureat_publish_knowledge_feed() {
     if ($overflow) foreach ($files as $name=>$value) $files[$name] = '<p>官网知识同步容量超限，当前资料暂不可用，请查看官网或联系人工客服。Knowledge sync unavailable; consult the website or support.</p>';
     foreach ($files as &$contents) $contents .= '<!-- luxureat-knowledge-complete -->';
     unset($contents);
+    $files['availability.txt'] = $availability;
     $files['manifest.json'] = wp_json_encode(array('version'=>$version, 'parts'=>32, 'ready'=>!$overflow, 'maxBytes'=>max(array_map('strlen', $files))), JSON_UNESCAPED_SLASHES);
     $files['.htaccess'] = "Options -Indexes\n<IfModule mod_headers.c>\nHeader set Cache-Control \"no-store, max-age=0\"\nHeader set X-Robots-Tag \"noindex\"\n</IfModule>\n";
     $ok = true;
@@ -61,7 +84,7 @@ function luxureat_publish_knowledge_feed() {
     }
     flock($lock, LOCK_UN); fclose($lock);
     update_option('luxureat_knowledge_feed_error', !$ok ? 'write' : ($overflow ? 'capacity' : ''), false);
-    update_option('luxureat_knowledge_feed_version', $ok ? 2 : 0, false);
+    update_option('luxureat_knowledge_feed_version', $ok ? 3 : 0, false);
     if ($ok) update_option('luxureat_knowledge_feed_built', $dirty, false);
     return $ok && !$overflow;
 }
@@ -83,11 +106,11 @@ add_action('updated_option', function ($name) {
     if (in_array($name, array('blog_public', 'luxureat_migration_enabled', 'wpseo_titles'), true)) luxureat_queue_knowledge_feed();
 });
 add_action('init', function () {
-    if ((int) get_option('luxureat_knowledge_feed_version', 0) !== 2) luxureat_queue_knowledge_feed();
+    if ((int) get_option('luxureat_knowledge_feed_version', 0) !== 3) luxureat_queue_knowledge_feed();
 });
 add_action('rest_api_init', function () {
     register_rest_route('luxureat/v1', '/knowledge-refresh', array('methods'=>'GET', 'permission_callback'=>'__return_true', 'callback'=>function () {
-        $fresh = (int) get_option('luxureat_knowledge_feed_version', 0) === 2 && get_option('luxureat_knowledge_feed_dirty', '') === get_option('luxureat_knowledge_feed_built', '');
+        $fresh = (int) get_option('luxureat_knowledge_feed_version', 0) === 3 && get_option('luxureat_knowledge_feed_dirty', '') === get_option('luxureat_knowledge_feed_built', '');
         $ok = $fresh ? !get_option('luxureat_knowledge_feed_error') : luxureat_publish_knowledge_feed();
         $response = new WP_REST_Response(array('ready'=>$ok), $ok ? 200 : 503);
         $response->header('Cache-Control', 'no-store');
