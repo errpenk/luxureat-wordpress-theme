@@ -105,6 +105,7 @@ add_filter('template_include', function ($template) {
         $message = strpos($route, 'en') === 0 ? 'Content is unavailable. Please try again later.' : '内容暂时无法访问，请稍后重试。';
         $content = '<main class="lux-article-page"><p role="status">' . $message . '</p></main>';
     }
+    $content = luxureat_story_card_images($content, $page ? get_post_meta($page->ID, '_luxureat_lang', true) : '');
     $content = luxureat_page_image_sizes($content);
     header('X-LuxurEat-Content-Source: wordpress');
     ob_start(function ($html) use ($content) { return luxureat_migration_replace($html, $content); });

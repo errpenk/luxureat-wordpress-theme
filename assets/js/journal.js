@@ -1001,7 +1001,7 @@ async function initLuxReader() {
             ${asideRows.map(([label, value]) => `<span>${escapeHtml(label)}：${escapeHtml(value)}</span>`).join("")}
           </aside>
           <aside class="lux-reader-pull">
-            <p>${escapeHtml(article.asideSummary || article.quote || (article.type === "story" ? "" : copy.noteText))}</p>
+            <p>${escapeHtml(article.asideSummary || (article.type === "story" ? article.intro : article.quote || copy.noteText))}</p>
             <nav class="lux-reader-toc" aria-label="${escapeHtml(tocLabel)}">
               <span>${escapeHtml(tocLabel)}</span>
               ${tocHtml}

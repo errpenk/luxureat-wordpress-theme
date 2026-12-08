@@ -5003,6 +5003,13 @@ html[lang^="zh"] .lux-reader-copy .lux-reader-section:first-child p:first-of-typ
   color: #77736c;
   font: inherit !important;
 }
+.lux-seasonal-reader .lux-reader-pull > p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  flex-shrink: 0;
+}
 .lux-reader-toc {
   display: grid;
   min-height: 0;
