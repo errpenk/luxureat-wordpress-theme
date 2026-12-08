@@ -7,7 +7,7 @@ function luxureat_knowledge_parts() {
     if ((string) get_option('blog_public', '1') === '0') return $parts;
     $items = array();
     foreach (array('zh', 'en') as $lang) {
-        $items = array_merge($items, luxureat_content_search(array('lang'=>$lang))->get_data());
+        $items = array_merge($items, luxureat_content_search(array('lang'=>$lang))->get_data(), luxureat_knowledge_public_fields($lang));
         foreach (luxureat_shared_roles() as $role) {
             $post = luxureat_shared_post($role, $lang);
             if (!$post) continue;
@@ -17,12 +17,34 @@ function luxureat_knowledge_parts() {
     }
     usort($items, function ($a, $b) { return strcmp($a['href'], $b['href']); });
     foreach ($items as $item) {
-        $body = '<h2>' . esc_html($item['title']) . '</h2><p>' . esc_html($item['href']) . '</p><p>' . esc_html($item['text']) . '</p>';
+        $date = !empty($item['date']) ? '<p>Published: ' . esc_html($item['date']) . "</p>\n" : '';
+        $body = '<h2>' . esc_html($item['title']) . "</h2>\n<p>SOURCE_URL: " . esc_html($item['href']) . "</p>\n" . $date . '<p>' . esc_html($item['text']) . "</p>\n";
         $lengths = array_map('strlen', $parts);
         $slot = array_search(min($lengths), $lengths, true);
         $parts[$slot] .= $body;
     }
     return $parts;
+}
+
+function luxureat_knowledge_public_fields($lang) {
+    $items = array();
+    $datasets = array('product'=>(array) luxureat_product_data($lang)['products'], 'event'=>luxureat_event_data($lang)['events']);
+    foreach ($datasets as $kind=>$rows) foreach ($rows as $key=>$data) {
+        $id = $kind === 'product' ? $key : $data['id'];
+        $post = luxureat_cms_post($id, $lang, $kind);
+        if (!$post || $post->post_status !== 'publish' || $post->post_password !== '') continue;
+        $route = get_post_meta($post->ID, '_luxureat_route', true);
+        if (!$route) continue;
+        $parts = explode('#', $route, 2);
+        if ($kind === 'product') {
+            $fields = array_intersect_key($data, array_flip(array('sku', 'unit', 'categories', 'category', 'typeKey', 'series', 'amount', 'currency', 'priceLabel', 'catalogOnly', 'available', 'stockQuantity')));
+        } else {
+            $fields = array_intersect_key($data, array_flip(array('startDate', 'endDate', 'mapQuery', 'mapHref', 'coordinates', 'calendar')));
+            $fields['details'] = array_intersect_key($data[$lang] ?? array(), array_flip(array('title', 'eyebrow', 'category', 'subtitle', 'cardTitle', 'galleryTitle', 'date', 'dateIso', 'location', 'city', 'tagline', 'closing', 'paragraphs', 'posterAlt')));
+        }
+        $items[] = array('title'=>html_entity_decode(get_the_title($post), ENT_QUOTES | ENT_HTML5, 'UTF-8'), 'href'=>luxureat_static_url(trim($parts[0], '/'), isset($parts[1]) ? '#' . $parts[1] : ''), 'text'=>wp_json_encode($fields, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    }
+    return $items;
 }
 
 function luxureat_knowledge_availability() {
@@ -84,7 +106,7 @@ function luxureat_publish_knowledge_feed() {
     }
     flock($lock, LOCK_UN); fclose($lock);
     update_option('luxureat_knowledge_feed_error', !$ok ? 'write' : ($overflow ? 'capacity' : ''), false);
-    update_option('luxureat_knowledge_feed_version', $ok ? 3 : 0, false);
+    update_option('luxureat_knowledge_feed_version', $ok ? 4 : 0, false);
     if ($ok) update_option('luxureat_knowledge_feed_built', $dirty, false);
     return $ok && !$overflow;
 }
@@ -106,12 +128,12 @@ add_action('updated_option', function ($name) {
     if (in_array($name, array('blog_public', 'luxureat_migration_enabled', 'wpseo_titles'), true)) luxureat_queue_knowledge_feed();
 });
 add_action('init', function () {
-    if ((int) get_option('luxureat_knowledge_feed_version', 0) !== 3) luxureat_queue_knowledge_feed();
+    if ((int) get_option('luxureat_knowledge_feed_version', 0) !== 4) luxureat_queue_knowledge_feed();
 });
 add_action('rest_api_init', function () {
     register_rest_route('luxureat/v1', '/knowledge-refresh', array('methods'=>'GET', 'permission_callback'=>'__return_true', 'callback'=>function () {
-        $fresh = (int) get_option('luxureat_knowledge_feed_version', 0) === 3 && get_option('luxureat_knowledge_feed_dirty', '') === get_option('luxureat_knowledge_feed_built', '');
-        $ok = $fresh ? !get_option('luxureat_knowledge_feed_error') : luxureat_publish_knowledge_feed();
+        // Poll the current source even when an integration did not fire editor hooks.
+        $ok = luxureat_publish_knowledge_feed();
         $response = new WP_REST_Response(array('ready'=>$ok), $ok ? 200 : 503);
         $response->header('Cache-Control', 'no-store');
         return $response;
