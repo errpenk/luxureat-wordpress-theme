@@ -36,7 +36,8 @@ $content = ob_get_clean();
 // Reuse the current page shell so archive navigation, fonts and footer stay consistent.
 ob_start(function ($html) use ($content, $title, $description) {
     $html = preg_replace_callback('~<title>.*?</title>~s', fn()=>'<title>' . esc_html($title) . '</title>', $html, 1);
-    $html = preg_replace_callback('~<meta name="description" content="[^"]*">~', fn()=>'<meta name="description" content="' . esc_attr($description) . '">', $html, 1);
+    $html = preg_replace_callback('~<meta name="description" content="[^"]*">~', fn()=>function_exists('YoastSEO') ? '' : '<meta name="description" content="' . esc_attr($description) . '">', $html, 1);
+    $html = str_replace('<header class="lux-header">', '<header class="lux-header" style="background:rgba(8,8,8,.9)">', $html);
     return luxureat_migration_replace($html, $content);
 });
 include __DIR__ . '/pages/zh/blog.php';

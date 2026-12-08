@@ -604,8 +604,8 @@ function luxureat_static_public_plugin_output() {
     $aliases = luxureat_static_aliases();
     $route = isset($aliases[$path]) ? $aliases[$path] : $path;
     $object = get_queried_object();
-    $configured_category = isset($object->taxonomy) && $object->taxonomy === 'category' && get_option('baiduseo_geo_cate_' . $object->term_id);
-    if (!isset(luxureat_static_seo_catalog()[$route]) && !is_singular('post') && !$configured_category) return;
+    $category = isset($object->taxonomy) && $object->taxonomy === 'category';
+    if (!isset(luxureat_static_seo_catalog()[$route]) && !is_singular(array('post', 'page')) && !$category) return;
     add_filter('jetpack_photon_skip_image', '__return_true');
     if (!is_user_logged_in() && in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', array('GET', 'HEAD'), true)) {
         // Newsletter proofs expire in 15 minutes, so cached HTML must stay younger.
@@ -1323,7 +1323,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '6b7fa7fec9d0a6699bf9e9746bb25002a76d817b')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), 'f733edbb5485afb6f09ccd0aa030f110bb77adc3')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }
