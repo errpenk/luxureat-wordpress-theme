@@ -14477,3 +14477,10 @@ html[lang^="en"] body :is(.lux-brand-news-reader, .lux-reader-layout, .lux-event
   line-height: 1.75 !important;
 }
 .lux-cert-results-lead > blockquote { background: #e5e3de; }
+
+/* Center certification content on phones without changing desktop alignment. */
+@media(max-width:767px){
+  body:has(#certification-system) main :is(h1,h2,h3,h4,h5,p,blockquote,figcaption,dt,dd,article,li){text-align:center}
+  body:has(#certification-system) main :is(img,.lux-cert-capability-grid article>.lux-lucide){margin-inline:auto}
+  body:has(#certification-system) main :is(.flex,.lux-cert-partner-intro>div){justify-content:center;text-align:center}
+}
