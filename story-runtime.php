@@ -12,6 +12,9 @@ function luxureat_story_record($post) {
         if (is_wp_error($url)) return $url;
         $record['cardImage'] = $url;
     }
+    $image_attributes = array('loading' => 'lazy', 'decoding' => 'async', 'sizes' => 'auto, (max-width: 760px) calc(95vw - 48px), 680px');
+    if (!empty($record['coverPosition'])) $image_attributes['style'] = 'object-position: ' . $record['coverPosition'];
+    $record['imageHtml'] = luxureat_origin_upload_images(wp_get_attachment_image(get_post_thumbnail_id($post->ID), 'full', false, $image_attributes) ?: '');
     return array_merge($record, array('type' => 'story', 'source' => $source, 'lang' => $lang,
         'title' => html_entity_decode($post->post_title, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
         'intro' => html_entity_decode($post->post_excerpt, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
@@ -43,7 +46,7 @@ function luxureat_story_body_slots($content) {
         // Only plain image figures enter the existing zoom gallery; authored captions stay in prose.
         if ($section >= 0 && $node->nodeName === 'figure' && $node->getElementsByTagName('img')->length === 1 && $node->getElementsByTagName('*')->length === 1 && trim($node->textContent) === '') {
             $image = $node->getElementsByTagName('img')->item(0);
-            $result['sectionMedia'][$section][] = array('src' => $image->getAttribute('src'), 'alt' => $image->getAttribute('alt')); continue;
+            $result['sectionMedia'][$section][] = array('src' => $image->getAttribute('src'), 'alt' => $image->getAttribute('alt'), 'imageHtml' => $document->saveHTML($image)); continue;
         }
         $item = array('type' => 'html', 'html' => $document->saveHTML($node), 'text' => $node->textContent);
         if ($section < 0) $result['opening'][] = $item;
@@ -62,6 +65,7 @@ function luxureat_story_article($post) {
         if (!is_array($about)) return new WP_Error('luxureat_story_missing', 'About presentation unavailable.', array('status' => 404));
         $url = luxureat_product_attachment_url($about['divider']['attachmentId'] ?? 0, 'image');
         if (is_wp_error($url)) return $url;
+        $about['divider']['imageHtml'] = luxureat_origin_upload_images(wp_get_attachment_image($about['divider']['attachmentId'], 'full', false, array('alt' => $about['divider']['alt'] ?? '', 'loading' => 'lazy', 'decoding' => 'async', 'sizes' => 'auto, (max-width: 760px) calc(95vw - 48px), 1200px')) ?: '');
         $about['divider']['src'] = $url; $record['aboutPresentation'] = $about;
     }
     return array_merge($record, $slots);
