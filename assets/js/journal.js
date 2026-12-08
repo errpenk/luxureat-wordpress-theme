@@ -329,7 +329,7 @@ async function initLuxReader() {
     ? { kicker: "聚焦 LuxurEat（露意膳）的品牌动态、新品发布、战略合作、市场拓展与企业发展，及时分享公司在高端食品领域的创新成果、业务进展及重要资讯。", title: "新闻中心", read: "阅读详情" }
     : { kicker: "Follow LuxurEat（露意膳） brand updates, product launches, strategic partnerships, market expansion and company development, with timely news on innovation and business progress in premium food.", title: "News Centre", read: "Read more" };
   const loadStoryArticle = async (id) => {
-    const response = await fetch(`${window.LUXUREAT_WP_CONTENT}story/${lang}/${encodeURIComponent(id)}`, {cache: "no-store"});
+    const response = await (window.luxFetchContent || fetch)(`${window.LUXUREAT_WP_CONTENT}story/${lang}/${encodeURIComponent(id)}`, {cache: "no-store"});
     if (!response.ok) throw new Error("Story request failed");
     const record = await response.json();
     const article = record.storyArticle;
@@ -793,7 +793,7 @@ async function initLuxReader() {
     }
     if (window.LUXUREAT_WP_CONTENT && article.type === "recipe") {
       try {
-        const response = await fetch(`${window.LUXUREAT_WP_CONTENT}recipe/${lang}/${encodeURIComponent(id)}`, {cache: "no-store"});
+        const response = await (window.luxFetchContent || fetch)(`${window.LUXUREAT_WP_CONTENT}recipe/${lang}/${encodeURIComponent(id)}`, {cache: "no-store"});
         if (!response.ok) throw new Error("Recipe request failed");
         const record = await response.json();
         const current = record.recipeArticle;
@@ -1038,7 +1038,7 @@ async function initLuxReader() {
     if (window.LUXUREAT_WP_CONTENT) showReaderLoading(event?.[lang]?.articleTitle);
     if (window.LUXUREAT_WP_CONTENT) {
       try {
-        const response = await fetch(`${window.LUXUREAT_WP_CONTENT}event/${lang}/${encodeURIComponent(id)}`, {cache: "no-store"});
+        const response = await (window.luxFetchContent || fetch)(`${window.LUXUREAT_WP_CONTENT}event/${lang}/${encodeURIComponent(id)}`, {cache: "no-store"});
         if (!response.ok) throw new Error("Event request failed");
         const record = await response.json();
         if (record.source !== id || record.lang !== lang || record.kind !== "event" || record.event?.id !== id || !record.event[lang] || typeof record.cmsHtml !== "string") throw new Error("Event identity mismatch");
@@ -1111,7 +1111,7 @@ async function initLuxReader() {
     if (window.LUXUREAT_WP_CONTENT) showReaderLoading(article.title);
     if (window.LUXUREAT_WP_CONTENT) {
       try {
-        const response = await fetch(`${window.LUXUREAT_WP_CONTENT}news/${lang}/${encodeURIComponent(id)}`, { cache: "no-store" });
+        const response = await (window.luxFetchContent || fetch)(`${window.LUXUREAT_WP_CONTENT}news/${lang}/${encodeURIComponent(id)}`, { cache: "no-store" });
         if (!response.ok) throw new Error("News request failed");
         const record = await response.json();
         if (record.source !== id || record.lang !== lang || record.kind !== "news" || typeof record.cmsHtml !== "string") throw new Error("News identity mismatch");

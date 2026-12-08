@@ -41,7 +41,7 @@ const loadAcademyArticle = (id) => {
     if (window.LUXUREAT_WP_CONTENT) {
       try {
         const lang = id.startsWith('zh-') ? 'zh' : 'en';
-        const response = await fetch(`${window.LUXUREAT_WP_CONTENT}blog/${lang}/${encodeURIComponent(id)}`, { cache: 'no-store' });
+        const response = await (window.luxFetchContent || fetch)(`${window.LUXUREAT_WP_CONTENT}blog/${lang}/${encodeURIComponent(id)}`, { cache: 'no-store' });
         if (!response.ok) throw new Error('Article request failed');
         const record = await response.json();
         if (record.source !== id || record.lang !== lang || record.kind !== 'blog' || typeof record.cmsHtml !== 'string') throw new Error('Article identity mismatch');

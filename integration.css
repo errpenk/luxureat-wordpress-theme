@@ -586,18 +586,6 @@ html[lang^="en"] .lux-nav > :is(a, .lux-nav-item) > a { letter-spacing: .1em !im
   line-height: 1;
   font-variation-settings: 'FILL' 0, 'wght' 250, 'GRAD' 0, 'opsz' 24;
 }
-@font-face {
-  font-family: "KingHwa Search";
-  src: url("assets/fonts/KingHwaOldSong-site.woff2?v=search-font1") format("woff2");
-  font-weight: 700;
-  font-display: swap;
-}
-@font-face {
-  font-family: "ZhiSong Search";
-  src: url("assets/fonts/LuxurEatZhiSong-site.woff2?v=search-font1") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
 .lux-search-dialog {
   width: min(760px, calc(100vw - 32px));
   max-width: none;
@@ -14333,7 +14321,7 @@ html[lang^="zh"] .lux-cert-quote-slides [data-cert-quote] {
 
 .lux-product-gallery.is-caviar :is(.lux-product-thumb, .lux-product-image.is-secondary) img { object-fit: contain; }
 .lux-product-gallery.is-caviar .lux-product-image:hover img { transform: none; }
-html[lang^="zh"] body #lux-search-title { font-family: "KingHwa Search" !important; }
+html[lang^="zh"] body #lux-search-title { font-family: var(--lux-zh-headline) !important; }
 
 
 .lux-product-nutrition { grid-column: auto; }
@@ -14461,3 +14449,12 @@ html[lang^="en"] body :is(.lux-brand-news-reader, .lux-reader-layout, .lux-event
 .lux-reader-loading h2 { margin-bottom: 24px; font-size: 30px; }
 .lux-reader-loading p { color: #006a64; font-size: 18px; }
 .lux-cookie-banner[hidden] { display: none !important; }
+
+/* Delay offscreen card typography and layout until it approaches the viewport. */
+.lux-academy-list > .lux-academy-card,
+.lux-news-grid > .lux-news-card,
+.lux-recipe-library-grid > .lux-recipe-library-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 520px;
+}
+.lux-gallery-event { content-visibility: auto; contain-intrinsic-size: auto 1000px; }

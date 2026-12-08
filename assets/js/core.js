@@ -32,6 +32,68 @@ document.addEventListener("change", (event) => {
 
 const luxIsMobile = matchMedia("(max-width: 640px)").matches;
 const luxSaveData = navigator.connection?.saveData || /(^|-)2g$/.test(navigator.connection?.effectiveType || "");
+// A prefetched public response is used once, within thirty seconds, never across pages.
+const luxContentPrefetch = new Map();
+window.luxFetchContent = (url, options = {}) => {
+  const key = String(url);
+  const entry = luxContentPrefetch.get(key);
+  luxContentPrefetch.delete(key);
+  return entry && entry.expires > Date.now() ? entry.request : fetch(url, options);
+};
+const luxPrefetchContent = (url) => {
+  if (luxSaveData || !url || luxContentPrefetch.has(url)) return;
+  const request = fetch(url, {cache: "no-store", priority: "low"}).catch(() => null);
+  const entry = {request, expires: Date.now() + 30000};
+  luxContentPrefetch.set(url, entry);
+  request.then(response => { if (!response?.ok && luxContentPrefetch.get(url) === entry) luxContentPrefetch.delete(url); });
+  setTimeout(() => { if (luxContentPrefetch.get(url) === entry) luxContentPrefetch.delete(url); }, 30000);
+};
+const luxContentTriggerSelector = '[data-reader-open], [data-reader-related], [data-event-open], [data-news-open], [data-product-open]';
+const luxContentTriggerUrl = (trigger) => {
+  if (!trigger || !window.LUXUREAT_WP_CONTENT) return '';
+  const data = trigger.dataset;
+  const id = data.newsOpen || data.eventOpen || data.productOpen || data.readerOpen || data.readerRelated;
+  if (!/^[a-z0-9-]+$/.test(id || '')) return '';
+  const kind = data.newsOpen ? 'news' : data.eventOpen ? 'event' : data.productOpen ? 'product' : /-academy-/.test(id) ? 'blog' : /-recipe-/.test(id) ? 'recipe' : 'story';
+  const lang = document.documentElement.lang.startsWith('zh') ? 'zh' : 'en';
+  return `${window.LUXUREAT_WP_CONTENT}${kind}/${lang}/${id}`;
+};
+['pointerover', 'focusin', 'touchstart'].forEach(type => document.addEventListener(type, event => {
+  luxPrefetchContent(luxContentTriggerUrl(event.target.closest?.(luxContentTriggerSelector)));
+}, {passive: true}));
+if (!luxSaveData && 'IntersectionObserver' in window) {
+  let active = 0;
+  const queue = new Map();
+  const drain = () => {
+    if (active >= 2 || !queue.size) return;
+    const [url, trigger] = queue.entries().next().value;
+    queue.delete(url);
+    const rect = trigger.getBoundingClientRect();
+    if (!trigger.isConnected || rect.bottom < -350 || rect.top > innerHeight + 350) { drain(); return; }
+    active++;
+    luxPrefetchContent(url);
+    Promise.resolve(luxContentPrefetch.get(url)?.request).finally(() => { active--; drain(); });
+    drain();
+  };
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(({target, isIntersecting}) => {
+      const url = luxContentTriggerUrl(target);
+      if (!url) return;
+      if (isIntersecting) { queue.set(url, target); observer.unobserve(target); }
+      else queue.delete(url);
+    });
+    drain();
+  }, {rootMargin: '350px'});
+  const observe = (root) => {
+    if (root.matches?.(luxContentTriggerSelector)) observer.observe(root);
+    root.querySelectorAll(luxContentTriggerSelector).forEach(trigger => observer.observe(trigger));
+  };
+  document.addEventListener('DOMContentLoaded', () => observe(document), {once:true});
+  new MutationObserver(records => records.forEach(({addedNodes}) => addedNodes.forEach(node => {
+    if (node instanceof Element) observe(node);
+  }))).observe(document.body, {childList:true, subtree:true});
+}
+
 const luxCoreUrl = new URL(document.currentScript.src);
 const luxImageSource = (source, thumbnail = false) => {
   if ((!luxIsMobile && !luxSaveData && !thumbnail) || !source) return source;

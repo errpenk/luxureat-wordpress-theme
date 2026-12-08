@@ -1,36 +1,21 @@
-# Chinese typography sources
+# Chinese typography sources and delivery
 
-## Body — LuxurEat ZhiSong Web
+Chinese headings use KingHwa Old Song v3.0 by TerryWang 王廷瑞, supplied as `/Users/mac/Downloads/京華老宋体v3.0.ttf`. Body text uses [LXGW Neo ZhiSong v1.066](https://github.com/lxgw/LxgwNeoZhiSong/releases/tag/v1.066); its [IPA license](LXGWNeoZhiSong-LICENSE.md) is bundled. The body derivatives use the distinct internal name `LuxurEatZhiSongWeb`.
 
-- Original family: LXGW Neo ZhiSong v1.066
-- Upstream: https://github.com/lxgw/LxgwNeoZhiSong
-- Original font: https://github.com/lxgw/LxgwNeoZhiSong/releases/download/v1.066/LXGWNeoZhiSong.ttf
-- License: IPA Font License Agreement 1.0, bundled as `LXGWNeoZhiSong-LICENSE.md`
-- Site-wide web derivative: `LuxurEatZhiSong-site.woff2`
-- Homepage hero subset: `LuxurEatZhiSong-hero-critical.woff2` (navigation, consent banner, and first-screen copy)
-- Homepage page subset: `LuxurEatZhiSong-home-subset.woff2` (remaining homepage copy; the web subset remains the fallback)
+`chinese/fonts.css` defines the existing `KingHwa Old Song Site` and `LuxurEat ZhiSong Site` CSS families with disjoint Unicode ranges. Common characters are grouped into small ranges; the remaining ranges cover the source fonts, including characters not yet used by current WordPress content. New content therefore does not require a font rebuild. The browser requests only the ranges needed for rendered text. Existing Spectral supplies Latin characters.
 
-The derivative uses a distinct family and filename. To replace it with the original program, download the original font from the URL above and change the corresponding `@font-face` source in `integration.css`. The web derivative was produced with fontTools by retaining the characters used in `zh/`, `assets/data/`, and `assets/js/`, then generating WOFF2 with all layout features.
+`chinese/*-heading.woff2` and `*-body.woff2` contain first-viewport glyphs. `chinese-fonts.php` embeds these small faces in Chinese page heads, avoiding separate font requests for the first screen. Other ranges use `font-display:block` to avoid briefly showing a different font while the requested face loads. A failed or unusually slow font request can still use the final serif fallback.
 
-## Headlines — KingHwa Old Song
+The 33 MB source TTF is kept in the supplied Downloads location and Git history, rather than deployed with the web fonts. Historical standalone WOFF2 URLs remain bundled for compatibility with cached older pages; current page templates do not request them.
 
-- Supplied file: `/Users/mac/Downloads/京華老宋体v3.0.ttf`
-- Embedded family: KingHwa_OldSong / 京華老宋体
-- Version: 3.0
-- Designer metadata: TerryWang 王廷瑞
-- Site-wide web derivative: `KingHwaOldSong-site.woff2`
-- Site-wide Chinese coverage manifest: `KingHwaOldSong-site-glyphs.txt`. It contains every Chinese glyph and Chinese punctuation mark used by static pages and dynamic content. Keep the manifest and both site-wide WOFF2 files in sync whenever Chinese copy changes.
-- Homepage subsets: `KingHwaOldSong-home-critical.woff2`, `LuxurEatZhiSong-hero-critical.woff2`, and `LuxurEatZhiSong-home-subset.woff2` cover the first screen and remaining homepage copy without requesting the full Chinese fonts. Their source characters are recorded in the adjacent `*-glyphs.txt` manifests.
-- Inner-page critical subsets: `KingHwaOldSong-<slug>-critical.woff2` and `LuxurEatZhiSong-<slug>-critical.woff2`; each Chinese inner page preloads only its own current typography while the full web subsets remain fallbacks for future copy.
+To regenerate, install fontTools with WOFF2 support in the maintenance environment, download the original body font from the release above, and provide current public HTML for the Chinese pages in a temporary directory. No page prose is copied into the theme; only glyph assets and delivery metadata are generated.
 
-## Production delivery
+```sh
+python3 tools/subset-chinese-fonts.py \
+  --heading-source /path/to/KingHwa-OldSong-v3.ttf \
+  --body-source /path/to/LXGWNeoZhiSong.ttf \
+  --pages /tmp/current-public-chinese-pages
+npm run check
+```
 
-- Every Chinese page preloads the two site-wide WOFF2 derivatives. Each contains every Chinese character used anywhere in the current static or dynamic site, so neither heading nor body text can fall back per character to the other family or to a device font.
-- Regenerate both site-wide derivatives whenever new Chinese copy is added; serving either source TTF directly is intentionally avoided.
-- Run `npm run check` after changing Chinese copy. The content-architecture check scans all Chinese source text, compares it with the coverage manifest, and rejects unapproved text-font declarations.
-
-Both files retain the original layout tables and WOFF2 compression.
-
-The homepage complete subsets also include the TrufflElixir introduction. Regenerate both homepage complete WOFF2 files when that copy changes, retaining their existing glyph coverage.
-
-Homepage coverage is checked against the real WOFF2 cmaps with `qa/verify_font_coverage.py` (fontTools). The complete home subsets also cover every navigation label, including 塔塔料理, and 涵 in the group introduction. The two site-wide binaries cover every Chinese character used by static and dynamic source text.
+The generator checks actual WOFF2 glyph coverage and disjoint ranges. Native checks verify inline first-view faces, payload limits, and ranged delivery. Original fonts are not required for normal theme builds.
