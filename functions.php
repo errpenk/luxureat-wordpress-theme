@@ -850,6 +850,7 @@ function luxureat_static_assets() {
     );
     $native = luxureat_static_seo_catalog()[$path] ?? null;
     if ($native && $native['cms_kind'] !== 'page') $assets_by_path[$path] = array_merge(array('image-variants','core','content-links','search'), $native['cms_kind'] === 'product' ? array('buy-soon') : array());
+    if (is_category()) $assets_by_path[$path] = array('image-variants', 'core', 'content-links', 'search', 'chat');
 
 
     foreach (isset($assets_by_path[$path]) ? $assets_by_path[$path] : array('image-variants', 'core', 'content-links') as $handle) {
@@ -1322,7 +1323,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '98fad8bccdc15c2c99d071e82aee3340bdf0e439')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '6b7fa7fec9d0a6699bf9e9746bb25002a76d817b')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }

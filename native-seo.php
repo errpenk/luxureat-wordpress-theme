@@ -115,6 +115,13 @@ foreach (array('wpseo_title'=>'seoTitle', 'wpseo_opengraph_title'=>'seoTitle', '
     add_filter($hook, function ($value) use ($field) { return luxureat_seo_geo_category_field($value, $field); }, 20);
 }
 
+add_action('pre_get_posts', function ($query) {
+    if (!is_admin() && $query->is_main_query() && $query->is_category()) {
+        $query->set('post_status', 'publish');
+        $query->set('has_password', false);
+    }
+});
+
 function luxureat_seo_canonical($post, $route) {
     $url = trim((string) get_post_meta($post->ID, '_yoast_wpseo_canonical', true));
     return ($url !== '' ? esc_url_raw($url, array('http', 'https')) : '') ?: luxureat_static_url($route);
