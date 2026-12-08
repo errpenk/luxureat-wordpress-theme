@@ -1397,14 +1397,21 @@ function initLuxSectionFlips() {
 
 function initLuxVisionCards() {
   const cards = document.querySelectorAll('.lux-vision-page .direction-card-media');
+  const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    const mobile = matchMedia('(max-width: 600px), (hover: none)').matches;
+    entries.forEach(({target, isIntersecting, intersectionRatio}) => {
+      target.classList.toggle('is-active', mobile && isIntersecting && intersectionRatio >= .2);
+    });
+  }, {threshold:[0, .2], rootMargin:'-80px 0px 0px'}) : null;
   cards.forEach(card => {
+    observer?.observe(card);
     card.addEventListener('click', event => {
       if (!matchMedia('(max-width: 600px), (hover: none)').matches || event.detail === 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       if (card.classList.contains('is-active') && event.target.closest('.direction-card-action')) return;
       event.preventDefault();
       cards.forEach(other => other.classList.toggle('is-active', other === card));
     });
-    card.addEventListener('focusout', () => card.classList.remove('is-active'));
+    card.addEventListener('focusout', () => { if (!observer) card.classList.remove('is-active'); });
   });
 }
 
