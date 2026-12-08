@@ -14495,6 +14495,6 @@ body:has(#certification-system) :is(.lux-cert-network-marks strong,.lux-cert-net
 /* New-arrival headings and actions share a center; the supply note remains prose. */
 body.lux-new-page :is(h1,h2,h3){text-align:center}
 body.lux-new-page .lux-new-supply-note,
-body.lux-new-page .lux-new-editorial-intro>h2+p{text-align:left}
+body.lux-new-page .lux-new-editorial-intro>h2+p{text-align:center}
 body.lux-new-page .lux-new-actions{justify-content:center}
 body.lux-new-page .lux-new-categories article>div{text-align:center}

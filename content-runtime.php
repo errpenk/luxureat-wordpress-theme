@@ -593,6 +593,7 @@ function luxureat_content_body($request) {
         'title' => html_entity_decode(get_the_title($post), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
         'intro' => html_entity_decode($news['displayIntro'] ?? get_the_excerpt($post), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
         'image' => luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'full') ?: ''),
+        'imageHtml' => luxureat_origin_upload_images(wp_get_attachment_image(get_post_thumbnail_id($post->ID), 'full', false, array('alt' => get_the_title($post), 'loading' => 'lazy', 'decoding' => 'async', 'sizes' => 'auto, (max-width: 767px) calc(100vw - 48px), 680px')) ?: ''),
         'cmsHtml' => $content,
         'imageOriginals' => $originals,
     )));

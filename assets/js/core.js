@@ -88,9 +88,10 @@ if (!luxSaveData && 'IntersectionObserver' in window) {
     if (root.matches?.(luxContentTriggerSelector)) observer.observe(root);
     root.querySelectorAll(luxContentTriggerSelector).forEach(trigger => observer.observe(trigger));
   };
-  document.addEventListener('DOMContentLoaded', () => observe(document), {once:true});
+  if (document.readyState === 'complete') observe(document);
+  else addEventListener('load', () => observe(document), {once:true});
   new MutationObserver(records => records.forEach(({addedNodes}) => addedNodes.forEach(node => {
-    if (node instanceof Element) observe(node);
+    if (document.readyState === 'complete' && node instanceof Element) observe(node);
   }))).observe(document.body, {childList:true, subtree:true});
 }
 
@@ -291,29 +292,48 @@ document.addEventListener("submit", (event) => {
 })();
 
 const luxLazyBackgrounds = document.querySelectorAll("[data-lux-bg], [data-lux-home-bg]");
+const luxBackgroundSource = (element, key) => {
+  const mobile = (matchMedia('(max-width: 767px)').matches || luxSaveData) && element.dataset[`${key}Mobile`];
+  if (mobile) return mobile;
+  const candidates = (element.dataset[`${key}Srcset`] || '').split(',').map(candidate => {
+    const match = candidate.trim().match(/^(\S+)\s+(\d+)w$/);
+    return match ? {url:match[1], width:Number(match[2])} : null;
+  }).filter(Boolean).sort((a,b) => a.width-b.width);
+  const rect = element.getBoundingClientRect();
+  const width = Math.max(rect.width, rect.height * (Number(element.dataset[`${key}Ratio`]) || 0)) * (window.devicePixelRatio || 1);
+  return candidates.find(candidate => candidate.width >= width)?.url || candidates.at(-1)?.url || element.dataset[key];
+};
 const loadLuxBackground = (element) => {
   if (element.dataset.luxHomeBg) {
-    const source = (luxIsMobile || luxSaveData) && element.dataset.luxHomeBgMobile || element.dataset.luxHomeBg;
+    const source = luxBackgroundSource(element, 'luxHomeBg');
     element.style.setProperty("--lux-home-bg", `url("${new URL(luxImageSource(source), document.baseURI).href}")`);
     delete element.dataset.luxHomeBg;
     return;
   }
-  const source = (luxIsMobile || luxSaveData) && element.dataset.luxBgMobile || element.dataset.luxBg;
+  const source = luxBackgroundSource(element, 'luxBg');
   element.style.backgroundImage = `url("${luxImageSource(source, element.getBoundingClientRect().width <= 720)}")`;
   delete element.dataset.luxBg;
 };
 
-if ("IntersectionObserver" in window) {
-  const backgroundObserver = new IntersectionObserver((entries, observer) => {
+const backgroundObserver = "IntersectionObserver" in window ? new IntersectionObserver((entries, observer) => {
     entries.filter(({ isIntersecting }) => isIntersecting).forEach(({ target }) => {
       loadLuxBackground(target);
       observer.unobserve(target);
     });
-  }, { rootMargin: luxIsMobile ? "500px" : "400px" });
-  luxLazyBackgrounds.forEach((element) => backgroundObserver.observe(element));
-} else {
-  luxLazyBackgrounds.forEach(loadLuxBackground);
-}
+  }, { rootMargin: luxIsMobile ? "500px" : "400px" }) : null;
+const observeLuxBackground = element => backgroundObserver ? backgroundObserver.observe(element) : loadLuxBackground(element);
+luxLazyBackgrounds.forEach(observeLuxBackground);
+new MutationObserver(records => records.forEach(({addedNodes, removedNodes}) => {
+    addedNodes.forEach(node => {
+      if (!(node instanceof Element)) return;
+      if (node.matches('[data-lux-bg], [data-lux-home-bg]')) observeLuxBackground(node);
+      node.querySelectorAll('[data-lux-bg], [data-lux-home-bg]').forEach(observeLuxBackground);
+    });
+    removedNodes.forEach(node => {
+      if (!(node instanceof Element)) return;
+      [node, ...node.querySelectorAll('[data-lux-bg], [data-lux-home-bg]')].forEach(element => backgroundObserver?.unobserve(element));
+    });
+  })).observe(document.body, {childList:true, subtree:true});
 
 if (luxIsMobile) {
   document.querySelectorAll("img[data-lux-mobile-src]").forEach((image) => {
@@ -916,13 +936,15 @@ if (luxNav && luxMenu) {
 
   const footerNav = document.querySelector(".lux-footer nav");
   if (footerNav) {
-    footerNav.replaceChildren(...pageItems.map(([href, label]) => {
-      const link = document.createElement("a");
-      link.href = pageHref(href);
-      link.textContent = label;
-      if (href === currentPage || (href === "product.html" && currentPage === "new.html") || pathParts.includes(href.replace(/\.html$/, ""))) link.setAttribute("aria-current", "page");
-      return link;
-    }));
+    const publishedLinks = new Map(pageItems.map(([href, label]) => [new URL(pageHref(href), location.href).pathname, label]));
+    footerNav.querySelectorAll("a[href]").forEach(link => {
+      const path = new URL(link.href, location.href).pathname;
+      if (!publishedLinks.has(path) && !link.hasAttribute('data-lux-native-page')) { link.remove(); return; }
+      if (publishedLinks.has(path)) link.textContent = publishedLinks.get(path);
+      const active = path === location.pathname;
+      if (active) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
   }
 
   const pairedPage = currentPage;
