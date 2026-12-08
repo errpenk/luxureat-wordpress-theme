@@ -14335,7 +14335,6 @@ html[lang^="zh"] .lux-cert-quote-slides [data-cert-quote] {
 .lux-product-gallery.is-caviar .lux-product-image:hover img { transform: none; }
 html[lang^="zh"] body #lux-search-title { font-family: "KingHwa Search" !important; }
 
-html[lang] body .lux-brand-news-reader .lux-brand-news-source { font-size: var(--lux-type-body) !important; line-height: 1.5 !important; }
 
 .lux-product-nutrition { grid-column: auto; }
 .lux-caviar-description { display: grid; gap: 28px; }
