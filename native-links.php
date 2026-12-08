@@ -17,7 +17,14 @@ function luxureat_page_navigation_link($route) {
     $title = trim(get_the_title($meta['native_id']));
     if ($title === '') return '';
     $active = luxureat_current_route() === $route ? ' class="active" aria-current="page"' : '';
-    return '<a' . $active . ' href="' . esc_url(luxureat_static_url($route)) . '">' . esc_html($title) . '</a>';
+    $sections = '';
+    $post = get_post($meta['native_id']);
+    $tags = new WP_HTML_Tag_Processor($post->post_content ?? '');
+    if ($tags->next_tag('MAIN')) {
+        $value = $tags->get_attribute('data-lux-nav-sections');
+        if (is_string($value)) $sections = ' data-lux-nav-sections="' . esc_attr($value) . '"';
+    }
+    return '<a' . $active . $sections . ' href="' . esc_url(luxureat_static_url($route)) . '">' . esc_html($title) . '</a>';
 }
 add_action('add_meta_boxes_page', function ($post) {
     $route = get_post_meta($post->ID, '_luxureat_migration_route', true);

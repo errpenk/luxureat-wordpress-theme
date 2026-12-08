@@ -565,7 +565,11 @@ const initLuxScrollReveal = (root = document) => {
   if (document.querySelector(".lux-products-main, .lux-home-page")) return;
   if (document.body.classList.contains("lux-academy-page") || document.body.classList.contains("lux-new-page")) return;
   if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const elements = root.querySelectorAll([
+  const vision = root.querySelector(".lux-vision-page");
+  const elements = vision ? Array.from(vision.querySelectorAll("h1, h2, h3, p, figure, blockquote, .year, a.button, .direction-card, .principle-grid > div, .timeline > li")).filter((element) => {
+    const group = element.closest(".principle-grid > div, .timeline > li, .direction-card");
+    return !group || group === element;
+  }) : root.querySelectorAll([
     "body > header:not(.lux-header)",
     "body > section",
     "main > header",
@@ -584,7 +588,7 @@ const initLuxScrollReveal = (root = document) => {
   ].join(","));
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(({ target, isIntersecting }) => target.classList.toggle("is-in-view", isIntersecting));
-  }, { rootMargin: "0px 0px -8%", threshold: 0 });
+  }, { rootMargin: vision ? "0px" : "0px 0px -8%", threshold: 0 });
   elements.forEach((element) => {
     if (element.matches(".reveal-on-scroll, .opacity-0") || element.closest("[hidden], dialog")) return;
     element.classList.add("lux-scroll-reveal");
@@ -817,7 +821,13 @@ if (luxNav && luxMenu) {
   const pageItems = Array.from(luxNav.querySelectorAll(":scope > a"), (link) => {
     const slug = new URL(link.href, location.href).pathname.split("/").filter(Boolean).pop();
     const href = `${!slug || slug === "en" || slug === "zh" ? "index" : slug.replace(/\.html$/, "")}.html`;
-    const sections = luxNavigation[language].find(([page]) => page === href)?.[2] || [];
+    let sections = luxNavigation[language].find(([page]) => page === href)?.[2] || [];
+    if (link.dataset.luxNavSections !== undefined) {
+      try {
+        const nativeSections = JSON.parse(link.dataset.luxNavSections);
+        sections = Array.isArray(nativeSections) ? nativeSections.filter((item) => Array.isArray(item) && typeof item[0] === "string" && item[0].trim() && typeof item[1] === "string" && /^[a-zA-Z][\w-]*$/.test(item[1])) : [];
+      } catch { sections = []; }
+    }
     return [href, link.textContent.trim(), sections];
   });
   const pageHref = (href, targetLanguage = language) => {
