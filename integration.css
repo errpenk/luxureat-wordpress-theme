@@ -14435,7 +14435,7 @@ html[lang^="en"] body :is(.lux-brand-news-reader, .lux-reader-layout, .lux-event
 .lux-reader-loading p { color: #006a64; font-size: 18px; }
 .lux-cookie-banner[hidden] { display: none !important; }
 
-/* Every reading surface keeps the same visible backdrop at every breakpoint. */
+/* Desktop readers keep a backdrop; mobile readers use the complete viewport. */
 .lux-product-panel,
 .lux-reader-panel {
   width: 95vw !important;
@@ -14443,6 +14443,15 @@ html[lang^="en"] body :is(.lux-brand-news-reader, .lux-reader-layout, .lux-event
   height: 95vh !important;
   height: 95dvh !important;
   max-height: none !important;
+}
+@media(max-width:767px){
+  .lux-product-panel,
+  .lux-reader-panel {
+    width:100vw !important;
+    height:100vh !important;
+    height:100dvh !important;
+    border:0;
+  }
 }
 .lux-reader-load-error { display: block; color: #006a64; font-size: 16px; }
 

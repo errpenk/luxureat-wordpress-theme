@@ -483,12 +483,13 @@ document.querySelectorAll("[data-content-search]").forEach((input) => {
   });
 });
 
-const luxMobileProductVideo = video => luxIsMobile && Boolean(video.closest('.lux-product-detail, .lux-product-seo-page'));
 const prepareLuxVideo = (video) => {
-  video.controls = luxMobileProductVideo(video);
-  if (!video.controls) video.removeAttribute("controls");
-  video.autoplay = true;
-  video.setAttribute("autoplay", "");
+  video.controls = false;
+  video.removeAttribute("controls");
+  // Scripted playback avoids iOS adding a low-power autoplay control over decorative videos.
+  video.dataset.luxAutoplay = "";
+  video.autoplay = false;
+  video.removeAttribute("autoplay");
   video.muted = true;
   video.defaultMuted = true;
   video.playsInline = true;
@@ -512,47 +513,18 @@ const startLuxVideo = (video) => {
     video.dataset.luxPlayBlocked = "true";
   });
 };
-const luxVisibleProductVideos = new Map();
-const updateLuxProductVideo = () => {
-  let selected;
-  let visibility = 0;
-  luxVisibleProductVideos.forEach((ratio, video) => {
-    if (!video.isConnected) { luxVisibleProductVideos.delete(video); return; }
-    if (ratio > visibility) { selected = video; visibility = ratio; }
-  });
-  luxVisibleProductVideos.forEach((ratio, video) => {
-    if (video === selected && !luxSaveData) {
-      video.dataset.luxVideoVisible = 'true';
-      loadLuxVideo(video);
-      startLuxVideo(video);
-    } else {
-      delete video.dataset.luxVideoVisible;
-      video.autoplay = false;
-      video.preload = 'none';
-      video.pause();
-    }
-    if (!ratio) luxVisibleProductVideos.delete(video);
-  });
-};
 const luxVideoObserver = "IntersectionObserver" in window
-  ? new IntersectionObserver((entries) => {
-    entries.forEach(({ target, isIntersecting, intersectionRatio }) => {
-      if (luxMobileProductVideo(target)) {
-        luxVisibleProductVideos.set(target, isIntersecting ? intersectionRatio : 0);
-        return;
-      }
-      if (isIntersecting) {
-        target.dataset.luxVideoVisible = "true";
-        loadLuxVideo(target);
-        target.preload = "auto";
-        startLuxVideo(target);
-      } else {
-        delete target.dataset.luxVideoVisible;
-        target.pause();
-      }
-    });
-    updateLuxProductVideo();
-  }, { threshold: [0, .01, .25, .5, .75, 1] })
+  ? new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => {
+    if (isIntersecting) {
+      target.dataset.luxVideoVisible = "true";
+      loadLuxVideo(target);
+      target.preload = "auto";
+      startLuxVideo(target);
+    } else {
+      delete target.dataset.luxVideoVisible;
+      target.pause();
+    }
+  }), { threshold: .01 })
   : null;
 const loadLuxVideo = (video) => {
   let changed = false;
@@ -567,12 +539,7 @@ const loadLuxVideo = (video) => {
 const initLuxVideo = (video) => {
   if (video.dataset.luxVideoReady) return;
   video.dataset.luxVideoReady = "true";
-  if (luxMobileProductVideo(video)) {
-    video.autoplay = false;
-    video.controls = true;
-    video.preload = 'none';
-    video.addEventListener('pointerdown', () => loadLuxVideo(video), {passive:true});
-  }
+  prepareLuxVideo(video);
   video.addEventListener("loadeddata", () => startLuxVideo(video), { once: true });
   video.addEventListener("canplay", () => startLuxVideo(video), { once: true });
   if (video.matches(".lux-hero-video")) {
@@ -586,7 +553,6 @@ const initLuxVideo = (video) => {
     if (luxIsMobile || document.readyState === "complete") startHero();
     else addEventListener("load", startHero, { once: true });
   } else if (!luxVideoObserver) {
-    if (luxMobileProductVideo(video)) { loadLuxVideo(video); return; }
     video.dataset.luxVideoVisible = "true";
     loadLuxVideo(video);
     video.preload = "auto";

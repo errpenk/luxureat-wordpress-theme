@@ -227,3 +227,9 @@ body.lux-vision-site .lux-newsletter{border-top:0}
     .lux-vision-page .lux-scroll-reveal:is(.is-in-view,:focus-within){opacity:1}
   }
 }
+
+/* Match the home culture section's breathing room on phones. */
+@media(max-width:767px){
+  .lux-vision-page>:is(.hero,.cooperation-banner,.heritage,.principles,.experience-band,.roadmap,.directions,.founder-section,.closing,.vision-footer-gallery){padding-block:80px}
+  .lux-vision-page .cooperation-banner-inner{padding-block:0}
+}

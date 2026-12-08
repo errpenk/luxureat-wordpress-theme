@@ -380,6 +380,7 @@ function luxureat_product_resolve_media($post, $data) {
     $stored = json_decode(get_post_meta($post->ID, '_luxureat_product_data', true), true);
     $linked_cover = !isset($stored['galleryIds']) && isset($stored['gallery'][0]) && $stored['gallery'][0] === ($stored['image'] ?? null);
     $roles = luxureat_product_media_roles($data);
+    $data['videoPosters'] = array();
     foreach ($data['mediaAttachmentIds'] ?? array() as $path => $id) {
         if (!isset($roles[$path]) || ($path === 'gallery/0' && $linked_cover)) continue;
         $url = luxureat_product_attachment_url($id, $roles[$path]['type']);
@@ -388,7 +389,14 @@ function luxureat_product_resolve_media($post, $data) {
         foreach (explode('/', $path) as $key) $value = &$value[$key];
         $value = $url;
         unset($value);
-        if ($roles[$path]['type'] === 'video') $data['mediaMimeTypes'][$url] = get_post_mime_type((int) $id);
+        if ($roles[$path]['type'] === 'video') {
+            $data['mediaMimeTypes'][$url] = get_post_mime_type((int) $id);
+            $poster_id = get_post_thumbnail_id((int) $id);
+            if ($poster_id) {
+                $poster = luxureat_product_attachment_url($poster_id, 'image');
+                if (!is_wp_error($poster)) $data['videoPosters'][$url] = $poster;
+            }
+        }
     }
     return $data;
 }
