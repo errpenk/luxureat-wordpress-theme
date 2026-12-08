@@ -552,7 +552,7 @@ document.querySelectorAll(".lux-home-market-system").forEach((section) => {
 });
 
 const initLuxScrollReveal = (root = document) => {
-  if (document.querySelector(".lux-products-main")) return;
+  if (document.querySelector(".lux-products-main, .lux-home-page")) return;
   if (document.body.classList.contains("lux-academy-page") || document.body.classList.contains("lux-new-page")) return;
   if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const elements = root.querySelectorAll([
@@ -1317,6 +1317,23 @@ function initLuxSectionFlips() {
 
 
 
+function initLuxHomeServiceCards() {
+  const cards = document.querySelectorAll('.lux-home-service-card');
+  cards.forEach(card => {
+    const figure = card.querySelector('figure');
+    const action = card.querySelector('div > b');
+    if (!figure || !action) return;
+    figure.append(action);
+    card.addEventListener('click', event => {
+      if (!matchMedia('(hover: none)').matches || event.detail === 0 || !event.target.closest('figure')) return;
+      if (card.classList.contains('is-active') && event.target.closest('b')) return;
+      event.preventDefault();
+      cards.forEach(other => other.classList.toggle('is-active', other === card));
+    });
+    card.addEventListener('focusout', () => card.classList.remove('is-active'));
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   const productHero = document.querySelector(".lux-product-seo-page .lux-reader-hero-copy");
   if (productHero) {
@@ -1340,6 +1357,7 @@ document.addEventListener("DOMContentLoaded", () => {
       productHero.append(actions);
     }
   }
+  initLuxHomeServiceCards();
   initLuxScrollReveal();
   initLuxInfoPopovers();
   initLuxGiftScroller();

@@ -226,11 +226,15 @@ html.dark body.lux-academy-page {
   align-items: start;
 }
 .lux-academy-list {
+  min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(64px, 8vw, 102px);
 }
 .lux-academy-card {
+  min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
 }
 [data-academy-item][hidden] {
@@ -429,7 +433,7 @@ html.dark body.lux-academy-page {
 }
 @media (max-width: 900px) {
   .lux-academy-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .lux-academy-sidebar {
     position: static;
@@ -599,7 +603,7 @@ html[lang^="en"] .lux-nav > :is(a, .lux-nav-item) > a { letter-spacing: .1em !im
   box-shadow: 0 28px 80px rgba(0, 0, 0, .35);
 }
 .lux-search-dialog:focus { outline: none; }
-html[lang^="zh"] .lux-search-dialog { --lux-page-heading: "KingHwa Search", serif; --lux-zh-body: "ZhiSong Search", serif; --lux-zh-headline: "KingHwa Search", serif; font-family: var(--lux-zh-body); }
+html[lang^="zh"] .lux-search-dialog { font-family: var(--lux-zh-body); }
 .lux-search-dialog::backdrop { background: rgba(3, 14, 13, .72); }
 html:has(.lux-search-dialog[open]) { overflow: hidden; }
 .lux-search-panel { box-sizing: border-box; max-height: min(86vh, 900px); overflow-y: auto; scrollbar-width: none; padding: clamp(22px, 4vw, 38px); }
@@ -12670,10 +12674,6 @@ html[lang^="zh"] .lux-cert-awards h2 {
 .lux-home-partnership-continuum > .lux-home-partnership-manufacturing::before {
   display: none;
 }
-.lux-home-page > .lux-home-partnership-continuum {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 1800px;
-}
 .lux-home-partnership-manufacturing {
   --lux-partnership-gold: #d2ad34;
   position: relative;
@@ -13549,8 +13549,9 @@ html[lang] body .lux-header :is(.lux-nav > a, .lux-nav-item > a):is(:hover, :foc
   padding-top: clamp(28px, 4vw, 48px);
 }
 .lux-news-grid .lux-news-card {
+  min-width: 0;
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0;
   align-content: start;
   text-align: left;
@@ -14321,7 +14322,7 @@ html[lang^="zh"] .lux-cert-quote-slides [data-cert-quote] {
 
 .lux-product-gallery.is-caviar :is(.lux-product-thumb, .lux-product-image.is-secondary) img { object-fit: contain; }
 .lux-product-gallery.is-caviar .lux-product-image:hover img { transform: none; }
-html[lang^="zh"] body #lux-search-title { font-family: var(--lux-zh-headline) !important; }
+html[lang^="zh"] body :is(#lux-search-title, .lux-search-result strong) { font-family: var(--lux-zh-headline) !important; font-weight: 700 !important; }
 
 
 .lux-product-nutrition { grid-column: auto; }
@@ -14449,12 +14450,3 @@ html[lang^="en"] body :is(.lux-brand-news-reader, .lux-reader-layout, .lux-event
 .lux-reader-loading h2 { margin-bottom: 24px; font-size: 30px; }
 .lux-reader-loading p { color: #006a64; font-size: 18px; }
 .lux-cookie-banner[hidden] { display: none !important; }
-
-/* Delay offscreen card typography and layout until it approaches the viewport. */
-.lux-academy-list > .lux-academy-card,
-.lux-news-grid > .lux-news-card,
-.lux-recipe-library-grid > .lux-recipe-library-card {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 520px;
-}
-.lux-gallery-event { content-visibility: auto; contain-intrinsic-size: auto 1000px; }

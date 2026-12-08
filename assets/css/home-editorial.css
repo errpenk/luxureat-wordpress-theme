@@ -38,10 +38,10 @@
 .lux-home-page .lux-home-service-card { border-color: #d8d4c8; background: transparent; }
 .lux-home-page .lux-home-service-card::before,
 .lux-home-page .lux-home-service-card::after { display: none; content: none; }
-.lux-home-page .lux-home-service-card > div { display: flex; min-height: 235px; flex-direction: column; align-items: center; padding: 58px 26px 28px; text-align: center; }
+.lux-home-page .lux-home-service-card > div { display: flex; min-height: 0; flex-direction: column; align-items: center; padding: 58px 26px 28px; text-align: center; }
 .lux-home-page .lux-home-service-card .material-symbols-outlined { position: absolute; z-index: 2; top: 0; left: 50%; display: grid; width: 88px; height: 88px; place-items: center; margin: 0; border: 7px solid #fff; border-radius: 50%; color: #067d77; background: #fff; box-shadow: 0 5px 18px rgba(0, 0, 0, .12); font-size: 38px; transform: translate(-50%, -50%); }
 .lux-home-page .lux-home-service-card p { min-height: 0; }
-.lux-home-page .lux-home-service-card b { margin-top: auto; padding-top: 20px; color: #006d67; }
+.lux-home-page .lux-home-service-card > div > b { display: none; }
 
 .lux-home-page .lux-home-selected-products > div:first-of-type { flex-direction: column; align-items: center; text-align: center; }
 .lux-home-page .lux-home-selected-products > div:first-of-type > div { margin-inline: auto; }
@@ -307,7 +307,7 @@
   .lux-home-page .lux-home-services-grid > :last-child { grid-column: 1 / -1; width: 100%; justify-self: center; }
   .lux-home-page .lux-home-service-card { min-width: 0; grid-template-columns: 1fr; grid-template-rows: 150px auto; }
   .lux-home-page .lux-home-service-card figure { min-height: 0; }
-  .lux-home-page .lux-home-service-card > div { min-height: 230px; padding: 39px 10px 16px; }
+  .lux-home-page .lux-home-service-card > div { min-height: 0; padding: 28px 10px 30px; }
   .lux-home-page .lux-home-service-card .material-symbols-outlined { width: 62px; height: 62px; border-width: 5px; font-size: 29px; }
   .lux-home-page .lux-home-service-card h3 { margin-bottom: 8px; font-size: 18px; }
   .lux-home-page .lux-home-service-card p { font-size: 15px !important; line-height: 1.5 !important; text-align: center; }
@@ -389,7 +389,50 @@
 .lux-home-page :is(.lux-home-testimonials,.lux-home-exhibitions) { touch-action: pan-y pinch-zoom; overscroll-behavior-x: none; scroll-behavior: auto !important; scroll-snap-type: none; }
 
 @media (max-width: 600px) {
-  .lux-home-page .lux-home-service-card:last-child > div { min-height: 0; }
-  .lux-home-page .lux-home-service-card b { margin-top: 64px; }
   .lux-home-page .lux-home-partnership-process-inner > a { width: calc((100vw - 60px) / 2); }
+}
+
+/* Keep the action inside its existing link; touch reveals it before navigation. */
+.lux-home-page .lux-home-service-card figure::after {
+  display: block;
+  inset: 0;
+  border: 0;
+  background: rgba(0, 0, 0, .48);
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+.lux-home-page .lux-home-service-card figure > b {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  display: inline-flex;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 20px;
+  border: 1px solid #9df5ec;
+  background: #9df5ec;
+  color: #073e3b;
+  font-size: 16px;
+  line-height: 1.4;
+  text-align: center;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity .2s ease, background .2s ease, color .2s ease;
+}
+.lux-home-page .lux-home-service-card:is(:focus-visible, .is-active) figure::after,
+.lux-home-page .lux-home-service-card:is(:focus-visible, .is-active) figure > b { opacity: 1; }
+.lux-home-page .lux-home-service-card:is(:focus-visible, .is-active) img { transform: scale(1.035); }
+@media (hover: hover) {
+  .lux-home-page .lux-home-service-card figure:hover::after,
+  .lux-home-page .lux-home-service-card figure:hover > b { opacity: 1; }
+  .lux-home-page .lux-home-service-card figure > b:hover { border-color: #89670f; background: #89670f; color: #fff; }
+}
+.lux-home-page .lux-home-service-card figure > b:active { border-color: #89670f; background: #89670f; color: #fff; }
+@media (prefers-reduced-motion: reduce) {
+  .lux-home-page .lux-home-service-card figure::after,
+  .lux-home-page .lux-home-service-card figure > b { transition: none; }
 }
