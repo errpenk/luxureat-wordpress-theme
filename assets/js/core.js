@@ -1409,7 +1409,8 @@ function initLuxVisionCards() {
       if (!matchMedia('(max-width: 600px), (hover: none)').matches || event.detail === 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       if (card.classList.contains('is-active') && event.target.closest('.direction-card-action')) return;
       event.preventDefault();
-      cards.forEach(other => other.classList.toggle('is-active', other === card));
+      if (observer) card.classList.toggle('is-active', true);
+      else cards.forEach(other => other.classList.toggle('is-active', other === card));
     });
     card.addEventListener('focusout', () => { if (!observer) card.classList.remove('is-active'); });
   });
