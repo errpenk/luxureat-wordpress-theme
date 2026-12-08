@@ -103,16 +103,23 @@ function luxureat_seo_geo_yoast_graph($graph) {
 }
 add_filter('wpseo_schema_graph', 'luxureat_seo_geo_yoast_graph', 20);
 
-function luxureat_seo_geo_category_field($value, $field) {
+function luxureat_seo_geo_category_field($value, $field, $yoast_field = '') {
     $object = get_queried_object();
     if (!class_exists('baiduseo_common') || ($object->taxonomy ?? '') !== 'category') return $value;
+    if (class_exists('WPSEO_Taxonomy_Meta')) {
+        $yoast = WPSEO_Taxonomy_Meta::get_term_meta($object, 'category');
+        $primary = $field === 'seoTitle' ? 'wpseo_title' : 'wpseo_desc';
+        $text = ($yoast['wpseo_' . $yoast_field] ?? '') ?: ($yoast[$primary] ?? '');
+        if (is_string($text) && $text !== '') return trim(html_entity_decode(wp_strip_all_tags(wpseo_replace_vars($text, $object)), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    }
     $config = get_option('baiduseo_geo_cate_' . $object->term_id, array());
     if (empty($config['enabled']) || !is_string($config['form'][$field] ?? null)) return $value;
     return wp_strip_all_tags($config['form'][$field]);
 }
-foreach (array('wpseo_title'=>'seoTitle', 'wpseo_opengraph_title'=>'seoTitle', 'wpseo_twitter_title'=>'seoTitle',
-    'wpseo_metadesc'=>'seoDesc', 'wpseo_opengraph_desc'=>'seoDesc', 'wpseo_twitter_description'=>'seoDesc') as $hook=>$field) {
-    add_filter($hook, function ($value) use ($field) { return luxureat_seo_geo_category_field($value, $field); }, 20);
+foreach (array('wpseo_title'=>array('seoTitle','title'), 'wpseo_opengraph_title'=>array('seoTitle','opengraph-title'),
+    'wpseo_twitter_title'=>array('seoTitle','twitter-title'), 'wpseo_metadesc'=>array('seoDesc','desc'),
+    'wpseo_opengraph_desc'=>array('seoDesc','opengraph-description'), 'wpseo_twitter_description'=>array('seoDesc','twitter-description')) as $hook=>$fields) {
+    add_filter($hook, function ($value) use ($fields) { return luxureat_seo_geo_category_field($value, ...$fields); }, 20);
 }
 
 add_action('pre_get_posts', function ($query) {
