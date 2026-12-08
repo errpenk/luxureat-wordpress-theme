@@ -1347,6 +1347,19 @@ function initLuxSectionFlips() {
 
 
 
+function initLuxVisionCards() {
+  const cards = document.querySelectorAll('.lux-vision-page .direction-card-media');
+  cards.forEach(card => {
+    card.addEventListener('click', event => {
+      if (!matchMedia('(max-width: 600px), (hover: none)').matches || event.detail === 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (card.classList.contains('is-active') && event.target.closest('.direction-card-action')) return;
+      event.preventDefault();
+      cards.forEach(other => other.classList.toggle('is-active', other === card));
+    });
+    card.addEventListener('focusout', () => card.classList.remove('is-active'));
+  });
+}
+
 function initLuxHomeServiceCards() {
   const cards = document.querySelectorAll('.lux-home-service-card');
   cards.forEach(card => {
@@ -1388,6 +1401,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
   initLuxHomeServiceCards();
+  initLuxVisionCards();
   initLuxScrollReveal();
   initLuxInfoPopovers();
   initLuxGiftScroller();

@@ -134,7 +134,7 @@ html[lang^="en"] .lux-vision-page :is(h2,h3){font-weight:400}
 .lux-vision-page .lux-vision-parallax{height:clamp(180px,22vw,320px);background-image:var(--lux-home-bg,none);background-position:center;background-size:cover;background-attachment:fixed}
 @media(max-width:900px){.lux-vision-page .cooperation-banner{padding:0}.lux-vision-page .cooperation-banner-inner{flex-wrap:wrap;gap:20px;padding-block:32px}.lux-vision-page .cooperation-banner .button{margin-left:0}}
 @media(max-width:600px){.lux-vision-page .cooperation-banner-inner{display:grid;grid-template-columns:1fr}.lux-vision-page .year{border:0;padding:0}.lux-vision-page .cooperation-banner .button{width:auto;justify-self:center}}
-@media(hover:none){.lux-vision-page .direction-card-media::after,.lux-vision-page .direction-card-action{opacity:1}.lux-vision-page :is(.lux-vision-parallax,.cooperation-banner){background-attachment:scroll}}
+@media(hover:none){.lux-vision-page :is(.lux-vision-parallax,.cooperation-banner){background-attachment:scroll}}
 @media(prefers-reduced-motion:reduce){.lux-vision-page .direction-card-media>img{transition:none;transform:none}.lux-vision-page :is(.lux-vision-parallax,.cooperation-banner){background-attachment:scroll}}
 
 .lux-vision-page :is(.hero-image,.heritage-mosaic figure,.founder-layout figure){overflow:hidden}
@@ -213,3 +213,17 @@ body.lux-vision-site .lux-newsletter{border-top:0}
   .lux-vision-page .timeline li>:is(h3,p){transform-origin:center}
 }
 @media(prefers-reduced-motion:reduce){.lux-vision-page :is(.timeline li>*,.vision-footer-gallery figure,.vision-footer-gallery img){transition:none}.lux-vision-page .vision-footer-gallery img{transform:none}}
+
+
+/* Touch cards reveal their action on the first tap; only the revealed action follows the link. */
+@media(max-width:600px),(hover:none){
+  .lux-vision-page .direction-card-media:not(.is-active):not(:focus-visible)::after,
+  .lux-vision-page .direction-card-media:not(.is-active):not(:focus-visible) .direction-card-action{opacity:0}
+  .lux-vision-page .direction-card-media:not(.is-active):not(:focus-visible) .direction-card-action{pointer-events:none}
+  .lux-vision-page .direction-card-media.is-active::after,
+  .lux-vision-page .direction-card-media.is-active .direction-card-action{opacity:1}
+  @media(prefers-reduced-motion:no-preference){
+    .lux-vision-page .lux-scroll-reveal{opacity:0;animation:none!important;transform:none!important;translate:none;transition:opacity .45s ease-out}
+    .lux-vision-page .lux-scroll-reveal:is(.is-in-view,:focus-within){opacity:1}
+  }
+}
