@@ -2,8 +2,8 @@
 defined('ABSPATH') || exit;
 
 function luxureat_knowledge_parts() {
-    // shortcut: 16 fixed tawk articles; add slots when an export exceeds 90 KB per part.
-    $parts = array_fill(0, 16, '');
+    // shortcut: 32 fixed tawk articles; add slots when an export exceeds 45 KB per part.
+    $parts = array_fill(0, 32, '');
     if ((string) get_option('blog_public', '1') === '0') return $parts;
     $items = array();
     foreach (array('zh', 'en') as $lang) {
@@ -29,22 +29,23 @@ function luxureat_publish_knowledge_feed() {
     $directory = trailingslashit(ABSPATH) . '.well-known/luxureat-knowledge';
     if (!wp_mkdir_p($directory)) { update_option('luxureat_knowledge_feed_error', 'write', false); update_option('luxureat_knowledge_feed_version', 0, false); return false; }
     $lock = fopen($directory . '/.lock', 'c');
-    if (!$lock || !flock($lock, LOCK_EX)) { if ($lock) fclose($lock); update_option('luxureat_knowledge_feed_error', 'write', false); update_option('luxureat_knowledge_feed_version', 0, false); return false; }
+    if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) { if ($lock) fclose($lock); return false; }
     // Collect after locking: another editor may have published while this request waited.
     $GLOBALS['luxureat_cms_posts'] = array();
     $GLOBALS['luxureat_seo_catalog'] = null;
+    $dirty = get_option('luxureat_knowledge_feed_dirty', '');
     $parts = luxureat_knowledge_parts();
     $version = hash('sha256', implode("\n", $parts));
     $files = array();
     foreach ($parts as $index=>$body) {
-        $filename = sprintf('part-%02d.json', $index + 1);
-        $payload = wp_json_encode(array('version'=>$version, 'part'=>$index + 1, 'body'=>$body ?: '<p>此分片目前没有公开内容。No public content in this part.</p>'), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        $files[$filename] = $payload;
+        $files[sprintf('part-%02d.html', $index + 1)] = '<!-- WordPress version ' . $version . ' -->' . ($body ?: '<p>此分片目前没有公开内容。No public content in this part.</p>');
     }
-    // tawk HTTP requests reject responses over 100 KB; never publish a partial export.
-    $overflow = in_array(false, $files, true) || max(array_map('strlen', $files)) > 90000;
-    if ($overflow) foreach ($files as $name=>$value) $files[$name] = wp_json_encode(array('version'=>$version, 'body'=>'<p>官网知识同步容量超限，当前资料暂不可用，请查看官网或联系人工客服。Knowledge sync unavailable; consult the website or support.</p>'), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-    $files['manifest.json'] = wp_json_encode(array('version'=>$version, 'parts'=>16, 'ready'=>!$overflow, 'maxBytes'=>max(array_map('strlen', $files))), JSON_UNESCAPED_SLASHES);
+    // tawk silently truncates HTTP bodies at 48 KiB, even when the request succeeds.
+    $overflow = max(array_map('strlen', $files)) > 45000;
+    if ($overflow) foreach ($files as $name=>$value) $files[$name] = '<p>官网知识同步容量超限，当前资料暂不可用，请查看官网或联系人工客服。Knowledge sync unavailable; consult the website or support.</p>';
+    foreach ($files as &$contents) $contents .= '<!-- luxureat-knowledge-complete -->';
+    unset($contents);
+    $files['manifest.json'] = wp_json_encode(array('version'=>$version, 'parts'=>32, 'ready'=>!$overflow, 'maxBytes'=>max(array_map('strlen', $files))), JSON_UNESCAPED_SLASHES);
     $files['.htaccess'] = "Options -Indexes\n<IfModule mod_headers.c>\nHeader set Cache-Control \"no-store, max-age=0\"\nHeader set X-Robots-Tag \"noindex\"\n</IfModule>\n";
     $ok = true;
     foreach ($files as $name=>$contents) {
@@ -54,9 +55,14 @@ function luxureat_publish_knowledge_feed() {
         if (!$temporary || file_put_contents($temporary, $contents, LOCK_EX) !== strlen($contents) || !chmod($temporary, 0644) || !rename($temporary, $target)) $ok = false;
         if ($temporary && is_file($temporary)) unlink($temporary);
     }
+    foreach (range(1, 16) as $index) {
+        $legacy = $directory . '/' . sprintf('part-%02d.json', $index);
+        if (is_file($legacy) && !unlink($legacy)) $ok = false;
+    }
     flock($lock, LOCK_UN); fclose($lock);
     update_option('luxureat_knowledge_feed_error', !$ok ? 'write' : ($overflow ? 'capacity' : ''), false);
-    update_option('luxureat_knowledge_feed_version', $ok ? 1 : 0, false);
+    update_option('luxureat_knowledge_feed_version', $ok ? 2 : 0, false);
+    if ($ok) update_option('luxureat_knowledge_feed_built', $dirty, false);
     return $ok && !$overflow;
 }
 
@@ -66,14 +72,27 @@ function luxureat_queue_knowledge_feed() {
     static $queued = false;
     if ($queued) return;
     $queued = true;
-    add_action('shutdown', 'luxureat_publish_knowledge_feed');
+    // Publishing only marks the export dirty; a scheduled tawk GET does the expensive work.
+    update_option('luxureat_knowledge_feed_dirty', wp_generate_uuid4(), false);
 }
-foreach (array('clean_post_cache', 'before_delete_post', 'added_post_meta', 'updated_post_meta', 'deleted_post_meta', 'after_switch_theme') as $hook) add_action($hook, 'luxureat_queue_knowledge_feed');
+foreach (array('clean_post_cache', 'before_delete_post', 'after_switch_theme') as $hook) add_action($hook, 'luxureat_queue_knowledge_feed');
+foreach (array('added_post_meta', 'updated_post_meta', 'deleted_post_meta') as $hook) add_action($hook, function ($meta_id, $id, $key) {
+    if (strpos($key, '_luxureat_') === 0 || $key === '_yoast_wpseo_title') luxureat_queue_knowledge_feed();
+}, 10, 3);
 add_action('updated_option', function ($name) {
     if (in_array($name, array('blog_public', 'luxureat_migration_enabled', 'wpseo_titles'), true)) luxureat_queue_knowledge_feed();
 });
 add_action('init', function () {
-    if ((int) get_option('luxureat_knowledge_feed_version', 0) !== 1) luxureat_queue_knowledge_feed();
+    if ((int) get_option('luxureat_knowledge_feed_version', 0) !== 2) luxureat_queue_knowledge_feed();
+});
+add_action('rest_api_init', function () {
+    register_rest_route('luxureat/v1', '/knowledge-refresh', array('methods'=>'GET', 'permission_callback'=>'__return_true', 'callback'=>function () {
+        $fresh = (int) get_option('luxureat_knowledge_feed_version', 0) === 2 && get_option('luxureat_knowledge_feed_dirty', '') === get_option('luxureat_knowledge_feed_built', '');
+        $ok = $fresh ? !get_option('luxureat_knowledge_feed_error') : luxureat_publish_knowledge_feed();
+        $response = new WP_REST_Response(array('ready'=>$ok), $ok ? 200 : 503);
+        $response->header('Cache-Control', 'no-store');
+        return $response;
+    }));
 });
 add_action('admin_notices', function () {
     if (current_user_can('manage_options') && get_option('luxureat_knowledge_feed_error')) echo '<div class="notice notice-error"><p>LuxurEat 知识库同步导出失败：请检查根目录写入权限或分片容量，修复后重新保存公开内容。</p></div>';
