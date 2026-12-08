@@ -732,6 +732,12 @@ async function initLuxReader() {
     body.innerHTML = `<article class="lux-reader-loading"><h2 id="lux-reader-title">${escapeHtml(title)}</h2><p role="status" aria-live="polite">${lang === "zh" ? "正在加载正文…" : "Loading article…"}</p></article>`;
     showReader(labels());
   };
+  const showReaderError = (title, id, kind = 'reader') => {
+    const attribute = {reader:'data-reader-related', blog:'data-reader-open', news:'data-news-open'}[kind];
+    body.innerHTML = `<article class="lux-reader-loading"><h2 id="lux-reader-title">${escapeHtml(title)}</h2><p role="alert">${lang === "zh" ? "内容暂时无法加载，请重试。" : "Content is temporarily unavailable. Please retry."}</p><button type="button" ${attribute}="${escapeHtml(id)}">${lang === "zh" ? "重试" : "Retry"}</button></article>`;
+    showReader(labels());
+  };
+  window.luxReaderError = showReaderError;
   window.luxReaderLoading = (title) => {
     const request = ++readerRequest;
     showReaderLoading(title);
@@ -802,7 +808,7 @@ async function initLuxReader() {
         article = current;
         articles[id] = current;
       } catch {
-        if (request === readerRequest) location.assign(`${lang === "en" ? "/en/" : "/"}recipe/${encodeURIComponent(id.replace(/^(?:en|zh)-recipe-/, ""))}/`);
+        if (request === readerRequest) showReaderError(article.title, id);
         return;
       }
     }
@@ -1123,7 +1129,7 @@ async function initLuxReader() {
         item.cardImage = record.cardImage;
       } catch {
         if (request !== readerRequest) return;
-        location.assign(newsHref(id));
+        showReaderError(article.title, id, "news");
         return;
       }
     }
@@ -1258,7 +1264,7 @@ async function initLuxReader() {
         if (!articles[recipeId]) await loadRecipeData();
         if (request !== readerRequest) return;
         if (articles[recipeId]) render(recipeId, true);
-        else location.assign(target.href);
+        else window.luxReaderLoadError(articleLink);
         return;
       }
       const match = target.origin === location.origin && target.pathname.match(/^\/(?:en\/)?blog\/([a-z0-9-]+)\/?$/);
@@ -1329,6 +1335,7 @@ async function initLuxReader() {
     if (reader.hidden) readerRequest++;
     else close();
   });
+  window.luxOpenReader = open;
   window.luxReaderReady = true;
   if (location.hash === "#archive") renderArchive(false);
   else if (!document.body.classList.contains("lux-gallery-page") && events.some((event) => event.id === eventHash)) renderEvent(eventHash);

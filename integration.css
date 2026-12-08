@@ -1538,7 +1538,7 @@ body.lux-reader-open {
   z-index: 10000;
   display: grid;
   place-items: center;
-  padding: clamp(16px, 4vw, 52px);
+  padding: 0;
 }
 .lux-product-backdrop {
   position: absolute;
@@ -1549,8 +1549,6 @@ body.lux-reader-open {
 .lux-product-panel {
   position: relative;
   z-index: 1;
-  width: min(1180px, 100%);
-  height: min(90vh, 1040px);
   overflow: hidden;
   background: #f0eeeb;
   color: #1c1b1b;
@@ -2334,7 +2332,6 @@ body:has(.lux-nav.open) { overflow-x: hidden; }
   .lux-actions > .lux-icon-action { display: inline-flex; }
   .lux-footer-grid { grid-template-columns: 1fr; }
   .lux-product-detail { padding: 0; }
-  .lux-product-panel { width: 100%; height: 100%; }
   .lux-product-hero { grid-template-columns: 1fr; padding: 28px 20px 48px; }
   .lux-product-gallery { grid-template-columns: 1fr; align-items: stretch; }
   .lux-product-thumbs { display: flex; flex-wrap: wrap; justify-content: center; max-height: none; order: 2; }
@@ -4228,7 +4225,7 @@ html[lang^="zh"] .lux-event-reader-intro h2 {
   z-index: 100000;
   display: grid;
   place-items: center;
-  padding: min(2.5vw, 28px);
+  padding: 0;
 }
 .lux-reader-backdrop {
   position: absolute;
@@ -4239,11 +4236,6 @@ html[lang^="zh"] .lux-event-reader-intro h2 {
 .lux-reader-panel {
   position: relative;
   z-index: 1;
-  width: 95vw !important;
-  max-width: none !important;
-  height: 95vh !important;
-  height: 95dvh !important;
-  max-height: none !important;
   display: block;
   border: 1px solid rgba(16,16,16,.18);
   background: #f4f2ee;
@@ -5300,12 +5292,6 @@ html[lang^="zh"] .lux-reader-copy .lux-reader-section:first-child p:first-of-typ
 @media (max-width: 840px) {
   .lux-reader {
     padding: 0;
-  }
-  .lux-reader-panel {
-    width: 100vw !important;
-    height: 100vh !important;
-    height: 100dvh !important;
-    border: 0;
   }
   .lux-reader-layout {
     width: min(100% - 28px, 680px);
@@ -11624,9 +11610,6 @@ html[lang] body .lux-hero-kicker {
 html[lang] body .lux-hero-support {
   font-size: 18px !important;
 }
-.lux-product-panel {
-  width: min(1440px, 100%);
-}
 @media (min-width: 768px) {
   .lux-product-hero {
     grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
@@ -13583,12 +13566,6 @@ html[lang] body .lux-header :is(.lux-nav > a, .lux-nav-item > a):is(:hover, :foc
 @media (max-width: 1050px) {
   .lux-news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.lux-reader-panel:has(.lux-brand-news-reader) {
-  width: 95vw !important;
-  height: 95vh !important;
-  height: 95dvh !important;
-  background: #f4f2ee;
-}
 .lux-reader-body:has(.lux-brand-news-reader) { background: #f4f2ee; }
 .lux-brand-news-reader {
   min-height: 100%;
@@ -13781,7 +13758,6 @@ html[lang] body .lux-brand-news-reader .lux-brand-news-copy p {
     aspect-ratio: 3 / 2;
   }
   .lux-news-grid .lux-news-feature .lux-event-card-copy { padding-top: 24px; }
-  .lux-reader-panel:has(.lux-brand-news-reader) { width: 100vw !important; height: 100vh !important; height: 100dvh !important; }
   .lux-brand-news-hero { height: 50vh; height: 50dvh; }
   .lux-brand-news-sheet {
     width: calc(100% - 24px);
@@ -14450,3 +14426,14 @@ html[lang^="en"] body :is(.lux-brand-news-reader, .lux-reader-layout, .lux-event
 .lux-reader-loading h2 { margin-bottom: 24px; font-size: 30px; }
 .lux-reader-loading p { color: #006a64; font-size: 18px; }
 .lux-cookie-banner[hidden] { display: none !important; }
+
+/* Every reading surface keeps the same visible backdrop at every breakpoint. */
+.lux-product-panel,
+.lux-reader-panel {
+  width: 95vw !important;
+  max-width: none !important;
+  height: 95vh !important;
+  height: 95dvh !important;
+  max-height: none !important;
+}
+.lux-reader-load-error { display: block; color: #006a64; font-size: 16px; }

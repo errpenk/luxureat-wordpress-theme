@@ -17,7 +17,9 @@ const loadAcademyReader = () => {
   if (window.luxReaderReady) return Promise.resolve(true);
   return academyReaderLoading ||= loadScript("journal.js").then(async (loaded) => {
     if (document.readyState === "loading") await new Promise((resolve) => document.addEventListener("DOMContentLoaded", resolve, { once: true }));
-    return loaded && Boolean(window.luxReaderReady);
+    const ready = loaded && Boolean(window.luxReaderReady);
+    if (!ready) academyReaderLoading = undefined;
+    return ready;
   });
 };
 const applyAcademyCms = () => {
@@ -99,6 +101,7 @@ document.addEventListener("click", (event) => {
   const article = window.LUXUREAT_ARTICLE_DATA?.articles?.[id];
   const cms = window.LUXUREAT_CMS?.blog?.[`${id}:${id.startsWith('zh-') ? 'zh' : 'en'}`];
   if (window.luxReaderReady && article?.sections && (window.LUXUREAT_WP_CONTENT ? article.cmsHtml !== undefined : (!cms || article.cmsHtml))) return;
+  if (trigger.nextElementSibling?.classList.contains("lux-reader-load-error")) trigger.nextElementSibling.remove();
   event.preventDefault();
   event.stopImmediatePropagation();
   // Load the reader alongside the body so a first click does not wait for two round trips.
@@ -106,8 +109,9 @@ document.addEventListener("click", (event) => {
   loadAcademyArticle(id).then(async (ready) => {
     const isCurrent = await opening;
     if (isCurrent && !isCurrent()) return;
-    if (ready) trigger.click();
-    else if (article?.slug) location.assign(new URL(`${id.startsWith('zh-') ? '' : 'en/'}blog/${encodeURIComponent(article.slug)}/`, location.origin));
+    if (ready) window.luxOpenReader(id);
+    else if (window.luxReaderError) window.luxReaderError(article?.title || window.LUXUREAT_ACADEMY_DATA?.articles?.[id]?.title || "", id, "blog");
+    else window.luxReaderLoadError(trigger);
   });
 }, true);
 

@@ -350,6 +350,15 @@ if ("IntersectionObserver" in window) {
   luxNativeLazyImages.forEach((image) => nativeImageObserver.observe(image));
 }
 
+window.luxReaderLoadError = (trigger) => {
+  if (trigger.nextElementSibling?.classList.contains('lux-reader-load-error')) return;
+  const message = document.createElement('span');
+  message.className = 'lux-reader-load-error';
+  message.setAttribute('role', 'alert');
+  message.textContent = document.documentElement.lang.startsWith('zh') ? '加载失败，请再次点击重试。' : 'Unable to load. Please click again to retry.';
+  trigger.after(message);
+};
+
 const luxDeferredScripts = document.querySelector("[data-lux-deferred-scripts]");
 if (luxDeferredScripts) {
   const coreUrl = new URL(document.currentScript.src);
@@ -413,11 +422,12 @@ if (luxDeferredScripts) {
   document.addEventListener("click", (event) => {
     const trigger = event.target.closest?.("[data-reader-open]");
     if (!trigger || loaded) return;
+    if (trigger.nextElementSibling?.classList.contains("lux-reader-load-error")) trigger.nextElementSibling.remove();
     event.preventDefault();
     event.stopImmediatePropagation();
     loadDeferredScripts()?.then((ready) => {
       if (ready) trigger.click();
-      else if (trigger.href) location.href = trigger.href;
+      else window.luxReaderLoadError(trigger);
     });
   }, true);
 }
@@ -429,12 +439,12 @@ document.querySelectorAll("#selected-products > .grid > .group").forEach((card) 
   card.tabIndex = 0;
   card.addEventListener("click", (event) => {
     if (event.target.closest("a, button")) return;
-    location.href = productLink.href;
+    productLink.click();
   });
   card.addEventListener("keydown", (event) => {
     if (event.key !== "Enter") return;
     event.preventDefault();
-    location.href = productLink.href;
+    productLink.click();
   });
 });
 

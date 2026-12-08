@@ -421,11 +421,21 @@ function initLuxProductDetails() {
           : "";
 
   let detailRequest = 0;
+  const showProductStatus = (product, id, failed = false) => {
+    body.innerHTML = `<article class="lux-reader-loading"><h2 id="lux-product-title">${luxEscapeProductHtml(product.title)}</h2><p role="status">${localized(failed ? "内容暂时无法加载，请重试。" : "正在加载正文…", failed ? "Content is temporarily unavailable. Please retry." : "Loading product…")}</p>${failed ? `<button type="button" data-product-open="${luxEscapeProductHtml(id)}">${localized("重试", "Retry")}</button>` : ""}</article>`;
+    backButton.hidden = true;
+    closeButton.textContent = copy().close;
+    detail.hidden = false;
+    document.body.classList.add("lux-reader-open");
+    body.focus();
+    body.scrollTop = 0;
+  };
   const render = async (id, push) => {
     const request = ++detailRequest;
     const product = products[id];
     if (!product) return;
     if (window.LUXUREAT_WP_CONTENT) {
+      showProductStatus(product, id);
       try {
         const response = await (window.luxFetchContent || fetch)(`${window.LUXUREAT_WP_CONTENT}product/${lang}/${encodeURIComponent(id)}`, { cache: "no-store" });
         if (!response.ok) throw new Error("Product request failed");
@@ -434,7 +444,7 @@ function initLuxProductDetails() {
         if (request !== detailRequest) return;
         Object.assign(product, record.product);
       } catch {
-        if (request === detailRequest) location.assign(`${lang === "zh" ? "/" : "/en/"}product/${encodeURIComponent(product.id)}/`);
+        if (request === detailRequest) showProductStatus(product, id, true);
         return;
       }
     }
@@ -589,7 +599,7 @@ function initLuxProductDetails() {
   });
   const close = () => {
     detailRequest++;
-    window.LuxureatCloseInternalLink?.();
+    if (currentProductId) window.LuxureatCloseInternalLink?.();
     detail.hidden = true;
     detail.querySelector("[data-share-qr]").hidden = true;
     document.body.classList.remove("lux-reader-open");
