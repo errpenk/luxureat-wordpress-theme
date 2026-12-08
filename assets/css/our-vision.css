@@ -101,15 +101,15 @@
 @media(max-width:600px){.lux-vision-page{--vision-section-title-size:34px}}
 
 /* Reuse the site's existing cover typography and viewport height. */
-.lux-vision-page .page-cover{min-height:100svh;padding-top:calc(var(--lux-vision-header-height,100px) + 64px);padding-bottom:80px;translate:none}
+.lux-vision-page .page-cover{height:auto!important;min-height:100svh;padding-top:calc(var(--lux-vision-header-height,100px) + 64px)!important;padding-bottom:80px!important;translate:none}
 .lux-vision-page .page-cover-content>p{font-family:var(--lux-zh-body,Spectral,serif)}
 html[lang^="en"] .lux-vision-page{font-family:var(--lux-en-body)}
 body.lux-vision-site{position:relative;background:#f8f7f4}
 body.lux-vision-site .lux-header{position:absolute;grid-template-columns:72px minmax(0,1fr) auto;gap:18px}
-body.lux-vision-site .lux-nav{display:flex!important;position:static;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 16px;width:auto;max-height:none;overflow:visible;padding:0;background:transparent;border:0;box-shadow:none;transform:none}
-body.lux-vision-site .lux-nav>a{display:flex;align-items:center;min-height:44px;padding:8px 0!important;white-space:nowrap;font-size:var(--lux-type-nav)!important;letter-spacing:0!important}
+body.lux-vision-site .lux-nav{display:flex!important;flex-direction:row;position:static;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 16px;width:auto;max-height:none;overflow:visible;padding:0;background:transparent;border:0;box-shadow:none;transform:none}
+body.lux-vision-site .lux-nav>a{width:auto;flex:none;display:flex;align-items:center;min-height:44px;padding:8px 0!important;white-space:nowrap;font-size:var(--lux-type-nav)!important;letter-spacing:0!important}
 body.lux-vision-site .lux-menu{display:none!important}
-body.lux-vision-site .lux-nav-item{min-width:0;display:block}
+body.lux-vision-site .lux-nav-item{width:auto;flex:none;min-width:0;display:block}
 body.lux-vision-site .lux-nav-item>a{display:flex;justify-content:center;align-items:center;min-height:44px;padding:8px 0!important;white-space:nowrap;font-size:var(--lux-type-nav)!important;letter-spacing:0!important}
 body.lux-vision-site .lux-nav :is(.lux-nav-toggle,.lux-nav-flyout){display:none!important}
 @media(max-width:1080px){body.lux-vision-site .lux-header{grid-template-columns:1fr auto;padding:10px 24px 12px;gap:4px 20px}body.lux-vision-site .lux-nav{grid-column:1/-1;grid-row:2}body.lux-vision-site .lux-actions{grid-column:2;grid-row:1}}
@@ -138,7 +138,7 @@ html[lang^="en"] .lux-vision-page :is(h2,h3){font-weight:400}
 .lux-vision-page .button:is(:hover,:focus-visible),
 .lux-vision-page .direction-card-media:focus-visible .button{background:#00544e;border-color:#00544e;color:#fff}
 .lux-vision-page .lux-vision-parallax{height:clamp(180px,22vw,320px);background-image:var(--lux-home-bg,none);background-position:center;background-size:cover;background-attachment:fixed}
-@media(max-width:900px){.lux-vision-page .cooperation-banner{padding:0}.lux-vision-page .cooperation-banner-inner{flex-wrap:wrap;gap:20px;padding-block:32px}.lux-vision-page .cooperation-banner .button{margin-left:0}.lux-vision-page .page-cover{padding-top:calc(var(--lux-vision-header-height,150px) + 48px)}}
-@media(max-width:600px){.lux-vision-page .page-cover{padding-top:calc(var(--lux-vision-header-height,308px) + 40px)}.lux-vision-page .cooperation-banner-inner{display:grid;grid-template-columns:1fr}.lux-vision-page .year{border:0;padding:0}.lux-vision-page .cooperation-banner .button{width:auto;justify-self:start}}
+@media(max-width:900px){.lux-vision-page .cooperation-banner{padding:0}.lux-vision-page .cooperation-banner-inner{flex-wrap:wrap;gap:20px;padding-block:32px}.lux-vision-page .cooperation-banner .button{margin-left:0}.lux-vision-page .page-cover{padding-top:calc(var(--lux-vision-header-height,150px) + 48px)!important}}
+@media(max-width:600px){.lux-vision-page .page-cover{padding-top:calc(var(--lux-vision-header-height,308px) + 40px)!important}.lux-vision-page .cooperation-banner-inner{display:grid;grid-template-columns:1fr}.lux-vision-page .year{border:0;padding:0}.lux-vision-page .cooperation-banner .button{width:auto;justify-self:start}}
 @media(hover:none){.lux-vision-page .direction-card-media::after,.lux-vision-page .direction-card-action{opacity:1}.lux-vision-page .lux-vision-parallax{background-attachment:scroll}}
 @media(prefers-reduced-motion:reduce){.lux-vision-page .direction-card-media>img{transition:none;transform:none}.lux-vision-page .lux-vision-parallax{background-attachment:scroll}}
