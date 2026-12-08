@@ -75,6 +75,46 @@ function luxureat_seo_image($post, $network = 'opengraph') {
     return luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'full') ?: '');
 }
 
+function luxureat_seo_geo_schema($object, $route = '') {
+    if (!class_exists('baiduseo_common') || !$object) return null;
+    if (isset($object->taxonomy)) {
+        if ($object->taxonomy !== 'category') return null;
+        $config = get_option('baiduseo_geo_cate_' . $object->term_id, array());
+    } else {
+        if (($object->post_status ?? '') !== 'publish' || ($object->post_password ?? '') !== '') return null;
+        $config = $route === 'zh' ? get_option('baiduseo_geo_home', array())
+            : get_post_meta($object->ID, $object->post_type === 'page' ? 'baiduseo_geo_page' : 'baiduseo_geo_post', true);
+    }
+    $common = get_option('baiduseo_geo_common', array());
+    if (isset($common['switchState']['schema']) && !$common['switchState']['schema']) return array();
+    if (!is_array($config) || !$config) return null;
+    if (array_key_exists('enabled', $config) && !$config['enabled']) return array();
+    if (($config['activeSchemaMode'] ?? '') !== 'custom') return null;
+    $json = $config['form']['customSchemaJson'] ?? '';
+    if (!is_string($json)) return null;
+    $schema = json_decode($json, true);
+    return is_array($schema) && isset($schema['@context']) && (!empty($schema['@type']) || !empty($schema['@graph'])) ? $schema : null;
+}
+
+function luxureat_seo_geo_yoast_graph($graph) {
+    $schema = luxureat_seo_geo_schema(get_queried_object());
+    if ($schema === null) return $graph;
+    return $schema ? ($schema['@graph'] ?? array($schema)) : array();
+}
+add_filter('wpseo_schema_graph', 'luxureat_seo_geo_yoast_graph', 20);
+
+function luxureat_seo_geo_category_field($value, $field) {
+    $object = get_queried_object();
+    if (!class_exists('baiduseo_common') || ($object->taxonomy ?? '') !== 'category') return $value;
+    $config = get_option('baiduseo_geo_cate_' . $object->term_id, array());
+    if (empty($config['enabled']) || !is_string($config['form'][$field] ?? null)) return $value;
+    return wp_strip_all_tags($config['form'][$field]);
+}
+foreach (array('wpseo_title'=>'seoTitle', 'wpseo_opengraph_title'=>'seoTitle', 'wpseo_twitter_title'=>'seoTitle',
+    'wpseo_metadesc'=>'seoDesc', 'wpseo_opengraph_desc'=>'seoDesc', 'wpseo_twitter_description'=>'seoDesc') as $hook=>$field) {
+    add_filter($hook, function ($value) use ($field) { return luxureat_seo_geo_category_field($value, $field); }, 20);
+}
+
 function luxureat_seo_canonical($post, $route) {
     $url = trim((string) get_post_meta($post->ID, '_yoast_wpseo_canonical', true));
     return ($url !== '' ? esc_url_raw($url, array('http', 'https')) : '') ?: luxureat_static_url($route);
