@@ -52,6 +52,7 @@ function luxureat_render_product_detail($id, $lang) {
     $showcase_videos = $product['showcaseVideoUrls'] ?? array();
     $story = $product['storyMedia'] ?? array();
     $storage = $product['storageImages'] ?? array();
+    ob_start();
     ?>
     <main class="lux-article-page"><div class="lux-product-page-share" data-product-share data-share-ui></div><nav class="lux-breadcrumb" aria-label="<?php echo esc_attr($copy('面包屑导航', 'Breadcrumb')); ?>"><a href="<?php echo esc_url(luxureat_static_url($lang)); ?>"><?php echo esc_html($copy('首页', 'Home')); ?></a><span aria-hidden="true">/</span><a href="<?php echo esc_url($parent); ?>"><?php echo esc_html($copy('我们的产品', 'Products')); ?></a><span aria-hidden="true">/</span><span aria-current="page"><?php echo esc_html($product['title']); ?></span></nav>
     <article class="lux-reader-layout lux-product-seo-page<?php echo ($product['series'] ?? '') === 'TrufflElixir' ? ' is-elixir' : (($product['category'] ?? '') === 'caviar' ? ' is-caviar' : ''); ?>"><div class="lux-reader-rule"></div>
@@ -73,5 +74,6 @@ function luxureat_render_product_detail($id, $lang) {
     <?php if (!empty($product['relatedLinks'])): ?><nav class="lux-reader-article-links"><?php foreach ($product['relatedLinks'] as $link): ?><a class="lux-recipe-product-link" href="<?php echo esc_url($link['href']); ?>"><?php echo esc_html($link['label']); ?> ↗</a><?php endforeach; ?></nav><?php endif; ?>
     </section></div></section></article></main>
     <?php
+    echo luxureat_cms_responsive_images(ob_get_clean());
     return true;
 }

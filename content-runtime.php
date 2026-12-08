@@ -561,6 +561,13 @@ function luxureat_content_body($request) {
         if (!$current) return new WP_Error('luxureat_product_missing', 'Product content unavailable.', array('status' => 404));
         $resolved = luxureat_product_resolve_media($post, $current);
         if (is_wp_error($resolved)) return $resolved;
+        $resolved['responsiveImages'] = array();
+        $images = array($resolved['image']);
+        foreach (luxureat_product_media_roles($resolved) as $role) if ($role['type'] === 'image') $images[] = $role['url'];
+        foreach (array_unique($images) as $url) {
+            $attributes = luxureat_native_image_attributes($url);
+            if ($attributes) $resolved['responsiveImages'][$url] = array_intersect_key($attributes, array_flip(array('width', 'height', 'srcset')));
+        }
         foreach (array('details', 'descriptionSections', 'detailDescription', 'videoIds', 'showcaseVideoIds') as $unused) unset($resolved[$unused]);
         $fields['product'] = array_merge($resolved, array('bodySlots' => $slots));
     }

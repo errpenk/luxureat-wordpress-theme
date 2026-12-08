@@ -293,11 +293,13 @@ document.addEventListener("submit", (event) => {
 const luxLazyBackgrounds = document.querySelectorAll("[data-lux-bg], [data-lux-home-bg]");
 const loadLuxBackground = (element) => {
   if (element.dataset.luxHomeBg) {
-    element.style.setProperty("--lux-home-bg", `url("${new URL(luxImageSource(element.dataset.luxHomeBg), document.baseURI).href}")`);
+    const source = (luxIsMobile || luxSaveData) && element.dataset.luxHomeBgMobile || element.dataset.luxHomeBg;
+    element.style.setProperty("--lux-home-bg", `url("${new URL(luxImageSource(source), document.baseURI).href}")`);
     delete element.dataset.luxHomeBg;
     return;
   }
-  element.style.backgroundImage = `url("${luxImageSource(element.dataset.luxBg, element.getBoundingClientRect().width <= 720)}")`;
+  const source = (luxIsMobile || luxSaveData) && element.dataset.luxBgMobile || element.dataset.luxBg;
+  element.style.backgroundImage = `url("${luxImageSource(source, element.getBoundingClientRect().width <= 720)}")`;
   delete element.dataset.luxBg;
 };
 
@@ -339,17 +341,38 @@ if ("IntersectionObserver" in window) {
 }
 
 // Start native lazy images before they enter the viewport so fast scrolling never outruns the network.
-const luxNativeLazyImages = document.querySelectorAll('img[loading="lazy"]:not([data-lux-src]):not([sizes^="auto"]), .lux-vision-page img[loading="lazy"][sizes^="auto"]');
+const luxNativeLazyImages = 'img[loading="lazy"]:not([data-lux-src])';
 if ("IntersectionObserver" in window) {
+  const sizeImage = image => {
+    const width = Math.ceil(image.getBoundingClientRect().width);
+    if (width > 0 && image.srcset) image.sizes = `${image.loading === "lazy" ? "auto, " : ""}${width}px`;
+  };
+  const imageSizes = "ResizeObserver" in window ? new ResizeObserver(entries => entries.forEach(({target}) => sizeImage(target))) : null;
   const nativeImageObserver = new IntersectionObserver((entries, observer) => {
     entries.filter(({ isIntersecting }) => isIntersecting).forEach(({ target }) => {
-      // Eager images use the authored responsive fallback; auto requires native lazy loading.
+      sizeImage(target);
       if (target.sizes?.startsWith("auto,")) target.sizes = target.sizes.replace(/^auto,\s*/, "");
       target.loading = "eager";
       observer.unobserve(target);
     });
-  }, { rootMargin: luxIsMobile ? "600px 0px" : "1000px 0px" });
-  luxNativeLazyImages.forEach((image) => nativeImageObserver.observe(image));
+  }, { rootMargin: luxIsMobile ? "300px 0px" : "1000px 0px" });
+  const observeImages = root => {
+    const images = [...root.querySelectorAll(luxNativeLazyImages)];
+    if (root.matches?.(luxNativeLazyImages)) images.push(root);
+    images.forEach(image => {
+      sizeImage(image);
+      imageSizes?.observe(image);
+      nativeImageObserver.observe(image);
+    });
+  };
+  observeImages(document);
+  new MutationObserver(records => records.forEach(({addedNodes, removedNodes}) => {
+    addedNodes.forEach(node => { if (node instanceof Element) observeImages(node); });
+    removedNodes.forEach(node => {
+      if (!(node instanceof Element)) return;
+      [node, ...node.querySelectorAll('img')].forEach(image => { nativeImageObserver.unobserve(image); imageSizes?.unobserve(image); });
+    });
+  })).observe(document.body, {childList:true, subtree:true});
 }
 
 window.luxReaderLoadError = (trigger) => {
@@ -460,9 +483,10 @@ document.querySelectorAll("[data-content-search]").forEach((input) => {
   });
 });
 
+const luxMobileProductVideo = video => luxIsMobile && Boolean(video.closest('.lux-product-detail, .lux-product-seo-page'));
 const prepareLuxVideo = (video) => {
-  video.controls = false;
-  video.removeAttribute("controls");
+  video.controls = luxMobileProductVideo(video);
+  if (!video.controls) video.removeAttribute("controls");
   video.autoplay = true;
   video.setAttribute("autoplay", "");
   video.muted = true;
@@ -488,18 +512,47 @@ const startLuxVideo = (video) => {
     video.dataset.luxPlayBlocked = "true";
   });
 };
-const luxVideoObserver = "IntersectionObserver" in window
-  ? new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => {
-    if (isIntersecting) {
-      target.dataset.luxVideoVisible = "true";
-      loadLuxVideo(target);
-      target.preload = "auto";
-      startLuxVideo(target);
+const luxVisibleProductVideos = new Map();
+const updateLuxProductVideo = () => {
+  let selected;
+  let visibility = 0;
+  luxVisibleProductVideos.forEach((ratio, video) => {
+    if (!video.isConnected) { luxVisibleProductVideos.delete(video); return; }
+    if (ratio > visibility) { selected = video; visibility = ratio; }
+  });
+  luxVisibleProductVideos.forEach((ratio, video) => {
+    if (video === selected && !luxSaveData) {
+      video.dataset.luxVideoVisible = 'true';
+      loadLuxVideo(video);
+      startLuxVideo(video);
     } else {
-      delete target.dataset.luxVideoVisible;
-      target.pause();
+      delete video.dataset.luxVideoVisible;
+      video.autoplay = false;
+      video.preload = 'none';
+      video.pause();
     }
-  }), { threshold: .01 })
+    if (!ratio) luxVisibleProductVideos.delete(video);
+  });
+};
+const luxVideoObserver = "IntersectionObserver" in window
+  ? new IntersectionObserver((entries) => {
+    entries.forEach(({ target, isIntersecting, intersectionRatio }) => {
+      if (luxMobileProductVideo(target)) {
+        luxVisibleProductVideos.set(target, isIntersecting ? intersectionRatio : 0);
+        return;
+      }
+      if (isIntersecting) {
+        target.dataset.luxVideoVisible = "true";
+        loadLuxVideo(target);
+        target.preload = "auto";
+        startLuxVideo(target);
+      } else {
+        delete target.dataset.luxVideoVisible;
+        target.pause();
+      }
+    });
+    updateLuxProductVideo();
+  }, { threshold: [0, .01, .25, .5, .75, 1] })
   : null;
 const loadLuxVideo = (video) => {
   let changed = false;
@@ -514,6 +567,12 @@ const loadLuxVideo = (video) => {
 const initLuxVideo = (video) => {
   if (video.dataset.luxVideoReady) return;
   video.dataset.luxVideoReady = "true";
+  if (luxMobileProductVideo(video)) {
+    video.autoplay = false;
+    video.controls = true;
+    video.preload = 'none';
+    video.addEventListener('pointerdown', () => loadLuxVideo(video), {passive:true});
+  }
   video.addEventListener("loadeddata", () => startLuxVideo(video), { once: true });
   video.addEventListener("canplay", () => startLuxVideo(video), { once: true });
   if (video.matches(".lux-hero-video")) {
@@ -527,6 +586,7 @@ const initLuxVideo = (video) => {
     if (luxIsMobile || document.readyState === "complete") startHero();
     else addEventListener("load", startHero, { once: true });
   } else if (!luxVideoObserver) {
+    if (luxMobileProductVideo(video)) { loadLuxVideo(video); return; }
     video.dataset.luxVideoVisible = "true";
     loadLuxVideo(video);
     video.preload = "auto";

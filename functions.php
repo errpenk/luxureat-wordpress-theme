@@ -8,19 +8,28 @@ function luxureat_origin_upload_images($content) {
 }
 add_filter('the_content', 'luxureat_origin_upload_images', PHP_INT_MAX);
 
+function luxureat_native_image_attributes($src) {
+    static $cache = array();
+    if (!is_string($src) || strpos($src, home_url('/wp-content/uploads/')) !== 0) return array();
+    $url = strtok($src, '?');
+    if (isset($cache[$url])) return $cache[$url];
+    $id = attachment_url_to_postid($url);
+    $meta = $id ? wp_get_attachment_metadata($id) : false;
+    if (!$meta || empty($meta['width']) || empty($meta['height'])) return $cache[$url] = array();
+    return $cache[$url] = array('id' => $id, 'width' => $meta['width'], 'height' => $meta['height'], 'srcset' => wp_get_attachment_image_srcset($id, 'full', $meta) ?: '');
+}
+
 function luxureat_cms_responsive_images($content) {
     $tags = new WP_HTML_Tag_Processor(luxureat_origin_upload_images($content));
     while ($tags->next_tag('IMG')) {
         $src = $tags->get_attribute('src');
-        if (!is_string($src) || strpos($src, home_url('/wp-content/uploads/')) !== 0) continue;
-        $id = attachment_url_to_postid(strtok($src, '?'));
-        if (!$id) continue;
-        $meta = wp_get_attachment_metadata($id);
-        if (!$meta || empty($meta['width']) || empty($meta['height'])) continue;
-        if (!$tags->get_attribute('width')) $tags->set_attribute('width', $meta['width']);
-        if (!$tags->get_attribute('height')) $tags->set_attribute('height', $meta['height']);
+        $attributes = luxureat_native_image_attributes($src);
+        if (!$attributes) continue;
+        $id = $attributes['id'];
+        if (!$tags->get_attribute('width')) $tags->set_attribute('width', $attributes['width']);
+        if (!$tags->get_attribute('height')) $tags->set_attribute('height', $attributes['height']);
         if (!$tags->get_attribute('srcset')) {
-            $srcset = wp_get_attachment_image_srcset($id, 'full', $meta);
+            $srcset = $attributes['srcset'];
             if ($srcset) {
                 $tags->set_attribute('srcset', $srcset);
                 if (!$tags->get_attribute('sizes')) $tags->set_attribute('sizes', '(max-width: 767px) 100vw, 960px');
@@ -33,6 +42,15 @@ function luxureat_cms_responsive_images($content) {
             if (strpos($sizes, 'auto') !== 0) $tags->set_attribute('sizes', 'auto, ' . $sizes);
         }
         $tags->set_attribute('decoding', 'async');
+    }
+    $tags = new WP_HTML_Tag_Processor($tags->get_updated_html());
+    while ($tags->next_tag()) {
+        foreach (array('data-lux-bg', 'data-lux-home-bg') as $attribute) {
+            $attributes = luxureat_native_image_attributes($tags->get_attribute($attribute));
+            if (!$attributes || $tags->get_attribute($attribute . '-mobile')) continue;
+            $mobile = wp_get_attachment_image_url($attributes['id'], 'medium_large');
+            if ($mobile) $tags->set_attribute($attribute . '-mobile', luxureat_origin_upload_images($mobile));
+        }
     }
     return $tags->get_updated_html();
 }
@@ -1325,7 +1343,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '7868802a26f06084416855c8ed8cde19fada6284')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), 'e076dc41d068430e0f883c72a32e47bc419dabd0')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }

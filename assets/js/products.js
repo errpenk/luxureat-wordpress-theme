@@ -475,7 +475,8 @@ function initLuxProductDetails() {
       .sort((a, b) => b.score - a.score || a.index - b.index)
       .slice(0, 6)
       .map(({ key, item }) => [key, item]);
-    body.innerHTML = `
+    const template = document.createElement('template');
+    template.innerHTML = `
       <article>
         <section class="lux-product-hero">
           <div class="lux-product-gallery${product.series === "TrufflElixir" ? " is-elixir" : product.category === "caviar" ? " is-caviar" : ""}">
@@ -522,7 +523,7 @@ function initLuxProductDetails() {
           <h3>${luxEscapeProductHtml(labels.recent)}</h3>
           <div class="lux-product-recent-grid">
             ${recommendations.map(([key, item]) => `<article class="lux-product-recent-card">
-              <div class="lux-product-recent-media"><img loading="lazy" decoding="async" src="${luxEscapeProductHtml(item.image)}" alt="${luxEscapeProductHtml(item.title)}"></div>
+              <div class="lux-product-recent-media"><img loading="lazy" decoding="async" src="${luxEscapeProductHtml(item.thumbnail || item.image)}" alt="${luxEscapeProductHtml(item.title)}"></div>
               <strong><a href="${lang === "zh" ? "" : "/en"}/product/${encodeURIComponent(item.id)}/" data-product-open="${luxEscapeProductHtml(key)}">${luxEscapeProductHtml(item.title)}</a></strong>
               <small>${item.catalogOnly ? luxEscapeProductHtml(localized("价格请询价", "Price on request")) : `${luxEscapeProductHtml(formatMoney(item.currency, item.amount))} / ${luxEscapeProductHtml(item.unit)}`}</small>
               <div class="lux-product-recent-actions">
@@ -538,6 +539,13 @@ function initLuxProductDetails() {
           </div>
         </section>` : ""}
       </article>`;
+    template.content.querySelectorAll('img').forEach(image => {
+      const attributes = product.responsiveImages?.[image.getAttribute('src')];
+      if (!attributes || image.srcset) return;
+      Object.entries(attributes).forEach(([name, value]) => { if (value) image.setAttribute(name, value); });
+      image.sizes = image.closest('.lux-product-thumbs') ? '90px' : `${image.loading === 'lazy' ? 'auto, ' : ''}(max-width: 767px) calc(100vw - 56px), 50vw`;
+    });
+    body.replaceChildren(template.content);
     window.luxTrack?.("view_item", {
       currency: product.currency,
       value: Number(product.amount) || 0,
@@ -582,6 +590,11 @@ function initLuxProductDetails() {
       const thumbImage = galleryButton.querySelector("img");
       const mainImage = detail.querySelector("[data-product-main-image]");
       if (thumbImage && mainImage) {
+        mainImage.srcset = thumbImage.srcset;
+        for (const name of ['width', 'height']) {
+          if (thumbImage.hasAttribute(name)) mainImage.setAttribute(name, thumbImage.getAttribute(name));
+          else mainImage.removeAttribute(name);
+        }
         mainImage.src = thumbImage.src;
         mainImage.alt = thumbImage.alt;
         mainImage.closest(".lux-product-image")?.classList.toggle("is-secondary", galleryButton.dataset.productGallery !== "0");

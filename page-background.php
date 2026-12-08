@@ -26,14 +26,17 @@ function luxureat_page_background_css($post, $route) {
     $mapping = get_post_meta($post->ID, '_luxureat_page_backgrounds', true);
     if (!is_array($mapping)) return '';
     $css = '';
+    $mobile_css = '';
     foreach (luxureat_page_background_roles($route) as $role) {
         if (empty($mapping[$role])) continue;
         $url = luxureat_product_attachment_url($mapping[$role], 'image');
         if (is_wp_error($url)) continue;
         $quoted = wp_json_encode($url, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         $css .= '--lux-bg-' . $role . ':url(' . str_replace('<', '\\3c ', $quoted) . ');';
+        $mobile = wp_get_attachment_image_url($mapping[$role], 'medium_large');
+        if ($mobile) $mobile_css .= '--lux-bg-' . $role . ':url(' . str_replace('<', '\\3c ', wp_json_encode(luxureat_origin_upload_images($mobile), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) . ');';
     }
-    return $css === '' ? '' : '<style id="luxureat-page-backgrounds">:root{' . $css . '}</style>';
+    return $css === '' ? '' : '<style id="luxureat-page-backgrounds">:root{' . $css . '}@media(max-width:640px){:root{' . $mobile_css . '}}</style>';
 }
 
 add_action('wp_head', function () {
