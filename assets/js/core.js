@@ -941,7 +941,7 @@ if (luxNav && luxMenu) {
       const path = new URL(link.href, location.href).pathname;
       if (!publishedLinks.has(path) && !link.hasAttribute('data-lux-native-page')) { link.remove(); return; }
       if (publishedLinks.has(path)) link.textContent = publishedLinks.get(path);
-      const active = path === location.pathname;
+      const active = path === location.pathname || (path !== '/' && path !== '/en/' && location.pathname.startsWith(path));
       if (active) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     });
