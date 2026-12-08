@@ -65,6 +65,23 @@ function luxureat_static_seo_value($field, $unused = '') {
     return luxureat_cms_seo_overrides($route)[$field] ?? '';
 }
 
+function luxureat_seo_robots($robots) {
+    $route = luxureat_current_route();
+    $meta = luxureat_static_seo_catalog()[$route] ?? null;
+    if (!$meta || !luxureat_content_route_available($route)) return $robots;
+    if (!$meta['indexable'] || (in_array($route, array('zh/product', 'en/product'), true) && isset($_GET['category']))) $robots['noindex'] = true;
+    if (get_post_meta($meta['native_id'], '_yoast_wpseo_meta-robots-nofollow', true) === '1') $robots['nofollow'] = true;
+    foreach (explode(',', (string) get_post_meta($meta['native_id'], '_yoast_wpseo_meta-robots-adv', true)) as $token) {
+        $token = trim($token);
+        if (in_array($token, array('noimageindex', 'noarchive', 'nosnippet'), true)) $robots[$token] = true;
+    }
+    if (!empty($robots['noindex'])) unset($robots['index']);
+    if (!empty($robots['nofollow'])) unset($robots['follow']);
+    return $robots;
+}
+// Yoast adds its directives at PHP_INT_MAX - 10; merge route restrictions into the same tag.
+add_filter('wp_robots', 'luxureat_seo_robots', PHP_INT_MAX);
+
 function luxureat_seo_image($post, $network = 'opengraph') {
     $key = '_yoast_wpseo_' . $network . '-image';
     if (metadata_exists('post', $post->ID, $key)) return esc_url_raw(get_post_meta($post->ID, $key, true), array('http','https'));

@@ -698,12 +698,6 @@ function luxureat_static_seo_head() {
         $meta = array_replace($meta, luxureat_recipe_seo($article));
     }
     $canonical = luxureat_seo_canonical($post, $route);
-    $robots = array();
-    if (!$meta['indexable'] || (in_array($route, array('zh/product', 'en/product'), true) && isset($_GET['category']))) $robots[] = 'noindex';
-    if (get_post_meta($post->ID, '_yoast_wpseo_meta-robots-nofollow', true) === '1') $robots[] = 'nofollow';
-    foreach (explode(',', (string) get_post_meta($post->ID, '_yoast_wpseo_meta-robots-adv', true)) as $token) if (in_array(trim($token), array('noimageindex', 'noarchive', 'nosnippet'), true)) $robots[] = trim($token);
-    if ($robots) echo '<meta name="robots" content="' . esc_attr(implode(', ', array_unique($robots))) . '">' . "
-";
     $image = luxureat_seo_image($post);
     $twitter_image = metadata_exists('post', $post->ID, '_yoast_wpseo_twitter-image') || metadata_exists('post', $post->ID, '_yoast_wpseo_twitter-image-id') ? luxureat_seo_image($post, 'twitter') : $image;
     $site = get_option('wpseo_titles', array());
@@ -713,7 +707,7 @@ function luxureat_static_seo_head() {
     if ($logo) $publisher['logo'] = array('@type'=>'ImageObject', 'url'=>$logo);
     echo '<link rel="canonical" href="' . esc_url($canonical) . '">' . "
 ";
-    if ($meta['indexable']) {
+    if ($meta['indexable'] && !(in_array($route, array('zh/product', 'en/product'), true) && isset($_GET['category']))) {
         echo '<link rel="alternate" hreflang="' . ($meta['lang'] === 'zh' ? 'zh-CN' : 'en') . '" href="' . esc_url($canonical) . '">' . "
 ";
         $alternate = $catalog[$meta['alternate']] ?? null;
@@ -1370,7 +1364,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), 'a29f5ab5f535c8cff93b03536dceda796b4852fe')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '8e0f957d53dee31b10b842e04b33fc203059c2b5')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }
