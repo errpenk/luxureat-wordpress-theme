@@ -38,6 +38,12 @@ ob_start(function ($html) use ($content, $title, $description) {
     $html = preg_replace_callback('~<title>.*?</title>~s', fn()=>'<title>' . esc_html($title) . '</title>', $html, 1);
     $html = preg_replace_callback('~<meta name="description" content="[^"]*">~', fn()=>function_exists('YoastSEO') ? '' : '<meta name="description" content="' . esc_attr($description) . '">', $html, 1);
     $html = str_replace('<header class="lux-header">', '<header class="lux-header" style="background:rgba(8,8,8,.9)">', $html);
+    $html = str_replace('class="lux-academy-page"', 'class="lux-academy-page lux-category-page"', $html);
+    $html = str_replace('</head>', '<style>
+html[lang] body.lux-category-page .lux-header :is(.lux-brand, .lux-nav > a, .lux-nav-item > a, .lux-icon-action, .lux-menu, .lux-lang > a, .lux-lang > span) { color:#fff !important; mix-blend-mode:normal !important; }
+html[lang] body.lux-category-page .lux-header .lux-brand img { filter:brightness(0) invert(1) !important; }
+</style></head>', $html);
+
     return luxureat_migration_replace($html, $content);
 });
 include __DIR__ . '/pages/zh/blog.php';
