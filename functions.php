@@ -55,7 +55,6 @@ require_once __DIR__ . '/native-seo.php';
 require_once __DIR__ . '/legacy-media.php';
 require_once __DIR__ . '/native-links.php';
 require_once __DIR__ . '/root-metadata.php';
-require_once __DIR__ . '/knowledge-feed.php';
 add_action('after_setup_theme', function () { add_theme_support('post-thumbnails'); });
 
 function luxureat_static_routes() {
@@ -1306,7 +1305,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '358e303203dcecd43a928b8b392f020df976735a')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '82cc2544c7823aab3f19ca934a75d2d137e5b6b2')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }
