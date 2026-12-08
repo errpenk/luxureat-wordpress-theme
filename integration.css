@@ -14484,7 +14484,7 @@ body:has(#certification-system) :is(.lux-cert-network-marks strong,.lux-cert-net
   body:has(#certification-system) main :is(h1,h2,h3,h4,h5,p,blockquote,figcaption,dt,dd,article,li){text-align:center}
   body:has(#certification-system) main :is(img,.lux-cert-capability-grid article>.lux-lucide){margin-inline:auto}
   body:has(#certification-system) main :is(.flex,.lux-cert-partner-intro>div){justify-content:center;text-align:center}
-  .lux-cert-principle{flex-direction:column;align-items:center}
+  .lux-cert-principle{justify-items:center}
   .lux-cert-principle>div:last-child{width:100%}
   .lux-cert-partnership-notes article{grid-template-columns:1fr;justify-items:center;gap:12px}
   .lux-cert-partnership-notes .lux-lucide{margin-inline:auto}
