@@ -23,7 +23,7 @@ function luxureat_cms_responsive_images($content) {
             $srcset = wp_get_attachment_image_srcset($id, 'full', $meta);
             if ($srcset) {
                 $tags->set_attribute('srcset', $srcset);
-                $tags->set_attribute('sizes', '(max-width: 767px) 100vw, 960px');
+                if (!$tags->get_attribute('sizes')) $tags->set_attribute('sizes', '(max-width: 767px) 100vw, 960px');
             }
         }
         if ($tags->get_attribute('alt') === null) $tags->set_attribute('alt', get_post_meta($id, '_wp_attachment_image_alt', true));
@@ -1323,7 +1323,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), 'f11e5148ee63ecbee209059201b1e599666d3ac9')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '8501df9bd21d9b5b9b89dd6ef3644586275b94b7')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }

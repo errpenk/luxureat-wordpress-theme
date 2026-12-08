@@ -339,10 +339,12 @@ if ("IntersectionObserver" in window) {
 }
 
 // Start native lazy images before they enter the viewport so fast scrolling never outruns the network.
-const luxNativeLazyImages = document.querySelectorAll('img[loading="lazy"]:not([data-lux-src]):not([sizes^="auto"])');
+const luxNativeLazyImages = document.querySelectorAll('img[loading="lazy"]:not([data-lux-src]):not([sizes^="auto"]), .lux-vision-page img[loading="lazy"][sizes^="auto"]');
 if ("IntersectionObserver" in window) {
   const nativeImageObserver = new IntersectionObserver((entries, observer) => {
     entries.filter(({ isIntersecting }) => isIntersecting).forEach(({ target }) => {
+      // Eager images use the authored responsive fallback; auto requires native lazy loading.
+      if (target.sizes?.startsWith("auto,")) target.sizes = target.sizes.replace(/^auto,\s*/, "");
       target.loading = "eager";
       observer.unobserve(target);
     });
