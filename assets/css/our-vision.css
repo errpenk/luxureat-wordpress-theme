@@ -114,8 +114,12 @@ body.lux-vision-site .lux-header{position:relative;grid-template-columns:72px mi
 body.lux-vision-site .lux-nav{display:flex!important;position:static;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 16px;width:auto;max-height:none;overflow:visible;padding:0;background:transparent;border:0;box-shadow:none;transform:none}
 body.lux-vision-site .lux-nav>a{display:flex;align-items:center;min-height:44px;padding:8px 0!important;white-space:nowrap;font-size:var(--lux-type-nav)!important;letter-spacing:0!important}
 body.lux-vision-site .lux-menu{display:none!important}
+body.lux-vision-site .lux-nav-item{min-width:0;display:block}
+body.lux-vision-site .lux-nav-item>a{display:flex;justify-content:center;align-items:center;min-height:44px;padding:8px 0!important;white-space:nowrap;font-size:var(--lux-type-nav)!important;letter-spacing:0!important}
+body.lux-vision-site .lux-nav :is(.lux-nav-toggle,.lux-nav-flyout){display:none!important}
 @media(max-width:1080px){body.lux-vision-site .lux-header{grid-template-columns:1fr auto;padding:10px 24px 12px;gap:4px 20px}body.lux-vision-site .lux-nav{grid-column:1/-1;grid-row:2}body.lux-vision-site .lux-actions{grid-column:2;grid-row:1}}
 @media(max-width:600px){body.lux-vision-site .lux-header{padding-inline:20px}body.lux-vision-site .lux-nav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 6px;justify-items:center}body.lux-vision-site .lux-nav>a:last-child{grid-column:2}}
+@media(max-width:600px){body.lux-vision-site .lux-nav>.lux-nav-item:last-child{grid-column:2}}
 
 /* Preserve the reviewed feature-heading scale; reading and compact copy use house type roles. */
 .lux-vision-page{--vision-body:var(--lux-zh-body)}

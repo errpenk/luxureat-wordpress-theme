@@ -19,6 +19,13 @@ function luxureat_page_navigation_link($route) {
     $active = luxureat_current_route() === $route ? ' class="active" aria-current="page"' : '';
     return '<a' . $active . ' href="' . esc_url(luxureat_static_url($route)) . '">' . esc_html($title) . '</a>';
 }
+add_action('add_meta_boxes_page', function ($post) {
+    $route = get_post_meta($post->ID, '_luxureat_migration_route', true);
+    if (!in_array($route, array('zh/our-vision', 'en/our-vision'), true)) return;
+    add_meta_box('luxureat-page-preview', 'LuxurEat 页面预览', function ($post) use ($route) {
+        echo '<p><a class="button" target="_blank" rel="noopener" href="' . esc_url(luxureat_migration_preview_url($route, $post->ID)) . '">预览当前页面</a></p>';
+    }, 'page', 'side');
+});
 function luxureat_native_post_url($post) {
     if (!$post || $post->post_type !== 'post' || $post->post_status !== 'publish' || $post->post_password !== '' || !in_array(get_post_meta($post->ID, '_luxureat_kind', true), array('blog','news','product','recipe','gallery','event','story'), true)) return '';
     $route = get_post_meta($post->ID, '_luxureat_route', true);
