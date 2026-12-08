@@ -215,7 +215,7 @@ body.lux-vision-site .lux-newsletter{border-top:0}
 @media(prefers-reduced-motion:reduce){.lux-vision-page :is(.timeline li>*,.vision-footer-gallery figure,.vision-footer-gallery img){transition:none}.lux-vision-page .vision-footer-gallery img{transform:none}}
 
 
-/* Touch cards reveal in view; a tap remains available when viewport observation is unavailable. */
+/* Touch actions appear only on the card crossing the visible viewport center. */
 @media(max-width:600px),(hover:none){
   .lux-vision-page .direction-card-media:not(.is-active):not(:focus-visible)::after,
   .lux-vision-page .direction-card-media:not(.is-active):not(:focus-visible) .direction-card-action{opacity:0}
