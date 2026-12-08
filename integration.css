@@ -14451,4 +14451,4 @@ html[lang^="en"] body :is(.lux-brand-news-reader, .lux-reader-layout, .lux-event
 
 #featured h2 { font-size: var(--lux-home-heading-size); line-height: 1.15; }
 
-#featured { background: #f8f7f4; }
+#featured, #brand-promise, .lux-recipe-library { background: #f8f7f4; }
