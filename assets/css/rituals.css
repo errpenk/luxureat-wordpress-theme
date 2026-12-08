@@ -1,4 +1,4 @@
-.lux-recipe-library{padding:clamp(90px,10vw,144px) 24px;color:#171714;background:#e5e5df}
+.lux-recipe-library{padding:clamp(90px,10vw,144px) 24px;color:#171714;background:#f8f7f4}
 .lux-recipe-library>header,.lux-recipe-library-app{width:min(1240px,100%);margin-inline:auto}
 .lux-recipe-library>header{display:grid;justify-items:center;gap:18px;text-align:center;margin-bottom:52px}
 .lux-recipe-library>header span{grid-column:1/-1;color:#006a64;font:700 11px/1.4 var(--lux-page-heading);letter-spacing:.2em}
