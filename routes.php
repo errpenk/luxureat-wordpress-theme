@@ -1,6 +1,7 @@
 <?php
 return array(
     'zh' => 'pages/zh/index.php',
+    'zh/our-vision' => 'pages/zh/our-vision.php',
     'zh/about-us' => 'pages/zh/about-us.php',
     'zh/product' => 'pages/zh/product.php',
     'zh/new' => 'pages/zh/new.php',
@@ -14,6 +15,7 @@ return array(
     'zh/import-export-services' => 'pages/zh/import-export-services.php',
     'zh/contact' => 'pages/zh/contact.php',
     'en' => 'pages/en/index.php',
+    'en/our-vision' => 'pages/en/our-vision.php',
     'en/about-us' => 'pages/en/about-us.php',
     'en/product' => 'pages/en/product.php',
     'en/new' => 'pages/en/new.php',

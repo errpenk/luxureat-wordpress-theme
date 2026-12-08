@@ -11,6 +11,14 @@ function luxureat_language_url($lang) {
     $peer_route = $meta['alternate'] ?? ''; $peer = $catalog[$peer_route] ?? null;
     return $peer && $peer['lang'] === $lang && luxureat_content_route_available($peer_route) ? luxureat_static_url($peer_route) : luxureat_static_url($lang);
 }
+function luxureat_page_navigation_link($route) {
+    $meta = luxureat_static_seo_catalog()[$route] ?? null;
+    if (!$meta || $meta['cms_kind'] !== 'page' || !luxureat_content_route_available($route)) return '';
+    $title = trim(get_the_title($meta['native_id']));
+    if ($title === '') return '';
+    $active = luxureat_current_route() === $route ? ' class="active" aria-current="page"' : '';
+    return '<a' . $active . ' href="' . esc_url(luxureat_static_url($route)) . '">' . esc_html($title) . '</a>';
+}
 function luxureat_native_post_url($post) {
     if (!$post || $post->post_type !== 'post' || $post->post_status !== 'publish' || $post->post_password !== '' || !in_array(get_post_meta($post->ID, '_luxureat_kind', true), array('blog','news','product','recipe','gallery','event','story'), true)) return '';
     $route = get_post_meta($post->ID, '_luxureat_route', true);

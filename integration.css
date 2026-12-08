@@ -14444,3 +14444,6 @@ html[lang^="en"] body :is(.lux-brand-news-reader, .lux-reader-layout, .lux-event
   max-height: none !important;
 }
 .lux-reader-load-error { display: block; color: #006a64; font-size: 16px; }
+
+/* Keep full navigation labels visible when another published page is added. */
+@media(min-width:1081px){html[lang] body .lux-nav{min-width:0;flex-wrap:wrap;row-gap:8px}}
