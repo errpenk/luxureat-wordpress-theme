@@ -36,7 +36,7 @@ function luxureat_recipe_record($post) {
     ));
 }
 
-function luxureat_recipe_body_slots($content, $summary, $title = '') {
+function luxureat_recipe_body_slots($content, $summary, $title = '', $index_only = false) {
     $result = array('time' => '', 'difficulty' => '', 'servings' => '', 'ingredients' => array(), 'steps' => array(), 'nutrition' => array(), 'extraHtml' => '');
     if (trim($content) === '') return $result;
     if (!class_exists('DOMDocument')) return new WP_Error('luxureat_recipe_parser', 'Recipe content unavailable.');
@@ -58,7 +58,7 @@ function luxureat_recipe_body_slots($content, $summary, $title = '') {
     $seen = array(); $first = true;
     foreach ($body->childNodes as $node) {
         if ($node->nodeType !== XML_ELEMENT_NODE) {
-            if ($node->nodeType === XML_TEXT_NODE && trim($node->textContent) !== '') $result['extraHtml'] .= $document->saveHTML($node);
+            if (!$index_only && $node->nodeType === XML_TEXT_NODE && trim($node->textContent) !== '') $result['extraHtml'] .= $document->saveHTML($node);
             continue;
         }
         if ($first && $node->nodeName === 'p') {
@@ -82,6 +82,7 @@ function luxureat_recipe_body_slots($content, $summary, $title = '') {
         $key = $slot_for($node);
         if ($key && !isset($seen[$key])) {
             $seen[$key] = true;
+            if ($index_only && $key !== 'ingredients') continue;
             if ($key === 'nutrition') {
                 $label = null;
                 foreach ($node->childNodes as $fact) {
@@ -91,7 +92,7 @@ function luxureat_recipe_body_slots($content, $summary, $title = '') {
             } else foreach ($node->childNodes as $li) if ($li->nodeName === 'li') $result[$key][] = $inner($li);
             continue;
         }
-        $result['extraHtml'] .= $document->saveHTML($node);
+        if (!$index_only) $result['extraHtml'] .= $document->saveHTML($node);
     }
     return $result;
 }
@@ -110,14 +111,18 @@ function luxureat_recipe_data($lang) {
     $rows = array();
     foreach (luxureat_cms_posts('recipe') as $post) {
         if (get_post_meta($post->ID, '_luxureat_lang', true) !== $lang) continue;
-        $data = luxureat_recipe_article($post);
+        $data = luxureat_recipe_record($post);
         if (is_wp_error($data)) continue;
+        // Render authored blocks/shortcodes without running detail-page image filters.
+        $body = do_shortcode(do_blocks($post->post_content));
+        $slots = luxureat_recipe_body_slots($body, $data['intro'], $data['title'], true);
+        if (is_wp_error($slots)) continue;
         $index = array_intersect_key($data, array_flip(array('type', 'lang', 'title', 'intro', 'eyebrow', 'meta', 'image', 'productCategory', 'productCategories')));
         $index['image'] = luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'medium_large') ?: '');
-        $index['recipe'] = array_intersect_key($data['bodySlots'], array_flip(array('time', 'difficulty', 'servings')));
+        $index['recipe'] = array_intersect_key($slots, array_flip(array('time', 'difficulty', 'servings')));
         $index['recipe']['region'] = $data['recipe']['region'] ?? '';
         $index['recipe']['products'] = $data['recipe']['products'] ?? '';
-        $index['recipe']['ingredients'] = array_map(function ($item) { return html_entity_decode(wp_strip_all_tags($item), ENT_QUOTES | ENT_HTML5, 'UTF-8'); }, $data['bodySlots']['ingredients']);
+        $index['recipe']['ingredients'] = array_map(function ($item) { return html_entity_decode(wp_strip_all_tags($item), ENT_QUOTES | ENT_HTML5, 'UTF-8'); }, $slots['ingredients']);
         $rows[] = array('source' => $data['source'], 'order' => (int) ($data['order'] ?? 0), 'data' => $index);
     }
     usort($rows, function ($a, $b) { return ($a['order'] <=> $b['order']) ?: strcmp($a['source'], $b['source']); });

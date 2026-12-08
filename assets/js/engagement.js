@@ -113,25 +113,26 @@ async function createLuxBotProof(challenge) {
     }
     email.removeAttribute("aria-invalid");
     const newsletter = window.LuxureatNewsletter;
-    if (!newsletter?.ajaxUrl || !newsletter?.nonce) {
+    if (!newsletter?.ajaxUrl) {
       feedback.textContent = copy.unavailable;
       return;
     }
     button.disabled = true;
     feedback.textContent = copy.working;
-    const bot = await createLuxBotProof(newsletter.botChallenge);
-    if (!bot) {
-      feedback.textContent = copy.unavailable;
-      button.disabled = false;
-      return;
-    }
-    const data = new URLSearchParams(new FormData(form));
-    data.set("action", "luxureat_newsletter");
-    data.set("nonce", newsletter.nonce);
-    data.set("bot_challenge", newsletter.botChallenge);
-    data.set("bot_nonce", bot.nonce);
-    data.set("bot_proof", String(bot.proof));
     try {
+      const challengeUrl = new URL(newsletter.ajaxUrl, location.href);
+      challengeUrl.searchParams.set("action", "luxureat_newsletter_challenge");
+      const challengeResponse = await fetch(challengeUrl.href, {cache: "no-store", credentials: "same-origin"});
+      const challenge = await challengeResponse.json();
+      if (!challengeResponse.ok || !challenge.success || typeof challenge.data?.nonce !== "string" || typeof challenge.data?.botChallenge !== "string") throw new Error(copy.unavailable);
+      const bot = await createLuxBotProof(challenge.data.botChallenge);
+      if (!bot) throw new Error(copy.unavailable);
+      const data = new URLSearchParams(new FormData(form));
+      data.set("action", "luxureat_newsletter");
+      data.set("nonce", challenge.data.nonce);
+      data.set("bot_challenge", challenge.data.botChallenge);
+      data.set("bot_nonce", bot.nonce);
+      data.set("bot_proof", String(bot.proof));
       const response = await fetch(newsletter.ajaxUrl, {
         method: "POST",
         credentials: "same-origin",

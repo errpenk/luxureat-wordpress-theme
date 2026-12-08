@@ -501,19 +501,6 @@ function luxureat_static_disable_consumer_commerce() {
 }
 add_action('template_redirect', 'luxureat_static_disable_consumer_commerce', -50);
 
-function luxureat_static_publish_root_metadata() {
-    if (!is_writable(ABSPATH)) return;
-    foreach (array('robots.txt','llms.txt','sitemap.xml','.well-known/ard.json') as $filename) {
-        $contents = luxureat_root_metadata($filename); $target = trailingslashit(ABSPATH) . $filename;
-        if (!is_string($contents) || (is_readable($target) && hash_equals(hash('sha256',$contents), hash_file('sha256',$target)))) continue;
-        if (!is_dir(dirname($target)) && !wp_mkdir_p(dirname($target))) continue;
-        $temporary = $target . '.luxureat.tmp';
-        if (file_put_contents($temporary,$contents,LOCK_EX) !== false) { @chmod($temporary,0644); @rename($temporary,$target); }
-        if (is_file($temporary)) @unlink($temporary);
-    }
-}
-add_action('after_setup_theme', 'luxureat_static_publish_root_metadata', 1);
-
 function luxureat_static_search_metadata_endpoint() {
     $request_uri = isset($_SERVER['REQUEST_URI']) ? wp_unslash($_SERVER['REQUEST_URI']) : '';
     $request_path = parse_url($request_uri, PHP_URL_PATH);
@@ -951,7 +938,7 @@ function luxureat_static_assets() {
             'luxureat-' . $handle,
             $theme_uri . '/' . $script['src'],
             $dependencies,
-            filemtime($source),
+            filemtime($source) . ($handle === 'core' ? '.' . filemtime($theme_dir . '/assets/js/engagement.js') : ''),
             true
         );
         $cms_kinds = array( 'academy-index' => 'blog', 'gallery-data' => 'gallery', 'brand-news-data' => 'news');
@@ -974,8 +961,6 @@ function luxureat_static_assets() {
         if ($handle === 'core') {
             wp_localize_script('luxureat-core', 'LuxureatNewsletter', array(
                 'ajaxUrl' => admin_url('admin-ajax.php'),
-                'nonce' => wp_create_nonce('luxureat_newsletter'),
-                'botChallenge' => luxureat_static_bot_challenge(),
             ));
         }
         if ($handle === 'brand' && in_array($path, array('zh/contact', 'en/contact', 'zh/cooperation', 'en/cooperation'), true)) {
@@ -1121,6 +1106,13 @@ function luxureat_static_mailpoet_subscribe($email) {
         return new WP_Error('mailpoet_failed');
     }
 }
+
+function luxureat_static_newsletter_challenge_ajax() {
+    nocache_headers();
+    wp_send_json_success(array('nonce' => wp_create_nonce('luxureat_newsletter'), 'botChallenge' => luxureat_static_bot_challenge()));
+}
+add_action('wp_ajax_nopriv_luxureat_newsletter_challenge', 'luxureat_static_newsletter_challenge_ajax');
+add_action('wp_ajax_luxureat_newsletter_challenge', 'luxureat_static_newsletter_challenge_ajax');
 
 function luxureat_static_newsletter_ajax() {
     if (!isset($_POST['nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'luxureat_newsletter')) {
@@ -1364,7 +1356,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '1dad078ca6eecda87c3e45b8e146d27d33a5eca9')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), 'f7bc6a514881dcb284c7311fc489b48e98c92b60')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }
@@ -1377,6 +1369,7 @@ function luxureat_static_refresh_changed_routes() {
         opcache_invalidate(get_template_directory() . '/pages/en/index.php', true);
     }
     do_action('litespeed_purge_all');
+    luxureat_queue_root_metadata();
     update_option('luxureat_static_route_version', $route_version, false);
 }
 add_action('init', 'luxureat_static_refresh_changed_routes', 20);

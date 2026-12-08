@@ -11,15 +11,17 @@ function luxureat_content_changed($id) {
     if ($queued) return;
     $queued = true;
     // Shared cards, custom routes and search must refresh after the complete editor request.
+    if (function_exists('luxureat_queue_root_metadata')) luxureat_queue_root_metadata();
     add_action('shutdown', function () {
-        if (function_exists('luxureat_static_publish_root_metadata')) luxureat_static_publish_root_metadata();
         if (function_exists('wp_cache_clear_cache')) wp_cache_clear_cache();
     });
 }
 add_action('clean_post_cache', 'luxureat_content_changed');
 add_action('before_delete_post', 'luxureat_content_changed');
 foreach (array('added_post_meta', 'updated_post_meta', 'deleted_post_meta') as $hook) {
-    add_action($hook, function ($meta_id, $id) { luxureat_content_changed($id); }, 10, 2);
+    add_action($hook, function ($meta_id, $id, $key) {
+        if (!in_array($key, array('_edit_lock', '_edit_last'), true)) luxureat_content_changed($id);
+    }, 10, 3);
 }
 
 function luxureat_content_route_available($route) {
@@ -50,6 +52,7 @@ add_action('add_meta_boxes_post', function ($post) {
     add_meta_box('luxureat-blog-presentation', 'LuxurEat 博客展示', function ($post) {
         $data = luxureat_blog_metadata($post);
         wp_nonce_field('luxureat-blog-editor', 'luxureat_blog_nonce');
+        echo '<input type="hidden" name="luxureat_blog[version]" value="' . esc_attr(hash('sha256', get_post_meta($post->ID, '_luxureat_blog_data', true))) . '">';
         echo '<p>标题、摘要、正文和特色图片使用 WordPress 原有编辑栏。以下字段对应现有页面插槽。</p>';
         foreach (luxureat_blog_editor_fields() as $key => $label) {
             echo '<p><label for="lux-blog-' . esc_attr($key) . '">' . esc_html($label) . '</label><br><input class="widefat" id="lux-blog-' . esc_attr($key) . '" name="luxureat_blog[' . esc_attr($key) . ']" value="' . esc_attr($data[$key] ?? '') . '"></p>';
@@ -83,16 +86,21 @@ add_action('save_post_post', function ($id, $post) {
     if (get_post_meta($id, '_luxureat_kind', true) !== 'blog' || wp_is_post_revision($id) || wp_is_post_autosave($id) || !current_user_can('edit_post', $id)) return;
     $nonce = $_POST['luxureat_blog_nonce'] ?? '';
     if (!is_string($nonce) || !wp_verify_nonce(wp_unslash($nonce), 'luxureat-blog-editor') || !isset($_POST['luxureat_blog'])) return;
-    $data = luxureat_blog_editor_data($post, wp_unslash($_POST['luxureat_blog']));
-    if (is_wp_error($data)) {
-        add_filter('redirect_post_location', function ($url) { return add_query_arg('luxureat_blog_error', '1', $url); });
-        return;
+    $input = wp_unslash($_POST['luxureat_blog']);
+    $before = get_post_meta($id, '_luxureat_blog_data', true);
+    $valid = is_array($input) && is_string($input['version'] ?? null) && hash_equals(hash('sha256', $before), $input['version']);
+    $data = $valid ? luxureat_blog_editor_data($post, $input) : new WP_Error('luxureat_blog_changed', 'Content changed while editing.');
+    if (!is_wp_error($data)) {
+        $after = wp_json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if ($after === $before || update_post_meta($id, '_luxureat_blog_data', wp_slash($after), $before)) {
+            return;
+        }
     }
-    update_post_meta($id, '_luxureat_blog_data', wp_slash(wp_json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)));
+    add_filter('redirect_post_location', function ($url) { return add_query_arg('luxureat_blog_error', '1', $url); });
 }, 10, 2);
 
 add_action('admin_notices', function () {
-    if (($_GET['luxureat_blog_error'] ?? '') === '1') echo '<div class="notice notice-error"><p>博客展示字段未保存：请检查同语种相关阅读来源 ID 和输入内容。原有展示字段已保留。</p></div>';
+    if (($_GET['luxureat_blog_error'] ?? '') === '1') echo '<div class="notice notice-error"><p>博客展示字段未保存：请检查同语种相关阅读来源 ID 和输入内容。也可能已被另一窗口修改；原有展示字段已保留，请重新载入后再编辑。</p></div>';
 });
 
 function luxureat_academy_data($language) {
@@ -172,6 +180,7 @@ add_action('add_meta_boxes_post', function ($post) {
         $data = json_decode(get_post_meta($post->ID, '_luxureat_gallery_data', true), true) ?: array();
         $lang = get_post_meta($post->ID, '_luxureat_lang', true);
         wp_nonce_field('luxureat-gallery-editor', 'luxureat_gallery_nonce');
+        echo '<input type="hidden" name="luxureat_gallery[version]" value="' . esc_attr(hash('sha256', get_post_meta($post->ID, '_luxureat_gallery_data', true))) . '">';
         echo '<p>标题使用文章标题，卡片使用特色图片；照片原图、视频和视频封面使用正文中的图片或视频。图片 ALT 保存在各语种正文中。</p>';
         foreach (array('width' => '原有展示宽度', 'height' => '原有展示高度', 'sequence' => '同活动内顺序', 'eventId' => '关联活动来源 ID', 'date' => '拍摄日期（YYYY-MM-DD，可留空）') as $key => $label) {
             echo '<p><label>' . esc_html($label) . '<br><input name="luxureat_gallery[' . esc_attr($key) . ']" value="' . esc_attr($data[$key] ?? '') . '"></label></p>';
@@ -216,17 +225,23 @@ add_action('save_post_post', function ($id, $post) {
     if (get_post_meta($id, '_luxureat_kind', true) !== 'gallery' || wp_is_post_revision($id) || wp_is_post_autosave($id) || !current_user_can('edit_post', $id)) return;
     $nonce = $_POST['luxureat_gallery_nonce'] ?? '';
     if (!is_string($nonce) || !wp_verify_nonce(wp_unslash($nonce), 'luxureat-gallery-editor') || !isset($_POST['luxureat_gallery'])) return;
-    $data = luxureat_gallery_editor_data($post, wp_unslash($_POST['luxureat_gallery']));
-    if (is_wp_error($data)) {
-        add_filter('redirect_post_location', function ($url) { return add_query_arg('luxureat_gallery_error', '1', $url); });
-        return;
+    $input = wp_unslash($_POST['luxureat_gallery']);
+    $before = get_post_meta($id, '_luxureat_gallery_data', true);
+    $valid = is_array($input) && is_string($input['version'] ?? null) && hash_equals(hash('sha256', $before), $input['version']);
+    $data = $valid ? luxureat_gallery_editor_data($post, $input) : new WP_Error('luxureat_gallery_changed', 'Content changed while editing.');
+    if (!is_wp_error($data)) {
+        $after = wp_json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if ($after === $before) return;
+        if (update_post_meta($id, '_luxureat_gallery_data', wp_slash($after), $before)) {
+            foreach (array('eventId' => '_luxureat_event_id', 'date' => '_luxureat_date') as $field => $key) if (array_key_exists($field, $data)) update_post_meta($id, $key, $data[$field]);
+            return;
+        }
     }
-    update_post_meta($id, '_luxureat_gallery_data', wp_slash(wp_json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)));
-    foreach (array('eventId' => '_luxureat_event_id', 'date' => '_luxureat_date') as $field => $key) if (array_key_exists($field, $data)) update_post_meta($id, $key, $data[$field]);
+    add_filter('redirect_post_location', function ($url) { return add_query_arg('luxureat_gallery_error', '1', $url); });
 }, 10, 2);
 
 add_action('admin_notices', function () {
-    if (($_GET['luxureat_gallery_error'] ?? '') === '1') echo '<div class="notice notice-error"><p>画廊展示字段未保存：请检查尺寸、顺序、活动 ID 和日期。原有展示字段已保留。</p></div>';
+    if (($_GET['luxureat_gallery_error'] ?? '') === '1') echo '<div class="notice notice-error"><p>画廊展示字段未保存：请检查尺寸、顺序、活动 ID 和日期。也可能已被另一窗口修改；原有展示字段已保留，请重新载入后再编辑。</p></div>';
 });
 
 function luxureat_news_data($language) {
@@ -262,6 +277,7 @@ add_action('add_meta_boxes_post', function ($post) {
         $data = json_decode(get_post_meta($post->ID, '_luxureat_news_data', true), true);
         if (!is_array($data)) $data = array();
         wp_nonce_field('luxureat-news-editor', 'luxureat_news_nonce');
+        echo '<input type="hidden" name="luxureat_news[version]" value="' . esc_attr(hash('sha256', get_post_meta($post->ID, '_luxureat_news_data', true) . '\0' . get_post_meta($post->ID, '_luxureat_news_category', true))) . '">';
         echo '<p>标题、摘要、正文、特色图片、日期和 Yoast 使用原有编辑栏。独立展示摘要用于保留历史卡片与弹层中不同于文章摘要的文字。</p>';
         $data['category'] = get_post_meta($post->ID, '_luxureat_news_category', true);
         foreach (array('author' => '作者署名', 'category' => '展示分类', 'source' => '来源名称', 'sourceUrl' => '来源链接', 'eventId' => '关联活动来源 ID', 'relatedNewsId' => '相关阅读来源 ID', 'displayDate' => '独立显示日期（留空跟随文章发布日期）') as $key => $label) {
@@ -298,17 +314,25 @@ add_action('save_post_post', function ($id, $post) {
     $nonce = $_POST['luxureat_news_nonce'] ?? '';
     if (!is_string($nonce) || !wp_verify_nonce(wp_unslash($nonce), 'luxureat-news-editor') || !isset($_POST['luxureat_news'])) return;
     $input = wp_unslash($_POST['luxureat_news']);
-    $data = luxureat_news_editor_data($post, $input);
-    if (is_wp_error($data)) {
-        add_filter('redirect_post_location', function ($url) { return add_query_arg('luxureat_news_error', '1', $url); });
-        return;
+    $before = get_post_meta($id, '_luxureat_news_data', true);
+    $category = get_post_meta($id, '_luxureat_news_category', true);
+    $valid = is_array($input) && is_string($input['version'] ?? null) && hash_equals(hash('sha256', $before . '\0' . $category), $input['version']);
+    $data = $valid ? luxureat_news_editor_data($post, $input) : new WP_Error('luxureat_news_changed', 'Content changed while editing.');
+    if (!is_wp_error($data)) {
+        // Category-only edits also need the nonempty JSON compare-and-save gate.
+        if (isset($input['category']) && sanitize_text_field($input['category']) !== $category) $data['categoryVersion'] = wp_generate_uuid4();
+        $after = wp_json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if ($after === $before || update_post_meta($id, '_luxureat_news_data', wp_slash($after), $before)) {
+            if (!isset($input['category'])) return;
+            $next_category = sanitize_text_field($input['category']);
+            if ($next_category === $category || update_post_meta($id, '_luxureat_news_category', $next_category, $category)) return;
+        }
     }
-    update_post_meta($id, '_luxureat_news_data', wp_slash(wp_json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)));
-    if (isset($input['category'])) update_post_meta($id, '_luxureat_news_category', sanitize_text_field($input['category']));
+    add_filter('redirect_post_location', function ($url) { return add_query_arg('luxureat_news_error', '1', $url); });
 }, 10, 2);
 
 add_action('admin_notices', function () {
-    if (($_GET['luxureat_news_error'] ?? '') === '1') echo '<div class="notice notice-error"><p>新闻展示字段未保存：请检查来源链接和关联 ID。原有展示字段已保留。</p></div>';
+    if (($_GET['luxureat_news_error'] ?? '') === '1') echo '<div class="notice notice-error"><p>新闻展示字段未保存：请检查来源链接和关联 ID。也可能已被另一窗口修改；原有展示字段已保留，请重新载入后再编辑。</p></div>';
 });
 
 // Resolve original images through attachment metadata, never by trimming a filename suffix.
