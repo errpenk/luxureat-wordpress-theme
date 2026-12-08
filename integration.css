@@ -14455,3 +14455,16 @@ html[lang^="en"] body :is(.lux-brand-news-reader, .lux-reader-layout, .lux-event
 
 /* Empty async activity panels must not reserve a full carousel above native exhibition cards. */
 .lux-home-page .lux-latest-event:not(:has(> *)){display:none}
+
+
+/* Attribution text uses the same body size as the network introduction. */
+.lux-cert-network-story footer,
+.lux-cert-network-story footer span,
+.lux-cert-results blockquote footer,
+.lux-cert-results blockquote footer span,
+.lux-contact-results-grid footer,
+.lux-contact-results-grid footer :is(strong, span) {
+  font-size: 18px !important;
+  line-height: 1.75 !important;
+}
+.lux-cert-results-lead > blockquote { background: #e5e3de; }
