@@ -179,7 +179,7 @@
     --lux-action-link: #005b55;
     --lux-action-link-hover: var(--lux-ui-gold);
   }
-  :is(.lux-reader-share, .lux-product-detail, .lux-reader) :is(.lux-reader-share button, .lux-reader-share a) {
+  .lux-reader-share :is(button, a) {
     border-color: var(--lux-ui-black) !important;
     color: var(--lux-ui-black) !important;
     background: transparent !important;
@@ -189,6 +189,7 @@
       color: var(--lux-ui-white) !important;
     }
   }
+  .lux-reader-share :is(button, a):focus-visible { outline: 2px solid var(--lux-ui-black) !important; outline-offset: 3px !important; }
   /* Keyboard users can focus the enclosing link when the visible action is a span. */
   :is(.direction-card-media, .lux-home-service-card, .lux-reader-archive-card):focus-visible
     :is(.direction-card-action, figure > b, .lux-reader-archive-cta),
