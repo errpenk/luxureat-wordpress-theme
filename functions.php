@@ -55,6 +55,7 @@ require_once __DIR__ . '/native-seo.php';
 require_once __DIR__ . '/legacy-media.php';
 require_once __DIR__ . '/native-links.php';
 require_once __DIR__ . '/root-metadata.php';
+require_once __DIR__ . '/knowledge-feed.php';
 add_action('after_setup_theme', function () { add_theme_support('post-thumbnails'); });
 
 function luxureat_static_routes() {
@@ -69,7 +70,7 @@ function luxureat_static_routes() {
 }
 
 function luxureat_cms_posts($kind) {
-    static $cache = array();
+    $cache =& $GLOBALS['luxureat_cms_posts'];
     if (isset($cache[$kind])) return $cache[$kind];
     $posts = get_posts(array(
         'post_type' => 'post', 'post_status' => 'publish',
@@ -85,9 +86,8 @@ function luxureat_cms_posts($kind) {
 }
 
 function luxureat_cms_post($source_id, $lang, $kind) {
-    static $cache = array();
-    if (!isset($cache[$kind])) $cache[$kind] = luxureat_cms_posts($kind);
-    return isset($cache[$kind][$source_id . ':' . $lang]) ? $cache[$kind][$source_id . ':' . $lang] : null;
+    $posts = luxureat_cms_posts($kind);
+    return $posts[$source_id . ':' . $lang] ?? null;
 }
 
 function luxureat_cms_payload($kind, $language = '') {
@@ -1306,7 +1306,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), 'd2d22851dc30ddfff46f55400949cc5899f286c2')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '358e303203dcecd43a928b8b392f020df976735a')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }

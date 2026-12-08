@@ -6,6 +6,7 @@ function luxureat_content_changed($id) {
     if (!$post || $post->post_type === 'revision') return;
     if ($post->post_type !== 'attachment' && !get_post_meta($id, '_luxureat_kind', true) && !get_post_meta($id, '_luxureat_migration_route', true)) return;
     $GLOBALS['luxureat_seo_catalog'] = null;
+    $GLOBALS['luxureat_cms_posts'] = array();
     static $queued = false;
     if ($queued) return;
     $queued = true;
