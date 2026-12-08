@@ -19,7 +19,7 @@
     "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;",
   }[char]));
   const strip = document.querySelector('[data-recent-exhibition-strip]');
-  if (strip) {
+  if (strip && !strip.querySelector('.lux-home-exhibitions-set')) {
     const recent = [...allEvents].filter((event) => event[lang]?.title)
       .sort((a, b) => b.startDate.localeCompare(a.startDate) || a.id.localeCompare(b.id));
     if (!recent.length) strip.hidden = true;

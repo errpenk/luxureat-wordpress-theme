@@ -5,6 +5,7 @@
   font-style: normal;
   font-display: swap;
 }
+:root { --lux-home-heading-size: clamp(46px, 5.5vw, 76px); }
 .lux-cms-prose > :is(h2,h3){margin:2rem 0 .8rem}
 .lux-cms-prose > :is(ul,ol){padding-left:1.5rem;margin:0 0 1.5rem;line-height:1.8}
 .lux-cms-prose li+li{margin-top:.35rem}
@@ -14447,3 +14448,5 @@ html[lang^="en"] body :is(.lux-brand-news-reader, .lux-reader-layout, .lux-event
 
 /* Keep full navigation labels visible when another published page is added. */
 @media(min-width:1081px){html[lang] body .lux-nav{min-width:0;flex-wrap:wrap;row-gap:8px}}
+
+#featured h2 { font-size: var(--lux-home-heading-size); line-height: 1.15; }

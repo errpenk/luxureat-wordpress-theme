@@ -70,3 +70,29 @@ function luxureat_event_data($lang) {
     usort($rows, function ($a, $b) { return ((int) $a['order'] <=> (int) $b['order']) ?: strcmp($a['id'], $b['id']); });
     return array('events' => $rows);
 }
+
+function luxureat_home_exhibition_strip($content, $lang) {
+    if (strpos($content, 'data-recent-exhibition-strip') === false) return $content;
+    return preg_replace_callback('~(<section\b[^>]*\bdata-recent-exhibition-strip\b[^>]*>)\s*(</section>)~i', function ($match) use ($lang) {
+        $events = array_filter(luxureat_event_data($lang)['events'], function ($event) use ($lang) { return !empty($event[$lang]['title']) && !empty($event['startDate']); });
+        usort($events, function ($a, $b) { return strcmp($b['startDate'], $a['startDate']) ?: strcmp($a['id'], $b['id']); });
+        if (!$events) return substr($match[1], 0, -1) . ' hidden>' . $match[2];
+        $cards = '';
+        foreach ($events as $index => $event) {
+            $copy = $event[$lang];
+            $image = $event['cardImageHtml'];
+            $loading = $index < 3 ? 'eager' : 'lazy';
+            $sizes = ($loading === 'lazy' ? 'auto, ' : '') . '(max-width: 600px) 240px, 300px';
+            if ($image) {
+                $image = preg_replace('/\bsizes="[^"]*"/', 'sizes="' . $sizes . '"', $image);
+                $image = str_replace('loading="lazy"', 'loading="' . $loading . '"', $image);
+            } else {
+                $src = $event['brandCardImage'] ?? $event['cardImage'] ?? $event['image'] ?? '';
+                if ($src !== '') $image = '<img loading="' . $loading . '" decoding="async" draggable="false" src="' . esc_url($src) . '" alt="">';
+            }
+            $href = luxureat_static_url($lang === 'zh' ? 'zh/brand' : 'en/brand') . '#event-' . rawurlencode($event['id']);
+            $cards .= '<a class="lux-home-exhibition-card" draggable="false" href="' . esc_url($href) . '">' . $image . '<span><strong>' . esc_html($copy['cardTitle'] ?? $copy['articleTitle'] ?? $copy['title']) . '</strong><time datetime="' . esc_attr($event['startDate']) . '">' . esc_html($copy['date'] ?? $copy['dateIso'] ?? $event['startDate']) . '</time></span></a>';
+        }
+        return $match[1] . '<div class="lux-home-exhibitions-track"><div class="lux-home-exhibitions-set" data-marquee-set>' . $cards . '</div></div>' . $match[2];
+    }, $content);
+}
