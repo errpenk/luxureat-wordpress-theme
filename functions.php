@@ -789,6 +789,8 @@ function luxureat_static_assets() {
         wp_enqueue_style('luxureat-reader-share', $theme_uri . '/assets/css/reader-share.css', array('luxureat-integration'), filemtime($theme_dir . '/assets/css/reader-share.css'));
     }
 
+    wp_enqueue_style('luxureat-buttons', $theme_uri . '/assets/css/buttons.css', array('luxureat-integration'), filemtime($theme_dir . '/assets/css/buttons.css'));
+
     $catalog = array(
         'image-variants' => array('src' => false, 'dependencies' => array()),
         'certification-ui' => array('src' => 'assets/js/certification-ui.js', 'dependencies' => array()),
@@ -1323,7 +1325,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '8501df9bd21d9b5b9b89dd6ef3644586275b94b7')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '0f6d3f31196038503b3582143ffe345eaed68c48')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }

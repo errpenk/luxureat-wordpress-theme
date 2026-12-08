@@ -1,0 +1,202 @@
+/* One state system overrides legacy page paints without changing button placement or size. */
+@layer lux-actions {
+  :root {
+    --lux-ui-tiffany: #9df5ec;
+    --lux-ui-gold: #8e6a14;
+    --lux-ui-gold-light: #e9c349;
+    --lux-ui-gold-pressed: #6d4f0e;
+    --lux-ui-black: #131313;
+    --lux-ui-white: #fff;
+    --lux-ui-duration: .18s;
+  }
+  body {
+    --lux-action-ink: var(--lux-ui-black);
+    --lux-action-edge: var(--lux-ui-black);
+    --lux-action-surface: transparent;
+    --lux-action-link: #005b55;
+    --lux-action-link-hover: var(--lux-ui-gold);
+  }
+  :where(
+    [data-lux-ui-tone="dark"], .lux-page-top-hero, .lux-header, .lux-mobile-nav,
+    .lux-dark-photo-block, .lux-promo-banner, .lux-home-hero, .lux-home-project-banner,
+    .lux-home-maison, .lux-home-market-system, .lux-home-selected-products,
+    .lux-home-partnership-process, .lux-products-main, .lux-market-services-page,
+    .lux-journal-season, .lux-contact-main,
+    .lux-ms-cta, .lux-vision-page .cooperation-banner, .lux-vision-page .founder-section,
+    .lux-newsletter, .lux-footer, .lux-cookie-banner, .lux-quote-form,
+    .lux-recipe-jump-nav, .lux-image-lightbox-frame, .lux-product-image-lightbox,
+    .lux-gallery-stage, .lux-cert-media-nav, .lux-cert-network-story figure .lux-cert-quote-nav,
+    .lux-catalogue-switch, .lux-catalogue-row:first-child .lux-catalogue-copy
+  ) {
+    --lux-action-ink: var(--lux-ui-white);
+    --lux-action-edge: var(--lux-ui-white);
+    --lux-action-surface: transparent;
+    --lux-action-link: var(--lux-ui-tiffany);
+    --lux-action-link-hover: var(--lux-ui-gold-light);
+  }
+  :where(
+    [data-lux-ui-tone="light"], .lux-reader, .lux-product-detail, .lux-search-dialog,
+    .lux-reader-archive, .lux-reader-layout, .lux-quote-dialog, .lux-buy-soon-dialog,
+    .lux-footer-modal-panel, .lux-chat-greeting, .lux-share-qr, .lux-light-glass-card, #product-filters,
+    .lux-product-catalog [data-caviar-item], .lux-market-data-tabs, .lux-faq-content,
+    .lux-ms-section.is-light, .lux-home-services, .lux-home-why, .lux-gallery-filters,
+    .lux-catalogue-copy, .lux-news-center, .lux-recipe-library, .lux-academy-main
+  ) {
+    --lux-action-ink: var(--lux-ui-black);
+    --lux-action-edge: var(--lux-ui-black);
+    --lux-action-surface: transparent;
+    --lux-action-link: #005b55;
+    --lux-action-link-hover: var(--lux-ui-gold);
+  }
+
+  :where(.lux-catalogue-row:first-child) .lux-catalogue-copy {
+    --lux-action-ink: var(--lux-ui-white);
+    --lux-action-edge: var(--lux-ui-white);
+    --lux-action-link: var(--lux-ui-tiffany);
+    --lux-action-link-hover: var(--lux-ui-gold-light);
+  }
+
+  :is(
+    .lux-button, .wp-block-button__link, .lux-vision-page .button,
+    .lux-home-project-cta, .lux-home-maison-actions > a, .lux-home-why-actions > a,
+    .lux-home-partnership-process-inner > a, .lux-elixir-actions > a,
+    .lux-home-selected-products > div:first-of-type > a, .lux-feature-intro > a,
+    .lux-ms-cta a, .lux-catalogue-actions a, .lux-new-actions > :is(a, button),
+    .lux-new-recipe-cta, .lux-promo-banner a, .lux-contact-b2b-cta,
+    .lux-contact-form button[type="submit"], .lux-newsletter-form button,
+    .lux-cookie-actions button, .lux-reader-cta, .lux-reader-article-cta,
+    .lux-reader-related-cta, .lux-reader-archive-cta, .lux-core-shop,
+    .lux-home-service-card figure > b, .lux-about-image-button > span,
+    .lux-partnership-case-media > span, .lux-partner-card em, .lux-product-buy-link, .lux-product-quote-link,
+    .lux-product-recent-actions > :is(a, button), button[data-product-open],
+    .lux-reader-close, .lux-reader-back, .lux-product-close, .lux-product-back,
+    .lux-footer-modal-close, .lux-chat-greeting > div button,
+    .lux-buy-soon-dialog button, .lux-reader-loading button,
+    .lux-pagination button, .lux-gallery-reset, .lux-gallery-layout button,
+    .lux-recipe-library-controls button, .lux-academy-topics button,
+    .lux-reader-archive-tabs button, .lux-market-data-tabs button,
+    .lux-product-filter-toggle, .lux-recipe-jump-nav button,
+    .lux-search-close, .lux-gallery-close, .lux-gallery-arrow,
+    .lux-image-lightbox-frame button, .lux-product-image-lightbox button,
+    .lux-cert-quote-nav button, .lux-cert-media-nav button,
+    .lux-event-carousel-controls button, .lux-gift-nav button,
+    .lux-product-recent-nav button, .lux-chef-side-nav, .lux-map-reset, .lux-map-popover button,
+    .lux-page-hero-scroll > a,
+    .lux-menu, .lux-back-to-top, .lux-tawk-placeholder
+  ) {
+    background: var(--lux-control-bg, var(--lux-action-surface)) !important;
+    color: var(--lux-control-ink, var(--lux-action-ink)) !important;
+    border: 1px solid var(--lux-control-edge, var(--lux-action-edge)) !important;
+    box-shadow: none !important;
+    text-decoration: none !important;
+    transition: background-color var(--lux-ui-duration) ease, color var(--lux-ui-duration) ease,
+      border-color var(--lux-ui-duration) ease, opacity var(--lux-ui-duration) ease,
+      transform var(--lux-ui-duration) ease !important;
+
+    &:is([aria-current="page"], [aria-selected="true"], [aria-pressed="true"], .is-active) {
+      --lux-control-bg: var(--lux-ui-tiffany);
+      --lux-control-ink: var(--lux-ui-black);
+      --lux-control-edge: var(--lux-ui-black);
+    }
+    @media (hover: hover) {
+      &:hover:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
+        background: var(--lux-ui-gold) !important;
+        color: var(--lux-ui-white) !important;
+        border-color: var(--lux-ui-gold) !important;
+      }
+    }
+    &:focus-visible:not(:disabled, [aria-disabled="true"]) {
+      background: var(--lux-ui-gold) !important;
+      color: var(--lux-ui-white) !important;
+      border-color: var(--lux-ui-gold) !important;
+      outline: 2px solid var(--lux-action-edge) !important;
+      outline-offset: 3px !important;
+    }
+    &:active:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
+      background: var(--lux-ui-gold-pressed) !important;
+      color: var(--lux-ui-white) !important;
+      border-color: var(--lux-ui-gold-pressed) !important;
+    }
+    &:is(:disabled, [aria-disabled="true"]) { opacity: .45 !important; cursor: not-allowed !important; }
+    &[aria-busy="true"] { cursor: wait !important; }
+    @media (prefers-reduced-motion: reduce) { transition: none !important; }
+  }
+
+  /* Filled actions stay legible on both surfaces; image hover only reveals the action. */
+  :where(
+    .lux-button--primary, .wp-block-button:not(.is-style-outline) > .wp-block-button__link,
+    .lux-contact-form button[type="submit"], .lux-newsletter-form button,
+    .lux-cookie-actions button:first-child, .lux-product-buy-link,
+    .lux-new-actions > :first-child, .lux-reader-cta, .lux-core-shop,
+    .lux-reader-related-cta, .lux-reader-archive-cta, .lux-new-recipe-cta,
+    .lux-vision-page .direction-card-action, .lux-home-service-card figure > b,
+    .lux-about-image-button > span, .lux-partnership-case-media > span, .lux-partner-card em,
+    .lux-back-to-top, .lux-tawk-placeholder
+  ) {
+    --lux-control-bg: var(--lux-ui-tiffany);
+    --lux-control-ink: var(--lux-ui-black);
+  }
+  :where(
+    .lux-reader-cta, .lux-core-shop, .lux-reader-related-cta, .lux-reader-archive-cta,
+    .lux-new-recipe-cta, .lux-vision-page .direction-card-action,
+    .lux-home-service-card figure > b, .lux-about-image-button > span,
+    .lux-partnership-case-media > span, .lux-partner-card em
+  ) { --lux-control-edge: var(--lux-ui-white); }
+
+  /* Inline actions keep their reading flow instead of acquiring a filled box. */
+  :is(
+    .lux-narrative-link, .lux-home-hero-action, .lux-academy-card-copy > button,
+    #featured a[data-reader-open]:not(.lux-narrative-link), .lux-ms-inline-link,
+    .lux-context-link, a.border-b, .lux-recipe-product-link, .lux-down-hover,
+    .lux-partnership-case-source, .lux-footer-legal button, .lux-footer-social button,
+    .lux-cookie-banner button:not([data-cookie-choice]), .lux-faq-suggestion button,
+    .lux-faq-popular button, .lux-product-filter-list button, [data-caviar-clear],
+    .lux-icon-action, .lux-view-icon, .lux-info-icon, .lux-search-clear, [data-faq-clear],
+    .lux-chat-greeting-close, [data-share-qr-close], [data-caviar-sort], .lux-sort-menu button
+  ) {
+    color: var(--lux-action-link) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    transition: color var(--lux-ui-duration) ease, border-color var(--lux-ui-duration) ease !important;
+    @media (hover: hover) {
+      &:hover:not(:disabled, [aria-disabled="true"]) { color: var(--lux-action-link-hover) !important; border-color: currentColor !important; }
+    }
+    &:focus-visible { color: var(--lux-action-link-hover) !important; outline: 2px solid var(--lux-action-edge) !important; outline-offset: 3px !important; }
+    &:is([aria-pressed="true"], .is-active) { color: var(--lux-action-ink) !important; text-decoration: underline !important; text-underline-offset: 5px; }
+    &:is(:disabled, [aria-disabled="true"]) { opacity: .45 !important; cursor: not-allowed !important; }
+    @media (prefers-reduced-motion: reduce) { transition: none !important; }
+  }
+  :is(.lux-narrative-link, .lux-home-hero-action, .lux-academy-card-copy > button,
+    #featured a[data-reader-open]:not(.lux-narrative-link), .lux-ms-inline-link,
+    .lux-recipe-product-link, a.border-b, .lux-down-hover, .lux-partnership-case-source) {
+    border: 0 !important;
+    border-bottom: 1px solid currentColor !important;
+    text-decoration: none !important;
+  }
+  .lux-header.is-light-surface:not(.is-scrolled):not(.is-menu-open) {
+    --lux-action-ink: var(--lux-ui-black);
+    --lux-action-edge: var(--lux-ui-black);
+    --lux-action-link: #005b55;
+    --lux-action-link-hover: var(--lux-ui-gold);
+  }
+  :is(.lux-reader-share, .lux-product-detail, .lux-reader) :is(.lux-reader-share button, .lux-reader-share a) {
+    border-color: var(--lux-ui-black) !important;
+    color: var(--lux-ui-black) !important;
+    background: transparent !important;
+    &:is(:hover, :focus-visible) {
+      border-color: var(--lux-ui-gold) !important;
+      background: var(--lux-ui-gold) !important;
+      color: var(--lux-ui-white) !important;
+    }
+  }
+  /* Keyboard users can focus the enclosing link when the visible action is a span. */
+  :is(.direction-card-media, .lux-home-service-card, .lux-reader-archive-card):focus-visible
+    :is(.direction-card-action, figure > b, .lux-reader-archive-cta),
+  :is(.lux-academy-card-media, .lux-reader-related-grid button, .lux-about-image-button, .lux-partnership-case-media):focus-visible
+    :is(.lux-reader-cta, .lux-reader-related-cta, span) {
+    --lux-control-bg: var(--lux-ui-gold);
+    --lux-control-ink: var(--lux-ui-white);
+    --lux-control-edge: var(--lux-ui-gold);
+  }
+  .lux-button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 24px; font: inherit; cursor: pointer; }
+}
