@@ -432,7 +432,7 @@ function initLuxProductDetails() {
   };
   const render = async (id, push) => {
     const request = ++detailRequest;
-    const product = products[id];
+    let product = Object.hasOwn(products, id) ? products[id] : undefined;
     if (!product) return;
     if (window.LUXUREAT_WP_CONTENT) {
       showProductStatus(product, id);
@@ -442,7 +442,7 @@ function initLuxProductDetails() {
         const record = await response.json();
         if (record.source !== id || record.lang !== lang || record.kind !== "product" || record.product?.id !== product.id || typeof record.product.bodySlots?.proseHtml !== "string" || !Array.isArray(record.product.bodySlots?.facts)) throw new Error("Product identity mismatch");
         if (request !== detailRequest) return;
-        Object.assign(product, record.product);
+        product = products[id] = { ...product, ...record.product };
       } catch {
         if (request === detailRequest) showProductStatus(product, id, true);
         return;
