@@ -14242,7 +14242,6 @@ html[lang^="zh"] .lux-cert-quote-slides [data-cert-quote] {
   .lux-about-story .lux-reader-copy :is(h2, h3) { margin-inline: auto; }
   .lux-home-page .lux-home-why-copy > span { display: block; }
   .lux-olive-recipe-stories article > div > span { display: block; text-align: center; }
-  body.lux-new-page .lux-new-copy h2 { text-align: left; }
   body.lux-new-page .lux-new-categories .lux-recipe-theme-card > div > span,
   body.lux-new-page .lux-chef-advice-slide > div > span,
   .lux-recipe-theme-card > div > span { display: block; }
@@ -14479,8 +14478,23 @@ html[lang^="en"] body :is(.lux-brand-news-reader, .lux-reader-layout, .lux-event
 .lux-cert-results-lead > blockquote { background: #e5e3de; }
 
 /* Center certification content on phones without changing desktop alignment. */
+body:has(#certification-system) :is(.lux-cert-network-marks strong,.lux-cert-network-marks small,.lux-cert-partnership-notes strong,.lux-cert-partnership-notes span){font-size:18px!important}
 @media(max-width:767px){
+  body:has(#certification-system) main{text-align:center}
   body:has(#certification-system) main :is(h1,h2,h3,h4,h5,p,blockquote,figcaption,dt,dd,article,li){text-align:center}
   body:has(#certification-system) main :is(img,.lux-cert-capability-grid article>.lux-lucide){margin-inline:auto}
   body:has(#certification-system) main :is(.flex,.lux-cert-partner-intro>div){justify-content:center;text-align:center}
+  .lux-cert-principle{flex-direction:column;align-items:center}
+  .lux-cert-principle>div:last-child{width:100%}
+  .lux-cert-partnership-notes article{grid-template-columns:1fr;justify-items:center;gap:12px}
+  .lux-cert-partnership-notes .lux-lucide{margin-inline:auto}
+  .lux-cert-media-nav,.lux-cert-network-story figure .lux-cert-quote-nav{left:50%;right:auto;transform:translateX(-50%)}
+  .lux-cert-partnership-controls{display:flex;margin-inline:auto}
 }
+
+/* New-arrival headings and actions share a center; the supply note remains prose. */
+body.lux-new-page :is(h1,h2,h3){text-align:center}
+body.lux-new-page .lux-new-supply-note,
+body.lux-new-page .lux-new-editorial-intro>h2+p{text-align:left}
+body.lux-new-page .lux-new-actions{justify-content:center}
+body.lux-new-page .lux-new-categories article>div{text-align:center}

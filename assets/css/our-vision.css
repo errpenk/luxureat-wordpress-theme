@@ -232,7 +232,7 @@ body.lux-vision-site .lux-newsletter{border-top:0}
 @media(max-width:767px){
   .lux-vision-page>:is(.hero,.cooperation-banner,.heritage,.principles,.experience-band,.roadmap,.directions,.founder-section,.closing,.vision-footer-gallery){padding-block:80px}
   .lux-vision-page .cooperation-banner-inner{padding-block:0}
-  .lux-vision-page .hero{gap:30px}
+  .lux-vision-page .hero{gap:48px}
   .lux-vision-page .closing{padding-bottom:32px}
   .lux-vision-page .vision-footer-gallery{padding-block:24px}
 }
