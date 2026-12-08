@@ -813,7 +813,13 @@ if (luxNav && luxMenu) {
     ? (pathParts[pathParts.length - 1] || "index.html").replace(/\.html$/, "")
     : (!pathParts.length || pathParts[pathParts.length - 1] === "en" ? "index" : pathParts[pathParts.length - 1]);
   const currentPage = `${currentSlug}.html`;
-  const pageItems = luxNavigation[language];
+  // Keep the server's published links and titles; only enrich known pages with submenus.
+  const pageItems = Array.from(luxNav.querySelectorAll(":scope > a"), (link) => {
+    const slug = new URL(link.href, location.href).pathname.split("/").filter(Boolean).pop();
+    const href = `${!slug || slug === "en" || slug === "zh" ? "index" : slug.replace(/\.html$/, "")}.html`;
+    const sections = luxNavigation[language].find(([page]) => page === href)?.[2] || [];
+    return [href, link.textContent.trim(), sections];
+  });
   const pageHref = (href, targetLanguage = language) => {
     if (isStaticPage) return targetLanguage === language ? href : `../${targetLanguage}/${href}`;
     const slug = href.replace(/\.html$/, "");
@@ -830,6 +836,8 @@ if (luxNav && luxMenu) {
     link.textContent = label;
     link.classList.toggle("active", href === currentPage || (href === "product.html" && currentPage === "new.html"));
     item.appendChild(link);
+
+    if (!sections.length) return item;
 
     const toggle = document.createElement("button");
     toggle.type = "button";
