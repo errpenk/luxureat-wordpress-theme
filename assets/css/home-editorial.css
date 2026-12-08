@@ -455,8 +455,9 @@
   .lux-home-harvest-copy, .lux-feature-intro, .lux-home-why-head,
   .lux-home-partnership-manufacturing-head, .lux-home-partnership-process
 ) h2 {
-  font-size: var(--lux-home-heading-size);
-  line-height: 1.15;
+  /* The legacy display-heading utilities also use !important. */
+  font-size: var(--lux-home-heading-size) !important;
+  line-height: 1.15 !important;
 }
 @media (max-width: 900px) {
   .lux-home-page .lux-home-why-media { order: 1; }
