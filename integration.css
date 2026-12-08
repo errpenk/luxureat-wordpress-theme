@@ -14262,7 +14262,7 @@ html[lang^="zh"] .lux-cert-quote-slides [data-cert-quote] {
 
 :is(.lux-hero-kicker, .lux-ms-eyebrow, .lux-home-editorial-kicker, .lux-about-program-kicker, .lux-selected-products-kicker, .lux-quote-kicker, .lux-gallery-kicker, .lux-academy-hero-kicker, .lux-home-advantages-kicker, .lux-home-topic-preview header > span, .lux-feature-intro > span, .lux-brand-promise-copy > small),
 :is(header, .lux-page-hero-content) > :is(span, small):has(+ :is(h1, h2, h3)),
-:is(span, p, small):not(.lux-cms-prose *):not(.lux-reader-copy *):has(+ :is(h1, h2, h3)) { display: none !important; }
+:is(span, p, small):not(.milestone):not(.lux-cms-prose *):not(.lux-reader-copy *):has(+ :is(h1, h2, h3)) { display: none !important; }
 .lux-home-timeline-steps article > span { margin: 0; font-size: 0; line-height: 0; }
 .lux-product-purchase > .lux-product-buy-link,
 .lux-product-purchase > .lux-product-quote-link { box-sizing: border-box; }
