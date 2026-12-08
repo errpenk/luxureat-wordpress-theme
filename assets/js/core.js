@@ -790,6 +790,11 @@ const luxNavigation = {
 const luxHeader = document.querySelector(".lux-header");
 if (luxHeader) {
   luxHeader.classList.toggle("is-light-surface", Boolean(document.querySelector(".lux-article-page")));
+  if (document.body.classList.contains("lux-vision-site")) {
+    const syncVisionHeaderHeight = () => document.documentElement.style.setProperty("--lux-vision-header-height", `${luxHeader.offsetHeight}px`);
+    new ResizeObserver(syncVisionHeaderHeight).observe(luxHeader);
+    syncVisionHeaderHeight();
+  }
   const syncHeaderSurface = () => luxHeader.classList.toggle("is-scrolled", window.scrollY > 1);
   if ("IntersectionObserver" in window) {
     const headerSentinel = document.createElement("span");
