@@ -505,7 +505,15 @@ function luxureat_content_body($request) {
     $kind = $request['kind'];
     $lang = $request['lang'];
     $id = $request['source'];
-    $post = luxureat_cms_post($id, $lang, $kind);
+    $posts = get_posts(array(
+        'post_type' => 'post', 'post_status' => 'publish', 'has_password' => false,
+        'numberposts' => 1, 'meta_query' => array(
+            array('key' => '_luxureat_kind', 'value' => $kind),
+            array('key' => '_luxureat_lang', 'value' => $lang),
+            array('key' => '_luxureat_source_id', 'value' => $id),
+        ),
+    ));
+    $post = $posts[0] ?? null;
     if (!$post || $post->post_status !== 'publish' || $post->post_password !== '') {
         return new WP_Error('luxureat_content_missing', 'Content unavailable.', array('status' => 404));
     }
@@ -514,6 +522,7 @@ function luxureat_content_body($request) {
     $originals = luxureat_content_image_originals($content);
     $news = $kind === 'news' ? json_decode(get_post_meta($post->ID, '_luxureat_news_data', true), true) : array();
     if (!is_array($news)) $news = array();
+    $native_content = $content;
     if ($kind === 'recipe') {
         $content = luxureat_cms_recipe_content($content, $id, get_the_post_thumbnail_url($post->ID, 'full'));
     }
@@ -529,8 +538,10 @@ function luxureat_content_body($request) {
         $fields['event'] = $event;
     }
     if ($kind === 'recipe') {
-        $article = luxureat_recipe_article($post);
+        $article = luxureat_recipe_record($post);
         if (is_wp_error($article)) return $article;
+        $article['bodySlots'] = luxureat_recipe_body_slots($native_content, $article['intro'], $article['title']);
+        if (is_wp_error($article['bodySlots'])) return $article['bodySlots'];
         $fields['recipeArticle'] = $article;
     }
     if ($kind === 'product') {

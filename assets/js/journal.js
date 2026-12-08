@@ -728,6 +728,16 @@ async function initLuxReader() {
     syncReaderTop();
   };
 
+  const showReaderLoading = (title = '') => {
+    body.innerHTML = `<article class="lux-reader-loading"><h2 id="lux-reader-title">${escapeHtml(title)}</h2><p role="status" aria-live="polite">${lang === "zh" ? "正在加载正文…" : "Loading article…"}</p></article>`;
+    showReader(labels());
+  };
+  window.luxReaderLoading = (title) => {
+    const request = ++readerRequest;
+    showReaderLoading(title);
+    return () => request === readerRequest;
+  };
+
   const renderArchive = (push) => {
     readerRequest++;
     if (push && currentId) stack.push(currentId);
@@ -767,6 +777,7 @@ async function initLuxReader() {
     const request = ++readerRequest;
     let article = articles[id];
     if (!article) return;
+    if (window.LUXUREAT_WP_CONTENT && ["recipe", "story"].includes(article.type)) showReaderLoading(article.title);
     if (window.LUXUREAT_WP_CONTENT && article.type === "story") {
       try {
         const current = await loadStoryArticle(id);
@@ -1024,6 +1035,7 @@ async function initLuxReader() {
   const renderEvent = async (id, push = false, preserveStack = false) => {
     const request = ++readerRequest;
     let event = events.find((item) => item.id === id);
+    if (window.LUXUREAT_WP_CONTENT) showReaderLoading(event?.[lang]?.articleTitle);
     if (window.LUXUREAT_WP_CONTENT) {
       try {
         const response = await fetch(`${window.LUXUREAT_WP_CONTENT}event/${lang}/${encodeURIComponent(id)}`, {cache: "no-store"});
@@ -1096,6 +1108,7 @@ async function initLuxReader() {
     const item = brandNews.find((story) => story.id === id);
     const article = item?.[lang];
     if (!item || !article) return;
+    if (window.LUXUREAT_WP_CONTENT) showReaderLoading(article.title);
     if (window.LUXUREAT_WP_CONTENT) {
       try {
         const response = await fetch(`${window.LUXUREAT_WP_CONTENT}news/${lang}/${encodeURIComponent(id)}`, { cache: "no-store" });

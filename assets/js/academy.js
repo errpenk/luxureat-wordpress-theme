@@ -88,10 +88,10 @@ if (window.LUXUREAT_ACADEMY_DATA?.articles?.[academyHashId]) loadAcademyArticle(
 else if (/^(?:zh|en)-recipe-[a-z0-9-]+$/.test(academyHashId)) loadScript("../data/journal.js").then((ready) => ready && loadAcademyReader());
 const academyTriggerSelector = '[data-reader-open*="-academy-"], [data-reader-related*="-academy-"]';
 const academyTriggerId = (trigger) => trigger?.dataset.readerOpen || trigger?.dataset.readerRelated;
-document.addEventListener("pointerover", (event) => {
+["pointerover", "focusin", "touchstart"].forEach((type) => document.addEventListener(type, (event) => {
   const id = academyTriggerId(event.target.closest?.(academyTriggerSelector));
   if (id) loadAcademyArticle(id);
-}, { passive: true });
+}, { passive: true }));
 document.addEventListener("click", (event) => {
   const trigger = event.target.closest?.(academyTriggerSelector);
   const id = academyTriggerId(trigger);
@@ -101,7 +101,11 @@ document.addEventListener("click", (event) => {
   if (window.luxReaderReady && article?.sections && (window.LUXUREAT_WP_CONTENT ? article.cmsHtml !== undefined : (!cms || article.cmsHtml))) return;
   event.preventDefault();
   event.stopImmediatePropagation();
-  loadAcademyArticle(id).then((ready) => {
+  // Load the reader alongside the body so a first click does not wait for two round trips.
+  const opening = loadAcademyReader().then((ready) => ready ? window.luxReaderLoading?.(article?.title || window.LUXUREAT_ACADEMY_DATA?.articles?.[id]?.title) : undefined);
+  loadAcademyArticle(id).then(async (ready) => {
+    const isCurrent = await opening;
+    if (isCurrent && !isCurrent()) return;
     if (ready) trigger.click();
     else if (article?.slug) location.assign(new URL(`${id.startsWith('zh-') ? '' : 'en/'}blog/${encodeURIComponent(article.slug)}/`, location.origin));
   });

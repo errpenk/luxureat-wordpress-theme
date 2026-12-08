@@ -118,17 +118,27 @@ window.luxResponsiveData = (value) => {
 
 const luxDelayedAnalytics = document.querySelector("script[data-lux-analytics-src]");
 const luxCookieConsentKey = "luxureat_cookie_consent";
+const luxCookieConsentLifetime = 180 * 24 * 60 * 60;
 const luxValidCookieConsents = new Set(["analytics", "necessary"]);
-const luxGetCookieConsent = () => {
-  let value = null;
-  try { value = localStorage.getItem(luxCookieConsentKey); } catch { /* Storage may be disabled. */ }
-  if (!value) value = document.cookie.split("; ").find((item) => item.startsWith(`${luxCookieConsentKey}=`))?.split("=")[1] || null;
-  return luxValidCookieConsents.has(value) ? value : null;
-};
 const luxSetCookieConsent = (value) => {
-  try { localStorage.setItem(luxCookieConsentKey, value); } catch { /* Storage may be disabled. */ }
-  document.cookie = `${luxCookieConsentKey}=${value}; Max-Age=31536000; Path=/; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
+  if (!luxValidCookieConsents.has(value)) return;
+  const record = JSON.stringify({ value, expires: Date.now() + luxCookieConsentLifetime * 1000 });
+  try { localStorage.setItem(luxCookieConsentKey, record); } catch { /* Storage may be disabled. */ }
+  document.cookie = `${luxCookieConsentKey}=${encodeURIComponent(record)}; Max-Age=${luxCookieConsentLifetime}; Path=/; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
   document.documentElement.dataset.luxCookieConsent = value;
+};
+const luxGetCookieConsent = () => {
+  const values = [];
+  try { values.push(localStorage.getItem(luxCookieConsentKey)); } catch { /* Storage may be disabled. */ }
+  values.push(document.cookie.split(/;\s*/).find((item) => item.startsWith(`${luxCookieConsentKey}=`))?.slice(luxCookieConsentKey.length + 1));
+  for (const raw of values) {
+    if (luxValidCookieConsents.has(raw)) { luxSetCookieConsent(raw); return raw; }
+    try {
+      const record = JSON.parse(decodeURIComponent(raw));
+      if (luxValidCookieConsents.has(record?.value) && Number.isFinite(record.expires) && record.expires > Date.now()) return record.value;
+    } catch { /* Ignore malformed or unavailable storage. */ }
+  }
+  return null;
 };
 document.documentElement.dataset.luxCookieConsent = luxGetCookieConsent() || "unset";
 let luxAnalyticsLoaded = false;
@@ -329,7 +339,7 @@ if (luxDeferredScripts) {
       .catch(() => { loading = null; return false; });
     return loading;
   };
-  if (!luxIsMobile && "IntersectionObserver" in window) {
+  if (!luxSaveData && "IntersectionObserver" in window) {
     const readerObserver = new IntersectionObserver((entries, observer) => {
       if (!entries.some(({ isIntersecting }) => isIntersecting)) return;
       observer.disconnect();

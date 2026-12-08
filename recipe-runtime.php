@@ -36,7 +36,7 @@ function luxureat_recipe_record($post) {
     ));
 }
 
-function luxureat_recipe_body_slots($content, $summary) {
+function luxureat_recipe_body_slots($content, $summary, $title = '') {
     $result = array('time' => '', 'difficulty' => '', 'servings' => '', 'ingredients' => array(), 'steps' => array(), 'nutrition' => array(), 'extraHtml' => '');
     if (trim($content) === '') return $result;
     if (!class_exists('DOMDocument')) return new WP_Error('luxureat_recipe_parser', 'Recipe content unavailable.');
@@ -61,7 +61,12 @@ function luxureat_recipe_body_slots($content, $summary) {
             if ($node->nodeType === XML_TEXT_NODE && trim($node->textContent) !== '') $result['extraHtml'] .= $document->saveHTML($node);
             continue;
         }
-        if ($first && $node->nodeName === 'p' && $node->textContent === $summary) { $first = false; continue; }
+        if ($first && $node->nodeName === 'p') {
+            $opening = trim($node->textContent);
+            $prefix = preg_quote(trim($title), '~');
+            if ($title !== '') $opening = preg_replace('~^' . $prefix . '\s*[：:]\s*~u', '', $opening);
+            if (trim($summary) !== '' && $opening === trim($summary)) { $first = false; continue; }
+        }
         $first = false;
         if ($node->nodeName === 'p' && !isset($seen['facts']) && preg_match('~^(?:时间|Time)[：:]\s*(.*?)\s*·\s*(?:难度|Difficulty)[：:]\s*(.*?)\s*·\s*(?:份量|Serves)[：:]\s*(.*?)\s*$~u', trim($node->textContent), $facts)) {
             $seen['facts'] = true;
@@ -95,7 +100,7 @@ function luxureat_recipe_article($post) {
     $data = luxureat_recipe_record($post);
     if (is_wp_error($data)) return $data;
     $body = luxureat_origin_upload_images(apply_filters('the_content', $post->post_content));
-    $slots = luxureat_recipe_body_slots($body, $data['intro']);
+    $slots = luxureat_recipe_body_slots($body, $data['intro'], $data['title']);
     if (is_wp_error($slots)) return $slots;
     $data['bodySlots'] = $slots;
     return $data;

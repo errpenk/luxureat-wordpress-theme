@@ -14443,3 +14443,22 @@ body.lux-news-page:has(.lux-brand-news-seo-page) .lux-header {
 body.lux-news-page:has(.lux-brand-news-seo-page) .lux-header :is(.lux-nav a, button, .lux-language-switch a) {
   color: #302e2a !important;
 }
+
+/* Native article subheadings share the existing editorial heading style. */
+html[lang] body :is(.lux-brand-news-reader, .lux-reader-layout, .lux-event-reader) :is(.lux-cms-prose, .lux-brand-news-copy, .lux-reader-copy, .lux-event-reader-copy) :is(h2, h3, h4, .lux-reader-inline-heading) {
+  margin: 42px 0 18px;
+  color: #101010;
+  font-family: var(--lux-page-heading) !important;
+  font-size: 30px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+}
+html[lang] body :is(.lux-brand-news-reader, .lux-reader-layout, .lux-event-reader) :is(.lux-cms-prose, .lux-brand-news-copy, .lux-reader-copy, .lux-event-reader-copy) :is(h2, h3, h4, .lux-reader-inline-heading) * {
+  font: inherit !important;
+  color: inherit !important;
+}
+html[lang^="en"] body :is(.lux-brand-news-reader, .lux-reader-layout, .lux-event-reader) :is(.lux-cms-prose, .lux-brand-news-copy, .lux-reader-copy, .lux-event-reader-copy) :is(h2, h3, h4, .lux-reader-inline-heading) { font-weight: 400 !important; }
+.lux-reader-loading { padding: clamp(32px, 7vw, 80px); }
+.lux-reader-loading h2 { margin-bottom: 24px; font-size: 30px; }
+.lux-reader-loading p { color: #006a64; font-size: 18px; }
+.lux-cookie-banner[hidden] { display: none !important; }
