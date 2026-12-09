@@ -207,6 +207,7 @@
     --lux-control-edge: var(--lux-ui-white);
   }
   :where(.lux-new-actions > :first-child) { --lux-control-bg: var(--lux-ui-white); }
+  .lux-chat-greeting > div button { --lux-control-bg: var(--lux-ui-white); }
   #private-label a:is(.lux-down-hover, .border-b) {
     --lux-action-link: var(--lux-ui-tiffany);
     --lux-action-link-hover: var(--lux-ui-gold-light);
