@@ -1,9 +1,9 @@
 // Editorial links share one treatment; navigation and purchase controls keep their own UI.
 const luxEditorialLinkSelector = 'p a[href], li a[href], blockquote a[href], .lux-cms-prose a[href], .lux-brand-news-source[href], .lux-brand-news-copy a[href], .lux-reader-copy a[href], .lux-reader-article-links a[href], .lux-recipe-product-link[href], .lux-product-downloads a[href]';
 const styleLuxEditorialLinks = (root = document) => {
-  const newsParagraphs = '.lux-brand-news-copy p';
-  [...(root.matches?.(newsParagraphs) ? [root] : []), ...root.querySelectorAll(newsParagraphs)].forEach((paragraph) => {
-    paragraph.classList.toggle('lux-news-further-reading', /^(?:延伸阅读|Further reading)\s*[:：]/i.test(paragraph.textContent.trim()));
+  const referenceParagraphs = '.lux-brand-news-copy p, .lux-reader-copy p, .lux-cms-prose p, .lux-event-reader-copy p';
+  [...(root.matches?.(referenceParagraphs) ? [root] : []), ...root.querySelectorAll(referenceParagraphs)].forEach((paragraph) => {
+    paragraph.classList.toggle('lux-further-reading', /^(?:延伸阅读|Further reading)\s*[:：]/i.test(paragraph.textContent.trim()));
   });
   const links = [...(root.matches?.(luxEditorialLinkSelector) ? [root] : []), ...root.querySelectorAll(luxEditorialLinkSelector)];
   links.forEach((link) => {
