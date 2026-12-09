@@ -662,6 +662,7 @@ const initLuxScrollReveal = (root = document) => {
 
   const protectedUI = [
     "[hidden]", "dialog", "[role=dialog]", "nav", "button", "[role=button]", "[role=tablist]",
+    "form", "details", "[role=tabpanel]", "[popover]", ".leaflet-container", "[data-map]",
     ".lux-header", ".lux-footer", ".lux-newsletter", ".lux-reader", ".lux-product-detail",
     ".timeline", ".vision-intro-rounds", ".lux-academy-sidebar", ".lux-gallery-stage",
     ".lux-home-service-card", ".lux-advantage-item", ".lux-flip-orbit", ".lux-service-bento",
@@ -681,7 +682,7 @@ const initLuxScrollReveal = (root = document) => {
       target.classList.toggle("is-section-above", !isIntersecting && boundingClientRect.bottom <= (rootBounds?.top ?? 0));
       target.classList.toggle("is-section-visible", isIntersecting);
     });
-  }, { rootMargin: "-6% 0px -8%", threshold: 0 });
+  }, { rootMargin: `${-Math.round(height * .06)}px 0px ${-Math.round(height * .08)}px`, threshold: 0 });
   const areas = root === document ? root.querySelectorAll("main, body > section") : [root];
   areas.forEach((area) => area.querySelectorAll(selector).forEach((element) => {
     if (element.closest(protectedUI) || element.matches(".opacity-0")) return;
