@@ -146,7 +146,8 @@
       if (scroller.hasPointerCapture(id)) scroller.releasePointerCapture(id);
     };
     scroller.addEventListener('pointerdown', event => {
-      if (!event.isPrimary || event.button !== 0 || event.target.closest('button, a, input, select')) return;
+      // Touch and pen retain the browser's native scrolling and momentum.
+      if (event.pointerType !== 'mouse' || !event.isPrimary || event.button !== 0 || event.target.closest('button, a, input, select')) return;
       drag = {id: event.pointerId, x: event.clientX, y: event.clientY, left: scroller.scrollLeft, active: false};
     });
     scroller.addEventListener('pointermove', event => {
