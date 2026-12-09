@@ -93,6 +93,35 @@
   });
 
   const catalogueReaders = [...document.querySelectorAll(".lux-catalogue-reader")];
+  const warmedCatalogues = new Set();
+  const warmCatalogue = (reader) => {
+    const frame = reader.querySelector("iframe");
+    const source = frame?.dataset.src || frame?.getAttribute("src");
+    if (!source) return;
+    const url = new URL(source, location.href);
+    url.hash = "";
+    if (url.origin !== location.origin || warmedCatalogues.has(url.href)) return;
+    warmedCatalogues.add(url.href);
+    // Consume the response so the native PDF viewer can reuse the complete HTTP cache entry.
+    fetch(url.href, { priority: "low" }).then((response) => {
+      if (!response.ok) throw new Error("PDF prefetch unavailable");
+      return response.arrayBuffer();
+    }).catch(() => warmedCatalogues.delete(url.href));
+  };
+  if ("IntersectionObserver" in window && !navigator.connection?.saveData) {
+    const warmObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        warmCatalogue(entry.target);
+        warmObserver.unobserve(entry.target);
+      });
+    }, { rootMargin: "200px 0px" });
+    catalogueReaders.forEach((reader) => warmObserver.observe(reader));
+  }
+  catalogueReaders.forEach((reader) => {
+    reader.addEventListener("pointerenter", () => warmCatalogue(reader), { once: true });
+    reader.addEventListener("focusin", () => warmCatalogue(reader), { once: true });
+  });
   const activateCatalogueReader = (reader) => {
     const toggle = reader.querySelector("[data-catalogue-toggle]");
     const frame = reader.querySelector("iframe");

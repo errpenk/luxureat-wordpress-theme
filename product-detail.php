@@ -48,7 +48,7 @@ function luxureat_render_product_detail($id, $lang) {
     $post = luxureat_cms_post($id, $lang, 'product');
     $image = $product['image'];
     $prose = luxureat_product_prose_html($product['bodySlots']['proseHtml']);
-    $summary_link = !empty($product['bodySlots']['summaryHtml']) ? '<a href="#lux-product-information">' . esc_html($copy('查看产品信息表格', 'View product information table')) . '</a>' : '';
+    $summary_link = !empty($product['bodySlots']['summaryHtml']) ? '<a href="#lux-product-information">' . esc_html($copy('查看产品信息表格', 'View Product Overview Table')) . '</a>' : '';
     $showcase = $product['showcaseMedia'] ?? array();
     $showcase_videos = $product['showcaseVideoUrls'] ?? array();
     $story = $product['storyMedia'] ?? array();

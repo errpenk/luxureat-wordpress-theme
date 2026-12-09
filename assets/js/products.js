@@ -475,7 +475,7 @@ function initLuxProductDetails() {
       .sort((a, b) => b.score - a.score || a.index - b.index)
       .slice(0, 6)
       .map(({ key, item }) => [key, item]);
-    const summaryLink = product.bodySlots?.summaryHtml ? `<a href="#lux-product-information" data-product-summary-link>${localized("查看产品信息表格", "View product information table")}</a>` : "";
+    const summaryLink = product.bodySlots?.summaryHtml ? `<a href="#lux-product-information" data-product-summary-link>${localized("查看产品信息表格", "View Product Overview Table")}</a>` : "";
     const summaryBlock = product.bodySlots?.summaryHtml ? `<hr class="lux-product-summary-rule"><section class="lux-product-summary-block">${product.bodySlots.summaryHtml}</section>` : "";
     const template = document.createElement('template');
     template.innerHTML = `
