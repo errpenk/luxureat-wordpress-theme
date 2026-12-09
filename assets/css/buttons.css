@@ -25,7 +25,7 @@
     .lux-ms-cta, .lux-vision-page .cooperation-banner, .lux-vision-page .founder-section,
     .lux-newsletter, .lux-footer, .lux-cookie-banner, .lux-quote-form,
     .lux-recipe-jump-nav, .lux-image-lightbox-frame, .lux-product-image-lightbox,
-    .lux-gallery-stage, .lux-cert-media-nav, .lux-cert-network-story figure .lux-cert-quote-nav,
+    .lux-gallery-dialog, .lux-gallery-stage, .lux-cert-media-nav, .lux-cert-network-story figure .lux-cert-quote-nav,
     .lux-catalogue-switch, .lux-catalogue-row:is(:first-child, .is-dark) .lux-catalogue-copy
   ) {
     --lux-action-ink: var(--lux-ui-white);
