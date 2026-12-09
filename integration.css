@@ -5211,16 +5211,19 @@ html[lang^="zh"] .lux-reader-copy .lux-reader-section:first-child p:first-of-typ
   font: 700 11px/1.4 var(--lux-page-heading);
   letter-spacing: 0;
   text-transform: uppercase;
-  border-bottom: 1px solid transparent;
-  padding-bottom: 5px;
-  transition: color .18s ease, border-color .18s ease;
+  border: 0;
+  background: transparent;
+  padding: 5px 0;
+  transition: color .18s ease;
 }
 .lux-reader-archive-tabs button:hover,
 .lux-reader-archive-tabs button:focus-visible,
 .lux-reader-archive-tabs button.is-active {
-  color: #101010;
-  border-color: #101010;
+  color: #006a64;
 }
+.lux-reader-archive-tabs button:focus-visible { outline: 1px solid #006a64; outline-offset: 4px; }
+.lux-journal-season-card > :is(span, p),
+.lux-reader-archive-card .lux-reader-archive-copy > :is(span, small) { display: none; }
 .lux-reader-archive-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
