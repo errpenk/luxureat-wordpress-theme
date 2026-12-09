@@ -6104,7 +6104,7 @@ html[lang^="en"] .lux-partnership-cases-grid h3 {
   margin-top: auto;
   padding-top: 20px;
   color: #087f78;
-  font: 700 13px/1.4 var(--lux-page-heading);
+  font: 700 18px/1.4 var(--lux-page-heading);
   letter-spacing: .08em;
   text-decoration: none;
   text-transform: uppercase;
@@ -6796,8 +6796,7 @@ input[type="search"]::-webkit-search-decoration {
 .lux-pagination button[aria-current="page"] { border-color: #9df5ec; color: #9df5ec; }
 .lux-pagination button:disabled { opacity: .4; cursor: default; }
 .lux-pagination :is(button, select):focus-visible { outline: 2px solid #9df5ec; outline-offset: 2px; }
-.lux-recipe-library + .lux-pagination { color: #171715; background: #f8f7f4; }
-.lux-recipe-library:not([hidden]) + .lux-pagination { background: #f8f7f4; }
+.lux-recipe-library + .lux-pagination { color: #171715; background: #fff; }
 .lux-recipe-library + .lux-pagination button[aria-current="page"] { border-color: #006a64; color: #006a64; }
 .lux-recipe-library + .lux-pagination :is(button, select):focus-visible { outline-color: #006a64; }
 .lux-news-grid [hidden] { display: none !important; }
@@ -7659,12 +7658,21 @@ body.lux-academy-page .lux-pagination :is(button, select):focus-visible { outlin
   align-items: center;
   gap: clamp(28px, 5vw, 76px);
   padding: clamp(38px, 6vw, 96px);
-  background:
-    linear-gradient(rgba(208, 172, 45, .9), rgba(208, 172, 45, .9)),
-    url("assets/media/brand/gifting-collab-lead-caviar.jpg") center / cover no-repeat;
-  color: #101616;
+  background: #080b0a;
+  color: #fff;
   cursor: zoom-in;
 }
+.lux-collab-mosaic-lead::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: rgba(0, 0, 0, .55);
+  pointer-events: none;
+  transition: opacity .4s ease;
+}
+.lux-collab-mosaic-lead:is(:hover, :focus-visible)::after { opacity: 0; }
+.lux-collab-mosaic-lead :is(h2, p, .lux-collab-bolt) { color: inherit; }
 .lux-collab-mosaic-lead-image {
   position: absolute;
   z-index: 0;
@@ -7672,13 +7680,13 @@ body.lux-academy-page .lux-pagination :is(button, select):focus-visible { outlin
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0;
+  opacity: 1;
   transition: opacity .4s ease, transform .65s ease;
 }
 .lux-collab-mosaic-lead > .lux-collab-bolt,
 .lux-collab-mosaic-lead > div {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   transition: opacity .3s ease;
 }
 .lux-collab-mosaic-lead:hover .lux-collab-mosaic-lead-image,
@@ -7691,6 +7699,10 @@ body.lux-academy-page .lux-pagination :is(button, select):focus-visible { outlin
 .lux-collab-mosaic-lead:focus-visible > .lux-collab-bolt,
 .lux-collab-mosaic-lead:focus-visible > div {
   opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lux-collab-mosaic-lead::after,
+  .lux-collab-mosaic-lead > * { transition: none; }
 }
 .lux-collab-mosaic-lead > div > span,
 .lux-channel-services header span,
@@ -13673,6 +13685,9 @@ html[lang] body .lux-brand-news-reader .lux-brand-news-copy p {
   font: 400 15px/1.9 var(--lux-page-body);
   font-size: 15px !important;
   line-height: 1.9 !important;
+}
+html[lang] body .lux-brand-news-copy > :is(section, figure, video, .lux-brand-news-media) + p {
+  margin-top: clamp(32px, 4vw, 48px);
 }
 .lux-brand-news-media {
   margin: 42px 0 0;

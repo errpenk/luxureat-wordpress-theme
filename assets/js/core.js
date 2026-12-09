@@ -689,12 +689,15 @@ const initLuxScrollReveal = (root = document) => {
     ".fade-in-up", ".reveal-on-scroll",
   ].join(",");
   const height = document.documentElement.clientHeight;
-  const observer = new IntersectionObserver((entries) => {
+  const revealEntries = (entries) => {
     entries.forEach(({ target, isIntersecting, boundingClientRect, rootBounds }) => {
       target.classList.toggle("is-section-above", !isIntersecting && boundingClientRect.bottom <= (rootBounds?.top ?? 0));
       target.classList.toggle("is-section-visible", isIntersecting);
     });
-  }, { rootMargin: `${-Math.round(height * .12)}px 0px ${-Math.round(height * .14)}px`, threshold: 0 });
+  };
+  const observer = new IntersectionObserver(revealEntries, { rootMargin: `${-Math.round(height * .12)}px 0px ${-Math.round(height * .14)}px`, threshold: 0 });
+  // Reader footers must reveal even when the scroll container cannot move them farther up.
+  const readerObserver = new IntersectionObserver(revealEntries, { rootMargin: "0px", threshold: 0 });
   const areas = productPage ? [] : root === document ? root.querySelectorAll("main, body > section, body > header:not(.lux-header)") : [root];
   let textIndex = 0;
   const observeContent = (area) => {
@@ -713,7 +716,7 @@ const initLuxScrollReveal = (root = document) => {
       element.classList.add("lux-section-motion");
       if (editorial) element.style.setProperty("--lux-content-delay", `${textIndex++ % 4 * 120}ms`);
       element.classList.toggle("is-section-visible", bounds.top < height * .86 && bounds.bottom > height * .12);
-      observer.observe(element);
+      (element.closest(".lux-reader-body") ? readerObserver : observer).observe(element);
     });
   };
   areas.forEach(observeContent);
@@ -737,7 +740,7 @@ const initLuxScrollReveal = (root = document) => {
       if (["absolute", "fixed"].includes(getComputedStyle(element).position)) element.classList.add("is-section-backdrop");
       element.style.setProperty("--lux-media-delay", `${mediaIndex++ % 4 * (editorial ? 140 : 110)}ms`);
       element.classList.toggle("is-section-visible", !!bounds.width && !!bounds.height && bounds.top < height * .86 && bounds.bottom > height * .12);
-      observer.observe(element);
+      (element.closest(".lux-reader-body") ? readerObserver : observer).observe(element);
     });
   };
   observeMedia(root);

@@ -6,13 +6,13 @@
 .lux-academy-card.is-wide-cover .lux-academy-card-media img { background: transparent; }
 .lux-academy-card:is(:hover, :focus-within) .lux-academy-card-media img { filter: brightness(.52); }
 
-.lux-cms-prose :is(figure, .wp-block-image) { width: fit-content; max-width: 100%; margin: 2rem auto; text-align: center; }
+.lux-cms-prose :is(figure, .wp-block-image) { width: 100%; max-width: 960px; margin: 2rem auto; text-align: center; }
 .lux-cms-prose :is(figure, .wp-block-image) img,
 .lux-cms-prose > img,
-.lux-cms-prose p > img { display: block; max-width: min(100%, 960px); max-height: min(68dvh, 700px); width: auto; height: auto; margin-inline: auto; object-fit: contain; }
-.lux-reader-body :is(.lux-reader-cover, .lux-cms-prose figure, .lux-reader-section-media figure) img { width: auto; max-width: min(100%, 960px); max-height: min(68dvh, 700px); height: auto; object-fit: contain; margin-inline: auto; }
+.lux-cms-prose p > img { display: block; max-width: min(100%, 960px); max-height: min(68dvh, 700px); width: 100%; height: auto; margin-inline: auto; object-fit: contain; }
+.lux-reader-body :is(.lux-reader-cover, .lux-cms-prose figure, .lux-reader-section-media figure) img { width: 100%; max-width: min(100%, 960px); max-height: min(68dvh, 700px); height: auto; object-fit: contain; margin-inline: auto; }
 .lux-reader-body .lux-cms-prose > img { max-width: min(100%, 960px); max-height: min(68dvh, 700px); }
-.lux-reader-body .lux-brand-news-media img { width: auto; max-width: min(100%, 960px); max-height: min(68dvh, 700px); object-fit: contain; margin-inline: auto; }
+.lux-reader-body .lux-brand-news-media img { width: 100%; max-width: min(100%, 960px); max-height: min(68dvh, 700px); object-fit: contain; margin-inline: auto; }
 
 .lux-reader-share { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
 .lux-reader-share :is(button, a) { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 1px solid currentColor; border-radius: 50%; background: transparent; color: #07534a; cursor: pointer; text-decoration: none; transition: color .18s, background .18s, border-color .18s; }
@@ -26,7 +26,7 @@
 .lux-reader-body :is(.lux-seasonal-reader, .lux-academy-reader) #lux-reader-title { margin-inline: auto; color: #07534a; }
 .lux-reader-body :is(.lux-seasonal-reader, .lux-academy-reader) .lux-reader-summary { margin-inline: auto; color: #89670f; font-size: 18px; font-style: oblique 10deg; font-synthesis: style; }
 html[lang^="zh"] body .lux-reader-body :is(.lux-seasonal-reader, .lux-academy-reader) .lux-reader-summary { transform: skewX(-6deg); transform-origin: center; }
-.lux-reader-body .lux-seasonal-reader .lux-reader-cover img { width: auto; max-width: 100%; height: auto; max-height: min(68dvh, 700px); aspect-ratio: auto; border: 0; object-fit: contain; filter: none; }
+.lux-reader-body .lux-seasonal-reader .lux-reader-cover img { width: 100%; max-width: 100%; height: auto; max-height: min(68dvh, 700px); aspect-ratio: auto; border: 0; object-fit: contain; filter: none; }
 .lux-reader-body .lux-seasonal-reader :is(.lux-reader-cover, .lux-reader-section-media) figcaption { display: none; }
 .lux-share-qr[hidden] { display: none; }
 .lux-share-qr { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; padding: 20px; background: rgba(0,0,0,.6); }
