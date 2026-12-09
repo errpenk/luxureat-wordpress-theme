@@ -79,6 +79,7 @@ html[lang] body .lux-compare-table small { display: block; margin-top: 8px; colo
   .lux-compare-dialog .lux-compare-remove { width: 40px; height: 40px; min-height: 40px; }
   html[lang] body .lux-compare-table thead strong { font-size: 17px !important; }
 }
+body.lux-menu-open .lux-compare-tray { z-index: 40; }
 @media (max-width: 767px) {
   body:has(.lux-product-filter-panel:not([hidden])) .lux-compare-tray { z-index: 40; }
 }
