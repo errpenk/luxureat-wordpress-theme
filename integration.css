@@ -14578,3 +14578,24 @@ html[lang] body .lux-product-downloads a { min-width: 0; font-size: 16px !import
   .lux-section-motion.is-section-media:is(.is-section-visible, :focus-within),
   :is(a, button):focus-visible .lux-section-motion.is-section-media { opacity: 1; translate: 0 0; scale: 1; }
 }
+
+/* Keep the availability action together, including its generated arrow. */
+html[lang] body .lux-caviar-empty a {
+  display: inline-flex; align-items: baseline; gap: .35em; width: max-content; max-width: 100%;
+  white-space: nowrap; color: #9df5ec !important; border-color: currentColor;
+  transition: color .2s ease, border-color .2s ease;
+}
+html[lang] body .lux-caviar-empty a * { color: inherit !important; }
+html[lang] body .lux-caviar-empty a:is(:hover, :focus-visible) { color: #e9c349 !important; }
+.lux-recipe-related { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 12px 32px; width: 100%; text-align: center; }
+.lux-recipe-related > :is(h2,h3,h4) { flex: 0 0 100%; text-align: center !important; margin: 0 0 10px !important; }
+.lux-recipe-related > p { flex: 0 1 auto; max-width: 100%; text-align: center !important; margin: 0 !important; }
+@media (prefers-reduced-motion: no-preference) {
+  body.lux-editorial-motion .lux-section-motion { translate: 0 56px; transition-duration: .95s; transition-delay: var(--lux-content-delay, 0ms); }
+  body.lux-editorial-motion .lux-section-motion.is-section-above { translate: 0 -56px; }
+  body.lux-editorial-motion .lux-section-motion.is-section-media { translate: 0 44px; scale: .94; transition-delay: var(--lux-media-delay, 0ms); }
+  body.lux-editorial-motion .lux-section-motion.is-section-media.is-section-above { translate: 0 -44px; }
+  body.lux-editorial-motion .lux-section-motion.is-section-media.is-section-backdrop { translate: none; scale: none; }
+  body.lux-editorial-motion .lux-section-motion:is(.is-section-visible, :focus-within),
+  body.lux-editorial-motion :is(a, button):focus-visible .lux-section-motion.is-section-media { opacity: 1; translate: 0 0; scale: 1; }
+}

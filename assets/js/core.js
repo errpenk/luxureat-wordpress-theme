@@ -651,6 +651,9 @@ const initLuxScrollReveal = (root = document) => {
   const productPage = document.querySelector("main.lux-products-main, main .lux-product-seo-page") || root.closest?.(".lux-product-detail, .lux-reader, dialog");
   if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+  const editorial = !!document.querySelector("body.lux-recipe-page, body.lux-academy-page, .lux-about-story, [data-about-story]");
+  if (editorial) document.body.classList.add("lux-editorial-motion");
+
   // Timeline steps and portrait choreography keep their existing animation system.
   const legacy = productPage ? [] : root.querySelectorAll(".lux-vision-page .timeline > li, .lux-vision-page .vision-intro-rounds figure");
   if (legacy.length) {
@@ -665,18 +668,19 @@ const initLuxScrollReveal = (root = document) => {
   }
 
   const componentUI = [
-    "[hidden]", "dialog", "[role=dialog]", "form", "details", "[role=tabpanel]", "[popover]",
+    "[hidden]", ...(editorial ? [] : ["dialog", "[role=dialog]", ".lux-reader", "[data-about-story]", "[data-reader-open]"]), "form", "details", "[role=tabpanel]", "[popover]",
     ".leaflet-container", "[data-map]", "iframe", "img", "video",
     ".cooperation-banner", ".lux-vision-parallax", ".bg-fixed", "#sourcing-export", "#market-entry",
-    ".lux-header", ".lux-footer", ".lux-newsletter", ".lux-reader", ".lux-product-detail",
+    ".lux-header", ".lux-footer", ".lux-newsletter", ".lux-product-detail",
     ".timeline", ".vision-intro-rounds", ".lux-academy-sidebar", ".lux-gallery-stage",
     ".lux-home-service-card", ".lux-advantage-item", ".lux-flip-orbit", ".lux-service-bento",
     ".lux-new-filmstrip", ".lux-cert-network-story", ".lux-faq-content", ".sticky",
-    "[data-about-story]", "[data-chef-carousel]", "[data-exhibition-map]", "[data-caviar-grid]",
-    "[data-reader-open]", "[data-product-open]", "[data-partnership-image]",
+    "[data-chef-carousel]", "[data-exhibition-map]", "[data-caviar-grid]",
+    "[data-product-open]", "[data-partnership-image]",
   ].join(",");
   const protectedUI = [componentUI, "nav", "button", "[role=button]", "[role=tablist]"].join(",");
-  const selector = [
+  const textSelector = "h1, h2, h3, h4, p, blockquote, li";
+  const selector = editorial ? `${textSelector}, .fade-in-up, .reveal-on-scroll` : [
     "section", "article", "header", "blockquote", "h1", "h2", "h3", "h4", "p",
     '[class*="-shell"]', '[class*="-grid"]', '[class*="-copy"]',
     ".lux-catalogue-copy", ".lux-catalogue-reader", ".lux-new-editorial-intro",
@@ -691,20 +695,27 @@ const initLuxScrollReveal = (root = document) => {
     });
   }, { rootMargin: `${-Math.round(height * .12)}px 0px ${-Math.round(height * .14)}px`, threshold: 0 });
   const areas = productPage ? [] : root === document ? root.querySelectorAll("main, body > section, body > header:not(.lux-header)") : [root];
-  areas.forEach((area) => area.querySelectorAll(selector).forEach((element) => {
-    if (element.closest(protectedUI) || element.matches(".opacity-0")) return;
-    element.classList.remove("fade-in-up", "reveal-on-scroll");
-    if (element.querySelector(componentUI) || element.closest(".lux-section-motion")) return;
-    const bounds = element.getBoundingClientRect();
-    if (!bounds.width || !bounds.height) return;
-    const computed = getComputedStyle(element);
-    if (["sticky", "fixed"].includes(computed.position) || computed.backgroundAttachment?.includes("fixed")) return;
-    // Long sections stay stationary; their text and media animate independently.
-    if (bounds.height > height * .82 && !element.matches("h1, h2, h3, h4, p, blockquote")) return;
-    element.classList.add("lux-section-motion");
-    element.classList.toggle("is-section-visible", bounds.top < height * .86 && bounds.bottom > height * .12);
-    observer.observe(element);
-  }));
+  let textIndex = 0;
+  const observeContent = (area) => {
+    const nodes = area.matches?.(selector) ? [area] : area.querySelectorAll(selector);
+    nodes.forEach((element) => {
+      if (element.closest(protectedUI) || element.matches(".opacity-0")) return;
+      element.classList.remove("fade-in-up", "reveal-on-scroll");
+      if (editorial && (!element.matches(textSelector) || !element.closest("main, .lux-reader-body, body > section, body > header:not(.lux-header)"))) return;
+      if (element.querySelector(componentUI) || element.closest(".lux-section-motion")) return;
+      const bounds = element.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
+      const computed = getComputedStyle(element);
+      if (["sticky", "fixed"].includes(computed.position) || computed.backgroundAttachment?.includes("fixed")) return;
+      // Long sections stay stationary; their text and media animate independently.
+      if (bounds.height > height * .82 && !element.matches("h1, h2, h3, h4, p, blockquote")) return;
+      element.classList.add("lux-section-motion");
+      if (editorial) element.style.setProperty("--lux-content-delay", `${textIndex++ % 4 * 120}ms`);
+      element.classList.toggle("is-section-visible", bounds.top < height * .86 && bounds.bottom > height * .12);
+      observer.observe(element);
+    });
+  };
+  areas.forEach(observeContent);
   const protectedMedia = [
     "[hidden]", "[aria-hidden=true]", "nav", ".lux-header", ".lux-footer", ".lux-newsletter",
     ".timeline", ".vision-intro-rounds", ".lux-gallery-stage", ".lux-flip-orbit", ".lux-service-bento",
@@ -723,7 +734,7 @@ const initLuxScrollReveal = (root = document) => {
       element.classList.remove("fade-in-up", "reveal-on-scroll");
       element.classList.add("lux-section-motion", "is-section-media");
       if (["absolute", "fixed"].includes(getComputedStyle(element).position)) element.classList.add("is-section-backdrop");
-      element.style.setProperty("--lux-media-delay", `${mediaIndex++ % 4 * 110}ms`);
+      element.style.setProperty("--lux-media-delay", `${mediaIndex++ % 4 * (editorial ? 140 : 110)}ms`);
       element.classList.toggle("is-section-visible", !!bounds.width && !!bounds.height && bounds.top < height * .86 && bounds.bottom > height * .12);
       observer.observe(element);
     });
@@ -731,8 +742,14 @@ const initLuxScrollReveal = (root = document) => {
   observeMedia(root);
   if (root === document) new MutationObserver((records) => {
     records.forEach(record => {
-      if (record.type === "attributes" && !record.target.hidden) observeMedia(record.target);
-      else record.addedNodes.forEach(node => { if (node.nodeType === 1) observeMedia(node); });
+      if (record.type === "attributes" && !record.target.hidden) {
+        if (editorial && !productPage) observeContent(record.target);
+        observeMedia(record.target);
+      } else record.addedNodes.forEach(node => {
+        if (node.nodeType !== 1) return;
+        if (editorial && !productPage) observeContent(node);
+        observeMedia(node);
+      });
     });
   }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
 };
