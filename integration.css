@@ -1717,6 +1717,11 @@ body.lux-reader-open {
   display: grid;
   gap: 24px;
 }
+@media (min-width: 721px) {
+  .lux-product-hero { row-gap: 24px; }
+  .lux-product-gallery { grid-column: 1; grid-row: 1; }
+  .lux-product-after-purchase { grid-column: 2; grid-row: 2; }
+}
 .lux-product-summary span,
 .lux-product-specs span {
   color: #006a64;
@@ -5293,17 +5298,14 @@ html[lang^="zh"] .lux-reader-copy .lux-reader-section:first-child p:first-of-typ
   margin: 7px 0;
   color: #101010 !important;
   font: 400 22px/1.25 var(--lux-page-heading);
-  font-size: clamp(34px, 4.6vw, 58px) !important;
-  line-height: 1 !important;
+  font-size: 18px !important;
+  line-height: 1.4 !important;
   letter-spacing: 0;
   transition: color .18s ease;
 }
 .lux-reader-archive-card:hover strong,
 .lux-reader-archive-card:focus-visible strong {
   color: #101010;
-}
-@media (max-width: 680px) {
-  .lux-reader-archive-card strong { font-size: 38px !important; }
 }
 @media (max-width: 840px) {
   .lux-reader {
@@ -14338,9 +14340,9 @@ html[lang^="zh"] .lux-cert-quote-slides [data-cert-quote] {
 .lux-footer nav a[aria-current="page"] { color: #9df5ec !important; }
 
 .lux-product-catalog [data-caviar-item] img { object-fit: contain !important; }
-.lux-product-catalog:not(.is-list) :is([data-species~="truffelixir"], [data-species~="packaging"]) { grid-template-rows: auto 1fr; }
-.lux-product-catalog :is([data-species~="truffelixir"], [data-species~="packaging"]) > [data-product-open] { height: auto !important; min-height: 0 !important; align-self: start; aspect-ratio: auto; background: transparent; }
-.lux-product-catalog :is([data-species~="truffelixir"], [data-species~="packaging"]) > [data-product-open] > img { position: static; height: auto; }
+.lux-product-catalog :is([data-species~="truffelixir"], [data-species~="packaging"]) > [data-product-open] > img { object-fit: cover !important; }
+[data-lux-caviar-controls] [data-caviar-view][aria-pressed="true"] { color: #9df5ec !important; }
+[data-lux-caviar-controls] [data-caviar-view][aria-pressed="false"] { color: #fff !important; }
 .lux-product-story p + p { margin-top: 1em; }
 .lux-product-seo-page.is-caviar .lux-reader-section p + p { margin-top: 1em; }
 
