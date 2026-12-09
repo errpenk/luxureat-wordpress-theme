@@ -108,6 +108,7 @@ add_filter('template_include', function ($template) {
     $content = luxureat_story_card_images($content, $page ? get_post_meta($page->ID, '_luxureat_lang', true) : '');
     $content = luxureat_home_exhibition_strip($content, $page ? get_post_meta($page->ID, '_luxureat_lang', true) : '');
     $content = luxureat_page_image_sizes($content);
+    $GLOBALS['luxureat_font_view'] = $content;
     header('X-LuxurEat-Content-Source: wordpress');
     ob_start(function ($html) use ($content) { return luxureat_migration_replace($html, $content); });
     return $template;

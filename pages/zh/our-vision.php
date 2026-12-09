@@ -8,7 +8,7 @@
 <!-- Fonts -->
 
 <!-- lux:fonts:start -->
-<?php luxureat_chinese_font_head('recipe'); ?>
+<?php luxureat_chinese_font_head('our-vision'); ?>
 <!-- lux:fonts:end -->
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/tailwind-site.css?v=20261205-soy-seo-performance2'); ?>">
 <style>

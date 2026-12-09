@@ -1,18 +1,73 @@
 <?php
 defined('ABSPATH') || exit;
 
+function luxureat_chinese_font_text() {
+    if (isset($GLOBALS['luxureat_font_view'])) {
+        $html = $GLOBALS['luxureat_font_view'];
+        preg_match('~<h1\b[^>]*>(.*?)</h1>~is', $html, $heading, PREG_OFFSET_CAPTURE);
+        $after = isset($heading[0]) ? substr($html, $heading[0][1] + strlen($heading[0][0])) : $html;
+        preg_match_all('~<p\b[^>]*>(.*?)</p>~is', $after, $paragraphs);
+        $text = array('heading'=>$heading[1][0] ?? '', 'body'=>implode(' ', array_slice($paragraphs[1], 0, 2)));
+    } else {
+        $route = luxureat_current_route();
+        $meta = luxureat_static_seo_catalog()[$route] ?? null;
+        $post = $meta && $meta['lang'] === 'zh' && luxureat_content_route_available($route) ? get_post($meta['native_id']) : null;
+        $text = array('heading'=>$post ? $post->post_title : '', 'body'=>$post ? $post->post_excerpt : '');
+    }
+    foreach ($text as &$value) {
+        $value = html_entity_decode(wp_strip_all_tags($value), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        preg_match('/^.{0,400}/us', $value, $bounded);
+        $value = $bounded[0] ?? '';
+    }
+    unset($value);
+    return $text;
+}
+
+function luxureat_font_range_pattern($ranges) {
+    if ($ranges === '') return null;
+    $characters = preg_replace_callback('/U\+([0-9A-F]+)(?:-([0-9A-F]+))?/', function ($match) {
+        return '\\x{' . $match[1] . '}' . (isset($match[2]) ? '-\\x{' . $match[2] . '}' : '');
+    }, str_replace(',', '', $ranges));
+    return '/[' . $characters . ']/u';
+}
+
 function luxureat_chinese_font_head($route) {
     $directory = __DIR__ . '/assets/fonts/chinese/';
     $manifest = json_decode(file_get_contents($directory . 'manifest.json'), true);
     $critical = $manifest['critical'][$route] ?? $manifest['critical']['index'];
-    $url = get_template_directory_uri() . '/assets/fonts/chinese/fonts.css?v=' . filemtime($directory . 'fonts.css');
+    $base = get_template_directory_uri() . '/assets/fonts/chinese/';
+    $text = luxureat_chinese_font_text();
+    $needed = $text;
+    foreach ($critical as $role=>$file) {
+        $pattern = luxureat_font_range_pattern($manifest['coverage'][$file] ?? '');
+        if ($pattern) $needed[$role] = preg_replace($pattern, '', $text[$role]);
+    }
+    $css = file_get_contents($directory . 'fonts.css');
+    preg_match_all('~@font-face\{font-family:"([^"]+)";font-weight:(\d+);[^}]*src:url\("((heading|body)-\d+\.woff2\?v=[a-f0-9]+)"\)[^}]*unicode-range:([^}]+)\}~', $css, $faces, PREG_SET_ORDER);
+    $early = ''; $heading_missing = false;
+    foreach ($faces as $face) {
+        $role = $face[4];
+        if (!preg_match(luxureat_font_range_pattern($face[5]), $needed[$role])) continue;
+        $family = $role === 'heading' ? 'KingHwa Current View' : 'ZhiSong Current View';
+        $url = $base . $face[3];
+        $early .= '@font-face{font-family:"' . $family . '";font-weight:' . $face[2] . ';font-style:normal;font-display:swap;src:url("' . esc_url($url) . '") format("woff2");unicode-range:' . $face[5] . '}';
+        if ($role === 'heading') {
+            $heading_missing = true;
+            echo '<link rel="preload" as="font" type="font/woff2" crossorigin href="' . esc_url($url) . '">';
+        }
+    }
+    $url = $base . 'fonts.css?v=' . filemtime($directory . 'fonts.css');
     echo '<link rel="stylesheet" href="' . esc_url($url) . '" media="print" onload="this.media=&#39;all&#39;"><noscript><link rel="stylesheet" href="' . esc_url($url) . '"></noscript>';
     echo '<style data-lux-critical-fonts>';
     foreach (array('heading'=>array('KingHwa Page Critical', 700), 'body'=>array('ZhiSong Page Critical', 400)) as $role=>$face) {
         $data = base64_encode(file_get_contents($directory . $critical[$role]));
-        echo '@font-face{font-family:"' . $face[0] . '";font-weight:' . $face[1] . ';font-style:normal;font-display:swap;src:url("data:font/woff2;base64,' . $data . '") format("woff2")}';
+        echo '@font-face{font-family:"' . $face[0] . '";font-weight:' . $face[1] . ';font-style:normal;font-display:swap;src:url("data:font/woff2;base64,' . $data . '") format("woff2");unicode-range:' . $manifest['coverage'][$critical[$role]] . '}';
     }
     $latin = base64_encode(file_get_contents($directory . 'latin.woff2'));
     echo '@font-face{font-family:Spectral;font-weight:400;font-style:normal;font-display:swap;src:url("data:font/woff2;base64,' . $latin . '") format("woff2");unicode-range:U+0-FF}';
-    echo 'html[lang^="zh"]{--lux-page-heading:"KingHwa Page Critical","KingHwa Old Song Site","Spectral",serif!important;--lux-zh-headline:"KingHwa Page Critical","KingHwa Old Song Site","Spectral",serif!important;--lux-zh-body:"ZhiSong Page Critical","LuxurEat ZhiSong Site","Spectral",serif!important}</style>';
+    echo $early . 'html[lang^="zh"]{--lux-page-heading:"KingHwa Page Critical","KingHwa Current View","KingHwa Old Song Site","Spectral",serif!important;--lux-zh-headline:var(--lux-page-heading)!important;--lux-zh-body:"ZhiSong Page Critical","ZhiSong Current View","LuxurEat ZhiSong Site","Spectral",serif!important}html[lang^="zh"].lux-font-pending h1{visibility:hidden}</style>';
+    $requests = array(array('700 16px "KingHwa Page Critical"', $text['heading']), array('400 16px Spectral', $text['heading']));
+    if ($heading_missing) $requests[] = array('700 16px "KingHwa Current View"', $needed['heading']);
+    $script = file_get_contents(__DIR__ . '/assets/js/chinese-font-wait.js');
+    echo '<script data-lux-font-wait>' . str_replace('__LUXUREAT_FONT_REQUESTS__', wp_json_encode($requests, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT), $script) . '</script>';
 }
