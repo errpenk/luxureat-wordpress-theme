@@ -660,9 +660,9 @@ const initLuxScrollReveal = (root = document) => {
     });
   }
 
-  const protectedUI = [
-    "[hidden]", "dialog", "[role=dialog]", "nav", "button", "[role=button]", "[role=tablist]",
-    "form", "details", "[role=tabpanel]", "[popover]", ".leaflet-container", "[data-map]",
+  const componentUI = [
+    "[hidden]", "dialog", "[role=dialog]", "form", "details", "[role=tabpanel]", "[popover]",
+    ".leaflet-container", "[data-map]", "iframe",
     ".lux-header", ".lux-footer", ".lux-newsletter", ".lux-reader", ".lux-product-detail",
     ".timeline", ".vision-intro-rounds", ".lux-academy-sidebar", ".lux-gallery-stage",
     ".lux-home-service-card", ".lux-advantage-item", ".lux-flip-orbit", ".lux-service-bento",
@@ -670,8 +670,10 @@ const initLuxScrollReveal = (root = document) => {
     "[data-about-story]", "[data-chef-carousel]", "[data-exhibition-map]", "[data-caviar-grid]",
     "[data-reader-open]", "[data-product-open]", "[data-partnership-image]",
   ].join(",");
+  const protectedUI = [componentUI, "nav", "button", "[role=button]", "[role=tablist]"].join(",");
   const selector = [
-    "article", "header", "figure", "blockquote", "h1", "h2", "h3", "h4", "p",
+    "section", "article", "header", "figure", "blockquote", "h1", "h2", "h3", "h4", "p", "img", "video",
+    '[class*="-shell"]', '[class*="-grid"]', '[class*="-copy"]',
     ".lux-catalogue-copy", ".lux-catalogue-reader", ".lux-new-editorial-intro",
     ".lux-new-space > div", ".lux-new-media-mosaic > *", ".principle-grid > div", ".direction-card",
     ".fade-in-up", ".reveal-on-scroll",
@@ -682,18 +684,23 @@ const initLuxScrollReveal = (root = document) => {
       target.classList.toggle("is-section-above", !isIntersecting && boundingClientRect.bottom <= (rootBounds?.top ?? 0));
       target.classList.toggle("is-section-visible", isIntersecting);
     });
-  }, { rootMargin: `${-Math.round(height * .06)}px 0px ${-Math.round(height * .08)}px`, threshold: 0 });
+  }, { rootMargin: `${-Math.round(height * .12)}px 0px ${-Math.round(height * .14)}px`, threshold: 0 });
   const areas = root === document ? root.querySelectorAll("main, body > section, body > header:not(.lux-header)") : [root];
   areas.forEach((area) => area.querySelectorAll(selector).forEach((element) => {
     if (element.closest(protectedUI) || element.matches(".opacity-0")) return;
     element.classList.remove("fade-in-up", "reveal-on-scroll");
-    if (element.querySelector(protectedUI) || element.closest(".lux-section-motion")) return;
+    if (element.querySelector(componentUI) || element.closest(".lux-section-motion")) return;
     const bounds = element.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return;
-    // Large/background sections stay stationary; their readable children animate instead.
-    if (bounds.height > height * .82) return;
+    const media = element.matches("img, video, figure");
+    const position = getComputedStyle(element).position;
+    if (position === "sticky" || (position === "fixed" && !media)) return;
+    // Long sections stay stationary; their text and media animate independently.
+    if (bounds.height > height * .82 && !media && !element.matches("h1, h2, h3, h4, p, blockquote")) return;
     element.classList.add("lux-section-motion");
-    element.classList.toggle("is-section-visible", bounds.top < height * .92 && bounds.bottom > height * .06);
+    if (media) element.classList.add("is-section-media");
+    if (position === "absolute" || position === "fixed") element.classList.add("is-section-backdrop");
+    element.classList.toggle("is-section-visible", bounds.top < height * .86 && bounds.bottom > height * .12);
     observer.observe(element);
   }));
 };
