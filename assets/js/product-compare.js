@@ -1,0 +1,143 @@
+(() => {
+  const lang = document.documentElement.lang.startsWith('zh') ? 'zh' : 'en';
+  const text = (zh, en) => lang === 'zh' ? zh : en;
+  const escape = luxEscapeCoreHtml;
+  const storageKey = `lux-product-compare-${lang}`;
+  let selected = [];
+  try { selected = JSON.parse(sessionStorage.getItem(storageKey) || '[]'); } catch { /* Storage is optional. */ }
+  selected = Array.isArray(selected) ? [...new Set(selected.filter(id => typeof id === 'string' && id.startsWith(`${lang}-`) && /^[a-z0-9-]+$/.test(id)))].slice(0, 3) : [];
+  let products, indexRequest, request = 0, controller;
+  const tray = document.createElement('aside');
+  tray.className = 'lux-compare-tray';
+  tray.setAttribute('aria-label', text('已选对比产品', 'Selected products for comparison'));
+  tray.innerHTML = `<span data-compare-count aria-live="polite"></span><button type="button" data-compare-open>${text('查看对比', 'Compare Products')}</button><button type="button" data-compare-clear>${text('清空', 'Clear')}</button><span class="lux-compare-status" role="status" data-compare-status></span>`;
+  const dialog = document.createElement('dialog');
+  dialog.className = 'lux-compare-dialog';
+  dialog.setAttribute('aria-labelledby', 'lux-compare-title');
+  dialog.innerHTML = `<header class="lux-compare-header"><div><p>LuxurEat</p><h2 id="lux-compare-title">${text('产品信息对比', 'Compare Product Overview Tables')}</h2></div><button type="button" data-compare-close autofocus>${text('关闭', 'Close')}</button></header><div class="lux-compare-controls"><label>${text('添加产品（最多 3 款）', 'Add a Product (Up to 3)')}<select data-compare-picker><option value="">${text('选择产品', 'Choose a Product')}</option></select></label><p data-compare-help>${text('选择 2–3 款产品；手机端可左右滑动表格。', 'Choose 2–3 products. Swipe horizontally on smaller screens.')}</p></div><div class="lux-compare-scroll" tabindex="0" role="region" aria-label="${text('产品对比表，可横向滚动', 'Product comparison table, scroll horizontally')}"><div data-compare-results aria-live="polite"></div></div>`;
+  document.body.append(tray, dialog);
+  const results = dialog.querySelector('[data-compare-results]');
+  const picker = dialog.querySelector('[data-compare-picker]');
+  const status = tray.querySelector('[data-compare-status]');
+  const sync = () => {
+    tray.hidden = selected.length === 0;
+    tray.querySelector('[data-compare-count]').textContent = text(`已选 ${selected.length} / 3 款产品`, `${selected.length} / 3 Products Selected`);
+    document.querySelectorAll('[data-product-compare]').forEach(button => {
+      const active = selected.includes(button.dataset.productCompare);
+      button.setAttribute('aria-pressed', String(active));
+      button.textContent = active ? text('已加入对比', 'Added to Compare') : text('加入对比', 'Add to Compare');
+    });
+    picker.disabled = selected.length >= 3 || !products;
+    if (products) picker.innerHTML = `<option value="">${text('选择产品', 'Choose a Product')}</option>` + Object.entries(products).filter(([id]) => !selected.includes(id)).map(([id, p]) => `<option value="${escape(id)}">${escape(p.title)}</option>`).join('');
+    try { sessionStorage.setItem(storageKey, JSON.stringify(selected)); } catch { /* Selection still works without storage. */ }
+  };
+  const loadIndex = async () => {
+    if (products) return products;
+    if (!indexRequest) indexRequest = (async () => {
+      let value = window.LUXUREAT_PRODUCT_DATA?.products;
+      if (!value) {
+        const endpoint = window.LUXUREAT_SHARED?.catalogEndpoint;
+        if (!endpoint) throw new Error('Missing product index');
+        const response = await fetch(`${endpoint}products`, {cache: 'no-store'});
+        if (!response.ok) throw new Error('Product index unavailable');
+        value = (await response.json()).products;
+      }
+      if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid product index');
+      products = Object.fromEntries(Object.entries(value).filter(([id, p]) => id.startsWith(`${lang}-`) && /^[a-z0-9-]+$/.test(id) && p && typeof p.id === 'string' && typeof p.title === 'string'));
+      selected = selected.filter(id => Object.hasOwn(products, id));
+      sync();
+      return products;
+    })().catch(error => { indexRequest = null; throw error; });
+    return indexRequest;
+  };
+  const normalize = value => value.replace(/\s+/g, ' ').trim();
+  const overviewRows = html => {
+    if (typeof html !== 'string') throw new Error('Missing overview table');
+    const template = document.createElement('template');
+    template.innerHTML = html;
+    const rows = new Map();
+    template.content.querySelectorAll('tbody tr').forEach(row => {
+      const cells = row.querySelectorAll(':scope > th, :scope > td');
+      if (cells.length !== 2) return;
+      const label = normalize(cells[0].textContent);
+      const cell = cells[1].cloneNode(true);
+      const notes = [...cell.querySelectorAll('small')].map(note => { const value = normalize(note.textContent); note.remove(); return value; });
+      if (label) rows.set(label.toLowerCase(), {label, value: normalize(cell.textContent), notes});
+    });
+    if (!rows.size) throw new Error('Overview table unavailable');
+    return rows;
+  };
+  const safeImage = value => {
+    if (typeof value !== 'string' || !value) return '';
+    try { const url = new URL(value, location.href); return /^https?:$/.test(url.protocol) ? url.href : ''; } catch { return ''; }
+  };
+  const loadProduct = async (id, signal) => {
+    const base = products[id];
+    try {
+      const response = await fetch(`${window.LUXUREAT_WP_CONTENT}product/${lang}/${encodeURIComponent(id)}`, {cache: 'no-store', signal});
+      if (!response.ok) throw new Error('Product unavailable');
+      const record = await response.json();
+      if (record.source !== id || record.lang !== lang || record.kind !== 'product' || record.product?.id !== base.id || typeof record.product.title !== 'string') throw new Error('Product identity mismatch');
+      return {id, title: record.product.title, image: safeImage(record.product.thumbnail || base.thumbnail || record.product.image), rows: overviewRows(record.product.bodySlots?.summaryHtml)};
+    } catch (error) {
+      if (error.name === 'AbortError') throw error;
+      return {id, title: base.title, image: '', rows: null};
+    }
+  };
+  const renderTable = entries => {
+    const labels = new Map();
+    entries.forEach(p => p.rows?.forEach((row, key) => { if (!labels.has(key)) labels.set(key, row.label); }));
+    if (!labels.size) labels.set('unavailable', text('产品信息', 'Product Information'));
+    const failed = text('资料暂时无法加载，请重试。', 'Information is unavailable. Please retry.');
+    const empty = text('未提供', 'Not Provided');
+    results.innerHTML = `<table class="lux-compare-table" style="--lux-compare-count:${entries.length}"><caption class="screen-reader-text">${text('所选产品的当前 WordPress 信息表', 'Current overview tables for selected products')}</caption><thead><tr><th scope="col">${text('对比项目', 'Overview')}</th>${entries.map(p => `<th scope="col">${p.image ? `<img width="112" height="112" src="${escape(p.image)}" alt="" decoding="async">` : ''}<strong>${escape(p.title)}</strong><button type="button" data-compare-remove="${escape(p.id)}" aria-label="${escape(text('移除：', 'Remove: ') + p.title)}">${text('移除', 'Remove')}</button>${!p.rows ? `<p role="status">${failed}</p><button type="button" data-compare-retry>${text('重试', 'Retry')}</button>` : ''}</th>`).join('')}</tr></thead><tbody>${[...labels].map(([key, label]) => `<tr><th scope="row">${escape(label)}</th>${entries.map(p => { const row = p.rows?.get(key); return `<td>${escape(!p.rows ? failed : row?.value || empty)}${row?.notes.map(note => `<small>${escape(note)}</small>`).join('') || ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
+  };
+  const refresh = async () => {
+    const current = ++request;
+    controller?.abort();
+    controller = new AbortController();
+    results.innerHTML = `<p class="lux-compare-message" role="status">${text('正在读取产品信息…', 'Loading Product Information…')}</p>`;
+    results.setAttribute('aria-busy', 'true');
+    try {
+      await loadIndex();
+      if (current !== request || !dialog.open) return;
+      if (!selected.length) { results.innerHTML = `<p class="lux-compare-message">${text('请选择要对比的产品。', 'Choose Products to Compare.')}</p>`; return; }
+      const entries = await Promise.all(selected.map(id => loadProduct(id, controller.signal)));
+      if (current === request && dialog.open) renderTable(entries);
+    } catch (error) {
+      if (current === request && error.name !== 'AbortError') results.innerHTML = `<p class="lux-compare-message" role="status">${text('产品资料暂时无法加载。', 'Product Information Is Temporarily Unavailable.')} <button type="button" data-compare-retry>${text('重试', 'Retry')}</button></p>`;
+    } finally { if (current === request) results.removeAttribute('aria-busy'); }
+  };
+  const change = id => {
+    status.textContent = '';
+    if (selected.includes(id)) selected = selected.filter(key => key !== id);
+    else if (!products || !Object.hasOwn(products, id)) return;
+    else if (selected.length >= 3) { status.textContent = text('最多对比 3 款，请先移除一款。', 'Compare Up to 3 Products. Remove One First.'); return; }
+    else selected.push(id);
+    sync();
+    if (dialog.open) refresh();
+  };
+  document.addEventListener('click', async event => {
+    const button = event.target.closest('[data-product-compare]');
+    if (!button) return;
+    event.preventDefault();
+    button.disabled = true;
+    try { await loadIndex(); change(button.dataset.productCompare); }
+    catch { tray.hidden = false; status.textContent = text('产品列表暂时无法加载，请重试。', 'The Product List Is Unavailable. Please Retry.'); }
+    finally { button.disabled = false; }
+  });
+  tray.querySelector('[data-compare-open]').addEventListener('click', () => { dialog.showModal(); refresh(); });
+  tray.querySelector('[data-compare-clear]').addEventListener('click', () => { selected = []; status.textContent = ''; sync(); if (dialog.open) refresh(); });
+  picker.addEventListener('change', () => { if (picker.value) change(picker.value); });
+  dialog.addEventListener('click', event => {
+    const remove = event.target.closest('[data-compare-remove]');
+    if (remove) { change(remove.dataset.compareRemove); picker.focus(); }
+    else if (event.target.closest('[data-compare-retry]')) refresh();
+    else if (event.target === dialog || event.target.closest('[data-compare-close]')) dialog.close();
+  });
+  dialog.addEventListener('keydown', event => { if (event.key === 'Escape') event.stopPropagation(); });
+  dialog.addEventListener('close', () => { request++; controller?.abort(); });
+  window.addEventListener('lux:product-rendered', sync);
+  document.addEventListener('DOMContentLoaded', sync, {once: true});
+  sync();
+})();

@@ -56,8 +56,10 @@ function renderLuxProductCatalog() {
           ${product.available === false ? `<button class="border border-primary text-primary px-6 py-2 uppercase tracking-widest font-label-sm text-label-sm w-full md:w-auto" type="button" disabled>${labels.unavailable}</button>` : `<button type="button" data-buy-soon class="lux-product-quote-link flex items-center justify-center border border-primary text-primary px-6 py-2 uppercase tracking-widest font-label-sm text-label-sm hover:bg-primary hover:text-surface-container-lowest transition-all duration-300 w-full md:w-auto">${labels.add}</button>`}
           <button class="flex items-center justify-center border border-primary text-primary px-6 py-2 uppercase tracking-widest font-label-sm text-label-sm hover:bg-primary hover:text-surface-container-lowest transition-all duration-300 w-full md:w-auto" data-product-open="${luxEscapeProductHtml(key)}" type="button">${labels.detail}</button>
         </div>
+        <button type="button" class="lux-compare-toggle" data-product-compare="${luxEscapeProductHtml(key)}" aria-pressed="false">${lang === "zh" ? "加入对比" : "Add to Compare"}</button>
       </div>
     </article>`).join("");
+  window.dispatchEvent(new Event('lux:product-rendered'));
 }
 
 function syncLuxProductBindings() {
@@ -499,6 +501,7 @@ function initLuxProductDetails() {
               <button type="button" class="lux-product-buy-link" data-buy-soon>${luxEscapeProductHtml(localized("立即购买", "Buy Now"))}</button>
               <a class="lux-product-quote-link" href="${luxEscapeProductHtml(luxQuoteHref())}">${luxEscapeProductHtml(localized("企业报价", "Business Quote"))}</a>
             </div>
+            ${product.bodySlots?.summaryHtml ? `<div class="lux-product-compare-action"><button type="button" class="lux-compare-toggle" data-product-compare="${luxEscapeProductHtml(id)}" aria-pressed="false">${localized("加入对比", "Add to Compare")}</button></div>` : ""}
             ${window.LUXUREAT_SHARED?.productWechatHtml || ""}
           </div>
         </section>
@@ -558,6 +561,7 @@ function initLuxProductDetails() {
       video.removeAttribute('poster');
     });
     body.replaceChildren(template.content);
+    window.dispatchEvent(new Event("lux:product-rendered"));
     window.luxTrack?.("view_item", {
       currency: product.currency,
       value: Number(product.amount) || 0,

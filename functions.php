@@ -879,6 +879,7 @@ function luxureat_static_assets() {
         'new-arrivals' => array('src' => 'assets/js/new-arrivals.js', 'dependencies' => array()),
         'reader-share' => array('src' => 'assets/js/reader-share.js', 'dependencies' => array('core')),
         'products' => array('src' => 'assets/js/products.js', 'dependencies' => array('product-data', 'reader-share')),
+        'product-compare' => array('src' => 'assets/js/product-compare.js', 'dependencies' => array('core')),
         'buy-soon' => array('src' => 'assets/js/buy-soon.js', 'dependencies' => array()),
         'events' => array('src' => 'assets/js/events.js', 'dependencies' => array('event-data')),
         'gallery' => array('src' => 'assets/js/gallery.js', 'dependencies' => array('event-data', 'gallery-data')),
@@ -921,6 +922,10 @@ function luxureat_static_assets() {
     $native = luxureat_static_seo_catalog()[$path] ?? null;
     if ($native && $native['cms_kind'] !== 'page') $assets_by_path[$path] = array_merge(array('image-variants','core','content-links','search'), $native['cms_kind'] === 'product' ? array('buy-soon') : array());
     if (is_category()) $assets_by_path[$path] = array('image-variants', 'core', 'content-links', 'search', 'chat');
+    if (in_array($path, array('zh/product', 'en/product'), true) || ($native['cms_kind'] ?? '') === 'product') {
+        $assets_by_path[$path][] = 'product-compare';
+        wp_enqueue_style('luxureat-product-compare', $theme_uri . '/assets/css/product-compare.css', array('luxureat-integration'), filemtime($theme_dir . '/assets/css/product-compare.css'));
+    }
 
 
     foreach (isset($assets_by_path[$path]) ? $assets_by_path[$path] : array('image-variants', 'core', 'content-links') as $handle) {
@@ -1398,7 +1403,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), 'aa74f0e296129c2794c913325201b9928ff15b7f')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), 'b8ef33f468e28f8a6d2a14673480b6f9df45ea95')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }
