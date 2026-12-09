@@ -879,7 +879,7 @@ function luxureat_static_assets() {
         'new-arrivals' => array('src' => 'assets/js/new-arrivals.js', 'dependencies' => array()),
         'reader-share' => array('src' => 'assets/js/reader-share.js', 'dependencies' => array('core')),
         'products' => array('src' => 'assets/js/products.js', 'dependencies' => array('product-data', 'reader-share')),
-        'product-compare' => array('src' => 'assets/js/product-compare.js', 'dependencies' => array('core')),
+        'product-compare' => array('src' => 'assets/js/product-compare.js', 'dependencies' => array('reader-share')),
         'buy-soon' => array('src' => 'assets/js/buy-soon.js', 'dependencies' => array()),
         'events' => array('src' => 'assets/js/events.js', 'dependencies' => array('event-data')),
         'gallery' => array('src' => 'assets/js/gallery.js', 'dependencies' => array('event-data', 'gallery-data')),
@@ -920,7 +920,7 @@ function luxureat_static_assets() {
         'en/blog/tartare' => array('image-variants', 'core', 'content-links', 'search', 'chat', 'academy-index', 'reader-share', 'academy'),
     );
     $native = luxureat_static_seo_catalog()[$path] ?? null;
-    if ($native && $native['cms_kind'] !== 'page') $assets_by_path[$path] = array_merge(array('image-variants','core','content-links','search'), $native['cms_kind'] === 'product' ? array('buy-soon') : array());
+    if ($native && $native['cms_kind'] !== 'page') $assets_by_path[$path] = array_merge(array('image-variants','core','content-links','search'), $native['cms_kind'] === 'product' ? array('buy-soon', 'reader-share') : array());
     if (is_category()) $assets_by_path[$path] = array('image-variants', 'core', 'content-links', 'search', 'chat');
     if (in_array($path, array('zh/product', 'en/product'), true) || ($native['cms_kind'] ?? '') === 'product') {
         $assets_by_path[$path][] = 'product-compare';
@@ -1403,7 +1403,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), 'af4926d73e9043d684c7cc98a178f1682d312586')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), 'fe9634a7d9f164aa7563441380cf78dce4b8b007')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }

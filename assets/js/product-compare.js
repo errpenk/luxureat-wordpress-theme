@@ -2,10 +2,28 @@
   const lang = document.documentElement.lang.startsWith('zh') ? 'zh' : 'en';
   const text = (zh, en) => lang === 'zh' ? zh : en;
   const escape = luxEscapeCoreHtml;
+  if (!document.querySelector('link[href*="product-compare.css"]')) {
+    const styles = document.createElement('link');
+    const source = new URL(document.currentScript.src);
+    const url = new URL('../css/product-compare.css', source);
+    url.search = source.search;
+    styles.rel = 'stylesheet'; styles.href = url.href;
+    document.head.append(styles);
+  }
   const storageKey = `lux-product-compare-${lang}`;
+  const cleanIds = value => Array.isArray(value) ? [...new Set(value.filter(id => typeof id === 'string' && id.startsWith(`${lang}-`) && /^[a-z0-9-]+$/.test(id)))].slice(0, 3) : [];
+  const sharedIds = () => {
+    const value = new URLSearchParams(location.hash.slice(1)).get('compare');
+    return value === null ? null : cleanIds(value.split(','));
+  };
   let selected = [];
   try { selected = JSON.parse(sessionStorage.getItem(storageKey) || '[]'); } catch { /* Storage is optional. */ }
-  selected = Array.isArray(selected) ? [...new Set(selected.filter(id => typeof id === 'string' && id.startsWith(`${lang}-`) && /^[a-z0-9-]+$/.test(id)))].slice(0, 3) : [];
+  selected = sharedIds() ?? cleanIds(selected);
+  const comparisonUrl = () => {
+    const url = new URL(lang === 'zh' ? '/product/' : '/en/product/', location.href);
+    url.hash = `compare=${selected.join(',')}`;
+    return url.href;
+  };
   let products, indexRequest, request = 0, controller;
   const tray = document.createElement('aside');
   tray.className = 'lux-compare-tray';
@@ -13,12 +31,13 @@
   tray.innerHTML = `<span data-compare-count aria-live="polite"></span><button type="button" data-compare-open>${text('查看', 'View')}</button><button type="button" data-compare-clear>${text('清空', 'Clear')}</button><span class="lux-compare-status" role="status" data-compare-status></span>`;
   const dialog = document.createElement('dialog');
   dialog.className = 'lux-compare-dialog';
-  dialog.setAttribute('aria-labelledby', 'lux-compare-title');
-  dialog.innerHTML = `<header class="lux-compare-header"><h2 id="lux-compare-title" tabindex="-1">${text('产品信息对比', 'Compare Product Overview Tables')}</h2><div class="lux-compare-controls"><label for="lux-compare-picker">${text('添加产品（最多 3 款）', 'Add a Product (Up to 3)')}</label><select id="lux-compare-picker" data-compare-picker><option value="">${text('选择产品', 'Choose a Product')}</option></select></div><button type="button" data-compare-close>${text('关闭', 'Close')}</button><p class="lux-compare-mobile-hint">${text('可左右滑动表格', 'Swipe to Compare')}</p></header><div class="lux-compare-scroll" tabindex="0" role="region" aria-label="${text('产品对比表，可横向滚动', 'Product comparison table, scroll horizontally')}"><div data-compare-results aria-live="polite"></div></div>`;
+  dialog.setAttribute('aria-label', text('产品信息对比', 'Product Comparison'));
+  dialog.innerHTML = `<header class="lux-compare-header" tabindex="-1"><div class="lux-compare-share" data-share-ui></div><div class="lux-compare-controls"><label for="lux-compare-picker">${text('添加产品（最多 3 款，建议同类对比）', 'Add Products (Up to 3; Compare Similar Products)')}</label><select id="lux-compare-picker" data-compare-picker><option value="">${text('选择产品', 'Choose a Product')}</option></select></div><button type="button" data-compare-close>${text('关闭', 'Close')}</button><p class="lux-compare-mobile-hint">${text('可左右滑动表格', 'Swipe to Compare')}</p></header><div class="lux-compare-scroll" tabindex="0" role="region" aria-label="${text('产品对比表，可横向滚动', 'Product comparison table, scroll horizontally')}"><div data-compare-results aria-live="polite"></div></div>`;
   document.body.append(tray, dialog);
   const results = dialog.querySelector('[data-compare-results]');
   const picker = dialog.querySelector('[data-compare-picker]');
   const status = tray.querySelector('[data-compare-status]');
+  window.luxInitReaderShare(dialog, results, lang, {getUrl: comparisonUrl, getTitle: () => text('产品信息对比', 'Product Comparison') + ' · LuxurEat'});
   const sync = () => {
     tray.hidden = selected.length === 0;
     tray.querySelector('[data-compare-count]').textContent = text(`已选 ${selected.length} / 3 款产品`, `${selected.length} / 3 Products Selected`);
@@ -79,7 +98,9 @@
       if (!response.ok) throw new Error('Product unavailable');
       const record = await response.json();
       if (record.source !== id || record.lang !== lang || record.kind !== 'product' || record.product?.id !== base.id || typeof record.product.title !== 'string') throw new Error('Product identity mismatch');
-      return {id, title: record.product.title, image: safeImage(record.product.thumbnail || base.thumbnail || record.product.image), rows: overviewRows(record.product.bodySlots?.summaryHtml)};
+      const image = safeImage(record.product.gallery?.[0] || record.product.image);
+      const imageSrcset = record.product.responsiveImages?.[image]?.srcset;
+      return {id, title: record.product.title, image, imageSrcset: typeof imageSrcset === 'string' ? imageSrcset : '', rows: overviewRows(record.product.bodySlots?.summaryHtml)};
     } catch (error) {
       if (error.name === 'AbortError') throw error;
       return {id, title: base.title, image: '', rows: null};
@@ -91,7 +112,7 @@
     if (!labels.size) labels.set('unavailable', text('产品信息', 'Product Information'));
     const failed = text('资料暂时无法加载，请重试。', 'Information is unavailable. Please retry.');
     const empty = text('未提供', 'Not Provided');
-    results.innerHTML = `<table class="lux-compare-table" style="--lux-compare-count:${entries.length}"><caption class="screen-reader-text">${text('所选产品的信息对比', 'Overview Comparison of Selected Products')}</caption><thead><tr><th scope="col">${text('对比项目', 'Overview')}</th>${entries.map(p => `<th scope="col"><div class="lux-compare-product-image">${p.image ? `<img width="112" height="112" src="${escape(p.image)}" alt="" decoding="async" draggable="false">` : ''}<button type="button" class="lux-compare-remove" data-compare-remove="${escape(p.id)}" aria-label="${escape(text('移除：', 'Remove: ') + p.title)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><strong>${escape(p.title)}</strong>${!p.rows ? `<p role="status">${failed}</p><button type="button" data-compare-retry>${text('重试', 'Retry')}</button>` : ''}</th>`).join('')}</tr></thead><tbody>${[...labels].map(([key, label]) => `<tr><th scope="row">${escape(label)}</th>${entries.map(p => { const row = p.rows?.get(key); return `<td>${escape(!p.rows ? failed : row?.value || empty)}${row?.notes.map(note => `<small>${escape(note)}</small>`).join('') || ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
+    results.innerHTML = `<table class="lux-compare-table" style="--lux-compare-count:${entries.length}"><caption class="screen-reader-text">${text('所选产品的信息对比', 'Overview Comparison of Selected Products')}</caption><thead><tr><th scope="col" aria-label="${text('对比项目', 'Overview')}"></th>${entries.map(p => `<th scope="col"><div class="lux-compare-product-image">${p.image ? `<img width="112" height="112" src="${escape(p.image)}" ${p.imageSrcset ? `srcset="${escape(p.imageSrcset)}" sizes="(max-width: 640px) 84px, 112px"` : ''} alt="" decoding="async" draggable="false">` : ''}<button type="button" class="lux-compare-remove" data-compare-remove="${escape(p.id)}" aria-label="${escape(text('移除：', 'Remove: ') + p.title)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><strong>${escape(p.title)}</strong>${!p.rows ? `<p role="status">${failed}</p><button type="button" data-compare-retry>${text('重试', 'Retry')}</button>` : ''}</th>`).join('')}</tr></thead><tbody>${[...labels].map(([key, label]) => `<tr><th scope="row">${escape(label)}</th>${entries.map(p => { const row = p.rows?.get(key); return `<td>${escape(!p.rows ? failed : row?.value || empty)}${row?.notes.map(note => `<small>${escape(note)}</small>`).join('') || ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
   };
   const refresh = async () => {
     const current = ++request;
@@ -109,6 +130,11 @@
       if (current === request && error.name !== 'AbortError') results.innerHTML = `<p class="lux-compare-message" role="status">${text('产品资料暂时无法加载。', 'Product Information Is Temporarily Unavailable.')} <button type="button" data-compare-retry>${text('重试', 'Retry')}</button></p>`;
     } finally { if (current === request) results.removeAttribute('aria-busy'); }
   };
+  const openComparison = () => {
+    if (!dialog.open) dialog.showModal();
+    dialog.querySelector('.lux-compare-header').focus({preventScroll: true});
+    refresh();
+  };
   const change = id => {
     status.textContent = '';
     if (selected.includes(id)) selected = selected.filter(key => key !== id);
@@ -119,7 +145,7 @@
     if (dialog.open) refresh();
   };
   document.addEventListener('click', async event => {
-    if (event.target.closest('[data-compare-open]')) { event.preventDefault(); dialog.showModal(); dialog.querySelector('#lux-compare-title').focus({preventScroll: true}); refresh(); return; }
+    if (event.target.closest('[data-compare-open]')) { event.preventDefault(); openComparison(); return; }
     const button = event.target.closest('[data-product-compare]');
     if (!button) return;
     event.preventDefault();
@@ -168,8 +194,23 @@
   };
   enableCompareDrag(dialog.querySelector('.lux-compare-scroll'));
   dialog.addEventListener('keydown', event => { if (event.key === 'Escape') event.stopPropagation(); });
-  dialog.addEventListener('close', () => { request++; controller?.abort(); });
+  dialog.addEventListener('cancel', event => {
+    const qr = dialog.querySelector('[data-share-qr]');
+    if (qr && !qr.hidden) { event.preventDefault(); qr.hidden = true; }
+  });
+  dialog.addEventListener('close', () => {
+    request++; controller?.abort();
+    dialog.querySelector('[data-share-qr]').hidden = true;
+  });
+  window.addEventListener('hashchange', () => {
+    const ids = sharedIds();
+    if (ids === null) return;
+    selected = ids;
+    sync();
+    openComparison();
+  });
   window.addEventListener('lux:product-rendered', sync);
   document.addEventListener('DOMContentLoaded', sync, {once: true});
   sync();
+  if (sharedIds() !== null) openComparison();
 })();

@@ -1,6 +1,6 @@
 const luxShareAssetBase = new URL("../", document.currentScript.src);
 const luxShareAsset = (path) => new URL(path, luxShareAssetBase).href;
-window.luxInitReaderShare = (reader, body, lang) => {
+window.luxInitReaderShare = (reader, body, lang, options = {}) => {
   if (reader.dataset.shareReady) return;
   reader.dataset.shareReady = "true";
   if (!document.querySelector('link[href*="reader-share.css"]')) {
@@ -36,8 +36,8 @@ window.luxInitReaderShare = (reader, body, lang) => {
     <span class="lux-share-status" role="status" aria-live="polite"></span>
   </nav>`;
   reader.querySelector("[data-share-ui]").innerHTML = shareUi();
-  const shareUrl = () => location.href;
-  const shareTitle = () => body.querySelector("#lux-reader-title, #lux-product-title")?.textContent.trim() || document.title;
+  const shareUrl = () => options.getUrl?.() || location.href;
+  const shareTitle = () => options.getTitle?.() || body.querySelector("#lux-reader-title, #lux-product-title")?.textContent.trim() || document.title;
   const showShareQr = async () => {
     const qr = reader.querySelector("[data-share-qr]");
     qr.hidden = false;

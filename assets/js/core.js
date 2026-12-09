@@ -461,6 +461,7 @@ if (luxDeferredScripts) {
     loading = Promise.all([loadHomeEvents(), loadCatalog("products"), loadCatalog("journal")])
       .then(() => loadScript(deferredUrl("reader-share.js")))
       .then(() => Promise.all(runtimes.map(loadScript)))
+      .then(() => loadScript(deferredUrl("product-compare.js")))
       .then(() => {
         loaded = true;
         return true;
