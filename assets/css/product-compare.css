@@ -72,7 +72,7 @@ html[lang] body .lux-compare-table small { display: block; margin-top: 8px; colo
   .lux-compare-controls { grid-column: 1 / -1; grid-row: 2; gap: 10px; }
   .lux-compare-controls label { font-size: 12px; }
   .lux-compare-controls select { flex: 1; width: 0; }
-  .lux-compare-mobile-hint { grid-column: 1 / -1; margin: -4px 0 0; display: block; color: #626963; font-size: 12px !important; line-height: 1.5; }
+  html[lang] body .lux-compare-mobile-hint { grid-column: 1 / -1; margin: -4px 0 0; display: block; color: #626963; font-size: 12px !important; line-height: 1.5 !important; }
   .lux-compare-table { --lux-compare-label: 112px; }
   .lux-compare-table :is(th, td) { padding: 12px; }
   .lux-compare-product-image { width: 84px; height: 84px; }
