@@ -476,6 +476,7 @@ function initLuxProductDetails() {
       .slice(0, 6)
       .map(({ key, item }) => [key, item]);
     const summaryLink = product.bodySlots?.summaryHtml ? `<a href="#lux-product-information" data-product-summary-link>${localized("查看产品信息表格", "View product information table")}</a>` : "";
+    const summaryBlock = product.bodySlots?.summaryHtml ? `<hr class="lux-product-summary-rule"><section class="lux-product-summary-block">${product.bodySlots.summaryHtml}</section>` : "";
     const template = document.createElement('template');
     template.innerHTML = `
       <article>
@@ -518,8 +519,8 @@ function initLuxProductDetails() {
           ${product.videoNotes ? `<div class="lux-product-video-notes">${product.videoNotes.split(/\n\s*\n/).map((paragraph) => `<p>${luxEscapeProductHtml(paragraph)}</p>`).join("")}</div>` : ""}
           ${product.storageImages?.length ? `<div class="lux-product-storage-gallery${product.category === "caviar" ? " is-caviar" : ""}${product.storageImages.some((image) => image.type === "video") ? " has-videos" : ""}" style="--lux-storage-count: ${product.storageImages.length}">${product.storageImages.map((image, index) => image.type === "video" ? `<div data-storage-image="${index}" class="${index === 0 ? "is-active" : ""}"><video data-lux-autoplay muted loop playsinline webkit-playsinline preload="none" poster="${luxEscapeProductHtml(image.poster)}" aria-label="${luxEscapeProductHtml(product.title)} ${index + 1}"><source data-src="${luxEscapeProductHtml(image.src)}" type="${videoType(image.src)}"></video></div>` : `<picture data-storage-image="${index}" class="${index === 0 ? 'is-active' : ''}"><source media="(max-width: 720px)" srcset="${luxEscapeProductHtml(image.mobileSrc)}"><img width="1200" height="675" loading="lazy" decoding="async" src="${luxEscapeProductHtml(image.src)}" alt="${luxEscapeProductHtml(image.alt ?? `${product.title} · ${localized("料理应用参考", "Serving inspiration")} ${index + 1}`)}"></picture>`).join("")}<div class="lux-product-storage-thumbs">${product.storageImages.map((image, index) => `<button type="button" data-storage-index="${index}" aria-pressed="${index === 0}" aria-label="${luxEscapeProductHtml(`${product.title} · ${localized("料理应用参考", "Serving inspiration")} ${index + 1}`)}"><img width="120" height="120" loading="lazy" decoding="async" src="${luxEscapeProductHtml(image.poster || image.thumbSrc || image.mobileSrc)}" alt=""></button>`).join("")}</div></div>` : ""}
           ${product.storageNotes ? `<div class="lux-product-storage-notes">${product.storageNotes.split(/\n\s*\n/).map((paragraph) => `<p>${luxEscapeProductHtml(paragraph)}</p>`).join("")}</div>` : ""}
-          ${product.bodySlots?.summaryHtml || ""}
         </section>
+        ${summaryBlock}
         ${recommendations.length ? `<section class="lux-product-recent">
           <div class="lux-product-recent-inner">
           <h3>${luxEscapeProductHtml(labels.recent)}</h3>

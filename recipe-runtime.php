@@ -36,29 +36,6 @@ function luxureat_recipe_record($post) {
     ));
 }
 
-function luxureat_recipe_related_html($html) {
-    if (!preg_match('~(?:相关食谱|Related recipes|More recipes)~iu', $html) || !class_exists('DOMDocument')) return $html;
-    $document = new DOMDocument(); $previous = libxml_use_internal_errors(true);
-    try { $loaded = $document->loadHTML('<?xml encoding="UTF-8">' . $html, LIBXML_NONET); }
-    finally { libxml_clear_errors(); libxml_use_internal_errors($previous); }
-    $body = $document->getElementsByTagName('body')->item(0);
-    if (!$loaded || !$body) return $html;
-    foreach (iterator_to_array((new DOMXPath($document))->query('//h2|//h3|//h4')) as $heading) {
-        if (!preg_match('~^(?:相关食谱|Related recipes|More recipes)$~iu', trim($heading->textContent)) ||
-            in_array('lux-recipe-related', preg_split('/\s+/', $heading->parentNode->getAttribute('class')), true)) continue;
-        $group = $document->createElement('section');
-        $group->setAttribute('class', 'lux-recipe-related');
-        $heading->parentNode->insertBefore($group, $heading);
-        $group->appendChild($heading);
-        while ($next = $group->nextSibling) {
-            if ($next->nodeName !== 'p' && !($next->nodeType === XML_TEXT_NODE && trim($next->textContent) === '')) break;
-            $group->appendChild($next);
-        }
-    }
-    $result = ''; foreach ($body->childNodes as $node) $result .= $document->saveHTML($node);
-    return $result;
-}
-
 function luxureat_recipe_body_slots($content, $summary, $title = '', $index_only = false) {
     $result = array('time' => '', 'difficulty' => '', 'servings' => '', 'ingredients' => array(), 'steps' => array(), 'nutrition' => array(), 'extraHtml' => '');
     if (trim($content) === '') return $result;
@@ -117,7 +94,6 @@ function luxureat_recipe_body_slots($content, $summary, $title = '', $index_only
         }
         if (!$index_only) $result['extraHtml'] .= $document->saveHTML($node);
     }
-    if (!$index_only) $result['extraHtml'] = luxureat_recipe_related_html($result['extraHtml']);
     return $result;
 }
 
@@ -170,7 +146,6 @@ function luxureat_cms_recipe_media($source_id, $image) {
 }
 
 function luxureat_cms_recipe_content($content, $source_id, $image) {
-    $content = luxureat_recipe_related_html($content);
     $media = luxureat_cms_recipe_media($source_id, $image);
     $note = $media['note'] ? '<p class="lux-recipe-nutrition-note">' . esc_html($media['note']) . '</p>' : '';
     $pattern = '~(<h[2-4]\b[^>]*>\s*(?:每份的估计营养成分|Estimated nutrition per serving)\s*</h[2-4]>)(\s*<dl\b[^>]*>.*?</dl>)(\s*<p>\s*(?:<strong>)?\s*(?:营养说明|Nutrition note).*?</p>)?~su';

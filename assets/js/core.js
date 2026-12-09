@@ -651,7 +651,7 @@ const initLuxScrollReveal = (root = document) => {
   const productPage = document.querySelector("main.lux-products-main, main .lux-product-seo-page") || root.closest?.(".lux-product-detail, .lux-reader, dialog");
   if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  const editorial = !!document.querySelector("body.lux-recipe-page, body.lux-academy-page, .lux-about-story, [data-about-story]");
+  const editorial = !!document.querySelector("body.lux-recipe-page, body.lux-academy-page, body.lux-home-page, .lux-about-story, [data-about-story]");
   if (editorial) document.body.classList.add("lux-editorial-motion");
 
   // Timeline steps and portrait choreography keep their existing animation system.
@@ -672,7 +672,7 @@ const initLuxScrollReveal = (root = document) => {
     ".leaflet-container", "[data-map]", "iframe", "img", "video",
     ".cooperation-banner", ".lux-vision-parallax", ".bg-fixed", "#sourcing-export", "#market-entry",
     ".lux-header", ".lux-footer", ".lux-newsletter", ".lux-product-detail",
-    ".timeline", ".vision-intro-rounds", ".lux-academy-sidebar", ".lux-gallery-stage",
+    ".timeline", ".lux-home-timeline", ".vision-intro-rounds", ".lux-academy-sidebar", ".lux-gallery-stage",
     ".lux-home-service-card", ".lux-advantage-item", ".lux-flip-orbit", ".lux-service-bento",
     ".lux-new-filmstrip", ".lux-cert-network-story", ".lux-faq-content", ".sticky",
     "[data-chef-carousel]", "[data-exhibition-map]", "[data-caviar-grid]",
@@ -718,7 +718,7 @@ const initLuxScrollReveal = (root = document) => {
   areas.forEach(observeContent);
   const protectedMedia = [
     "[hidden]", "[aria-hidden=true]", "nav", ".lux-header", ".lux-footer", ".lux-newsletter",
-    ".timeline", ".vision-intro-rounds", ".lux-gallery-stage", ".lux-flip-orbit", ".lux-service-bento",
+    ".timeline", ".lux-home-timeline", ".vision-intro-rounds", ".lux-gallery-stage", ".lux-flip-orbit", ".lux-service-bento",
     ".lux-home-service-card", ".lux-advantage-item", ".lux-new-filmstrip", ".lux-cert-network-story",
     "[data-about-story]", "[data-chef-carousel]", "[data-exhibition-map]",
     ".lux-product-thumb", ".lux-product-storage-gallery", ".lux-product-image-lightbox", ".lux-partnership-lightbox",

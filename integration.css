@@ -14364,7 +14364,7 @@ html[lang] body a.lux-content-link:is(:hover, :focus-visible) {
   text-decoration-color: currentColor !important;
   transform: none !important;
 }
-html[lang] body a.lux-content-link .lux-content-link-end { white-space: nowrap; }
+html[lang] body a.lux-content-link .lux-content-link-end { display: inline !important; font: inherit !important; color: inherit !important; letter-spacing: inherit !important; text-transform: inherit !important; white-space: nowrap; }
 html[lang] body a.lux-content-link .lux-content-link-arrow {
   display: inline-block !important;
   width: 18px !important;
@@ -14581,15 +14581,12 @@ html[lang] body .lux-product-downloads a { min-width: 0; font-size: 16px !import
 
 /* Keep the availability action together, including its generated arrow. */
 html[lang] body .lux-caviar-empty a {
-  display: inline-flex; align-items: baseline; gap: .35em; width: max-content; max-width: 100%;
+  display: inline-flex !important; align-items: baseline; gap: .35em; width: max-content; max-width: 100%;
   white-space: nowrap; color: #9df5ec !important; border-color: currentColor;
   transition: color .2s ease, border-color .2s ease;
 }
 html[lang] body .lux-caviar-empty a * { color: inherit !important; }
 html[lang] body .lux-caviar-empty a:is(:hover, :focus-visible) { color: #e9c349 !important; }
-.lux-recipe-related { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 12px 32px; width: 100%; text-align: center; }
-.lux-recipe-related > :is(h2,h3,h4) { flex: 0 0 100%; text-align: center !important; margin: 0 0 10px !important; }
-.lux-recipe-related > p { flex: 0 1 auto; max-width: 100%; text-align: center !important; margin: 0 !important; }
 @media (prefers-reduced-motion: no-preference) {
   body.lux-editorial-motion .lux-section-motion { translate: 0 56px; transition-duration: .95s; transition-delay: var(--lux-content-delay, 0ms); }
   body.lux-editorial-motion .lux-section-motion.is-section-above { translate: 0 -56px; }
@@ -14599,3 +14596,14 @@ html[lang] body .lux-caviar-empty a:is(:hover, :focus-visible) { color: #e9c349 
   body.lux-editorial-motion .lux-section-motion:is(.is-section-visible, :focus-within),
   body.lux-editorial-motion :is(a, button):focus-visible .lux-section-motion.is-section-media { opacity: 1; translate: 0 0; scale: 1; }
 }
+
+/* Product summaries start after a divider spanning the entire reader panel. */
+.lux-product-summary-rule { display: block; width: 100%; height: 1px; margin: 0; border: 0; background: #b9bfbc; }
+.lux-product-story:has(+ .lux-product-summary-rule) { padding-bottom: 32px; }
+.lux-product-summary-block { width: min(780px, calc(100% - 48px)); margin: 0 auto; padding: 32px 0 clamp(56px, 8vw, 110px); }
+.lux-product-summary-block > .lux-product-summary-table { margin-top: 0; }
+.lux-reader-copy .lux-product-summary-rule { margin-top: 32px; }
+.lux-product-summary-table { scroll-margin-top: 150px; }
+.lux-recipe-reader > .lux-cms-prose { padding-inline: calc(clamp(18px, 4vw, 56px) + 24px); text-align: left; }
+.lux-recipe-reader > .lux-cms-prose > :is(h2,h3,h4,p) { text-align: left !important; }
+@media (max-width: 840px) { .lux-recipe-reader > .lux-cms-prose { padding-inline: 24px; } }
