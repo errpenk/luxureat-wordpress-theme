@@ -42,7 +42,9 @@ window.luxFetchContent = (url, options = {}) => {
   const key = String(url);
   const entry = luxContentPrefetch.get(key);
   luxContentPrefetch.delete(key);
-  return entry && entry.expires > Date.now() ? entry.request : fetch(url, options);
+  if (!entry || entry.expires <= Date.now()) return fetch(url, options);
+  // A click can consume a warm-up before its failure has evicted the cache entry.
+  return entry.request.then(response => !response || response.status >= 500 ? fetch(url, options) : response);
 };
 const luxPrefetchContent = (url) => {
   if (luxSaveData || !url || luxContentPrefetch.has(url)) return;

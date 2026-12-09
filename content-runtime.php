@@ -447,6 +447,10 @@ function luxureat_product_body_slots($content, $summaries, $references = array()
             if ($node->nodeType === XML_TEXT_NODE && trim($node->textContent) !== '') $result['proseHtml'] .= $document->saveHTML($node);
             continue;
         }
+        if ($node->nodeName === 'section' && in_array('lux-product-summary-table', preg_split('/\s+/', $node->getAttribute('class')), true)) {
+            $result['summaryHtml'] = ($result['summaryHtml'] ?? '') . $document->saveHTML($node);
+            continue;
+        }
         // The imported leading paragraph duplicates the separately editable native summary.
         if ($first && $node->nodeName === 'p' && in_array($node->textContent, $summaries, true)) { $first = false; continue; }
         $first = false;
