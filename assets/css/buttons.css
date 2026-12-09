@@ -26,7 +26,7 @@
     .lux-newsletter, .lux-footer, .lux-cookie-banner, .lux-quote-form,
     .lux-recipe-jump-nav, .lux-image-lightbox-frame, .lux-product-image-lightbox,
     .lux-gallery-stage, .lux-cert-media-nav, .lux-cert-network-story figure .lux-cert-quote-nav,
-    .lux-catalogue-switch, .lux-catalogue-row:first-child .lux-catalogue-copy
+    .lux-catalogue-switch, .lux-catalogue-row:is(:first-child, .is-dark) .lux-catalogue-copy
   ) {
     --lux-action-ink: var(--lux-ui-white);
     --lux-action-edge: var(--lux-ui-white);
@@ -49,7 +49,7 @@
     --lux-action-link-hover: var(--lux-ui-gold);
   }
 
-  :where(.lux-catalogue-row:first-child) .lux-catalogue-copy {
+  :where(.lux-catalogue-row:is(:first-child, .is-dark)) .lux-catalogue-copy {
     --lux-action-ink: var(--lux-ui-white);
     --lux-action-edge: var(--lux-ui-white);
     --lux-action-link: var(--lux-ui-tiffany);
