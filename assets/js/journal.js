@@ -665,6 +665,7 @@ async function initLuxReader() {
     const sync = (node, article) => {
       if (!node || seen.has(node) || node.closest(".lux-home-harvest, .lux-olive-recipe-stories") || node.matches(".lux-recipe-theme-card")) return;
       seen.add(node);
+      if (node.matches(".lux-journal-season-card")) article = {...article, cardTitle: article.title, cardImage: article.image, cardPosition: article.cardPosition || "center"};
       const image = node.querySelector("img");
       const background = node.querySelector(".lux-dark-photo-bg, [style*='background-image']");
       if (image) {
@@ -700,7 +701,7 @@ async function initLuxReader() {
       if (trigger.closest(".lux-home-market-collage")) return;
       const article = articles[trigger.dataset.readerOpen];
       if (!article) return;
-      sync(trigger.closest(".lux-reader-card, .article-card") || trigger.parentElement, article);
+      sync(trigger.closest(".lux-journal-season-card, .lux-reader-card, .article-card") || trigger.parentElement, article);
     });
   };
   syncReaderCards();
@@ -786,7 +787,7 @@ async function initLuxReader() {
             const item = articles[id];
             return item ? `
               <button type="button" class="lux-reader-archive-card" data-reader-archive-item="${escapeHtml(id)}" data-reader-archive-category="${escapeHtml(title)}">
-                <span class="lux-reader-archive-media">${item.imageHtml || `<img loading="lazy" decoding="async" src="${escapeHtml(item.image)}" alt="">`}<span class="lux-reader-archive-cta">${copy.read}</span></span>
+                <span class="lux-reader-archive-media" style="--lux-story-card-position: ${escapeHtml(item.cardPosition || "center")}">${item.imageHtml || `<img loading="lazy" decoding="async" src="${escapeHtml(item.image)}" alt="">`}<span class="lux-reader-archive-cta">${copy.read}</span></span>
                 <span class="lux-reader-archive-copy"><span>${escapeHtml(item.eyebrow)}</span><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(lang === "zh" ? item.meta.split("·").map((part, index) => index ? part.trim() : localizeArchiveLabel(part.trim())).join(" · ") : item.meta)}</small></span>
               </button>` : "";
           }).join("")}

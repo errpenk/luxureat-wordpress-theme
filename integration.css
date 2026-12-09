@@ -5273,6 +5273,7 @@ html[lang^="zh"] .lux-reader-copy .lux-reader-section:first-child p:first-of-typ
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
+  object-position: var(--lux-story-card-position, center) !important;
   filter: saturate(.9) contrast(1.02);
   transition: filter .55s ease, transform .7s ease;
 }

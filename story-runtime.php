@@ -95,7 +95,7 @@ function luxureat_story_card_images($content, $lang) {
         if (!$id) return $match[0];
         $story = luxureat_story_record(luxureat_cms_post($id, $lang, 'story'));
         if (is_wp_error($story)) return '';
-        $source = $story['cardImage'] ?? $story['image'];
+        $source = $story['image'];
         $tags = new WP_HTML_Tag_Processor($match[0]);
         if (!$tags->next_tag('IMG')) return $match[0];
         // Resolve before paint; later WordPress image sizing supplies candidates for this cover.
@@ -104,9 +104,12 @@ function luxureat_story_card_images($content, $lang) {
         }
         foreach (array('data-lux-src', 'data-lux-mobile-src') as $attribute) $tags->remove_attribute($attribute);
         $tags->set_attribute('src', $source);
-        $tags->set_attribute('alt', $story['cardTitle'] ?? $story['title']);
+        $tags->set_attribute('alt', $story['title']);
+        $tags->set_attribute('style', 'object-position: ' . ($story['cardPosition'] ?? 'center'));
         if ($source === '') $tags->set_attribute('hidden', true);
         else $tags->remove_attribute('hidden');
-        return $tags->get_updated_html();
+        return preg_replace_callback('~(<h[1-6]\b[^>]*>).*?(</h[1-6]\s*>)~is', function ($heading) use ($story) {
+            return $heading[1] . esc_html($story['title']) . $heading[2];
+        }, $tags->get_updated_html(), 1);
     }, $content);
 }
