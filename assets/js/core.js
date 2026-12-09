@@ -648,6 +648,49 @@ document.querySelectorAll(".lux-home-market-system").forEach((section) => {
   observer.observe(section);
 });
 
+const initLuxMobileParallax = () => {
+  const targets = [...document.querySelectorAll(".bg-fixed, .lux-partnership-parallax, .lux-vision-parallax, .cooperation-banner, .lux-market-banner")];
+  if (!targets.length) return;
+  const mobile = matchMedia("(max-width: 960px), (hover: none), (pointer: coarse)");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let layers = [];
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    const height = document.documentElement.clientHeight;
+    layers.forEach(({ target, layer }) => {
+      const bounds = target.getBoundingClientRect();
+      if (bounds.bottom <= 0 || bounds.top >= height) return;
+      const offset = Math.max(-72, Math.min(72, (height / 2 - bounds.top - bounds.height / 2) * .18));
+      layer.style.transform = `translateY(${offset.toFixed(2)}px)`;
+    });
+  };
+  const schedule = () => {
+    if (layers.length && !frame) frame = requestAnimationFrame(update);
+  };
+  const sync = () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    layers.forEach(({ target, layer }) => { target.classList.remove("lux-mobile-parallax"); layer.remove(); });
+    layers = [];
+    if (!mobile.matches || reduced.matches) return;
+    layers = targets.map(target => {
+      const layer = document.createElement("div");
+      layer.className = "lux-mobile-parallax-layer";
+      layer.setAttribute("aria-hidden", "true");
+      target.classList.add("lux-mobile-parallax");
+      target.prepend(layer);
+      return { target, layer };
+    });
+    schedule();
+  };
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule, { passive: true });
+  mobile.addEventListener("change", sync);
+  reduced.addEventListener("change", sync);
+  sync();
+};
+
 const initLuxScrollReveal = (root = document) => {
   const productPage = document.querySelector("main.lux-products-main, main .lux-product-seo-page") || root.closest?.(".lux-product-detail, .lux-reader, dialog");
   if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -671,7 +714,7 @@ const initLuxScrollReveal = (root = document) => {
   const componentUI = [
     "[hidden]", ...(editorial ? [] : ["dialog", "[role=dialog]", ".lux-reader", "[data-about-story]", "[data-reader-open]"]), "form", "details", "[role=tabpanel]", "[popover]",
     ".leaflet-container", "[data-map]", "iframe", "img", "video",
-    ".cooperation-banner", ".lux-vision-parallax", ".bg-fixed", "#sourcing-export", "#market-entry",
+    ".cooperation-banner", ".lux-vision-parallax", ".bg-fixed", ".lux-mobile-parallax", "#sourcing-export", "#market-entry",
     ".lux-header", ".lux-footer", ".lux-newsletter", ".lux-product-detail",
     ".timeline", ".lux-home-timeline", ".vision-intro-rounds", ".lux-academy-sidebar", ".lux-gallery-stage",
     ".lux-home-service-card", ".lux-advantage-item", ".lux-flip-orbit", ".lux-service-bento",
@@ -1591,6 +1634,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   initLuxHomeServiceCards();
   initLuxVisionCards();
+  initLuxMobileParallax();
   initLuxScrollReveal();
   initLuxInfoPopovers();
   initLuxGiftScroller();

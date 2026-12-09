@@ -14654,3 +14654,24 @@ html[lang] body .lux-caviar-empty a:is(:hover, :focus-visible) { color: #e9c349 
 .lux-recipe-reader > .lux-cms-prose { padding-inline: calc(clamp(18px, 4vw, 56px) + 24px); text-align: left; }
 .lux-recipe-reader > .lux-cms-prose > :is(h2,h3,h4,p) { text-align: left !important; }
 @media (max-width: 840px) { .lux-recipe-reader > .lux-cms-prose { padding-inline: 24px; } }
+
+/* Moving an oversized layer also works where mobile fixed backgrounds do not. */
+.lux-mobile-parallax {
+  position: relative !important;
+  isolation: isolate;
+  overflow: hidden;
+  background-attachment: scroll !important;
+}
+.lux-mobile-parallax > .lux-mobile-parallax-layer {
+  position: absolute;
+  inset: -80px 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image: inherit;
+  background-position: inherit;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+@media (prefers-reduced-motion: reduce), print {
+  .lux-mobile-parallax-layer { display: none; }
+}
