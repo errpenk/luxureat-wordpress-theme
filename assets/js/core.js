@@ -683,7 +683,7 @@ const initLuxScrollReveal = (root = document) => {
       target.classList.toggle("is-section-visible", isIntersecting);
     });
   }, { rootMargin: `${-Math.round(height * .06)}px 0px ${-Math.round(height * .08)}px`, threshold: 0 });
-  const areas = root === document ? root.querySelectorAll("main, body > section") : [root];
+  const areas = root === document ? root.querySelectorAll("main, body > section, body > header:not(.lux-header)") : [root];
   areas.forEach((area) => area.querySelectorAll(selector).forEach((element) => {
     if (element.closest(protectedUI) || element.matches(".opacity-0")) return;
     element.classList.remove("fade-in-up", "reveal-on-scroll");
