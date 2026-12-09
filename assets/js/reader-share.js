@@ -1,5 +1,9 @@
-const luxShareAssetBase = new URL("../", document.currentScript.src);
-const luxShareAsset = (path) => new URL(path, luxShareAssetBase).href;
+const luxShareScript = new URL(document.currentScript.src);
+const luxShareAsset = (path) => {
+  const url = new URL(`../${path}`, luxShareScript);
+  url.search = luxShareScript.search;
+  return url.href;
+};
 window.luxInitReaderShare = (reader, body, lang, options = {}) => {
   if (reader.dataset.shareReady) return;
   reader.dataset.shareReady = "true";
