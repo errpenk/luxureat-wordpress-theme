@@ -14551,3 +14551,5 @@ body.lux-new-page .lux-new-categories article>div{text-align:center}
 .lux-product-seo-page.is-elixir .lux-seo-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 24px; }
 .lux-product-seo-page.is-elixir .lux-seo-facts dd { font-size: 18px; line-height: 1.65; overflow-wrap: anywhere; }
 @media (max-width: 640px) { .lux-product-seo-page.is-elixir .lux-seo-facts { grid-template-columns: 1fr; } }
+.lux-product-seo-page.is-elixir .lux-seo-facts > div { grid-template-columns: 1fr; gap: 8px; }
+.lux-product-seo-page.is-elixir .lux-seo-facts > .lux-product-nutrition { grid-column: 1 / -1; }

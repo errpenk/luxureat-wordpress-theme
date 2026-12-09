@@ -7,7 +7,7 @@ function luxureat_knowledge_parts() {
     if ((string) get_option('blog_public', '1') === '0') return $parts;
     $items = array();
     foreach (array('zh', 'en') as $lang) {
-        $items = array_merge($items, luxureat_content_search(array('lang'=>$lang))->get_data(), luxureat_knowledge_public_fields($lang));
+        $items = array_merge($items, luxureat_content_search(array('lang'=>$lang, 'knowledge'=>true))->get_data(), luxureat_knowledge_public_fields($lang));
         foreach (luxureat_shared_roles() as $role) {
             $post = luxureat_shared_post($role, $lang);
             if (!$post) continue;
@@ -15,7 +15,8 @@ function luxureat_knowledge_parts() {
             $items[] = array('title'=>$post->post_title, 'href'=>$href, 'text'=>html_entity_decode(wp_strip_all_tags(preg_replace('~>~', '> ', $post->post_content), true), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
         }
     }
-    usort($items, function ($a, $b) { return strcmp($a['href'], $b['href']); });
+    // Place larger entries first to keep the fixed import slots evenly sized.
+    usort($items, function ($a, $b) { return strlen($b['text']) <=> strlen($a['text']) ?: strcmp($a['href'], $b['href']); });
     foreach ($items as $item) {
         $date = !empty($item['date']) ? '<p>Published: ' . esc_html($item['date']) . "</p>\n" : '';
         $body = '<h2>' . esc_html($item['title']) . "</h2>\n<p>SOURCE_URL: " . esc_html($item['href']) . "</p>\n" . $date . '<p>' . esc_html($item['text']) . "</p>\n";

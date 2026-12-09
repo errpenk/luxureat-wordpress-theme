@@ -645,13 +645,19 @@ function luxureat_content_search($request) {
             if (!$route && $kind === 'news') $route = ($lang === 'en' ? 'en/' : '') . 'news/' . get_post_meta($post->ID, '_luxureat_source_id', true);
             if (!$route) continue;
             $parts = explode('#', $route, 2);
+            $search_content = $post->post_content;
+            // Knowledge imports use the authored recap once; site search retains the full body.
+            if ($kind === 'product' && !empty($request['knowledge'])) {
+                $slots = luxureat_product_body_slots($search_content, array());
+                if (!is_wp_error($slots) && !empty($slots['summaryHtml'])) $search_content = $slots['summaryHtml'];
+            }
             $items[] = array(
                 'type' => $kind === 'story' ? 'article' : $kind,
                 'title' => html_entity_decode(get_the_title($post), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
                 'href' => luxureat_static_url(trim($parts[0], '/'), isset($parts[1]) ? '#' . $parts[1] : ''),
                 'date' => in_array($kind, array('blog', 'news'), true) ? get_the_date('Y-m-d', $post) : '',
                 'sortDate' => in_array($kind, array('blog', 'news'), true) ? get_the_date('Y-m-d H:i:s', $post) : '',
-                'text' => html_entity_decode(wp_strip_all_tags($post->post_excerpt . ' ' . preg_replace('~>~', '> ', $post->post_content), true), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                'text' => html_entity_decode(wp_strip_all_tags($post->post_excerpt . ' ' . preg_replace('~>~', '> ', $search_content), true), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
             );
         }
     }
