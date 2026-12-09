@@ -3,6 +3,25 @@ const luxJournalAsset = (path) => new URL(path, luxJournalAssetBase).href;
 const luxJournalScriptUrl = new URL(document.currentScript?.src || location.href);
 const luxJournalAssetVersion = luxJournalScriptUrl.searchParams.get("ver") || luxJournalScriptUrl.searchParams.get("v") || "1";
 
+function initLuxAboutAnchor(root) {
+  if (!root || !location.hash || !("ResizeObserver" in window)) return;
+  const hash = location.hash;
+  let target;
+  try { target = document.getElementById(decodeURIComponent(hash.slice(1))); }
+  catch { return; }
+  if (!target || !(root.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
+  const controller = new AbortController();
+  const observer = new ResizeObserver(() => {
+    if (location.hash !== hash || !target.isConnected) { stop(); return; }
+    target.scrollIntoView({behavior: "instant", block: "start"});
+  });
+  const stop = () => { observer.disconnect(); controller.abort(); };
+  for (const type of ["wheel", "touchstart", "pointerdown", "keydown", "hashchange"]) {
+    window.addEventListener(type, stop, {once: true, passive: true, signal: controller.signal});
+  }
+  observer.observe(root);
+}
+
 async function initLuxReader() {
   const articleData = window.LUXUREAT_ARTICLE_DATA || {};
   window.luxResponsiveData?.(articleData);
@@ -67,6 +86,7 @@ async function initLuxReader() {
   const mapMount = document.querySelector("[data-exhibition-map]");
   const newsMount = document.querySelector("[data-news-center]");
   const aboutMount = document.querySelector("[data-about-story]");
+  initLuxAboutAnchor(aboutMount);
   const recipeLibraryMount = document.querySelector("[data-recipe-library-app]");
   const eventHash = decodeURIComponent(location.hash).replace(/^#event-/, "");
   const newsHash = decodeURIComponent(location.hash).replace(/^#news-/, "");
