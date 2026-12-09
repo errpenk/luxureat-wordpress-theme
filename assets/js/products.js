@@ -501,7 +501,7 @@ function initLuxProductDetails() {
               <button type="button" class="lux-product-buy-link" data-buy-soon>${luxEscapeProductHtml(localized("立即购买", "Buy Now"))}</button>
               <a class="lux-product-quote-link" href="${luxEscapeProductHtml(luxQuoteHref())}">${luxEscapeProductHtml(localized("企业报价", "Business Quote"))}</a>
             </div>
-            ${product.bodySlots?.summaryHtml ? `<div class="lux-product-compare-action"><button type="button" class="lux-compare-toggle" data-product-compare="${luxEscapeProductHtml(id)}" aria-pressed="false">${localized("加入对比", "Add to Compare")}</button></div>` : ""}
+            ${product.bodySlots?.summaryHtml ? `<div class="lux-product-compare-action"><button type="button" class="lux-compare-toggle" data-product-compare="${luxEscapeProductHtml(id)}" aria-pressed="false">${localized("加入对比", "Add to Compare")}</button><button type="button" class="lux-compare-toggle" data-compare-open data-compare-inline-open hidden>${localized("查看", "View")}</button></div>` : ""}
             ${window.LUXUREAT_SHARED?.productWechatHtml || ""}
           </div>
         </section>

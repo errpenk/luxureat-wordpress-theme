@@ -10,11 +10,11 @@
   const tray = document.createElement('aside');
   tray.className = 'lux-compare-tray';
   tray.setAttribute('aria-label', text('已选对比产品', 'Selected products for comparison'));
-  tray.innerHTML = `<span data-compare-count aria-live="polite"></span><button type="button" data-compare-open>${text('查看对比', 'Compare Products')}</button><button type="button" data-compare-clear>${text('清空', 'Clear')}</button><span class="lux-compare-status" role="status" data-compare-status></span>`;
+  tray.innerHTML = `<span data-compare-count aria-live="polite"></span><button type="button" data-compare-open>${text('查看', 'View')}</button><button type="button" data-compare-clear>${text('清空', 'Clear')}</button><span class="lux-compare-status" role="status" data-compare-status></span>`;
   const dialog = document.createElement('dialog');
   dialog.className = 'lux-compare-dialog';
   dialog.setAttribute('aria-labelledby', 'lux-compare-title');
-  dialog.innerHTML = `<header class="lux-compare-header"><div><p>LuxurEat</p><h2 id="lux-compare-title">${text('产品信息对比', 'Compare Product Overview Tables')}</h2></div><button type="button" data-compare-close autofocus>${text('关闭', 'Close')}</button></header><div class="lux-compare-controls"><label>${text('添加产品（最多 3 款）', 'Add a Product (Up to 3)')}<select data-compare-picker><option value="">${text('选择产品', 'Choose a Product')}</option></select></label><p data-compare-help>${text('选择 2–3 款产品；手机端可左右滑动表格。', 'Choose 2–3 products. Swipe horizontally on smaller screens.')}</p></div><div class="lux-compare-scroll" tabindex="0" role="region" aria-label="${text('产品对比表，可横向滚动', 'Product comparison table, scroll horizontally')}"><div data-compare-results aria-live="polite"></div></div>`;
+  dialog.innerHTML = `<header class="lux-compare-header"><h2 id="lux-compare-title" tabindex="-1">${text('产品信息对比', 'Compare Product Overview Tables')}</h2><div class="lux-compare-controls"><label for="lux-compare-picker">${text('添加产品（最多 3 款）', 'Add a Product (Up to 3)')}</label><select id="lux-compare-picker" data-compare-picker><option value="">${text('选择产品', 'Choose a Product')}</option></select></div><button type="button" data-compare-close>${text('关闭', 'Close')}</button><p class="lux-compare-mobile-hint">${text('可左右滑动表格', 'Swipe to Compare')}</p></header><div class="lux-compare-scroll" tabindex="0" role="region" aria-label="${text('产品对比表，可横向滚动', 'Product comparison table, scroll horizontally')}"><div data-compare-results aria-live="polite"></div></div>`;
   document.body.append(tray, dialog);
   const results = dialog.querySelector('[data-compare-results]');
   const picker = dialog.querySelector('[data-compare-picker]');
@@ -27,6 +27,7 @@
       button.setAttribute('aria-pressed', String(active));
       button.textContent = active ? text('已加入对比', 'Added to Compare') : text('加入对比', 'Add to Compare');
     });
+    document.querySelectorAll('[data-compare-inline-open]').forEach(button => { button.hidden = selected.length === 0; });
     picker.disabled = selected.length >= 3 || !products;
     if (products) picker.innerHTML = `<option value="">${text('选择产品', 'Choose a Product')}</option>` + Object.entries(products).filter(([id]) => !selected.includes(id)).map(([id, p]) => `<option value="${escape(id)}">${escape(p.title)}</option>`).join('');
     try { sessionStorage.setItem(storageKey, JSON.stringify(selected)); } catch { /* Selection still works without storage. */ }
@@ -90,7 +91,7 @@
     if (!labels.size) labels.set('unavailable', text('产品信息', 'Product Information'));
     const failed = text('资料暂时无法加载，请重试。', 'Information is unavailable. Please retry.');
     const empty = text('未提供', 'Not Provided');
-    results.innerHTML = `<table class="lux-compare-table" style="--lux-compare-count:${entries.length}"><caption class="screen-reader-text">${text('所选产品的当前 WordPress 信息表', 'Current overview tables for selected products')}</caption><thead><tr><th scope="col">${text('对比项目', 'Overview')}</th>${entries.map(p => `<th scope="col">${p.image ? `<img width="112" height="112" src="${escape(p.image)}" alt="" decoding="async">` : ''}<strong>${escape(p.title)}</strong><button type="button" data-compare-remove="${escape(p.id)}" aria-label="${escape(text('移除：', 'Remove: ') + p.title)}">${text('移除', 'Remove')}</button>${!p.rows ? `<p role="status">${failed}</p><button type="button" data-compare-retry>${text('重试', 'Retry')}</button>` : ''}</th>`).join('')}</tr></thead><tbody>${[...labels].map(([key, label]) => `<tr><th scope="row">${escape(label)}</th>${entries.map(p => { const row = p.rows?.get(key); return `<td>${escape(!p.rows ? failed : row?.value || empty)}${row?.notes.map(note => `<small>${escape(note)}</small>`).join('') || ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
+    results.innerHTML = `<table class="lux-compare-table" style="--lux-compare-count:${entries.length}"><caption class="screen-reader-text">${text('所选产品的信息对比', 'Overview Comparison of Selected Products')}</caption><thead><tr><th scope="col">${text('对比项目', 'Overview')}</th>${entries.map(p => `<th scope="col"><div class="lux-compare-product-image">${p.image ? `<img width="112" height="112" src="${escape(p.image)}" alt="" decoding="async" draggable="false">` : ''}<button type="button" class="lux-compare-remove" data-compare-remove="${escape(p.id)}" aria-label="${escape(text('移除：', 'Remove: ') + p.title)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><strong>${escape(p.title)}</strong>${!p.rows ? `<p role="status">${failed}</p><button type="button" data-compare-retry>${text('重试', 'Retry')}</button>` : ''}</th>`).join('')}</tr></thead><tbody>${[...labels].map(([key, label]) => `<tr><th scope="row">${escape(label)}</th>${entries.map(p => { const row = p.rows?.get(key); return `<td>${escape(!p.rows ? failed : row?.value || empty)}${row?.notes.map(note => `<small>${escape(note)}</small>`).join('') || ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
   };
   const refresh = async () => {
     const current = ++request;
@@ -118,6 +119,7 @@
     if (dialog.open) refresh();
   };
   document.addEventListener('click', async event => {
+    if (event.target.closest('[data-compare-open]')) { event.preventDefault(); dialog.showModal(); dialog.querySelector('#lux-compare-title').focus({preventScroll: true}); refresh(); return; }
     const button = event.target.closest('[data-product-compare]');
     if (!button) return;
     event.preventDefault();
@@ -126,7 +128,6 @@
     catch { tray.hidden = false; status.textContent = text('产品列表暂时无法加载，请重试。', 'The Product List Is Unavailable. Please Retry.'); }
     finally { button.disabled = false; }
   });
-  tray.querySelector('[data-compare-open]').addEventListener('click', () => { dialog.showModal(); refresh(); });
   tray.querySelector('[data-compare-clear]').addEventListener('click', () => { selected = []; status.textContent = ''; sync(); if (dialog.open) refresh(); });
   picker.addEventListener('change', () => { if (picker.value) change(picker.value); });
   dialog.addEventListener('click', event => {
@@ -135,6 +136,36 @@
     else if (event.target.closest('[data-compare-retry]')) refresh();
     else if (event.target === dialog || event.target.closest('[data-compare-close]')) dialog.close();
   });
+  const enableCompareDrag = scroller => {
+    let drag;
+    const end = event => {
+      if (!drag || (event && event.pointerId !== drag.id)) return;
+      const id = drag.id;
+      drag = null;
+      scroller.classList.remove('is-dragging');
+      if (scroller.hasPointerCapture(id)) scroller.releasePointerCapture(id);
+    };
+    scroller.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0 || event.target.closest('button, a, input, select')) return;
+      drag = {id: event.pointerId, x: event.clientX, y: event.clientY, left: scroller.scrollLeft, active: false};
+    });
+    scroller.addEventListener('pointermove', event => {
+      if (!drag || event.pointerId !== drag.id) return;
+      const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+      if (!drag.active && Math.abs(dy) > 8 && Math.abs(dy) >= Math.abs(dx)) { drag = null; return; }
+      if (!drag.active && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+        drag.active = true;
+        scroller.setPointerCapture(event.pointerId);
+        scroller.classList.add('is-dragging');
+      }
+      if (!drag.active) return;
+      event.preventDefault();
+      scroller.scrollLeft = drag.left - dx;
+    }, {passive: false});
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => scroller.addEventListener(type, end));
+    scroller.addEventListener('pointerleave', event => { if (!drag?.active) end(event); });
+  };
+  enableCompareDrag(dialog.querySelector('.lux-compare-scroll'));
   dialog.addEventListener('keydown', event => { if (event.key === 'Escape') event.stopPropagation(); });
   dialog.addEventListener('close', () => { request++; controller?.abort(); });
   window.addEventListener('lux:product-rendered', sync);
