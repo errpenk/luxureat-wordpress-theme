@@ -14338,7 +14338,7 @@ html[lang^="zh"] .lux-cert-quote-slides [data-cert-quote] {
 .lux-footer nav a[aria-current="page"] { color: #9df5ec !important; }
 
 .lux-product-catalog [data-caviar-item] img { object-fit: contain !important; }
-.lux-product-catalog :is([data-species~="truffelixir"], [data-species~="packaging"]) > [data-product-open] { min-height: 0; aspect-ratio: auto; background: transparent; }
+.lux-product-catalog :is([data-species~="truffelixir"], [data-species~="packaging"]) > [data-product-open] { min-height: 0 !important; aspect-ratio: auto; background: transparent; }
 .lux-product-catalog :is([data-species~="truffelixir"], [data-species~="packaging"]) > [data-product-open] > img { position: static; height: auto; }
 .lux-product-story p + p { margin-top: 1em; }
 .lux-product-seo-page.is-caviar .lux-reader-section p + p { margin-top: 1em; }
