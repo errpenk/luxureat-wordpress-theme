@@ -244,11 +244,6 @@ html[lang="en"] .lux-new-about-copy h2 { font-size: clamp(40px, 3.5vw, 50px); }
 .lux-new-media-mosaic > :nth-child(6) { grid-area: 1 / 4; }
 .lux-new-media-mosaic > :nth-child(7) { grid-area: 1 / 5; }
 .lux-new-media-mosaic > :nth-child(8) { grid-area: 2 / 5; }
-.lux-new-media-mosaic.lux-new-reveal { opacity: 1; transform: none; }
-.lux-new-media-mosaic.lux-new-reveal > * { opacity: 0; transform: scale(.985); transition: opacity .72s ease, transform .9s cubic-bezier(.2,.7,.2,1); }
-.lux-new-media-mosaic.lux-new-reveal.is-in-view > * { opacity: 1; transform: none; }
-.lux-new-media-mosaic.lux-new-reveal.is-in-view > :nth-child(2n) { transition-delay: .09s; }
-.lux-new-media-mosaic.lux-new-reveal.is-in-view > :nth-child(3n) { transition-delay: .18s; }
 @media (min-width: 761px) {
   .lux-new-menu { gap: clamp(28px, 3vw, 48px); width: min(1280px, calc(100% - 48px)); }
   .lux-new-menu article { min-height: 527px; }
@@ -268,8 +263,6 @@ html[lang="en"] .lux-new-about-copy h2 { font-size: clamp(40px, 3.5vw, 50px); }
 .lux-new-features article :is(strong, span) { display: block; }
 .lux-new-features article strong { margin-bottom: 10px; color: #fff; font: 500 clamp(28px, 2.8vw, 40px)/1.1 var(--lux-page-heading); }
 .lux-new-features article span { color: #d1cec8; font: 400 18px/1.75 var(--lux-page-heading); font-size: 18px !important; line-height: 1.75 !important; }
-.lux-new-reveal { opacity: 0; transform: translateY(34px); transition: opacity .62s ease, transform .72s cubic-bezier(.2,.7,.2,1); }
-.lux-new-reveal.is-in-view { opacity: 1; transform: none; }
 .lux-new-actions > :is(button, a) { min-width: 150px; padding: 16px 24px; font-family: var(--lux-page-heading) !important; font-size: 15px !important; font-weight: 600; line-height: 1 !important; }
 @media (max-width: 760px) {
   .lux-new-hero-shade { background: rgba(0,0,0,.6); }
@@ -322,7 +315,5 @@ html[lang="en"] .lux-new-about-copy h2 { font-size: clamp(40px, 3.5vw, 50px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .lux-new-discovery img,
-  .lux-chef-advice-slide,
-  .lux-new-reveal,
-  .lux-new-media-mosaic.lux-new-reveal > * { animation: none; opacity: 1; transform: none; transition: none !important; }
+  .lux-chef-advice-slide { animation: none; opacity: 1; transform: none; transition: none !important; }
 }

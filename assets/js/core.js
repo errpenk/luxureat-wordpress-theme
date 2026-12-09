@@ -643,38 +643,58 @@ document.querySelectorAll(".lux-home-market-system").forEach((section) => {
 });
 
 const initLuxScrollReveal = (root = document) => {
-  if (document.querySelector(".lux-products-main, .lux-home-page")) return;
-  if (document.body.classList.contains("lux-academy-page") || document.body.classList.contains("lux-new-page")) return;
+  if (document.querySelector("main.lux-products-main, main .lux-product-seo-page") ||
+      root.closest?.(".lux-product-detail, .lux-reader, dialog")) return;
   if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const vision = root.querySelector(".lux-vision-page");
-  const elements = vision ? Array.from(vision.querySelectorAll("h1, h2, h3, p, figure, blockquote, .year, a.button, .direction-card, .principle-grid > div, .timeline > li")).filter((element) => {
-    const group = element.closest(".principle-grid > div, .timeline > li, .direction-card");
-    return !group || group === element;
-  }) : root.querySelectorAll([
-    "body > header:not(.lux-header)",
-    "body > section",
-    "main > header",
-    "main section",
-    "body > section header",
-    "main section header",
-    "body > section article",
-    "main section article",
-    "body > section figure",
-    "main section figure",
-    "body > section blockquote",
-    "main section blockquote",
-    ".lux-home-partnership-process li",
-    ".lux-brand-promise-copy",
-    ".lux-brand-promise-card > div",
-  ].join(","));
+
+  // Timeline steps and portrait choreography keep their existing animation system.
+  const legacy = root.querySelectorAll(".lux-vision-page .timeline > li, .lux-vision-page .vision-intro-rounds figure");
+  if (legacy.length) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(({ target, isIntersecting }) => target.classList.toggle("is-in-view", isIntersecting));
+    }, { rootMargin: "0px", threshold: 0 });
+    legacy.forEach((element) => {
+      if (element.classList.contains("lux-scroll-reveal")) return;
+      element.classList.add("lux-scroll-reveal");
+      observer.observe(element);
+    });
+  }
+
+  const protectedUI = [
+    "[hidden]", "dialog", "[role=dialog]", "nav", "button", "[role=button]", "[role=tablist]",
+    ".lux-header", ".lux-footer", ".lux-newsletter", ".lux-reader", ".lux-product-detail",
+    ".timeline", ".vision-intro-rounds", ".lux-academy-sidebar", ".lux-gallery-stage",
+    ".lux-home-service-card", ".lux-advantage-item", ".lux-flip-orbit", ".lux-service-bento",
+    ".lux-new-filmstrip", ".lux-cert-network-story", ".lux-faq-content", ".sticky",
+    "[data-about-story]", "[data-chef-carousel]", "[data-exhibition-map]", "[data-caviar-grid]",
+    "[data-reader-open]", "[data-product-open]", "[data-partnership-image]",
+  ].join(",");
+  const selector = [
+    "article", "header", "figure", "blockquote", "h1", "h2", "h3", "h4", "p",
+    ".lux-catalogue-copy", ".lux-catalogue-reader", ".lux-new-editorial-intro",
+    ".lux-new-space > div", ".lux-new-media-mosaic > *", ".principle-grid > div", ".direction-card",
+    ".fade-in-up", ".reveal-on-scroll",
+  ].join(",");
+  const height = document.documentElement.clientHeight;
   const observer = new IntersectionObserver((entries) => {
-    entries.forEach(({ target, isIntersecting }) => target.classList.toggle("is-in-view", isIntersecting));
-  }, { rootMargin: vision ? "0px" : "0px 0px -8%", threshold: 0 });
-  elements.forEach((element) => {
-    if (element.matches(".reveal-on-scroll, .opacity-0") || element.closest("[hidden], dialog")) return;
-    element.classList.add("lux-scroll-reveal");
+    entries.forEach(({ target, isIntersecting, boundingClientRect, rootBounds }) => {
+      target.classList.toggle("is-section-above", !isIntersecting && boundingClientRect.bottom <= (rootBounds?.top ?? 0));
+      target.classList.toggle("is-section-visible", isIntersecting);
+    });
+  }, { rootMargin: "-6% 0px -8%", threshold: 0 });
+  const areas = root === document ? root.querySelectorAll("main, body > section") : [root];
+  areas.forEach((area) => area.querySelectorAll(selector).forEach((element) => {
+    if (element.closest(protectedUI) || element.matches(".opacity-0")) return;
+    element.classList.remove("fade-in-up", "reveal-on-scroll");
+    if (element.querySelector(protectedUI) || element.closest(".lux-section-motion")) return;
+    const bounds = element.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+    // Large/background sections stay stationary; their readable children animate instead.
+    if (bounds.height > height * .82) return;
+    element.classList.add("lux-section-motion");
+    element.classList.toggle("is-section-visible", bounds.top < height * .92 && bounds.bottom > height * .06);
     observer.observe(element);
-  });
+  }));
 };
 
 document.querySelectorAll("[data-cert-quote-carousel]").forEach((carousel) => {

@@ -38,20 +38,6 @@ document.querySelectorAll("[data-chef-carousel]").forEach((carousel) => {
 });
 
 if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  const revealItems = document.querySelectorAll([
-    ".lux-new-editorial-intro", ".lux-new-feature", ".lux-new-filmstrip",
-    ".lux-new-space > *", ".lux-new-categories > article", ".lux-new-about > *",
-    ".lux-chef-advice-stage", ".lux-new-menu > article", ".lux-new-features > header",
-    ".lux-new-features article", ".lux-new-media-mosaic",
-  ].join(","));
-  const revealObserver = new IntersectionObserver((entries) => {
-    entries.forEach(({ target, isIntersecting }) => target.classList.toggle("is-in-view", isIntersecting));
-  }, { rootMargin: "0px 0px -8%", threshold: .08 });
-  revealItems.forEach((item) => {
-    item.classList.add("lux-new-reveal");
-    revealObserver.observe(item);
-  });
-
   document.querySelectorAll(".lux-new-filmstrip").forEach((strip) => {
     let timer;
     new IntersectionObserver(([entry]) => {
