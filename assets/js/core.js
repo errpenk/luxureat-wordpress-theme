@@ -331,7 +331,10 @@ const backgroundObserver = "IntersectionObserver" in window ? new IntersectionOb
       observer.unobserve(target);
     });
   }, { rootMargin: luxIsMobile ? "500px" : "400px" }) : null;
-const observeLuxBackground = element => backgroundObserver ? backgroundObserver.observe(element) : loadLuxBackground(element);
+const observeLuxBackground = element => {
+  if (element.matches(".cooperation-banner")) return loadLuxBackground(element);
+  return backgroundObserver ? backgroundObserver.observe(element) : loadLuxBackground(element);
+};
 luxLazyBackgrounds.forEach(observeLuxBackground);
 new MutationObserver(records => records.forEach(({addedNodes, removedNodes}) => {
     addedNodes.forEach(node => {
@@ -645,12 +648,11 @@ document.querySelectorAll(".lux-home-market-system").forEach((section) => {
 });
 
 const initLuxScrollReveal = (root = document) => {
-  if (document.querySelector("main.lux-products-main, main .lux-product-seo-page") ||
-      root.closest?.(".lux-product-detail, .lux-reader, dialog")) return;
+  const productPage = document.querySelector("main.lux-products-main, main .lux-product-seo-page") || root.closest?.(".lux-product-detail, .lux-reader, dialog");
   if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   // Timeline steps and portrait choreography keep their existing animation system.
-  const legacy = root.querySelectorAll(".lux-vision-page .timeline > li, .lux-vision-page .vision-intro-rounds figure");
+  const legacy = productPage ? [] : root.querySelectorAll(".lux-vision-page .timeline > li, .lux-vision-page .vision-intro-rounds figure");
   if (legacy.length) {
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(({ target, isIntersecting }) => target.classList.toggle("is-in-view", isIntersecting));
@@ -664,7 +666,8 @@ const initLuxScrollReveal = (root = document) => {
 
   const componentUI = [
     "[hidden]", "dialog", "[role=dialog]", "form", "details", "[role=tabpanel]", "[popover]",
-    ".leaflet-container", "[data-map]", "iframe",
+    ".leaflet-container", "[data-map]", "iframe", "img", "video",
+    ".cooperation-banner", ".lux-vision-parallax", ".bg-fixed", "#sourcing-export", "#market-entry",
     ".lux-header", ".lux-footer", ".lux-newsletter", ".lux-reader", ".lux-product-detail",
     ".timeline", ".vision-intro-rounds", ".lux-academy-sidebar", ".lux-gallery-stage",
     ".lux-home-service-card", ".lux-advantage-item", ".lux-flip-orbit", ".lux-service-bento",
@@ -674,7 +677,7 @@ const initLuxScrollReveal = (root = document) => {
   ].join(",");
   const protectedUI = [componentUI, "nav", "button", "[role=button]", "[role=tablist]"].join(",");
   const selector = [
-    "section", "article", "header", "figure", "blockquote", "h1", "h2", "h3", "h4", "p", "img", "video",
+    "section", "article", "header", "blockquote", "h1", "h2", "h3", "h4", "p",
     '[class*="-shell"]', '[class*="-grid"]', '[class*="-copy"]',
     ".lux-catalogue-copy", ".lux-catalogue-reader", ".lux-new-editorial-intro",
     ".lux-new-space > div", ".lux-new-media-mosaic > *", ".principle-grid > div", ".direction-card",
@@ -687,24 +690,51 @@ const initLuxScrollReveal = (root = document) => {
       target.classList.toggle("is-section-visible", isIntersecting);
     });
   }, { rootMargin: `${-Math.round(height * .12)}px 0px ${-Math.round(height * .14)}px`, threshold: 0 });
-  const areas = root === document ? root.querySelectorAll("main, body > section, body > header:not(.lux-header)") : [root];
+  const areas = productPage ? [] : root === document ? root.querySelectorAll("main, body > section, body > header:not(.lux-header)") : [root];
   areas.forEach((area) => area.querySelectorAll(selector).forEach((element) => {
     if (element.closest(protectedUI) || element.matches(".opacity-0")) return;
     element.classList.remove("fade-in-up", "reveal-on-scroll");
     if (element.querySelector(componentUI) || element.closest(".lux-section-motion")) return;
     const bounds = element.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return;
-    const media = element.matches("img, video, figure");
-    const position = getComputedStyle(element).position;
-    if (position === "sticky" || (position === "fixed" && !media)) return;
+    const computed = getComputedStyle(element);
+    if (["sticky", "fixed"].includes(computed.position) || computed.backgroundAttachment?.includes("fixed")) return;
     // Long sections stay stationary; their text and media animate independently.
-    if (bounds.height > height * .82 && !media && !element.matches("h1, h2, h3, h4, p, blockquote")) return;
+    if (bounds.height > height * .82 && !element.matches("h1, h2, h3, h4, p, blockquote")) return;
     element.classList.add("lux-section-motion");
-    if (media) element.classList.add("is-section-media");
-    if (position === "absolute" || position === "fixed") element.classList.add("is-section-backdrop");
     element.classList.toggle("is-section-visible", bounds.top < height * .86 && bounds.bottom > height * .12);
     observer.observe(element);
   }));
+  const protectedMedia = [
+    "[hidden]", "[aria-hidden=true]", "nav", ".lux-header", ".lux-footer", ".lux-newsletter",
+    ".timeline", ".vision-intro-rounds", ".lux-gallery-stage", ".lux-flip-orbit", ".lux-service-bento",
+    ".lux-home-service-card", ".lux-advantage-item", ".lux-new-filmstrip", ".lux-cert-network-story",
+    "[data-about-story]", "[data-chef-carousel]", "[data-exhibition-map]",
+    ".lux-product-thumb", ".lux-product-storage-gallery", ".lux-product-image-lightbox", ".lux-partnership-lightbox",
+    "#sourcing-export", "#market-entry", ".cooperation-banner", ".lux-vision-parallax",
+  ].join(",");
+  let mediaIndex = 0;
+  const observeMedia = (scope) => {
+    const media = scope.matches?.("img, video") ? [scope] : scope.querySelectorAll("img, video");
+    media.forEach((element) => {
+      if (element.classList.contains("lux-section-motion") || element.closest(protectedMedia) ||
+          !element.closest("main, .lux-reader-body, .lux-product-body, body > section, body > header:not(.lux-header)")) return;
+      const bounds = element.getBoundingClientRect();
+      element.classList.remove("fade-in-up", "reveal-on-scroll");
+      element.classList.add("lux-section-motion", "is-section-media");
+      if (["absolute", "fixed"].includes(getComputedStyle(element).position)) element.classList.add("is-section-backdrop");
+      element.style.setProperty("--lux-media-delay", `${mediaIndex++ % 4 * 110}ms`);
+      element.classList.toggle("is-section-visible", !!bounds.width && !!bounds.height && bounds.top < height * .86 && bounds.bottom > height * .12);
+      observer.observe(element);
+    });
+  };
+  observeMedia(root);
+  if (root === document) new MutationObserver((records) => {
+    records.forEach(record => {
+      if (record.type === "attributes" && !record.target.hidden) observeMedia(record.target);
+      else record.addedNodes.forEach(node => { if (node.nodeType === 1) observeMedia(node); });
+    });
+  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
 };
 
 document.querySelectorAll("[data-cert-quote-carousel]").forEach((carousel) => {

@@ -14335,7 +14335,7 @@ html[lang] body .lux-caviar-description :is(h3,h4) { margin: 0 0 12px; color: #0
 .lux-product-formats label { display: grid; gap: 8px; color: #00544e; }
 .lux-product-formats select { width: 100%; padding: 12px; border: 1px solid #9daea8; background: transparent; color: #1c1b1b; }
 .lux-product-formats [data-format-details] { margin: 0; line-height: 1.65 !important; }
-.lux-product-downloads { display: flex; gap: 12px 24px; flex-wrap: wrap; }
+.lux-product-downloads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; width: fit-content; max-width: 100%; }
 .lux-product-downloads a { color: #00544e; text-decoration: underline; text-underline-offset: 4px; }
 
 .lux-packaging-gallery { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin: 24px 0; }
@@ -14531,19 +14531,18 @@ body.lux-new-page .lux-new-categories article>div{text-align:center}
 .lux-product-summary-table { clear: both; margin-top: 40px; text-align: left; }
 .lux-product-summary-table h2 { margin: 0 0 18px; font-size: clamp(24px, 3vw, 32px); }
 .lux-product-summary-table table { width: 100%; border-collapse: collapse; table-layout: fixed; font: 400 16px/1.7 var(--lux-page-body); }
-.lux-product-summary-table th, .lux-product-summary-table td { padding: 14px 18px; border: 1px solid #c5cfcb; vertical-align: top; overflow-wrap: anywhere; }
+.lux-product-summary-table th, .lux-product-summary-table td { padding: 14px 18px; border: 1px solid #ccc; vertical-align: top; overflow-wrap: anywhere; }
 .lux-product-summary-table thead th { background: #006a64; color: #fff; font-weight: 600; }
 .lux-product-summary-table th:first-child { width: 26%; }
-.lux-product-summary-table tbody th { background: #e7ece8; color: #23554f; font-weight: 600; }
-.lux-product-summary-table tbody td { background: #fafaf7; color: #262c29; }
-.lux-product-summary-table tbody tr:nth-child(even) td { background: #f0f3ef; }
+.lux-product-summary-table tbody th { background: #e9e9e9; color: #333; font-weight: 600; }
+.lux-product-summary-table tbody td { background: #fafafa; color: #262c29; }
+.lux-product-summary-table tbody tr:nth-child(even) td { background: #f1f1f1; }
 .lux-product-summary-table td p { margin: 0 0 8px; font: inherit; }
 .lux-product-summary-table td p:last-child { margin-bottom: 0; }
 .lux-product-summary-table small { display: block; margin-top: 6px; font-size: 12px; line-height: 1.5; }
 @media (max-width: 640px) {
   .lux-product-specs.is-elixir { grid-template-columns: 1fr; gap: 22px; }
   .lux-product-specs > .lux-product-nutrition { grid-column: auto; }
-  .lux-product-summary-table table { font-size: 14px; }
   .lux-product-summary-table th, .lux-product-summary-table td { padding: 11px 10px; }
   .lux-product-summary-table th:first-child { width: 29%; }
 }
@@ -14553,3 +14552,29 @@ body.lux-new-page .lux-new-categories article>div{text-align:center}
 @media (max-width: 640px) { .lux-product-seo-page.is-elixir .lux-seo-facts { grid-template-columns: 1fr; } }
 .lux-product-seo-page.is-elixir .lux-seo-facts > div { grid-template-columns: 1fr; gap: 8px; }
 .lux-product-seo-page.is-elixir .lux-seo-facts > .lux-product-nutrition { grid-column: 1 / -1; }
+
+/* Table cells keep the same type at every breakpoint and in both reader layouts. */
+html[lang] body .lux-product-summary-table :is(table, th, td, p, span, li, a, strong, em) {
+  font-family: var(--lux-page-body) !important;
+  font-size: 16px !important;
+  line-height: 1.7 !important;
+}
+html[lang] body .lux-product-summary-table small,
+html[lang] body .lux-product-summary-table small * { font-size: 12px !important; }
+.lux-product-summary-table,
+.lux-caviar-description > section.lux-product-summary-table { border-top: 0 !important; padding-top: 0; scroll-margin-top: 110px; }
+.lux-product-summary-table::before,
+.lux-product-summary-table::after,
+.lux-product-summary-table h2::before,
+.lux-product-summary-table h2::after { content: none !important; }
+.lux-product-summary-table h2 { border: 0 !important; }
+.lux-product-downloads { align-items: baseline; }
+.lux-product-downloads > a:first-child:nth-last-child(3) { grid-column: 1 / -1; }
+html[lang] body .lux-product-downloads a { min-width: 0; font-size: 16px !important; line-height: 1.5 !important; }
+@media (prefers-reduced-motion: no-preference) {
+  .lux-section-motion.is-section-media { translate: 0 28px; scale: .98; transition-delay: var(--lux-media-delay, 0ms); }
+  .lux-section-motion.is-section-media.is-section-above { translate: 0 -28px; }
+  .lux-section-motion.is-section-media.is-section-backdrop { translate: none; scale: none; }
+  .lux-section-motion.is-section-media:is(.is-section-visible, :focus-within),
+  :is(a, button):focus-visible .lux-section-motion.is-section-media { opacity: 1; translate: 0 0; scale: 1; }
+}

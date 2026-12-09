@@ -448,6 +448,8 @@ function luxureat_product_body_slots($content, $summaries, $references = array()
             continue;
         }
         if ($node->nodeName === 'section' && in_array('lux-product-summary-table', preg_split('/\s+/', $node->getAttribute('class')), true)) {
+            $node->setAttribute('id', 'lux-product-information');
+            $node->setAttribute('tabindex', '-1');
             $result['summaryHtml'] = ($result['summaryHtml'] ?? '') . $document->saveHTML($node);
             continue;
         }

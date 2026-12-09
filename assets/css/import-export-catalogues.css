@@ -192,3 +192,5 @@ html[lang] body .lux-catalogue-copy h3 .lux-catalogue-brand { font-family: "Lux 
 }
 
 .lux-catalogue-row:nth-child(2) .lux-catalogue-logo { filter: brightness(0); }
+
+.lux-catalogue-row:first-child .lux-catalogue-copy { background: #070506; }
