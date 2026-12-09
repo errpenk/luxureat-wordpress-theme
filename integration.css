@@ -14341,8 +14341,11 @@ html[lang^="zh"] .lux-cert-quote-slides [data-cert-quote] {
 
 .lux-product-catalog [data-caviar-item] img { object-fit: contain !important; }
 .lux-product-catalog :is([data-species~="truffelixir"], [data-species~="packaging"]) > [data-product-open] > img { object-fit: cover !important; }
-[data-lux-caviar-controls] [data-caviar-view][aria-pressed="true"] { color: #9df5ec !important; }
-[data-lux-caviar-controls] [data-caviar-view][aria-pressed="false"] { color: #fff !important; }
+[data-lux-caviar-controls] .lux-view-icon {
+  --lux-action-link: #fff;
+  --lux-action-link-hover: #9df5ec;
+  --lux-action-ink: #9df5ec;
+}
 .lux-product-story p + p { margin-top: 1em; }
 .lux-product-seo-page.is-caviar .lux-reader-section p + p { margin-top: 1em; }
 
