@@ -724,6 +724,7 @@ const initLuxScrollReveal = (root = document) => {
     "[hidden]", "[aria-hidden=true]", "nav", ".lux-header", ".lux-footer", ".lux-newsletter",
     ".timeline", ".lux-home-timeline", ".vision-intro-rounds", ".lux-gallery-stage", ".lux-flip-orbit", ".lux-service-bento",
     ".lux-home-service-card", ".lux-advantage-item", ".lux-new-filmstrip", ".lux-cert-network-story",
+    ".lux-home-exhibition-card",
     "[data-about-story]", "[data-chef-carousel]", "[data-exhibition-map]",
     ".lux-product-thumb", ".lux-product-storage-gallery", ".lux-product-image-lightbox", ".lux-partnership-lightbox",
     "#sourcing-export", "#market-entry", ".cooperation-banner", ".lux-vision-parallax",
