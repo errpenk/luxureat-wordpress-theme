@@ -99,6 +99,7 @@ add_filter('template_include', function ($template) {
     }
     $content = $published || $preview ? do_blocks($page->post_content) : null;
     if ($content !== null && strpos($content, '<?') === false && function_exists('luxureat_collection_content')) $content = luxureat_collection_content($page, $content);
+    if ($content !== null && strpos($content, '<?') === false && function_exists('luxureat_collection_detail_links')) $content = luxureat_collection_detail_links($page, $content);
     if ($content === null || strpos($content, '<?') !== false) {
         status_header(404);
         nocache_headers();

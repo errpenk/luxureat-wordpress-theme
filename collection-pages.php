@@ -1,6 +1,29 @@
 <?php
 defined('ABSPATH') || exit;
 
+function luxureat_collection_detail_links($page, $content) {
+    if (strpos($content, 'lux-static-detail-links') === false) return $content;
+    $route = get_post_meta($page->ID, '_luxureat_migration_route', true);
+    $lang = get_post_meta($page->ID, '_luxureat_lang', true);
+    $kind = array('blog'=>'blog', 'brand'=>'news', 'product'=>'product', 'recipe'=>'recipe')[preg_replace('~^(?:zh|en)/~', '', $route)] ?? '';
+    if (!$kind || !in_array($lang, array('zh', 'en'), true)) return $content;
+    $links = array();
+    foreach (luxureat_static_seo_catalog() as $target=>$meta) {
+        $collection = $kind === 'blog' && $meta['cms_kind'] === 'page'
+            && metadata_exists('post', $meta['native_id'], '_luxureat_collection') && preg_match('~^(?:en/)?blog/~', $target);
+        if (($meta['cms_kind'] !== $kind && !$collection) || $meta['lang'] !== $lang || !$meta['indexable'] || !luxureat_content_route_available($target)) continue;
+        $title = html_entity_decode(get_the_title($meta['native_id']), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        if ($collection) $title = preg_replace('/^(?:中文|English)\s*·\s*/u', '', $title);
+        if (trim($title) !== '') $links[] = '<a href="' . esc_url(luxureat_static_url($target)) . '">' . esc_html($title) . '</a>';
+    }
+    // Refresh only the existing no-script list; JavaScript replaces this same container with its cards.
+    return preg_replace_callback('~(<nav\b[^>]*\bclass=(["\'])[^"\']*\blux-static-detail-links\b[^"\']*\2[^>]*>)(.*?)(</nav>)~s', function ($match) use ($links) {
+        $heading = strpos($match[3], '<h3') !== false;
+        $items = array_map(function ($link) use ($heading) { return '<li>' . ($heading ? '<h3>' . $link . '</h3>' : $link) . '</li>'; }, $links);
+        return $match[1] . '<ul>' . implode('', $items) . '</ul>' . $match[4];
+    }, $content);
+}
+
 
 function luxureat_collection_content($page, $content) {
     if (strpos($content, '<!-- lux:collection-items -->') === false) return $content;
