@@ -2,6 +2,7 @@
   const lang = document.documentElement.lang.startsWith('zh') ? 'zh' : 'en';
   const text = (zh, en) => lang === 'zh' ? zh : en;
   const escape = luxEscapeCoreHtml;
+  const pickerPrompt = text('添加产品（最多3款，建议同类）', 'Add products (max 3, similar)');
   if (!document.querySelector('link[href*="product-compare.css"]')) {
     const styles = document.createElement('link');
     const source = new URL(document.currentScript.src);
@@ -32,7 +33,7 @@
   const dialog = document.createElement('dialog');
   dialog.className = 'lux-compare-dialog';
   dialog.setAttribute('aria-label', text('产品信息对比', 'Product Comparison'));
-  dialog.innerHTML = `<header class="lux-compare-header" tabindex="-1"><div class="lux-compare-share" data-share-ui></div><div class="lux-compare-controls"><label for="lux-compare-picker">${text('添加产品（最多 3 款，建议同类对比）', 'Add Products (Up to 3; Compare Similar Products)')}</label><select id="lux-compare-picker" data-compare-picker><option value="">${text('选择产品', 'Choose a Product')}</option></select></div><button type="button" data-compare-close>${text('关闭', 'Close')}</button><p class="lux-compare-mobile-hint">${text('可左右滑动表格', 'Swipe to Compare')}</p></header><div class="lux-compare-scroll" tabindex="0" role="region" aria-label="${text('产品对比表，可横向滚动', 'Product comparison table, scroll horizontally')}"><div data-compare-results aria-live="polite"></div></div>`;
+  dialog.innerHTML = `<header class="lux-compare-header" tabindex="-1"><div class="lux-compare-share" data-share-ui></div><div class="lux-compare-controls"><select id="lux-compare-picker" data-compare-picker aria-label="${escape(pickerPrompt)}"><option value="">${escape(pickerPrompt)}</option></select></div><button type="button" data-compare-close>${text('关闭', 'Close')}</button></header><div class="lux-compare-scroll" tabindex="0" role="region" aria-label="${text('产品对比表，可横向滚动', 'Product comparison table, scroll horizontally')}"><div data-compare-results aria-live="polite"></div></div>`;
   document.body.append(tray, dialog);
   const results = dialog.querySelector('[data-compare-results]');
   const picker = dialog.querySelector('[data-compare-picker]');
@@ -48,7 +49,7 @@
     });
     document.querySelectorAll('[data-compare-inline-open]').forEach(button => { button.hidden = selected.length === 0; });
     picker.disabled = selected.length >= 3 || !products;
-    if (products) picker.innerHTML = `<option value="">${text('选择产品', 'Choose a Product')}</option>` + Object.entries(products).filter(([id]) => !selected.includes(id)).map(([id, p]) => `<option value="${escape(id)}">${escape(p.title)}</option>`).join('');
+    if (products) picker.innerHTML = `<option value="">${escape(pickerPrompt)}</option>` + Object.entries(products).filter(([id]) => !selected.includes(id)).map(([id, p]) => `<option value="${escape(id)}">${escape(p.title)}</option>`).join('');
     try { sessionStorage.setItem(storageKey, JSON.stringify(selected)); } catch { /* Selection still works without storage. */ }
   };
   const loadIndex = async () => {
