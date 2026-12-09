@@ -47,6 +47,19 @@ function luxureat_cms_responsive_images($content) {
     $inline_background = 0;
     $mobile_backgrounds = '';
     while ($tags->next_tag()) {
+        $poster = $tags->get_attribute('poster');
+        if (is_string($poster) && $poster !== '' && ($tags->get_attribute('data-lux-autoplay') !== null || $tags->get_attribute('autoplay') !== null) && !preg_match('/(?:^|\s)lux-hero-video(?:\s|$)/', (string) $tags->get_attribute('class'))) {
+            $tags->set_attribute('data-lux-poster', $poster);
+            $attributes = luxureat_native_image_attributes($poster);
+            if ($attributes) {
+                foreach (array('width', 'height') as $dimension) if (!$tags->get_attribute($dimension)) $tags->set_attribute($dimension, $attributes[$dimension]);
+                if ($attributes['srcset']) $tags->set_attribute('data-lux-poster-srcset', $attributes['srcset']);
+                $tags->set_attribute('data-lux-poster-ratio', $attributes['width'] / $attributes['height']);
+                $mobile = wp_get_attachment_image_url($attributes['id'], 'medium_large');
+                if ($mobile) $tags->set_attribute('data-lux-poster-mobile', luxureat_origin_upload_images($mobile));
+            }
+            $tags->remove_attribute('poster');
+        }
         $style = $tags->get_attribute('style');
         if (is_string($style) && preg_match('~(?:^|;)\s*background-image\s*:\s*url\((["\x27]?)(https?://[^)]+?)\1\)\s*(?:;|$)~i', $style, $match)) {
             $attributes = luxureat_native_image_attributes($match[2]);
@@ -82,6 +95,34 @@ function luxureat_cms_responsive_images($content) {
     return $mobile_style . $tags->get_updated_html();
 }
 add_filter('the_content', 'luxureat_cms_responsive_images', PHP_INT_MAX);
+
+function luxureat_first_view_image_preload($content) {
+    $tags = new WP_HTML_Tag_Processor($content);
+    while ($tags->next_tag()) {
+        $tag = $tags->get_tag();
+        // A picture's authored source selection must stay with the browser.
+        if ($tag === 'PICTURE') return '';
+        if ($tag === 'VIDEO') {
+            if (!$tags->get_attribute('poster') || !preg_match('/(?:^|\s)lux-hero-video(?:\s|$)/', (string) $tags->get_attribute('class'))) return '';
+            return '<link rel="preload" as="image" fetchpriority="high" href="' . esc_url($tags->get_attribute('poster')) . '">';
+        }
+        if ($tag !== 'IMG') continue;
+        if ($tags->get_attribute('loading') !== 'eager' && $tags->get_attribute('fetchpriority') !== 'high') return '';
+        $src = $tags->get_attribute('src');
+        if (!$src) return '';
+        $link = '<link rel="preload" as="image" fetchpriority="high" href="' . esc_url($src) . '"';
+        foreach (array('srcset'=>'imagesrcset', 'sizes'=>'imagesizes') as $from=>$to) {
+            $value = $tags->get_attribute($from);
+            if ($value) $link .= ' ' . $to . '="' . esc_attr($value) . '"';
+        }
+        return $link . '>';
+    }
+    return '';
+}
+add_action('wp_head', function () {
+    if (isset($GLOBALS['luxureat_font_view'])) echo luxureat_first_view_image_preload($GLOBALS['luxureat_font_view']);
+}, 1);
+
 require_once __DIR__ . '/page-migration.php';
 require_once __DIR__ . '/chinese-fonts.php';
 require_once __DIR__ . '/content-runtime.php';
@@ -1356,7 +1397,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '8252a4be0cd165852dd169ddddc77183086e4940')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), 'fac6edb4d1a84c81ee859331fdcb943a31e88705')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }

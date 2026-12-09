@@ -525,7 +525,12 @@ function luxureat_product_data($language) {
         if ($post->post_status !== 'publish' || $post->post_password !== '' || get_post_meta($post->ID, '_luxureat_lang', true) !== $language) continue;
         $data = luxureat_product_record($post);
         if (!isset($data['order']) || !is_numeric($data['order'])) continue;
-        $rows[] = array('id' => get_post_meta($post->ID, '_luxureat_source_id', true), 'order' => (int) $data['order'], 'data' => array_intersect_key($data, array_flip(array('id', 'sku', 'title', 'desc', 'cardDesc', 'eyebrow', 'mainIngredients', 'unit', 'categories', 'category', 'typeKey', 'series', 'amount', 'currency', 'priceLabel', 'catalogOnly', 'available', 'stockQuantity', 'image', 'thumbnail'))));
+        $data['imageSrcset'] = luxureat_origin_upload_images(wp_get_attachment_image_srcset(get_post_thumbnail_id($post->ID), 'full') ?: '');
+        // Keep the existing 768px card ceiling on high-density phones.
+        $data['imageSrcset'] = implode(', ', array_filter(explode(', ', $data['imageSrcset']), function ($candidate) {
+            return preg_match('/\s(\d+)w$/', $candidate, $width) && (int) $width[1] <= 768;
+        }));
+        $rows[] = array('id' => get_post_meta($post->ID, '_luxureat_source_id', true), 'order' => (int) $data['order'], 'data' => array_intersect_key($data, array_flip(array('id', 'sku', 'title', 'desc', 'cardDesc', 'eyebrow', 'mainIngredients', 'unit', 'categories', 'category', 'typeKey', 'series', 'amount', 'currency', 'priceLabel', 'catalogOnly', 'available', 'stockQuantity', 'image', 'thumbnail', 'imageSrcset'))));
     }
     usort($rows, function ($a, $b) { return ($a['order'] <=> $b['order']) ?: strcmp($a['id'], $b['id']); });
     $products = array();
@@ -594,7 +599,7 @@ function luxureat_content_body($request) {
         $resolved = luxureat_product_resolve_media($post, $current);
         if (is_wp_error($resolved)) return $resolved;
         $resolved['responsiveImages'] = array();
-        $images = array($resolved['image']);
+        $images = array_merge(array($resolved['image']), array_values($resolved['videoPosters']));
         foreach (luxureat_product_media_roles($resolved) as $role) if ($role['type'] === 'image') $images[] = $role['url'];
         foreach (array_unique($images) as $url) {
             $attributes = luxureat_native_image_attributes($url);

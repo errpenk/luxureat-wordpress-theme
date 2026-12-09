@@ -33,6 +33,10 @@ document.addEventListener("change", (event) => {
 const luxIsMobile = matchMedia("(max-width: 640px)").matches;
 const luxSaveData = navigator.connection?.saveData || /(^|-)2g$/.test(navigator.connection?.effectiveType || "");
 // A prefetched public response is used once, within thirty seconds, never across pages.
+const luxNearbyImagePending = () => [...document.images].some(image => {
+  const rect = image.getBoundingClientRect();
+  return !image.complete && image.getAttribute('src') && rect.width > 0 && rect.bottom > -100 && rect.top < innerHeight + 350;
+});
 const luxContentPrefetch = new Map();
 window.luxFetchContent = (url, options = {}) => {
   const key = String(url);
@@ -65,7 +69,8 @@ if (!luxSaveData && 'IntersectionObserver' in window) {
   let active = 0;
   const queue = new Map();
   const drain = () => {
-    if (active >= 2 || !queue.size) return;
+    if (active >= (luxIsMobile ? 1 : 2) || !queue.size) return;
+    if (luxIsMobile && luxNearbyImagePending()) return;
     const [url, trigger] = queue.entries().next().value;
     queue.delete(url);
     const rect = trigger.getBoundingClientRect();
@@ -75,6 +80,9 @@ if (!luxSaveData && 'IntersectionObserver' in window) {
     Promise.resolve(luxContentPrefetch.get(url)?.request).finally(() => { active--; drain(); });
     drain();
   };
+  if (luxIsMobile) ['load', 'error'].forEach(type => document.addEventListener(type, event => {
+    if (event.target.tagName === 'IMG') drain();
+  }, true));
   const observer = new IntersectionObserver(entries => {
     entries.forEach(({target, isIntersecting}) => {
       const url = luxContentTriggerUrl(target);
@@ -503,6 +511,22 @@ document.querySelectorAll("[data-content-search]").forEach((input) => {
   });
 });
 
+const loadLuxVideoPoster = (video) => {
+  if (!video.dataset.luxPoster) return;
+  video.poster = luxBackgroundSource(video, 'luxPoster');
+  delete video.dataset.luxPoster;
+};
+const luxPosterObserver = "IntersectionObserver" in window ? new IntersectionObserver((entries, observer) => {
+  entries.filter(entry => entry.isIntersecting).forEach(({target}) => {
+    loadLuxVideoPoster(target);
+    if (!target.getAttribute('poster') && (!luxIsMobile || !luxNearbyImagePending())) {
+      target.preload = 'metadata';
+      loadLuxVideo(target);
+    }
+    observer.unobserve(target);
+  });
+}, {rootMargin:"800px 0px"}) : null;
+
 const prepareLuxVideo = (video) => {
   video.controls = false;
   video.removeAttribute("controls");
@@ -537,6 +561,7 @@ const luxVideoObserver = "IntersectionObserver" in window
   ? new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => {
     if (isIntersecting) {
       target.dataset.luxVideoVisible = "true";
+      loadLuxVideoPoster(target);
       loadLuxVideo(target);
       target.preload = "auto";
       startLuxVideo(target);
@@ -560,6 +585,8 @@ const initLuxVideo = (video) => {
   if (video.dataset.luxVideoReady) return;
   video.dataset.luxVideoReady = "true";
   prepareLuxVideo(video);
+  if (luxPosterObserver) luxPosterObserver.observe(video);
+  else loadLuxVideoPoster(video);
   video.addEventListener("loadeddata", () => startLuxVideo(video), { once: true });
   video.addEventListener("canplay", () => startLuxVideo(video), { once: true });
   if (video.matches(".lux-hero-video")) {
@@ -587,11 +614,17 @@ addEventListener("pageshow", () => document.querySelectorAll(`${luxAutoplaySelec
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) document.querySelectorAll(`${luxAutoplaySelector}[data-lux-video-visible]`).forEach(startLuxVideo);
 });
-new MutationObserver((records) => records.forEach(({ addedNodes }) => addedNodes.forEach((node) => {
-  if (!(node instanceof Element)) return;
-  if (node.matches(luxAutoplaySelector)) initLuxVideo(node);
-  node.querySelectorAll?.(luxAutoplaySelector).forEach(initLuxVideo);
-}))).observe(document.body, { childList: true, subtree: true });
+new MutationObserver((records) => records.forEach(({ addedNodes, removedNodes }) => {
+  addedNodes.forEach((node) => {
+    if (!(node instanceof Element)) return;
+    if (node.matches(luxAutoplaySelector)) initLuxVideo(node);
+    node.querySelectorAll?.(luxAutoplaySelector).forEach(initLuxVideo);
+  });
+  removedNodes.forEach(node => {
+    if (!(node instanceof Element)) return;
+    [node, ...node.querySelectorAll(luxAutoplaySelector)].forEach(video => { luxPosterObserver?.unobserve(video); luxVideoObserver?.unobserve(video); });
+  });
+})).observe(document.body, { childList: true, subtree: true });
 addEventListener("pointerdown", () => {
   document.querySelectorAll(`${luxAutoplaySelector}[data-lux-play-blocked]`).forEach(startLuxVideo);
 }, { passive: true });

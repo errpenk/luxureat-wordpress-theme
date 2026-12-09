@@ -42,7 +42,7 @@ function renderLuxProductCatalog() {
   grid.innerHTML = entries.map(([key, product], index) => `
     <article class="group cursor-pointer flex flex-col gap-6${product.catalogOnly ? " is-catalog-only" : ""}" data-caviar-item data-species="${luxEscapeProductHtml((product.categories || [product.category || speciesFor(key)]).join(" "))}" data-product-type="${luxEscapeProductHtml(product.typeKey || "")}" data-price="${Number(product.amount) || 0}" data-recommendation="${index + 1}" data-title="${luxEscapeProductHtml(product.title)}">
       <div class="relative w-full aspect-[4/3] overflow-hidden bg-surface-container-low" data-product-open="${luxEscapeProductHtml(key)}" role="button" tabindex="0" aria-label="${luxEscapeProductHtml(labels.detail)}: ${luxEscapeProductHtml(product.title)}">
-        <img class="absolute inset-0 w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" width="720" height="540" loading="lazy" decoding="async" src="${luxEscapeProductHtml(window.luxImageSource(product.thumbnail || product.image, true))}" alt="">
+        <img class="absolute inset-0 w-full h-full object-contain transition-transform duration-700 group-hover:scale-105" width="720" height="540" loading="lazy" decoding="async" ${product.imageSrcset ? `srcset="${luxEscapeProductHtml(product.imageSrcset)}" sizes="auto, (max-width: 767px) calc(100vw - 48px), (max-width: 1023px) 50vw, 33vw"` : ""} src="${luxEscapeProductHtml(window.luxImageSource(product.thumbnail || product.image, true))}" alt="">
       </div>
       <div class="flex flex-col gap-2 border-t border-secondary/20 pt-4">
         <div class="flex justify-between items-start">
@@ -544,6 +544,15 @@ function initLuxProductDetails() {
       if (!attributes || image.srcset) return;
       Object.entries(attributes).forEach(([name, value]) => { if (value) image.setAttribute(name, value); });
       image.sizes = image.closest('.lux-product-thumbs') ? '90px' : `${image.loading === 'lazy' ? 'auto, ' : ''}(max-width: 767px) calc(100vw - 56px), 50vw`;
+    });
+    template.content.querySelectorAll('video[poster]').forEach(video => {
+      const poster = video.getAttribute('poster');
+      if (!poster) return;
+      video.dataset.luxPoster = poster;
+      const attributes = product.responsiveImages?.[poster];
+      if (attributes?.srcset) video.dataset.luxPosterSrcset = attributes.srcset;
+      ['width', 'height'].forEach(name => { if (attributes?.[name] && !video.getAttribute(name)) video.setAttribute(name, attributes[name]); });
+      video.removeAttribute('poster');
     });
     body.replaceChildren(template.content);
     window.luxTrack?.("view_item", {
