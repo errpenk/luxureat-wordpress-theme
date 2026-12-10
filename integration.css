@@ -1607,6 +1607,7 @@ body.lux-reader-open {
 .lux-product-body {
   height: 100%;
   overflow-y: auto;
+  overflow-anchor: none;
   outline: none;
 }
 .lux-product-hero {
@@ -1724,9 +1725,12 @@ body.lux-reader-open {
     grid-row: 1 / 3;
     align-self: start;
     position: sticky;
-    top: 78px;
+    top: var(--lux-gallery-top, 78px);
+    margin-top: var(--lux-gallery-start, 0px);
+    margin-bottom: calc(-1 * var(--lux-gallery-overhang, 0px));
   }
-  .lux-product-gallery > .lux-product-image { align-self: end; }
+  .lux-product-gallery .lux-product-image img { max-height: calc(95dvh - 92px); }
+  .lux-product-gallery .lux-product-thumbs { max-height: min(76vh, 620px, calc(95dvh - 92px)); }
   .lux-product-after-purchase { grid-column: 2; grid-row: 2; align-self: end; }
 }
 .lux-product-summary span,

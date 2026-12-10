@@ -161,7 +161,8 @@
       &:hover:not(:disabled, [aria-disabled="true"]) { color: var(--lux-action-link-hover) !important; border-color: currentColor !important; }
     }
     &:focus-visible { color: var(--lux-action-link-hover) !important; outline: 2px solid var(--lux-action-edge) !important; outline-offset: 3px !important; }
-    &:is([aria-pressed="true"], .is-active) { color: var(--lux-action-ink) !important; text-decoration: underline !important; text-underline-offset: 5px; }
+    &:is([aria-pressed="true"], .is-active) { color: var(--lux-action-ink) !important; }
+    &:is([aria-pressed="true"], .is-active):not(.lux-product-filter-list button) { text-decoration: underline !important; text-underline-offset: 5px; }
     &:is(:disabled, [aria-disabled="true"]) { opacity: .45 !important; cursor: not-allowed !important; }
     @media (prefers-reduced-motion: reduce) { transition: none !important; }
   }

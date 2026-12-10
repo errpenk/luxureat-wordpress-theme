@@ -359,6 +359,20 @@ function luxProductBodyHtml(html) {
   return result.outerHTML;
 }
 
+function luxCenterProductGallery(body) {
+  const gallery = body.querySelector('.lux-product-gallery');
+  const image = gallery?.querySelector('.lux-product-image');
+  if (!image || !body.clientHeight || !matchMedia('(min-width: 721px)').matches) return;
+  const header = Math.max(0, (parseFloat(getComputedStyle(body.closest('.lux-product-panel'), '::before').height) || 0) - body.offsetTop);
+  const galleryHeight = gallery.getBoundingClientRect().height;
+  const top = Math.max(header + 12, (body.clientHeight + header - galleryHeight) / 2);
+  const padding = parseFloat(getComputedStyle(gallery.parentElement).paddingTop) || 0;
+  gallery.style.setProperty('--lux-gallery-top', `${top}px`);
+  gallery.style.setProperty('--lux-gallery-start', `${Math.max(0, top - padding)}px`);
+  // Tall thumbnail columns may extend below the image; only the image stops at the contact edge.
+  gallery.style.setProperty('--lux-gallery-overhang', `${Math.max(0, (galleryHeight - image.getBoundingClientRect().height) / 2)}px`);
+}
+
 function initLuxProductDetails() {
   const productData = window.LUXUREAT_PRODUCT_DATA || {};
   const galleries = productData.galleries || {};
@@ -400,6 +414,7 @@ function initLuxProductDetails() {
     if (event.target === imageLightbox) imageLightbox.close();
   });
   const body = detail.querySelector(".lux-product-body");
+  const galleryObserver = new ResizeObserver(() => luxCenterProductGallery(body));
   window.luxInitReaderShare(detail, body, lang);
   const backButton = detail.querySelector(".lux-product-back");
   const closeButton = detail.querySelector(".lux-product-close");
@@ -594,6 +609,11 @@ function initLuxProductDetails() {
       history.pushState({ luxProduct: id }, "", `#product-${id}`);
       openedByPush = true;
     }
+    galleryObserver.disconnect();
+    for (const element of [body, body.querySelector('.lux-product-gallery'), body.querySelector('.lux-product-image')]) {
+      if (element) galleryObserver.observe(element);
+    }
+    luxCenterProductGallery(body);
   };
   detail.addEventListener("click", (event) => {
     if (event.target.closest("[data-product-summary-link]")) {

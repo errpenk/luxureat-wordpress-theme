@@ -800,7 +800,7 @@ const initLuxScrollReveal = (root = document) => {
     ".lux-home-service-card", ".lux-advantage-item", ".lux-new-filmstrip", ".lux-cert-network-story",
     ".lux-home-exhibition-card",
     "[data-about-story]", "[data-chef-carousel]", "[data-exhibition-map]",
-    ".lux-product-thumb", ".lux-product-storage-gallery", ".lux-product-image-lightbox", ".lux-partnership-lightbox",
+    ".lux-product-gallery", ".lux-product-thumb", ".lux-product-storage-gallery", ".lux-product-image-lightbox", ".lux-partnership-lightbox",
     "#sourcing-export", "#market-entry", ".cooperation-banner", ".lux-vision-parallax",
   ].join(",");
   let mediaIndex = 0;
