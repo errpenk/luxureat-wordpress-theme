@@ -6,9 +6,13 @@ const luxEscapeProductHtml = (value) => String(value).replace(/[&<>"']/g, (char)
 
 window.luxResponsiveData?.(window.LUXUREAT_PRODUCT_DATA);
 
-const luxQuoteHref = () => {
+const luxQuoteProduct = (product = {}) => [product.title, product.sku ? `SKU: ${product.sku}` : ""].filter(Boolean).join(" · ");
+const luxQuoteHref = (product) => {
   const url = new URL(document.querySelector('.lux-nav a[href$="/cooperation/"], .lux-nav a[href$="cooperation.html"]')?.href || (document.documentElement.lang?.startsWith("zh") ? "/cooperation/" : "/en/cooperation/"), location.href);
-  url.hash = "inquiry";
+  const format = product?.formats?.find((item) => item.id === product.defaultFormat)?.label || product?.unit;
+  const context = [luxQuoteProduct(product), format].filter(Boolean).join(" · ");
+  url.search = "";
+  url.hash = context ? `inquiry&product=${encodeURIComponent(context)}` : "inquiry";
   return url.href;
 };
 function renderLuxProductCatalog() {
@@ -18,8 +22,8 @@ function renderLuxProductCatalog() {
 
   const lang = document.documentElement.lang?.startsWith("zh") ? "zh" : "en";
   const labels = lang === "zh"
-    ? { add: "立即购买", unavailable: "暂时无货", inStock: "有货", stock: "库存", detail: "查看详情" }
-    : { add: "Buy Now", unavailable: "Out of Stock", inStock: "In Stock", stock: "in stock", detail: "View Details" };
+    ? { add: "索取报价", unavailable: "暂时无货", inStock: "有货", stock: "库存", detail: "查看详情" }
+    : { add: "Request a Quote", unavailable: "Out of Stock", inStock: "In Stock", stock: "in stock", detail: "View Details" };
   const formatMoney = (product) => product.priceLabel || `${product.currency || ""}${Math.round(Number(product.amount) || 0)}`;
   const formatPreviewPrice = (product) => product.catalogOnly
     ? (lang === "zh" ? "价格请询价" : "Price on request")
@@ -53,7 +57,7 @@ function renderLuxProductCatalog() {
         ${product.mainIngredients ? `<small class="lux-product-registration-line font-label-sm text-label-sm"><strong>${luxEscapeProductHtml(product.eyebrow)}</strong><b aria-hidden="true">/</b><span>${luxEscapeProductHtml(product.mainIngredients)}</span></small>` : ""}
         ${stockLabel(product) ? `<small class="font-label-sm text-label-sm uppercase tracking-widest ${product.available === false ? "text-error" : "text-primary"}">${luxEscapeProductHtml(stockLabel(product))}</small>` : ""}
         <div class="mt-4 flex items-center gap-4">
-          ${product.available === false ? `<button class="border border-primary text-primary px-6 py-2 uppercase tracking-widest font-label-sm text-label-sm w-full md:w-auto" type="button" disabled>${labels.unavailable}</button>` : `<button type="button" data-buy-soon class="lux-product-quote-link flex items-center justify-center border border-primary text-primary px-6 py-2 uppercase tracking-widest font-label-sm text-label-sm hover:bg-primary hover:text-surface-container-lowest transition-all duration-300 w-full md:w-auto">${labels.add}</button>`}
+          ${product.available === false ? `<button class="border border-primary text-primary px-6 py-2 uppercase tracking-widest font-label-sm text-label-sm w-full md:w-auto" type="button" disabled>${labels.unavailable}</button>` : `<a href="${luxEscapeProductHtml(luxQuoteHref(product))}" class="lux-product-quote-link flex items-center justify-center border border-primary text-primary px-6 py-2 uppercase tracking-widest font-label-sm text-label-sm hover:bg-primary hover:text-surface-container-lowest transition-all duration-300 w-full md:w-auto">${labels.add}</a>`}
           <button class="flex items-center justify-center border border-primary text-primary px-6 py-2 uppercase tracking-widest font-label-sm text-label-sm hover:bg-primary hover:text-surface-container-lowest transition-all duration-300 w-full md:w-auto" data-product-open="${luxEscapeProductHtml(key)}" type="button">${labels.detail}</button>
         </div>
         <button type="button" class="lux-compare-toggle" data-product-compare="${luxEscapeProductHtml(key)}" aria-pressed="false">${lang === "zh" ? "加入对比" : "Add to Compare"}</button>
@@ -365,8 +369,8 @@ function initLuxProductDetails() {
 
   const formatMoney = (currency, amount) => `${currency}${Math.round(Number(amount) || 0)}`;
   const copy = () => document.documentElement.lang?.startsWith("zh")
-    ? { back: "返回", close: "关闭", add: "立即购买", unavailable: "暂时无货", inStock: "有货", stock: "库存", detail: "查看详情", recent: "更多推荐", specs: ["生产企业", "中国注册号", "产品类别 / HS", "有效期至"], story: "产品说明" }
-    : { back: "Back", close: "Close", add: "Buy Now", unavailable: "Out of Stock", inStock: "In Stock", stock: "in stock", detail: "View Details", recent: "More Recommendations", specs: ["Manufacturer", "China Registration", "Category / HS", "Valid Until"], story: "Product Information" };
+    ? { back: "返回", close: "关闭", add: "索取报价", unavailable: "暂时无货", inStock: "有货", stock: "库存", detail: "查看详情", recent: "更多推荐", specs: ["生产企业", "中国注册号", "产品类别 / HS", "有效期至"], story: "产品说明" }
+    : { back: "Back", close: "Close", add: "Request a Quote", unavailable: "Out of Stock", inStock: "In Stock", stock: "in stock", detail: "View Details", recent: "More Recommendations", specs: ["Manufacturer", "China Registration", "Category / HS", "Valid Until"], story: "Product Information" };
   const galleryFor = (product) => {
     if (product.gallery?.length) return product.gallery;
     if (!window.LUXUREAT_WP_CONTENT && product.id.includes("truffle")) return galleries.truffle;
@@ -498,8 +502,7 @@ function initLuxProductDetails() {
             ${product.available === false || Number.isFinite(product.stockQuantity) ? `<small class="lux-product-stock">${luxEscapeProductHtml(product.available === false ? labels.unavailable : `${product.stockQuantity} ${labels.stock}`)}</small>` : ""}
             ${!product.formats && (product.cataloguePdf || summaryLink) ? `<nav class="lux-product-downloads">${product.cataloguePdf ? `<a href="${luxEscapeProductHtml(product.cataloguePdf)}" download>${localized("下载产品目录 PDF", "Download the Product Catalogue PDF")}</a>` : ""}${summaryLink}</nav>` : ""}
             <div class="lux-product-purchase">
-              <button type="button" class="lux-product-buy-link" data-buy-soon>${luxEscapeProductHtml(localized("立即购买", "Buy Now"))}</button>
-              <a class="lux-product-quote-link" href="${luxEscapeProductHtml(luxQuoteHref())}">${luxEscapeProductHtml(localized("企业报价", "Business Quote"))}</a>
+              ${product.available === false ? `<button type="button" disabled>${luxEscapeProductHtml(labels.unavailable)}</button>` : `<a class="lux-product-quote-link" data-product-quote="${luxEscapeProductHtml(luxQuoteProduct(product))}" href="${luxEscapeProductHtml(luxQuoteHref(product))}">${luxEscapeProductHtml(localized("索取报价", "Request a Quote"))}</a>`}
             </div>
           </div>
           <div class="lux-product-summary lux-product-after-purchase">
@@ -535,7 +538,7 @@ function initLuxProductDetails() {
               <strong><a href="${lang === "zh" ? "" : "/en"}/product/${encodeURIComponent(item.id)}/" data-product-open="${luxEscapeProductHtml(key)}">${luxEscapeProductHtml(item.title)}</a></strong>
               <small>${item.catalogOnly ? luxEscapeProductHtml(localized("价格请询价", "Price on request")) : `${luxEscapeProductHtml(formatMoney(item.currency, item.amount))} / ${luxEscapeProductHtml(item.unit)}`}</small>
               <div class="lux-product-recent-actions">
-                ${item.available === false ? `<button type="button" disabled>${labels.unavailable}</button>` : `<button type="button" data-buy-soon>${labels.add}</button>`}
+                ${item.available === false ? `<button type="button" disabled>${labels.unavailable}</button>` : `<a href="${luxEscapeProductHtml(luxQuoteHref(item))}">${labels.add}</a>`}
                 <button type="button" data-product-open="${luxEscapeProductHtml(key)}">${luxEscapeProductHtml(labels.detail)}</button>
               </div>
             </article>`).join("")}

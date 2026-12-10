@@ -20,12 +20,12 @@ document.addEventListener("change", (event) => {
   const group = select.closest('[data-product-formats]');
   const option = select.selectedOptions[0];
   group.querySelector('[data-format-details]').textContent = option.dataset.details;
-  const title = select.closest('.lux-product-summary, .lux-reader-hero-copy')?.querySelector('#lux-product-title, #lux-reader-title')?.textContent || 'TinCaviar';
+  const title = select.closest('.lux-product-summary, .lux-reader-hero-copy')?.querySelector('#lux-product-title, #lux-reader-title')?.textContent.trim() || '';
   const links = [select.closest('.lux-product-summary, .lux-reader-hero-copy')?.querySelector('.lux-product-purchase .lux-product-quote-link')].filter(Boolean);
   links.forEach((quote) => {
     const url = new URL(quote.href);
     url.search = '';
-    url.hash = `inquiry&product=${encodeURIComponent(`${title} · ${option.textContent}`)}`;
+    url.hash = `inquiry&product=${encodeURIComponent(`${quote.dataset.productQuote || title} · ${option.textContent.trim()}`)}`;
     quote.href = url.href;
   });
 });
@@ -1603,28 +1603,6 @@ function initLuxHomeServiceCards() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  const productHero = document.querySelector(".lux-product-seo-page .lux-reader-hero-copy");
-  if (productHero) {
-    const title = productHero.querySelector("h1")?.textContent.trim();
-    const cooperation = document.querySelector('.lux-nav a[href$="/cooperation/"], .lux-nav a[href$="cooperation.html"]');
-    if (title && cooperation) {
-      const url = new URL(cooperation.href);
-      url.hash = "inquiry";
-      const actions = document.createElement("div");
-      actions.className = "lux-product-purchase";
-      const link = document.createElement("a");
-      link.className = "lux-product-quote-link";
-      link.href = url.href;
-      link.textContent = document.documentElement.lang?.startsWith("zh") ? "企业报价" : "Business Quote";
-      const buy = document.createElement("button");
-      buy.type = "button";
-      buy.className = "lux-product-buy-link";
-      buy.dataset.buySoon = "";
-      buy.textContent = document.documentElement.lang?.startsWith("zh") ? "立即购买" : "Buy Now";
-      actions.append(buy, link);
-      productHero.append(actions);
-    }
-  }
   initLuxHomeServiceCards();
   initLuxVisionCards();
   initLuxMobileParallax();
