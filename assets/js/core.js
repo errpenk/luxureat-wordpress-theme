@@ -25,7 +25,11 @@ document.addEventListener("change", (event) => {
   links.forEach((quote) => {
     const url = new URL(quote.href);
     url.search = '';
-    url.hash = `inquiry&product=${encodeURIComponent(`${quote.dataset.productQuote || title} · ${option.textContent.trim()}`)}`;
+    const params = new URLSearchParams(url.hash.slice(1));
+    params.set('product', `${quote.dataset.productQuote || title} · ${option.textContent.trim()}`);
+    params.set('format', option.textContent.trim());
+    params.delete('inquiry');
+    url.hash = 'inquiry&' + params.toString();
     quote.href = url.href;
   });
 });
@@ -189,7 +193,7 @@ window.luxResponsiveData = (value) => {
   }));
 })();
 
-const luxDelayedAnalytics = document.querySelector("script[data-lux-analytics-src]");
+const luxDelayedAnalytics = document.querySelector("template[data-lux-analytics-scripts]");
 const luxCookieConsentKey = "luxureat_cookie_consent";
 const luxCookieConsentLifetime = 180 * 24 * 60 * 60;
 const luxValidCookieConsents = new Set(["analytics", "necessary"]);
@@ -218,16 +222,49 @@ let luxAnalyticsLoaded = false;
 const loadAnalytics = () => {
   if (!luxDelayedAnalytics || luxAnalyticsLoaded || luxGetCookieConsent() !== "analytics") return;
   luxAnalyticsLoaded = true;
-  const script = document.createElement("script");
-  script.async = true;
-  script.src = luxDelayedAnalytics.dataset.luxAnalyticsSrc;
-  document.head.appendChild(script);
+  for (const source of luxDelayedAnalytics.content.querySelectorAll("script")) {
+    const script = document.createElement("script");
+    for (const attribute of source.attributes) script.setAttribute(attribute.name, attribute.value);
+    script.textContent = source.textContent;
+    document.head.appendChild(script);
+  }
+  // Some Google tag integrations supply only the loader, without a queue or config.
+  if (typeof window.gtag !== "function") {
+    const source = luxDelayedAnalytics.content.querySelector('script[src]');
+    const id = source && new URL(source.src).searchParams.get("id");
+    if (id && /^(?:G|GT|AW)-[A-Z0-9]+$/.test(id)) {
+      window.dataLayer ||= [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag("js", new Date());
+      window.gtag("config", id, {page_location: location.origin + location.pathname});
+    }
+  }
 };
 window.luxTrack = (eventName, params = {}) => {
   if (luxGetCookieConsent() !== "analytics") return;
-  if (typeof window.gtag === "function") window.gtag("event", eventName, params);
-  else if (Array.isArray(window.dataLayer)) window.dataLayer.push({ event: eventName, ...params });
+  try {
+    loadAnalytics();
+    if (typeof window.gtag === "function") window.gtag("event", eventName, params);
+    else if (Array.isArray(window.dataLayer)) window.dataLayer.push({ event: eventName, ...params });
+  } catch { /* Analytics must not interrupt navigation or enquiry submission. */ }
 };
+window.luxQuoteContext = (hash = location.hash) => {
+  const params = new URLSearchParams(hash.slice(1));
+  const sku = params.get("sku") || "";
+  return {
+    product_sku: /^[a-z0-9][a-z0-9._-]{0,79}$/i.test(sku) ? sku : "",
+    product_format: (params.get("format") || "").slice(0, 80),
+  };
+};
+document.addEventListener("click", (event) => {
+  const quote = event.target.closest?.("[data-quote-location]");
+  if (!quote || event.defaultPrevented) return;
+  window.luxTrack("quote_click", {
+    ...window.luxQuoteContext(new URL(quote.href).hash),
+    cta_location: quote.dataset.quoteLocation,
+    page_language: document.documentElement.lang.startsWith("zh") ? "zh" : "en",
+  });
+});
 document.addEventListener("click", (event) => {
   const cta = event.target.closest?.("[data-lux-cta]");
   if (!cta) return;

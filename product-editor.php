@@ -1,6 +1,21 @@
 <?php
 defined('ABSPATH') || exit;
 
+add_filter('attachment_fields_to_edit', function ($fields, $post) {
+    if ($post->post_mime_type !== 'application/pdf') return $fields;
+    $current = get_post_meta($post->ID, '_luxureat_document_language', true);
+    $html = '<select name="attachments[' . (int) $post->ID . '][luxureat_document_language]">';
+    foreach (array('' => '未标注', 'zh' => '中文', 'en' => 'English') as $value => $label) $html .= '<option value="' . esc_attr($value) . '"' . selected($current, $value, false) . '>' . esc_html($label) . '</option>';
+    $fields['luxureat_document_language'] = array('label' => '资料语言', 'input' => 'html', 'html' => $html . '</select>', 'helps' => '用于产品下载链接的语种提示，不改变 PDF 文件。');
+    return $fields;
+}, 10, 2);
+
+add_filter('attachment_fields_to_save', function ($post, $attachment) {
+    $value = $attachment['luxureat_document_language'] ?? null;
+    if (get_post_mime_type($post['ID']) === 'application/pdf' && current_user_can('edit_post', $post['ID']) && in_array($value, array('', 'zh', 'en'), true)) update_post_meta($post['ID'], '_luxureat_document_language', $value);
+    return $post;
+}, 10, 2);
+
 function luxureat_product_editor_fields() {
     return array('order' => '排列顺序（数字越小越靠前）', 'sku' => 'SKU', 'eyebrow' => '产品小标题', 'cardDesc' => '卡片独立摘要', 'unit' => '规格文字', 'manufacturer' => '生产商', 'brand' => '品牌', 'series' => '系列', 'category' => '主分类 ID', 'categories' => '分类 ID（英文逗号分隔）', 'typeKey' => '类型 ID', 'mainIngredients' => '主要成分', 'amount' => '价格数值', 'currency' => '货币', 'priceLabel' => '价格标签', 'videoNotes' => '视频说明', 'storageNotes' => '保存与使用说明', 'defaultFormat' => '默认规格 ID');
 }

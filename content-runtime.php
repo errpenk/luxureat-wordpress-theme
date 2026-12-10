@@ -405,6 +405,7 @@ function luxureat_product_resolve_media($post, $data) {
     $linked_cover = !isset($stored['galleryIds']) && isset($stored['gallery'][0]) && $stored['gallery'][0] === ($stored['image'] ?? null);
     $roles = luxureat_product_media_roles($data);
     $data['videoPosters'] = array();
+    $data['documentLanguages'] = array();
     foreach ($data['mediaAttachmentIds'] ?? array() as $path => $id) {
         if (!isset($roles[$path]) || ($path === 'gallery/0' && $linked_cover)) continue;
         $url = luxureat_product_attachment_url($id, $roles[$path]['type']);
@@ -413,6 +414,10 @@ function luxureat_product_resolve_media($post, $data) {
         foreach (explode('/', $path) as $key) $value = &$value[$key];
         $value = $url;
         unset($value);
+        if ($roles[$path]['type'] === 'application/pdf') {
+            $language = get_post_meta((int) $id, '_luxureat_document_language', true);
+            if (in_array($language, array('zh', 'en'), true)) $data['documentLanguages'][$path] = $language;
+        }
         if ($roles[$path]['type'] === 'video') {
             $data['mediaMimeTypes'][$url] = get_post_mime_type((int) $id);
             $poster_id = get_post_thumbnail_id((int) $id);

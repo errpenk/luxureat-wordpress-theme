@@ -31,6 +31,10 @@
   const submitLabel = submit.textContent;
   const field = (name) => form.elements.namedItem(name);
   const isQuoteForm = form.classList.contains("lux-quote-form");
+  const quoteContext = window.luxQuoteContext?.() || {};
+  const trackQuote = (eventName, params = {}) => {
+    if (isQuoteForm) window.luxTrack?.(eventName, {form_id: "b2b_quote", page_language: lang, ...quoteContext, ...params});
+  };
   if (field("product_industry")) {
     const product = new URLSearchParams(location.hash.slice(1)).get("product") || (isQuoteForm ? new URLSearchParams(location.search).get("product") : "");
     if (product) field("product_industry").value = product.slice(0, 120);
@@ -114,7 +118,8 @@
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (!validate()) return;
+    if (submit.disabled) return;
+    if (!validate()) { trackQuote("quote_submit_failure", {failure_reason: "validation"}); return; }
 
     const data = new FormData(form);
     const inquiryLabels = {
@@ -153,6 +158,7 @@
     const config = window.LuxureatContact;
 
     if (!config?.ajaxUrl || !config?.nonce) {
+      trackQuote("quote_submit_failure", {failure_reason: "email_fallback"});
       const recipient = document.querySelector('[data-brand-field="email"]')?.closest('a[href^="mailto:"]')?.href || document.querySelector('a[href^="mailto:"]')?.href;
       if (!recipient) { setFeedback(text.failed); return; }
       setFeedback(text.opening, true);
@@ -165,6 +171,7 @@
     data.set("lang", lang);
     submit.disabled = true;
     submit.textContent = text.sending;
+    trackQuote("quote_submit");
     try {
       const response = await fetch(config.ajaxUrl, {
         method: "POST",
@@ -173,9 +180,11 @@
       });
       const result = await response.json();
       if (!response.ok || !result.success) throw new Error(result.data?.message || text.failed);
+      trackQuote("generate_lead");
       form.reset();
       setFeedback(result.data?.message || text.success, true);
     } catch (error) {
+      trackQuote("quote_submit_failure", {failure_reason: "request_failed"});
       setFeedback(error.message || text.failed);
     } finally {
       submit.disabled = false;
