@@ -1726,6 +1726,7 @@ body.lux-reader-open {
     position: sticky;
     top: 78px;
   }
+  .lux-product-gallery > .lux-product-image { align-self: end; }
   .lux-product-after-purchase { grid-column: 2; grid-row: 2; align-self: end; }
 }
 .lux-product-summary span,
