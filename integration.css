@@ -1719,8 +1719,14 @@ body.lux-reader-open {
 }
 @media (min-width: 721px) {
   .lux-product-hero { row-gap: 24px; }
-  .lux-product-gallery { grid-column: 1; grid-row: 1; }
-  .lux-product-after-purchase { grid-column: 2; grid-row: 2; }
+  .lux-product-gallery {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    align-self: start;
+    position: sticky;
+    top: 78px;
+  }
+  .lux-product-after-purchase { grid-column: 2; grid-row: 2; align-self: end; }
 }
 .lux-product-summary span,
 .lux-product-specs span {
@@ -14582,7 +14588,7 @@ body.lux-new-page .lux-new-categories article>div{text-align:center}
 .lux-product-summary-table h2 { margin: 0 0 18px; font-size: clamp(24px, 3vw, 32px); }
 .lux-product-summary-table table { width: 100%; border-collapse: collapse; table-layout: fixed; font: 400 16px/1.7 var(--lux-page-body); }
 .lux-product-summary-table th, .lux-product-summary-table td { padding: 14px 18px; border: 1px solid #ccc; vertical-align: top; overflow-wrap: anywhere; }
-.lux-product-summary-table thead th { background: #006a64; color: #fff; font-weight: 600; }
+.lux-product-summary-table thead th { background: #89670f; color: #fff; font-weight: 600; }
 .lux-product-summary-table th:first-child { width: 26%; }
 .lux-product-summary-table tbody th { background: #e9e9e9; color: #333; font-weight: 600; }
 .lux-product-summary-table tbody td { background: #fafafa; color: #262c29; }
