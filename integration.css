@@ -1727,7 +1727,6 @@ body.lux-reader-open {
     position: sticky;
     top: var(--lux-gallery-top, 78px);
     margin-top: var(--lux-gallery-start, 0px);
-    margin-bottom: calc(-1 * var(--lux-gallery-overhang, 0px));
   }
   .lux-product-gallery .lux-product-image img { max-height: calc(95dvh - 92px); }
   .lux-product-gallery .lux-product-thumbs { max-height: min(76vh, 620px, calc(95dvh - 92px)); }

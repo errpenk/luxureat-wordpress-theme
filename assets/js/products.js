@@ -369,8 +369,6 @@ function luxCenterProductGallery(body) {
   const padding = parseFloat(getComputedStyle(gallery.parentElement).paddingTop) || 0;
   gallery.style.setProperty('--lux-gallery-top', `${top}px`);
   gallery.style.setProperty('--lux-gallery-start', `${Math.max(0, top - padding)}px`);
-  // Tall thumbnail columns may extend below the image; only the image stops at the contact edge.
-  gallery.style.setProperty('--lux-gallery-overhang', `${Math.max(0, (galleryHeight - image.getBoundingClientRect().height) / 2)}px`);
 }
 
 function initLuxProductDetails() {
