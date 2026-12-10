@@ -13730,7 +13730,7 @@ html[lang] body p.lux-further-reading {
   width: 100%;
   height: auto;
   border: 0;
-  background: #ece8e1;
+  background: transparent;
 }
 .lux-brand-news-media.is-video video {
   width: min(430px, 100%);
