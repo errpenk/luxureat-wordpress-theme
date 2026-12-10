@@ -14557,7 +14557,7 @@ body.lux-new-page .lux-new-categories article>div{text-align:center}
   .lux-section-motion.is-section-above { translate: 0 -24px; }
   .lux-section-motion.is-section-media { translate: var(--lux-media-offset, 0px) 28px; scale: .985; }
   .lux-section-motion.is-section-media.is-section-above { translate: var(--lux-media-offset, 0px) -28px; }
-  .lux-section-motion.is-section-backdrop { translate: 0 0; scale: 1; }
+  .lux-section-motion.is-section-media.is-section-backdrop { translate: 0 0; scale: 1; }
   .lux-section-motion:is(.is-section-visible, :focus-within, :target),
   :is(a, button):focus-visible .lux-section-motion { opacity: 1; translate: 0 0; scale: 1; }
 }
