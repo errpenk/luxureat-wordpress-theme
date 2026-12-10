@@ -692,14 +692,10 @@ const initLuxMobileParallax = () => {
 };
 
 const initLuxScrollReveal = (root = document) => {
-  const productPage = document.querySelector("main.lux-products-main, main .lux-product-seo-page") || root.closest?.(".lux-product-detail, .lux-reader, dialog");
   if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  const editorial = !!document.querySelector("body.lux-recipe-page, body.lux-academy-page, body.lux-home-page, .lux-about-story, [data-about-story]");
-  if (editorial) document.body.classList.add("lux-editorial-motion");
-
   // Timeline steps and portrait choreography keep their existing animation system.
-  const legacy = productPage ? [] : root.querySelectorAll(".lux-vision-page .timeline > li, .lux-vision-page .vision-intro-rounds figure");
+  const legacy = root.querySelectorAll(".lux-vision-page .timeline > li, .lux-vision-page .vision-intro-rounds figure");
   if (legacy.length) {
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(({ target, isIntersecting }) => target.classList.toggle("is-in-view", isIntersecting));
@@ -712,7 +708,7 @@ const initLuxScrollReveal = (root = document) => {
   }
 
   const componentUI = [
-    "[hidden]", ...(editorial ? [] : ["dialog", "[role=dialog]", ".lux-reader", "[data-about-story]", "[data-reader-open]"]), "form", "details", "[role=tabpanel]", "[popover]",
+    "[hidden]", "form", "details", "[role=tabpanel]", "[popover]",
     ".leaflet-container", "[data-map]", "iframe", "img", "video",
     ".cooperation-banner", ".lux-vision-parallax", ".bg-fixed", ".lux-mobile-parallax", "#sourcing-export", "#market-entry",
     ".lux-header", ".lux-footer", ".lux-newsletter", ".lux-product-detail",
@@ -724,42 +720,40 @@ const initLuxScrollReveal = (root = document) => {
   ].join(",");
   const protectedUI = [componentUI, "nav", "button", "[role=button]", "[role=tablist]"].join(",");
   const textSelector = "h1, h2, h3, h4, p, blockquote, li";
-  const selector = editorial ? `${textSelector}, .fade-in-up, .reveal-on-scroll` : [
-    "section", "article", "header", "blockquote", "h1", "h2", "h3", "h4", "p",
-    '[class*="-shell"]', '[class*="-grid"]', '[class*="-copy"]',
-    ".lux-catalogue-copy", ".lux-catalogue-reader", ".lux-new-editorial-intro",
-    ".lux-new-space > div", ".lux-new-media-mosaic > *", ".principle-grid > div", ".direction-card",
-    ".fade-in-up", ".reveal-on-scroll",
-  ].join(",");
   const height = document.documentElement.clientHeight;
   const revealEntries = (entries) => {
+    const entering = entries.filter(({ target, isIntersecting }) => isIntersecting && !target.classList.contains("is-section-visible"))
+      .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left);
+    entering.forEach(({ target }, index) => target.style.setProperty("--lux-reveal-delay", `${Math.min(index, 3) * 90}ms`));
     entries.forEach(({ target, isIntersecting, boundingClientRect, rootBounds }) => {
+      if (!isIntersecting) target.style.setProperty("--lux-reveal-delay", "0ms");
       target.classList.toggle("is-section-above", !isIntersecting && boundingClientRect.bottom <= (rootBounds?.top ?? 0));
       target.classList.toggle("is-section-visible", isIntersecting);
     });
   };
-  const observer = new IntersectionObserver(revealEntries, { rootMargin: `${-Math.round(height * .12)}px 0px ${-Math.round(height * .14)}px`, threshold: 0 });
-  // Reader footers must reveal even when the scroll container cannot move them farther up.
-  const readerObserver = new IntersectionObserver(revealEntries, { rootMargin: "0px", threshold: 0 });
-  const areas = productPage ? [] : root === document ? root.querySelectorAll("main, body > section, body > header:not(.lux-header)") : [root];
-  let textIndex = 0;
+  // Use the full viewport so tall paragraphs and the last lines of a reader remain readable.
+  const observer = new IntersectionObserver(revealEntries, { rootMargin: "0px", threshold: 0 });
+  const areas = root === document ? root.querySelectorAll("main, .lux-reader-body, .lux-product-body, body > section, body > header:not(.lux-header)") : [root];
+  const prepare = (element, bounds) => {
+    element.classList.remove("fade-in-up", "reveal-on-scroll");
+    element.classList.add("lux-section-motion");
+    element.classList.toggle("is-section-visible", !!bounds.width && !!bounds.height && bounds.top < height && bounds.bottom > 0);
+    observer.observe(element);
+  };
   const observeContent = (area) => {
-    const nodes = area.matches?.(selector) ? [area] : area.querySelectorAll(selector);
+    const selector = `${textSelector}, .fade-in-up, .reveal-on-scroll`;
+    const nodes = [...(area.matches?.(selector) ? [area] : []), ...area.querySelectorAll(selector)];
     nodes.forEach((element) => {
-      if (element.closest(protectedUI) || element.matches(".opacity-0")) return;
+      if (element.closest(protectedUI) || element.matches(".opacity-0") ||
+          !element.closest("main, .lux-reader-body, .lux-product-body, body > section, body > header:not(.lux-header)")) return;
       element.classList.remove("fade-in-up", "reveal-on-scroll");
-      if (editorial && (!element.matches(textSelector) || !element.closest("main, .lux-reader-body, body > section, body > header:not(.lux-header)"))) return;
-      if (element.querySelector(componentUI) || element.closest(".lux-section-motion")) return;
+      if (!element.matches(textSelector)) return;
+      if (element.querySelector(componentUI) || element.querySelector(textSelector) || element.closest(".lux-section-motion")) return;
       const bounds = element.getBoundingClientRect();
       if (!bounds.width || !bounds.height) return;
       const computed = getComputedStyle(element);
       if (["sticky", "fixed"].includes(computed.position) || computed.backgroundAttachment?.includes("fixed")) return;
-      // Long sections stay stationary; their text and media animate independently.
-      if (bounds.height > height * .82 && !element.matches("h1, h2, h3, h4, p, blockquote")) return;
-      element.classList.add("lux-section-motion");
-      if (editorial) element.style.setProperty("--lux-content-delay", `${textIndex++ % 4 * 120}ms`);
-      element.classList.toggle("is-section-visible", bounds.top < height * .86 && bounds.bottom > height * .12);
-      (element.closest(".lux-reader-body") ? readerObserver : observer).observe(element);
+      prepare(element, bounds);
     });
   };
   areas.forEach(observeContent);
@@ -779,23 +773,22 @@ const initLuxScrollReveal = (root = document) => {
       if (element.classList.contains("lux-section-motion") || element.closest(protectedMedia) ||
           !element.closest("main, .lux-reader-body, .lux-product-body, body > section, body > header:not(.lux-header)")) return;
       const bounds = element.getBoundingClientRect();
-      element.classList.remove("fade-in-up", "reveal-on-scroll");
-      element.classList.add("lux-section-motion", "is-section-media");
+      if (element.closest(".lux-section-motion")) return;
+      element.classList.add("is-section-media");
       if (["absolute", "fixed"].includes(getComputedStyle(element).position)) element.classList.add("is-section-backdrop");
-      element.style.setProperty("--lux-media-delay", `${mediaIndex++ % 4 * (editorial ? 140 : 110)}ms`);
-      element.classList.toggle("is-section-visible", !!bounds.width && !!bounds.height && bounds.top < height * .86 && bounds.bottom > height * .12);
-      (element.closest(".lux-reader-body") ? readerObserver : observer).observe(element);
+      element.style.setProperty("--lux-media-offset", `${mediaIndex++ % 2 ? 18 : -18}px`);
+      prepare(element, bounds);
     });
   };
   observeMedia(root);
   if (root === document) new MutationObserver((records) => {
     records.forEach(record => {
       if (record.type === "attributes" && !record.target.hidden) {
-        if (editorial && !productPage) observeContent(record.target);
+        observeContent(record.target);
         observeMedia(record.target);
       } else record.addedNodes.forEach(node => {
         if (node.nodeType !== 1) return;
-        if (editorial && !productPage) observeContent(node);
+        observeContent(node);
         observeMedia(node);
       });
     });

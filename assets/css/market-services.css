@@ -1471,11 +1471,20 @@ html[lang="en"] .lux-service-group > a small { font-family: var(--lux-en-body); 
 }
 .lux-import-export-page #faq { overflow: visible; }
 .lux-faq-rail {
-  position: sticky;
-  top: 118px;
+  display: contents;
 }
-.lux-import-export-page #faq .lux-ms-heading { display: block; margin: 0 0 24px; }
+.lux-import-export-page #faq .lux-ms-heading {
+  display: block;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  margin: 0;
+  text-align: center;
+}
 .lux-faq-scroll-visual {
+  position: sticky;
+  top: 104px;
+  grid-column: 1;
+  grid-row: 2;
   height: min(52vh, 560px);
   min-height: 360px;
   margin: 0;
@@ -1491,25 +1500,15 @@ html[lang="en"] .lux-service-group > a small { font-family: var(--lux-en-body); 
   transform: translateY(var(--faq-image-shift, 0%));
   will-change: transform;
 }
-.lux-faq-content { min-width: 0; }
+.lux-faq-content { min-width: 0; grid-column: 2; grid-row: 2; }
 .lux-faq-tools {
   position: sticky;
   top: 104px;
   z-index: 5;
   margin-bottom: 28px;
-  padding: 8px 0 18px;
+  padding: 0 0 18px;
   background: #f7f5f0;
   box-shadow: 0 18px 18px #f7f5f0;
-}
-.lux-faq-tools::before {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: 100%;
-  left: 0;
-  height: 104px;
-  background: #f7f5f0;
-  pointer-events: none;
 }
 .lux-faq-search {
   min-height: 58px;
@@ -1616,15 +1615,14 @@ html[lang="en"] :is(.lux-faq-popular button, .lux-faq-suggestion button) { font-
   .lux-import-export-page #faq > .lux-ms-shell { grid-template-columns: 1fr; }
   .lux-import-export-page :is(#sourcing-export, #brand-digital) > .lux-ms-shell > :is(.lux-service-media, .lux-ms-card-grid) { grid-column: 1; grid-row: auto; }
   .lux-import-export-page #why-luxureat-china .lux-ms-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lux-faq-rail { position: static; }
+  .lux-faq-content { grid-column: 1; grid-row: 3; }
   .lux-faq-tools {
     position: sticky;
     top: 72px;
     z-index: 10;
     box-shadow: 0 14px 18px #f7f5f0;
   }
-  .lux-faq-tools::before { height: 72px; }
-  .lux-faq-scroll-visual { height: 320px; min-height: 0; }
+  .lux-faq-scroll-visual { position: static; height: 320px; min-height: 0; }
   .lux-import-export-page #market-entry > .lux-ms-shell > .lux-ms-card { min-height: 0; padding: clamp(30px, 4vw, 58px); }
   .lux-market-entry-orbits { position: static; display: flex; justify-content: center; margin-top: 30px; transform: none; }
 }

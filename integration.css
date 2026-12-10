@@ -14550,13 +14550,16 @@ body.lux-new-page .lux-new-categories article>div{text-align:center}
 @media (prefers-reduced-motion: no-preference) {
   .lux-section-motion {
     opacity: 0;
-    translate: 0 36px;
-    transition: opacity .8s cubic-bezier(.2,.65,.3,1), translate .8s cubic-bezier(.2,.65,.3,1), scale .8s cubic-bezier(.2,.65,.3,1);
+    translate: 0 24px;
+    transition: opacity .55s ease, translate .65s cubic-bezier(.2,.65,.3,1), scale .65s cubic-bezier(.2,.65,.3,1);
+    transition-delay: var(--lux-reveal-delay, 0ms);
   }
-  .lux-section-motion.is-section-above { translate: 0 -36px; }
-  .lux-section-motion.is-section-media { translate: 0 0; scale: .96; }
+  .lux-section-motion.is-section-above { translate: 0 -24px; }
+  .lux-section-motion.is-section-media { translate: var(--lux-media-offset, 0px) 28px; scale: .985; }
+  .lux-section-motion.is-section-media.is-section-above { translate: var(--lux-media-offset, 0px) -28px; }
   .lux-section-motion.is-section-backdrop { translate: 0 0; scale: 1; }
-  .lux-section-motion:is(.is-section-visible, :focus-within, :target) { opacity: 1; translate: 0 0; scale: 1; }
+  .lux-section-motion:is(.is-section-visible, :focus-within, :target),
+  :is(a, button):focus-visible .lux-section-motion { opacity: 1; translate: 0 0; scale: 1; }
 }
 @media (prefers-reduced-motion: reduce), print {
   .lux-section-motion { opacity: 1; translate: none; scale: none; transition: none; }
@@ -14618,14 +14621,6 @@ html[lang] body .lux-product-summary-table small * { font-size: 12px !important;
 .lux-product-downloads { align-items: baseline; }
 .lux-product-downloads > a:first-child:nth-last-child(3) { grid-column: 1 / -1; }
 html[lang] body .lux-product-downloads a { min-width: 0; font-size: 16px !important; line-height: 1.5 !important; }
-@media (prefers-reduced-motion: no-preference) {
-  .lux-section-motion.is-section-media { translate: 0 28px; scale: .98; transition-delay: var(--lux-media-delay, 0ms); }
-  .lux-section-motion.is-section-media.is-section-above { translate: 0 -28px; }
-  .lux-section-motion.is-section-media.is-section-backdrop { translate: none; scale: none; }
-  .lux-section-motion.is-section-media:is(.is-section-visible, :focus-within),
-  :is(a, button):focus-visible .lux-section-motion.is-section-media { opacity: 1; translate: 0 0; scale: 1; }
-}
-
 /* Keep the availability action together, including its generated arrow. */
 html[lang] body .lux-caviar-empty a {
   display: inline-block !important; width: max-content; max-width: 100%;
@@ -14634,16 +14629,6 @@ html[lang] body .lux-caviar-empty a {
 }
 html[lang] body .lux-caviar-empty a * { color: inherit !important; }
 html[lang] body .lux-caviar-empty a:is(:hover, :focus-visible) { color: #e9c349 !important; }
-@media (prefers-reduced-motion: no-preference) {
-  body.lux-editorial-motion .lux-section-motion { translate: 0 56px; transition-duration: .95s; transition-delay: var(--lux-content-delay, 0ms); }
-  body.lux-editorial-motion .lux-section-motion.is-section-above { translate: 0 -56px; }
-  body.lux-editorial-motion .lux-section-motion.is-section-media { translate: 0 44px; scale: .94; transition-delay: var(--lux-media-delay, 0ms); }
-  body.lux-editorial-motion .lux-section-motion.is-section-media.is-section-above { translate: 0 -44px; }
-  body.lux-editorial-motion .lux-section-motion.is-section-media.is-section-backdrop { translate: none; scale: none; }
-  body.lux-editorial-motion .lux-section-motion:is(.is-section-visible, :focus-within),
-  body.lux-editorial-motion :is(a, button):focus-visible .lux-section-motion.is-section-media { opacity: 1; translate: 0 0; scale: 1; }
-}
-
 /* Product summaries start after a divider spanning the entire reader panel. */
 .lux-product-summary-rule { display: block; width: 100%; height: 1px; margin: 0; border: 0; background: #b9bfbc; }
 .lux-product-story:has(+ .lux-product-summary-rule) { padding-bottom: 32px; }
