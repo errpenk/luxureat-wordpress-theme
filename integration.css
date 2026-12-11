@@ -5611,8 +5611,14 @@ html[lang^="zh"] .lux-reader-copy .lux-reader-section:first-child p:first-of-typ
   border-color: rgba(157, 245, 236, .72);
 }
 .lux-contact-form label {
+  color: #fff;
   transition: color .18s ease, font-weight .18s ease;
 }
+.lux-contact-form :is(input, select, textarea) { color: #fff; }
+.lux-contact-form :is(input, textarea)::placeholder { color: #9ca3af; opacity: 1; }
+.lux-contact-form select:has(option[value=""]:checked) { color: #9ca3af; }
+.lux-contact-form select option { color: #fff; }
+.lux-contact-form select option[value=""] { color: #9ca3af; }
 .lux-contact-form .relative:focus-within > label {
   color: #fff !important;
   font-weight: 700;
@@ -5785,7 +5791,7 @@ html[lang^="zh"] .lux-reader-copy .lux-reader-section:first-child p:first-of-typ
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: rgba(229,226,225,.42);
+  color: #fff;
   font-weight: 700;
   letter-spacing: .06em;
   text-transform: uppercase;
@@ -5797,12 +5803,12 @@ html[lang^="zh"] .lux-reader-copy .lux-reader-section:first-child p:first-of-typ
   padding: 4px 0 8px;
   border: 0;
   background: transparent;
-  color: rgba(229,226,225,.42);
+  color: #fff;
   font: 400 16px/1.5 var(--lux-page-heading);
   outline: 0;
 }
 .lux-quote-form :is(input, select, textarea):focus { color: #fff; }
-.lux-quote-form :is(input, textarea)::placeholder { color: rgba(229,226,225,.2); opacity: 1; }
+.lux-quote-form :is(input, textarea)::placeholder { color: #9ca3af; opacity: 1; }
 .lux-quote-form textarea { resize: vertical; }
 .lux-quote-form button[type="submit"] {
   width: fit-content;
