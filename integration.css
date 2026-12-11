@@ -1755,6 +1755,12 @@ body.lux-reader-open {
   font: 700 34px/1.1 var(--lux-page-heading);
   letter-spacing: 0;
 }
+.lux-product-summary > .lux-product-subtitle,
+.lux-reader-hero-copy > .lux-product-subtitle {
+  margin: 0;
+  color: #3e4947;
+  font: 400 18px/1.5 var(--lux-page-heading);
+}
 .lux-product-summary small { color: #3e4947; font: 700 13px/1 var(--lux-page-heading); }
 .lux-product-summary > .lux-product-stock {
   color: #087f78;
@@ -10255,24 +10261,6 @@ html[lang^="en"] .lux-home-timeline-steps article::after {
   width: clamp(27px, 2.4vw, 38px);
   height: clamp(27px, 2.4vw, 38px);
   transform: translate(-50%, -50%);
-}
-#selected-products .lux-core-shop:has(> span) {
-  right: 20px;
-  bottom: 64px;
-  width: auto;
-  height: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 16px !important;
-  clip-path: none;
-  font-size: 12px;
-}
-#selected-products .lux-core-shop:has(> span) .lux-lucide {
-  position: static;
-  width: 18px;
-  height: 18px;
-  transform: none;
 }
 #selected-products > .grid > .group:is(:hover, :focus-within) > img {
   opacity: .92 !important;

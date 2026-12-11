@@ -122,7 +122,8 @@
 .lux-home-page .lux-market-feature[aria-pressed="true"] h3 { color: var(--home-gold); }
 .lux-home-page .lux-market-feature[role="button"] { cursor: pointer; }
 .lux-home-page .lux-market-feature[role="button"]:focus-visible { outline: 2px solid var(--home-teal); outline-offset: 5px; }
-.lux-home-page .lux-home-market-system > .lux-home-maison-reach { display: none; }
+.lux-home-page .lux-home-market-system > .lux-home-maison-reach { position: relative; z-index: 2; }
+.lux-home-page .lux-home-maison-reach > div { display: grid; gap: 8px; }
 .lux-home-page .lux-home-market-system { position: relative; isolation: isolate; overflow: hidden; padding-bottom: clamp(120px, 12vw, 170px); background-image: none !important; background-color: #07100e; }
 .lux-home-page .lux-market-slides,
 .lux-home-page .lux-market-slides::after,
