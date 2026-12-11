@@ -496,7 +496,7 @@ function initLuxProductDetails() {
       .sort((a, b) => b.score - a.score || a.index - b.index)
       .slice(0, 6)
       .map(({ key, item }) => [key, item]);
-    const summaryLink = product.bodySlots?.summaryHtml ? `<a href="#lux-product-information" data-product-summary-link>${localized("查看产品信息表格", "View Product Overview Table")}</a>` : "";
+    const summaryLink = product.bodySlots?.summaryHtml ? `<a href="#lux-product-information" data-product-summary-link>${localized("查看产品信息表格", "View Product Overview Table")}</a>${product.bodySlots.summaryHtml.includes('id="lux-product-label"') ? `<a href="#lux-product-label" data-product-summary-link>${localized("查看产品标签", "View Product Label")}</a>` : ""}` : "";
     const documentSuffix = (key) => {
       const language = product.documentLanguages?.[key];
       return !["zh", "en"].includes(language) || language === lang ? "" : localized("（英文）", " (Chinese)");
@@ -515,7 +515,6 @@ function initLuxProductDetails() {
           <div class="lux-product-summary">
             <span>${luxEscapeProductHtml(product.eyebrow)}</span>
             <h2 id="lux-product-title">${luxEscapeProductHtml(product.title)}</h2>
-            ${product.subtitle && product.subtitle !== product.title ? `<p class="lux-product-subtitle">${luxEscapeProductHtml(product.subtitle)}</p>` : ""}
             <p>${luxEscapeProductHtml(product.desc)}</p>
             <strong class="lux-product-price">${product.catalogOnly ? luxEscapeProductHtml(localized("价格请询价", "Price on request")) : `${luxEscapeProductHtml(formatMoney(product.currency, product.amount))} <small>/ ${luxEscapeProductHtml(product.unit)}</small>`}</strong>
             ${product.formats ? `<div class="lux-product-formats" data-product-formats><label>${localized("规格", "Format")}<select data-product-format aria-label="${localized("选择包装规格", "Choose a packaging format")}">${product.formats.map((format) => `<option value="${format.id}" data-details="${luxEscapeProductHtml(format.details)}"${format.id === product.defaultFormat ? " selected" : ""}>${luxEscapeProductHtml(format.label)}</option>`).join("")}</select></label><p data-format-details>${luxEscapeProductHtml(product.formats.find((format) => format.id === product.defaultFormat).details)}</p><nav class="lux-product-downloads"><a href="${luxEscapeProductHtml(product.specificationPdf)}" download>${localized("下载包装规格表 PDF", "Download the Packing Specification PDF")}${documentSuffix("specificationPdf")}</a><a href="${luxEscapeProductHtml(product.cataloguePdf)}" download>${localized("下载 TinCaviar 产品目录 PDF", "Download the TinCaviar Product Catalogue PDF")}${documentSuffix("cataloguePdf")}</a>${summaryLink}</nav></div>` : ""}
@@ -615,9 +614,10 @@ function initLuxProductDetails() {
     luxCenterProductGallery(body);
   };
   detail.addEventListener("click", (event) => {
-    if (event.target.closest("[data-product-summary-link]")) {
+    const summaryLink = event.target.closest("[data-product-summary-link]");
+    if (summaryLink) {
       event.preventDefault();
-      const summary = body.querySelector("#lux-product-information");
+      const summary = body.querySelector(summaryLink.getAttribute("href") === "#lux-product-label" ? "#lux-product-label" : "#lux-product-information");
       summary?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       summary?.focus({ preventScroll: true });
       return;

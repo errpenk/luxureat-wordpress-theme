@@ -1755,12 +1755,6 @@ body.lux-reader-open {
   font: 700 34px/1.1 var(--lux-page-heading);
   letter-spacing: 0;
 }
-.lux-product-summary > .lux-product-subtitle,
-.lux-reader-hero-copy > .lux-product-subtitle {
-  margin: 0;
-  color: #3e4947;
-  font: 400 18px/1.5 var(--lux-page-heading);
-}
 .lux-product-summary small { color: #3e4947; font: 700 13px/1 var(--lux-page-heading); }
 .lux-product-summary > .lux-product-stock {
   color: #087f78;
@@ -14657,6 +14651,7 @@ html[lang] body .lux-caviar-empty a:is(:hover, :focus-visible) { color: #e9c349 
 .lux-product-summary-block > .lux-product-summary-table { margin-top: 0; }
 .lux-reader-copy .lux-product-summary-rule { margin-top: 32px; }
 .lux-product-summary-table { scroll-margin-top: 150px; }
+.lux-product-summary-table > .lux-product-label { margin: 32px 0 0; scroll-margin-top: 150px; }
 .lux-recipe-reader > .lux-cms-prose { padding-inline: calc(clamp(18px, 4vw, 56px) + 24px); text-align: left; }
 .lux-recipe-reader > .lux-cms-prose > :is(h2,h3,h4,p) { text-align: left !important; }
 @media (max-width: 840px) { .lux-recipe-reader > .lux-cms-prose { padding-inline: 24px; } }
