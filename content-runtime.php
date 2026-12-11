@@ -112,6 +112,7 @@ function luxureat_academy_data($language) {
         $data['title'] = html_entity_decode(get_the_title($post), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $data['intro'] = html_entity_decode(get_the_excerpt($post), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $data['image'] = luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'medium_large') ?: '');
+        $data['imageAlt'] = (string) get_post_meta(get_post_thumbnail_id($post->ID), '_wp_attachment_image_alt', true);
         $data['date'] = get_the_date('Y-m-d H:i:s', $post);
         $data['lang'] = $language;
         $rows[] = array('post' => $post, 'data' => $data);
@@ -526,6 +527,7 @@ function luxureat_product_record($post) {
         'title' => html_entity_decode(get_the_title($post), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
         'desc' => html_entity_decode(get_the_excerpt($post), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
         'image' => $image,
+        'imageAlt' => (string) get_post_meta(get_post_thumbnail_id($post->ID), '_wp_attachment_image_alt', true),
         'thumbnail' => luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'medium_large') ?: ''),
     ));
 }
@@ -541,7 +543,7 @@ function luxureat_product_data($language) {
         $data['imageSrcset'] = implode(', ', array_filter(explode(', ', $data['imageSrcset']), function ($candidate) {
             return preg_match('/\s(\d+)w$/', $candidate, $width) && (int) $width[1] <= 768;
         }));
-        $rows[] = array('id' => get_post_meta($post->ID, '_luxureat_source_id', true), 'order' => (int) $data['order'], 'data' => array_intersect_key($data, array_flip(array('id', 'sku', 'title', 'desc', 'cardDesc', 'eyebrow', 'mainIngredients', 'unit', 'categories', 'category', 'typeKey', 'series', 'amount', 'currency', 'priceLabel', 'catalogOnly', 'available', 'stockQuantity', 'image', 'thumbnail', 'imageSrcset'))));
+        $rows[] = array('id' => get_post_meta($post->ID, '_luxureat_source_id', true), 'order' => (int) $data['order'], 'data' => array_intersect_key($data, array_flip(array('id', 'sku', 'title', 'desc', 'cardDesc', 'eyebrow', 'mainIngredients', 'unit', 'categories', 'category', 'typeKey', 'series', 'amount', 'currency', 'priceLabel', 'catalogOnly', 'available', 'stockQuantity', 'image', 'thumbnail', 'imageSrcset', 'imageAlt'))));
     }
     usort($rows, function ($a, $b) { return ($a['order'] <=> $b['order']) ?: strcmp($a['id'], $b['id']); });
     $products = array();
@@ -633,7 +635,7 @@ function luxureat_content_body($request) {
         'title' => html_entity_decode(get_the_title($post), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
         'intro' => html_entity_decode($news['displayIntro'] ?? get_the_excerpt($post), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
         'image' => luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'full') ?: ''),
-        'imageHtml' => luxureat_origin_upload_images(wp_get_attachment_image(get_post_thumbnail_id($post->ID), 'full', false, array('alt' => get_the_title($post), 'loading' => 'lazy', 'decoding' => 'async', 'sizes' => 'auto, (max-width: 767px) calc(100vw - 48px), 680px')) ?: ''),
+        'imageHtml' => luxureat_origin_upload_images(wp_get_attachment_image(get_post_thumbnail_id($post->ID), 'full', false, array('alt' => get_post_meta(get_post_thumbnail_id($post->ID), '_wp_attachment_image_alt', true) ?: get_the_title($post), 'loading' => 'lazy', 'decoding' => 'async', 'sizes' => 'auto, (max-width: 767px) calc(100vw - 48px), 680px')) ?: ''),
         'cmsHtml' => $content,
         'imageOriginals' => $originals,
     )));

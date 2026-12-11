@@ -1827,7 +1827,11 @@ body.lux-reader-open {
   gap: 8px;
   width: min(780px, calc(100% - 48px));
   margin: 24px auto;
+  scrollbar-width: none;
 }
+.lux-product-body { scrollbar-width: none; }
+.lux-product-body::-webkit-scrollbar,
+.lux-product-showcase-videos::-webkit-scrollbar { display: none; }
 .lux-product-showcase-videos video {
   display: block;
   width: 0;

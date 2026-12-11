@@ -35,7 +35,7 @@ function luxureat_cms_responsive_images($content) {
                 if (!$tags->get_attribute('sizes')) $tags->set_attribute('sizes', '(max-width: 767px) 100vw, 960px');
             }
         }
-        if ($tags->get_attribute('alt') === null) $tags->set_attribute('alt', get_post_meta($id, '_wp_attachment_image_alt', true));
+        if (!$tags->get_attribute('alt')) $tags->set_attribute('alt', get_post_meta($id, '_wp_attachment_image_alt', true));
         if (!$tags->get_attribute('loading')) $tags->set_attribute('loading', 'lazy');
         if ($tags->get_attribute('loading') === 'lazy' && $tags->get_attribute('srcset')) {
             $sizes = $tags->get_attribute('sizes') ?: '100vw';
@@ -128,6 +128,7 @@ require_once __DIR__ . '/chinese-fonts.php';
 require_once __DIR__ . '/content-runtime.php';
 require_once __DIR__ . '/product-detail.php';
 require_once __DIR__ . '/product-editor.php';
+require_once __DIR__ . '/media-review.php';
 require_once __DIR__ . '/recipe-runtime.php';
 require_once __DIR__ . '/recipe-editor.php';
 require_once __DIR__ . '/event-runtime.php';
@@ -1403,7 +1404,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '6ad40374c15c11b68a8bb3c539c29b9f298a5510')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '0b7bbee03cbbaf51ca31adb640522b1576396b39')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }
