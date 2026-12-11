@@ -33,6 +33,7 @@ function luxureat_recipe_record($post) {
         'title' => html_entity_decode(get_the_title($post), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
         'intro' => html_entity_decode(get_the_excerpt($post), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
         'image' => luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'full') ?: ''),
+        'imageAlt' => (string) get_post_meta(get_post_thumbnail_id($post->ID), '_wp_attachment_image_alt', true),
     ));
 }
 
@@ -117,7 +118,7 @@ function luxureat_recipe_data($lang) {
         $body = do_shortcode(do_blocks($post->post_content));
         $slots = luxureat_recipe_body_slots($body, $data['intro'], $data['title'], true);
         if (is_wp_error($slots)) continue;
-        $index = array_intersect_key($data, array_flip(array('type', 'lang', 'title', 'intro', 'eyebrow', 'meta', 'image', 'productCategory', 'productCategories')));
+        $index = array_intersect_key($data, array_flip(array('type', 'lang', 'title', 'intro', 'eyebrow', 'meta', 'image', 'imageAlt', 'productCategory', 'productCategories')));
         $index['image'] = luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'medium_large') ?: '');
         $index['recipe'] = array_intersect_key($slots, array_flip(array('time', 'difficulty', 'servings')));
         $index['recipe']['region'] = $data['recipe']['region'] ?? '';

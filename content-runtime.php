@@ -262,6 +262,7 @@ function luxureat_news_data($language) {
             'id' => get_post_meta($post->ID, '_luxureat_source_id', true),
             'date' => get_the_date('Y-m-d', $post),
             'cardImage' => luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'medium_large') ?: ''),
+            'imageAlt' => (string) get_post_meta(get_post_thumbnail_id($post->ID), '_wp_attachment_image_alt', true),
             'eventId' => $data['eventId'] ?? '', 'relatedNewsId' => $data['relatedNewsId'] ?? '',
             $language => $copy,
         ), 'sourceOrder' => $data['sourceOrder'] ?? PHP_INT_MAX);
@@ -626,6 +627,7 @@ function luxureat_content_body($request) {
         'sourceLabel' => $news['source'] ?? '',
         'displayDate' => $news['displayDate'] ?? get_the_date($lang === 'zh' ? 'Y年n月j日' : 'F j, Y', $post),
         'cardImage' => luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'medium_large') ?: ''),
+            'imageAlt' => (string) get_post_meta(get_post_thumbnail_id($post->ID), '_wp_attachment_image_alt', true),
     ));
     $response = new WP_REST_Response(array_merge($fields, array(
         'source' => $id,

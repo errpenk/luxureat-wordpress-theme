@@ -554,7 +554,7 @@ function initLuxProductDetails() {
           <h3>${luxEscapeProductHtml(labels.recent)}</h3>
           <div class="lux-product-recent-grid">
             ${recommendations.map(([key, item]) => `<article class="lux-product-recent-card">
-              <div class="lux-product-recent-media"><img loading="lazy" decoding="async" src="${luxEscapeProductHtml(item.thumbnail || item.image)}" alt="${luxEscapeProductHtml(item.title)}"></div>
+              <div class="lux-product-recent-media"><img loading="lazy" decoding="async" src="${luxEscapeProductHtml(item.thumbnail || item.image)}" alt="${luxEscapeProductHtml(item.imageAlt || item.title)}"></div>
               <strong><a href="${lang === "zh" ? "" : "/en"}/product/${encodeURIComponent(item.id)}/" data-product-open="${luxEscapeProductHtml(key)}">${luxEscapeProductHtml(item.title)}</a></strong>
               <small>${item.catalogOnly ? luxEscapeProductHtml(localized("价格请询价", "Price on request")) : `${luxEscapeProductHtml(formatMoney(item.currency, item.amount))} / ${luxEscapeProductHtml(item.unit)}`}</small>
               <div class="lux-product-recent-actions">

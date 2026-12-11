@@ -11,10 +11,12 @@ function luxureat_story_record($post) {
         $url = luxureat_product_attachment_url($data['cardImageId'] ?? 0, 'image');
         if (is_wp_error($url)) return $url;
         $record['cardImage'] = $url;
+        $record['cardImageAlt'] = (string) get_post_meta($data['cardImageId'], '_wp_attachment_image_alt', true);
     }
     $image_attributes = array('loading' => 'lazy', 'decoding' => 'async', 'sizes' => 'auto, (max-width: 760px) calc(95vw - 48px), 680px');
     $image_attributes['alt'] = get_post_meta(get_post_thumbnail_id($post->ID), '_wp_attachment_image_alt', true) ?: html_entity_decode($post->post_title, ENT_QUOTES | ENT_HTML5, 'UTF-8');
     if (!empty($record['coverPosition'])) $image_attributes['style'] = 'object-position: ' . $record['coverPosition'];
+    $record['imageAlt'] = $image_attributes['alt'];
     $record['imageHtml'] = luxureat_origin_upload_images(wp_get_attachment_image(get_post_thumbnail_id($post->ID), 'full', false, $image_attributes) ?: '');
     return array_merge($record, array('type' => 'story', 'source' => $source, 'lang' => $lang,
         'title' => html_entity_decode($post->post_title, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
@@ -105,7 +107,7 @@ function luxureat_story_card_images($content, $lang) {
         }
         foreach (array('data-lux-src', 'data-lux-mobile-src') as $attribute) $tags->remove_attribute($attribute);
         $tags->set_attribute('src', $source);
-        $tags->set_attribute('alt', $story['title']);
+        $tags->set_attribute('alt', $story['imageAlt'] ?: $story['title']);
         $tags->set_attribute('style', 'object-position: ' . ($story['cardPosition'] ?? 'center'));
         if ($source === '') $tags->set_attribute('hidden', true);
         else $tags->remove_attribute('hidden');

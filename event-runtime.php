@@ -44,6 +44,7 @@ function luxureat_event_record($post) {
     foreach (array('brandCardImage', 'cardImage', 'image') as $role) {
         if (empty($data[$role])) continue;
         $id = in_array($role, $featured_roles, true) ? get_post_thumbnail_id($post->ID) : ($data['mediaAttachmentIds'][$role] ?? 0);
+        $data['imageAlt'] = (string) get_post_meta($id, '_wp_attachment_image_alt', true);
         $data['cardImageHtml'] = luxureat_origin_upload_images(wp_get_attachment_image($id, 'medium_large', false, array('alt'=>get_post_meta($id, '_wp_attachment_image_alt', true) ?: get_the_title($post), 'loading'=>'lazy', 'decoding'=>'async', 'draggable'=>'false', 'sizes'=>'auto, (max-width: 760px) calc(100vw - 36px), 600px')) ?: '');
         break;
     }
