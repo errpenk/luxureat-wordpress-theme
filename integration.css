@@ -1606,7 +1606,9 @@ body.lux-reader-open {
 .lux-product-close:active { transform: none; }
 .lux-product-body {
   height: 100%;
+  overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior-x: none;
   overflow-anchor: none;
   outline: none;
 }
@@ -4351,8 +4353,10 @@ html[lang^="zh"] .lux-event-reader-intro h2 {
 .lux-reader-body {
   min-height: 0;
   height: 100%;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
+  overscroll-behavior-x: none;
   outline: none;
   background: #f4f2ee;
 }
@@ -4763,7 +4767,7 @@ html[lang] body .lux-gallery-event-heading p { font-style: oblique 10deg !import
 }
 .lux-recipe-hero {
   display: grid;
-  grid-template-columns: 1.08fr .92fr;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
   min-height: 560px;
   background: #151513;
 }
@@ -4782,6 +4786,8 @@ html[lang] body .lux-gallery-event-heading p { font-style: oblique 10deg !import
   height: 100%;
 }
 .lux-recipe-intro {
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -4808,7 +4814,7 @@ html[lang] body .lux-gallery-event-heading p { font-style: oblique 10deg !import
 }
 .lux-recipe-facts {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   margin: 38px 0 0;
   padding-top: 24px;
@@ -4816,6 +4822,8 @@ html[lang] body .lux-gallery-event-heading p { font-style: oblique 10deg !import
 }
 .lux-recipe-facts div,
 .lux-recipe-nutrition dl div {
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: grid;
   gap: 5px;
 }
@@ -4833,7 +4841,7 @@ html[lang] body .lux-gallery-event-heading p { font-style: oblique 10deg !import
 }
 .lux-recipe-body {
   display: grid;
-  grid-template-columns: .82fr 1.18fr;
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
   gap: clamp(48px, 8vw, 112px);
   padding: clamp(64px, 8vw, 104px) clamp(18px, 4vw, 56px);
 }
@@ -4901,7 +4909,7 @@ html[lang] body .lux-gallery-event-heading p { font-style: oblique 10deg !import
 }
 .lux-recipe-nutrition dl {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1px;
   margin: 0;
   background: #cbc6bc;
@@ -5391,7 +5399,7 @@ html[lang^="zh"] .lux-reader-copy .lux-reader-section:first-child p:first-of-typ
   }
   .lux-recipe-hero,
   .lux-recipe-body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .lux-recipe-hero img {
     min-height: 0;
@@ -5415,7 +5423,7 @@ html[lang^="zh"] .lux-reader-copy .lux-reader-section:first-child p:first-of-typ
     margin: 0;
   }
   .lux-recipe-nutrition dl {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .lux-recipe-details {
     grid-template-columns: 1fr;
@@ -14129,6 +14137,7 @@ html[lang^="zh"] body .lux-brand-news-reader .lux-brand-news-copy p {
   .lux-journal-season-head > div:last-child { position: static; }
 }
 .lux-recipe-video {
+  overflow: clip;
   width: min(100%, 720px);
   margin: 32px auto 0;
   text-align: center;

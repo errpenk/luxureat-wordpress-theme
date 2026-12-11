@@ -377,7 +377,7 @@
 
 /* Extend the same hero video behind the exhibition strip. */
 .lux-home-page .lux-home-hero { overflow: visible; }
-.lux-home-page .lux-home-hero > .absolute { bottom: calc(-1 * var(--lux-exhibition-overlap, 240px)); }
+.lux-home-page .lux-home-hero > .absolute { bottom: calc(-1 * var(--lux-exhibition-overlap, 240px)); overflow: clip; }
 .lux-home-page .lux-home-exhibitions { position: relative; z-index: 1; background: linear-gradient(to bottom, transparent 0 var(--lux-exhibition-overlap,240px), #f8f7f4 var(--lux-exhibition-overlap,240px) 100%); }
 .lux-home-page .lux-home-brand-logos a { display: flex; height: 72px; align-items: center; justify-content: center; }
 .lux-home-page .lux-home-brand-logos img { transition: transform .25s ease; }
