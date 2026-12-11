@@ -68,7 +68,7 @@ function luxureat_story_article($post) {
         if (!is_array($about)) return new WP_Error('luxureat_story_missing', 'About presentation unavailable.', array('status' => 404));
         $url = luxureat_product_attachment_url($about['divider']['attachmentId'] ?? 0, 'image');
         if (is_wp_error($url)) return $url;
-        $about['divider']['imageHtml'] = luxureat_origin_upload_images(wp_get_attachment_image($about['divider']['attachmentId'], 'full', false, array('alt' => $about['divider']['alt'] ?? '', 'loading' => 'lazy', 'decoding' => 'async', 'sizes' => 'auto, (max-width: 760px) calc(95vw - 48px), 1200px')) ?: '');
+        $about['divider']['imageHtml'] = luxureat_origin_upload_images(wp_get_attachment_image($about['divider']['attachmentId'], 'full', false, array('alt' => get_post_meta($about['divider']['attachmentId'], '_wp_attachment_image_alt', true) ?: ($about['divider']['alt'] ?? ''), 'loading' => 'lazy', 'decoding' => 'async', 'sizes' => 'auto, (max-width: 760px) calc(95vw - 48px), 1200px')) ?: '');
         $about['divider']['src'] = $url; $record['aboutPresentation'] = $about;
     }
     return array_merge($record, $slots);
