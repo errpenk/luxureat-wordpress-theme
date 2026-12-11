@@ -5689,20 +5689,6 @@ html[lang^="zh"] .lux-reader-copy .lux-reader-section:first-child p:first-of-typ
 .lux-contact-main {
   padding-bottom: 0;
 }
-.lux-contact-wechat,
-.lux-footer-wechat-inline {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 20px;
-  margin: 24px 0 0;
-}
-.lux-contact-wechat { margin: 0; padding: 32px clamp(24px, 5vw, 80px) 48px; }
-.lux-contact-wechat img,
-.lux-footer-wechat-inline img { display: block; width: 128px; height: 128px; flex: 0 0 128px; }
-.lux-contact-wechat figcaption,
-.lux-footer-wechat-inline figcaption { display: grid; gap: 8px; overflow-wrap: anywhere; }
-.lux-footer-wechat-inline figcaption { font-size: 13px; }
 .lux-home-proof-links { display: flex; flex-wrap: wrap; gap: 16px 32px; margin-top: 24px; }
 .lux-contact-left {
   padding-bottom: 64px;
@@ -12963,9 +12949,8 @@ html[lang^="zh"] .lux-cert-awards h2 {
   inset: 0;
 }
 .lux-home-process-card-link:focus-visible { outline: 2px solid #9df5ec; outline-offset: -5px; }
-.lux-home-process-card-link::after { content: "View Details"; }
-.lux-home-process-card-link::after,
-.lux-home-process-card-link > span {
+.lux-home-process-card-link::after {
+  content: "View Details";
   position: absolute;
   right: 30px;
   bottom: 22px;
@@ -12975,11 +12960,8 @@ html[lang^="zh"] .lux-cert-awards h2 {
   transition: color .25s ease, transform .25s ease;
 }
 html[lang^="zh"] .lux-home-process-card-link::after { content: "查看详情"; }
-.lux-home-process-card-link:has(> span)::after { display: none; }
 .lux-home-process-card-link:hover::after,
-.lux-home-process-card-link:focus-visible::after,
-.lux-home-process-card-link:hover > span,
-.lux-home-process-card-link:focus-visible > span { color: #9df5ec; transform: translateX(5px); }
+.lux-home-process-card-link:focus-visible::after { color: #9df5ec; transform: translateX(5px); }
 .lux-home-partnership-process li:hover,
 .lux-home-partnership-process li:focus-within {
   z-index: 2;
