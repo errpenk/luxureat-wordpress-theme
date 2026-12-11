@@ -10258,7 +10258,7 @@ html[lang^="en"] .lux-home-timeline-steps article::after {
 }
 #selected-products .lux-core-shop:has(> span) {
   right: 20px;
-  bottom: 20px;
+  bottom: 64px;
   width: auto;
   height: auto;
   display: inline-flex;
