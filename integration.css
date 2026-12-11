@@ -14660,6 +14660,8 @@ html[lang] body .lux-caviar-empty a:is(:hover, :focus-visible) { color: #e9c349 
 .lux-product-summary-table > .lux-product-label { margin: 32px 0 0; scroll-margin-top: 150px; }
 .lux-recipe-reader > .lux-cms-prose { padding-inline: calc(clamp(18px, 4vw, 56px) + 24px); text-align: left; }
 .lux-recipe-reader > .lux-cms-prose > :is(h2,h3,h4,p) { text-align: left !important; }
+.lux-recipe-reader > .lux-cms-prose > p { margin: 0 0 24px; }
+html[lang] body :is(.lux-recipe-reader, .lux-recipe-page .lux-article-page) p.lux-further-reading { padding-top: 0; }
 @media (max-width: 840px) { .lux-recipe-reader > .lux-cms-prose { padding-inline: 24px; } }
 
 /* Moving an oversized layer also works where mobile fixed backgrounds do not. */
