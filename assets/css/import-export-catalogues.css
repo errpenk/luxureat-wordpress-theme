@@ -60,8 +60,8 @@
   background: #d8d8d8;
 }
 
-.lux-catalogue-reader.is-active iframe { opacity: 1; pointer-events: auto; }
-.lux-catalogue-reader.is-active .lux-catalogue-preview { visibility: hidden; }
+.lux-catalogue-reader.is-active.is-ready iframe { opacity: 1; pointer-events: auto; }
+.lux-catalogue-reader.is-active.is-ready .lux-catalogue-preview { visibility: hidden; }
 
 .lux-catalogue-toggle {
   position: absolute;
@@ -109,7 +109,12 @@ html[lang^="zh"] .lux-catalogue-toggle::after { content: "单击即可在线浏�
 .lux-catalogue-toggle:focus-visible::before,
 .lux-catalogue-toggle:focus-visible::after { opacity: 1; }
 
-.lux-catalogue-reader.is-active .lux-catalogue-toggle { display: none; }
+.lux-catalogue-reader.is-loading .lux-catalogue-toggle { cursor: progress; }
+.lux-catalogue-reader.is-loading .lux-catalogue-toggle::before,
+.lux-catalogue-reader.is-loading .lux-catalogue-toggle::after { opacity: 1; }
+.lux-catalogue-reader.is-loading .lux-catalogue-toggle::after { content: "Loading PDF…"; }
+html[lang^="zh"] .lux-catalogue-reader.is-loading .lux-catalogue-toggle::after { content: "正在加载 PDF…"; }
+.lux-catalogue-reader.is-active.is-ready .lux-catalogue-toggle { display: none; }
 .lux-catalogue-toggle:focus-visible { outline: 2px solid #9c7415; outline-offset: -4px; }
 
 .lux-catalogue-copy {
@@ -162,6 +167,11 @@ html[lang] body .lux-catalogue-copy h3 .lux-catalogue-brand { font-family: "Lux 
 .lux-catalogue-actions a:hover,
 .lux-catalogue-actions a:focus-visible { color: #292621; border-color: #9c7415; background: #e9c349; }
 .lux-catalogue-row:is(:nth-child(1), .is-dark) .lux-catalogue-actions a:last-child:is(:hover, :focus-visible) { color: #292621; border-color: #9c7415; }
+
+@media (min-width: 901px) {
+  #caviareat-catalogue .lux-catalogue-reader { grid-column: 1; grid-row: 1; }
+  #caviareat-catalogue .lux-catalogue-copy { grid-column: 2; grid-row: 1; }
+}
 
 @media (max-width: 900px) {
   .lux-catalogue-row { grid-template-columns: 1fr; }

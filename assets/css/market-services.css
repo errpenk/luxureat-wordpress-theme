@@ -1121,14 +1121,13 @@ html[lang="en"] .lux-service-group > a small { font-family: var(--lux-en-body); 
   grid-column: 1 / -1;
   max-width: none;
 }
-.lux-import-export-page #import-into-china .lux-ms-process { gap: 0; counter-reset: service-step; }
+.lux-import-export-page #import-into-china .lux-ms-process { gap: 0; }
 .lux-import-export-page #import-into-china .lux-ms-process article {
   min-height: 280px;
   display: flex;
   flex-direction: column;
   padding: 58px 22px 20px;
   border-top: 1px solid rgba(41,38,33,.22);
-  counter-increment: service-step;
   text-align: left;
   transition: color .3s ease, background-color .3s ease, transform .35s ease;
 }
@@ -1156,14 +1155,7 @@ html[lang="en"] .lux-service-group > a small { font-family: var(--lux-en-body); 
 .lux-import-export-page #import-into-china .lux-ms-process article.is-media-ready:nth-child(3)::after { background-image: var(--lux-bg-service-process-prepare, none); }
 .lux-import-export-page #import-into-china .lux-ms-process article.is-media-ready:nth-child(4)::after { background-image: var(--lux-bg-service-process-import, none); }
 .lux-import-export-page #import-into-china .lux-ms-process article.is-media-ready:nth-child(5)::after { background-image: var(--lux-bg-service-process-market, none); }
-.lux-import-export-page #import-into-china .lux-ms-process article::before {
-  content: counter(service-step, decimal-leading-zero);
-  position: absolute;
-  top: 18px;
-  left: 22px;
-  color: #9c7415;
-  font: 400 12px/1 var(--lux-page-heading);
-}
+.lux-import-export-page #import-into-china .lux-ms-process article::before { content: none; }
 .lux-import-export-page .lux-ms-notice {
   padding: 0;
   border: 0;

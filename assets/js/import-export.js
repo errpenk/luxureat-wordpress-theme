@@ -93,6 +93,18 @@
   });
 
   const catalogueReaders = [...document.querySelectorAll(".lux-catalogue-reader")];
+  const loadCatalogueFrame = (reader) => {
+    const frame = reader.querySelector("iframe");
+    if (!frame?.dataset.src) return;
+    frame.loading = "eager";
+    frame.addEventListener("load", () => {
+      reader.classList.add("is-ready");
+      reader.classList.remove("is-loading");
+      reader.setAttribute("aria-busy", "false");
+    }, { once: true });
+    frame.src = frame.dataset.src;
+    delete frame.dataset.src;
+  };
   const warmedCatalogues = new Set();
   const warmCatalogue = (reader) => {
     const frame = reader.querySelector("iframe");
@@ -102,8 +114,12 @@
     url.hash = "";
     if (url.origin !== location.origin || warmedCatalogues.has(url.href)) return;
     warmedCatalogues.add(url.href);
-    // Consume the response so the native PDF viewer can reuse the complete HTTP cache entry.
-    fetch(url.href, { priority: "low" }).then((response) => {
+    if (!touchMode.matches) {
+      // Warm the actual viewer so clicking does not start a second PDF load.
+      loadCatalogueFrame(reader);
+      return;
+    }
+    fetch(url.href, { priority: "low", cache: "force-cache" }).then((response) => {
       if (!response.ok) throw new Error("PDF prefetch unavailable");
       return response.arrayBuffer();
     }).catch(() => warmedCatalogues.delete(url.href));
@@ -115,7 +131,7 @@
         warmCatalogue(entry.target);
         warmObserver.unobserve(entry.target);
       });
-    }, { rootMargin: "200px 0px" });
+    }, { rootMargin: "600px 0px" });
     catalogueReaders.forEach((reader) => warmObserver.observe(reader));
   }
   catalogueReaders.forEach((reader) => {
@@ -130,10 +146,11 @@
       window.open(pdfUrl, "_blank", "noopener");
       return;
     }
-    if (frame?.dataset.src && !frame.hasAttribute("src")) {
-      frame.src = frame.dataset.src;
-      delete frame.dataset.src;
+    if (!reader.classList.contains("is-ready")) {
+      reader.classList.add("is-loading");
+      reader.setAttribute("aria-busy", "true");
     }
+    loadCatalogueFrame(reader);
     reader.classList.add("is-active");
     if (frame) frame.tabIndex = 0;
     toggle?.setAttribute("aria-pressed", "true");

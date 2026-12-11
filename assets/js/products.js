@@ -269,6 +269,11 @@ function initLuxCaviarControls() {
         inactiveButtonClasses.forEach((className) => item.classList.toggle(className, !isActive));
       });
       applyFilter();
+      if (mobileFilters.matches) setFiltersOpen(false);
+      if (matchingItems.length) requestAnimationFrame(() => {
+        grid.style.scrollMarginTop = `${(document.querySelector(".lux-header")?.getBoundingClientRect().bottom || 0) + controls.getBoundingClientRect().height + 16}px`;
+        grid.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+      });
     });
   });
 

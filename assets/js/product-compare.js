@@ -11,15 +11,22 @@
     styles.rel = 'stylesheet'; styles.href = url.href;
     document.head.append(styles);
   }
-  const storageKey = `lux-product-compare-${lang}`;
-  const cleanIds = value => Array.isArray(value) ? [...new Set(value.filter(id => typeof id === 'string' && id.startsWith(`${lang}-`) && /^[a-z0-9-]+$/.test(id)))].slice(0, 3) : [];
+  const storageKey = 'lux-product-compare';
+  const cleanIds = value => Array.isArray(value) ? [...new Set(value.filter(id => typeof id === 'string' && /^[a-z0-9-]+$/.test(id)).map(id => `${lang}-${id.replace(/^(?:zh|en)-/, '')}`))].slice(0, 3) : [];
   const sharedIds = () => {
     const value = new URLSearchParams(location.hash.slice(1)).get('compare');
     return value === null ? null : cleanIds(value.split(','));
   };
-  let selected = [];
-  try { selected = JSON.parse(sessionStorage.getItem(storageKey) || '[]'); } catch { /* Storage is optional. */ }
-  selected = sharedIds() ?? cleanIds(selected);
+  const storedIds = () => {
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (saved !== null) return cleanIds(JSON.parse(saved));
+    } catch { /* Storage is optional. */ }
+    try {
+      return cleanIds(JSON.parse(sessionStorage.getItem(`lux-product-compare-${lang}`) || sessionStorage.getItem(`lux-product-compare-${lang === 'zh' ? 'en' : 'zh'}`) || '[]'));
+    } catch { return []; }
+  };
+  let selected = sharedIds() ?? storedIds();
   const comparisonUrl = () => {
     const url = new URL(lang === 'zh' ? '/product/' : '/en/product/', location.href);
     url.hash = `compare=${selected.join(',')}`;
@@ -39,7 +46,7 @@
   const picker = dialog.querySelector('[data-compare-picker]');
   const status = tray.querySelector('[data-compare-status]');
   window.luxInitReaderShare(dialog, results, lang, {getUrl: comparisonUrl, getTitle: () => text('产品信息对比', 'Product Comparison') + ' · LuxurEat'});
-  const sync = () => {
+  const sync = (persist = true) => {
     tray.hidden = selected.length === 0;
     tray.querySelector('[data-compare-count]').textContent = text(`已选 ${selected.length} / 3 款产品`, `${selected.length} / 3 Products Selected`);
     document.querySelectorAll('[data-product-compare]').forEach(button => {
@@ -50,7 +57,7 @@
     document.querySelectorAll('[data-compare-inline-open]').forEach(button => { button.hidden = selected.length === 0; });
     picker.disabled = selected.length >= 3 || !products;
     if (products) picker.innerHTML = `<option value="">${escape(pickerPrompt)}</option>` + Object.entries(products).filter(([id]) => !selected.includes(id)).map(([id, p]) => `<option value="${escape(id)}">${escape(p.title)}</option>`).join('');
-    try { sessionStorage.setItem(storageKey, JSON.stringify(selected)); } catch { /* Selection still works without storage. */ }
+    if (persist) try { localStorage.setItem(storageKey, JSON.stringify(selected.map(id => id.slice(3)))); } catch { /* Selection still works without storage. */ }
   };
   const loadIndex = async () => {
     if (products) return products;
@@ -210,8 +217,16 @@
     sync();
     openComparison();
   });
-  window.addEventListener('lux:product-rendered', sync);
-  document.addEventListener('DOMContentLoaded', sync, {once: true});
+  const restoreSelection = () => {
+    selected = storedIds();
+    if (products) selected = selected.filter(id => Object.hasOwn(products, id));
+    sync(false);
+    if (dialog.open) refresh();
+  };
+  window.addEventListener('storage', event => { if (event.key === storageKey || event.key === null) restoreSelection(); });
+  window.addEventListener('pageshow', event => { if (event.persisted) restoreSelection(); });
+  window.addEventListener('lux:product-rendered', () => sync());
+  document.addEventListener('DOMContentLoaded', () => sync(), {once: true});
   sync();
   if (sharedIds() !== null) openComparison();
 })();
