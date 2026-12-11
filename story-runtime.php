@@ -13,6 +13,7 @@ function luxureat_story_record($post) {
         $record['cardImage'] = $url;
     }
     $image_attributes = array('loading' => 'lazy', 'decoding' => 'async', 'sizes' => 'auto, (max-width: 760px) calc(95vw - 48px), 680px');
+    $image_attributes['alt'] = get_post_meta(get_post_thumbnail_id($post->ID), '_wp_attachment_image_alt', true) ?: html_entity_decode($post->post_title, ENT_QUOTES | ENT_HTML5, 'UTF-8');
     if (!empty($record['coverPosition'])) $image_attributes['style'] = 'object-position: ' . $record['coverPosition'];
     $record['imageHtml'] = luxureat_origin_upload_images(wp_get_attachment_image(get_post_thumbnail_id($post->ID), 'full', false, $image_attributes) ?: '');
     return array_merge($record, array('type' => 'story', 'source' => $source, 'lang' => $lang,

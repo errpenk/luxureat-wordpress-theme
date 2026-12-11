@@ -102,7 +102,6 @@ html[lang^="en"] .lux-hero-support{font-family:"Spectral";font-weight:400;line-h
   <?php echo luxureat_shared_html('footer-bottom', 'zh'); ?>
 </footer>
 <!-- lux:footer:end -->
-<?php if(class_exists("baiduseo_seo")){echo baiduseo_seo::baiduseo_friends_hh("681729343d0d5902cf9f70b4bc97feef");}?>
 <!-- lux:scripts:start -->
 
 

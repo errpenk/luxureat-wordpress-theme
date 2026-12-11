@@ -191,7 +191,7 @@ function initCaviarAcademy() {
     const latestArticles = (topic === "all" ? articles : articles.filter((article) => article.topic === topic)).slice(0, 4);
     latest.innerHTML = `<h2>${copy.latest}</h2>${latestArticles.map((article) => `
       <button class="lux-reader-card${article.wideCover ? " is-wide-cover" : ""}" type="button" data-reader-open="${lang}-academy-${escapeHtml(article.slug)}">
-        ${article.image ? `<img loading="lazy" decoding="async" src="${escapeHtml(window.luxImageSource(article.image, true))}" alt="">` : art(article, true)}
+        ${article.image ? `<img loading="lazy" decoding="async" src="${escapeHtml(window.luxImageSource(article.image, true))}" alt="${escapeHtml(article.title)}">` : art(article, true)}
         <span><strong>${escapeHtml(article.title)}</strong></span>
       </button>`).join("")}`;
   };

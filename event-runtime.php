@@ -44,7 +44,7 @@ function luxureat_event_record($post) {
     foreach (array('brandCardImage', 'cardImage', 'image') as $role) {
         if (empty($data[$role])) continue;
         $id = in_array($role, $featured_roles, true) ? get_post_thumbnail_id($post->ID) : ($data['mediaAttachmentIds'][$role] ?? 0);
-        $data['cardImageHtml'] = luxureat_origin_upload_images(wp_get_attachment_image($id, 'medium_large', false, array('alt'=>'', 'loading'=>'lazy', 'decoding'=>'async', 'draggable'=>'false', 'sizes'=>'auto, (max-width: 760px) calc(100vw - 36px), 600px')) ?: '');
+        $data['cardImageHtml'] = luxureat_origin_upload_images(wp_get_attachment_image($id, 'medium_large', false, array('alt'=>get_post_meta($id, '_wp_attachment_image_alt', true) ?: get_the_title($post), 'loading'=>'lazy', 'decoding'=>'async', 'draggable'=>'false', 'sizes'=>'auto, (max-width: 760px) calc(100vw - 36px), 600px')) ?: '');
         break;
     }
     $copy = $data[$lang];
@@ -88,7 +88,7 @@ function luxureat_home_exhibition_strip($content, $lang) {
                 $image = str_replace('loading="lazy"', 'loading="' . $loading . '"', $image);
             } else {
                 $src = $event['brandCardImage'] ?? $event['cardImage'] ?? $event['image'] ?? '';
-                if ($src !== '') $image = '<img loading="' . $loading . '" decoding="async" draggable="false" src="' . esc_url($src) . '" alt="">';
+                if ($src !== '') $image = '<img loading="' . $loading . '" decoding="async" draggable="false" src="' . esc_url($src) . '" alt="' . esc_attr($copy['cardTitle'] ?? $copy['articleTitle'] ?? $copy['title']) . '">';
             }
             $href = luxureat_static_url($lang === 'zh' ? 'zh/brand' : 'en/brand') . '#event-' . rawurlencode($event['id']);
             $cards .= '<a class="lux-home-exhibition-card" draggable="false" href="' . esc_url($href) . '">' . $image . '<span><strong>' . esc_html($copy['cardTitle'] ?? $copy['articleTitle'] ?? $copy['title']) . '</strong><time datetime="' . esc_attr($event['startDate']) . '">' . esc_html($copy['date'] ?? $copy['dateIso'] ?? $event['startDate']) . '</time></span></a>';
