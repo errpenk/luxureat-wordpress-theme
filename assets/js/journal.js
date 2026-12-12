@@ -89,12 +89,15 @@ async function initLuxReader() {
   const aboutMount = document.querySelector("[data-about-story]");
   initLuxAboutAnchor(aboutMount);
   const recipeLibraryMount = document.querySelector("[data-recipe-library-app]");
+  const entry = document.querySelector('[data-text-entry]');
+  const entryId = entry?.dataset.textEntry;
+  const entryKind = entry?.dataset.textKind;
   const eventHash = decodeURIComponent(location.hash).replace(/^#event-/, "");
-  const newsHash = decodeURIComponent(location.hash).replace(/^#news-/, "");
-  const readerHash = decodeURIComponent(location.hash).replace(/^#reader-/, "");
+  const newsHash = location.hash.startsWith("#news-") ? decodeURIComponent(location.hash.slice(6)) : entryKind === "news" ? entryId : "";
+  const readerHash = location.hash.startsWith("#reader-") ? decodeURIComponent(location.hash.slice(8)) : entryId;
   const triggers = document.querySelectorAll("[data-reader-open], [data-reader-archive], [data-event-open]");
-  if (!triggers.length && !eventMount && !mapMount && !newsMount && !aboutMount && !recipeLibraryMount && !events.some((event) => event.id === eventHash)) return;
-  if (!Object.keys(articles).length && !events.length) return;
+  if (!entry && !triggers.length && !eventMount && !mapMount && !newsMount && !aboutMount && !recipeLibraryMount && !events.some((event) => event.id === eventHash)) return;
+  if (!entry && !Object.keys(articles).length && !events.length) return;
 
   const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -731,6 +734,22 @@ async function initLuxReader() {
   let readerRequest = 0;
   let archiveOrigin = false;
   const stack = [];
+  let restoringEntry = true;
+  let returnPosition;
+  const enterView = (id, push, preserveStack = false) => {
+    if (push && currentId && currentId !== id) stack.push({ id: currentId, ...window.luxReaderPosition(body) });
+    else if (!push && !preserveStack) stack.length = 0;
+    if (restoringEntry) {
+      const prior = history.state?.luxReaderTrail;
+      if (prior?.id === id && Array.isArray(prior.parents)) stack.push(...prior.parents);
+      restoringEntry = false;
+    }
+    currentId = id;
+  };
+  const setReaderHash = (hash, id) => {
+    if (entryId === id) hash = "";
+    if (location.hash !== hash) history.replaceState(history.state, "", location.pathname + location.search + hash);
+  };
   const caviarSpeciesSlugs = new Set(["white-sturgeon-caviar", "sevruga-caviar", "oscetra-caviar", "kaluga-amur-caviar", "beluga-caviar", "baerii-caviar"]);
   const seasonalReaderIds = new Set(archiveGroups().flatMap(([, ids]) => ids));
   window.luxInitReaderShare(reader, body, lang);
@@ -740,14 +759,20 @@ async function initLuxReader() {
 
   const showReader = (copy) => {
     reader.hidden = false;
+    if (entry) entry.inert = true;
     reader.querySelector("[data-share-qr]").hidden = true;
     document.body.classList.add("lux-reader-open");
-    backButton.hidden = stack.length === 0;
+    backButton.hidden = stack.length === 0 && !window.luxHasPreviousText?.();
     backButton.textContent = copy.back;
     reader.querySelector(".lux-reader-close").textContent = copy.close;
     body.focus();
     body.scrollTop = 0;
-    if (!body.querySelector(".lux-reader-loading")) window.luxRestoreLinkPosition?.(body);
+    if (!body.querySelector(".lux-reader-loading")) {
+      history.replaceState({ ...history.state, luxReaderTrail: { id: currentId, parents: stack.slice() } }, "");
+      if (returnPosition?.id === currentId) window.luxRestoreReaderPosition(body, returnPosition);
+      returnPosition = null;
+      window.luxRestoreLinkPosition?.(body);
+    }
     syncReaderTop();
   };
 
@@ -769,8 +794,7 @@ async function initLuxReader() {
 
   const renderArchive = (push) => {
     readerRequest++;
-    if (push && currentId) stack.push(currentId);
-    currentId = "__archive";
+    enterView("__archive", push, true);
     const copy = labels();
     const groups = archiveGroups();
     const allLabel = document.documentElement.lang?.startsWith("zh") ? "全部内容" : "All Collections";
@@ -802,10 +826,20 @@ async function initLuxReader() {
     ? `<img loading="lazy" decoding="async" src="${escapeHtml(article.image)}" alt="${escapeHtml(article.imageAlt || article.title)}">`
     : `<div class="lux-reader-cover-art ${escapeHtml(article.artClass || "is-caviar")}" role="img" aria-label="${escapeHtml(article.title)}"></div>`);
 
+  const textHero = (metadata, title, summary, cover) => `<section class="lux-reader-hero">
+    <div class="lux-reader-hero-copy">
+      <div class="lux-reader-meta-grid">${metadata.filter(Boolean).map(item => `<span>${escapeHtml(item)}</span>`).join("")}</div>
+      <h2 id="lux-reader-title">${formatTitle(title)}</h2>
+      ${summary ? `<p class="lux-reader-summary">${escapeHtml(summary)}</p>` : ""}
+    </div>
+    ${cover ? `<figure class="lux-reader-cover">${cover}</figure>` : ""}
+  </section>`;
+
   const render = async (id, push) => {
     const request = ++readerRequest;
     let article = articles[id];
     if (!article) return;
+    enterView(id, push, true);
     if (window.LUXUREAT_WP_CONTENT && ["recipe", "story"].includes(article.type)) showReaderLoading(article.title);
     if (window.LUXUREAT_WP_CONTENT && article.type === "story") {
       try {
@@ -837,9 +871,7 @@ async function initLuxReader() {
       }
     }
     if (request !== readerRequest) return;
-    if (push && currentId) stack.push(currentId);
-    currentId = id;
-    if (location.hash !== `#reader-${id}`) history.replaceState(history.state, "", `${location.pathname}${location.search}#reader-${id}`);
+    setReaderHash(`#reader-${id}`, id);
     const copy = labels();
     if (article.cmsHtml !== undefined && article.slug && article.type !== "recipe") {
       const cmsDoc = document.createElement("div");
@@ -854,7 +886,7 @@ async function initLuxReader() {
       const metadata = [article.lang === "zh" ? "知识博客" : "Knowledge Blog", article.column || article.eyebrow, readTime, article.keyword || metaParts.find((part) => !/^(?:19|20)\d{2}/.test(part)) || article.topicLabel];
       const sidebar = [[article.lang === "zh" ? "栏目" : "Column", article.column || article.eyebrow], [article.lang === "zh" ? "档案" : "Series", article.archive || article.topicLabel], [article.lang === "zh" ? "日期" : "Date", date]];
       const tocLabel = article.lang === "zh" ? "目录" : "Contents";
-      body.innerHTML = `<article class="lux-reader-layout lux-academy-reader${article.wideCover ? " is-wide-cover" : ""}"><section class="lux-reader-hero"><div class="lux-reader-hero-copy"><div class="lux-reader-meta-grid">${metadata.map((item) => `<span>${escapeHtml(item || "")}</span>`).join("")}</div><h2 id="lux-reader-title">${escapeHtml(article.title)}</h2><p class="lux-reader-summary">${escapeHtml(article.intro)}</p></div>${article.image ? `<figure class="lux-reader-cover">${topicArt(article)}</figure>` : ""}</section><section class="lux-reader-content"><aside class="lux-reader-aside">${sidebar.map(([label, value]) => `<span>${escapeHtml(label)}：${escapeHtml(value)}</span>`).join("")}</aside><aside class="lux-reader-pull"><p>${escapeHtml(article.asideSummary || article.intro)}</p><nav class="lux-reader-toc" aria-label="${escapeHtml(tocLabel)}"><span>${escapeHtml(tocLabel)}</span>${cmsHeadings.map((heading) => `<a href="#${escapeHtml(heading.id)}">${escapeHtml(heading.textContent.trim())}</a>`).join("")}</nav></aside><div class="lux-reader-copy lux-cms-prose">${cmsDoc.innerHTML}</div></section>${article.related?.length ? `<section class="lux-reader-related"><div class="lux-reader-related-head"><h3>${copy.related}</h3></div><div class="lux-reader-related-grid">${article.related.map((relatedId) => { const related = articles[relatedId]; const isCaviarSpecies = caviarSpeciesSlugs.has(related?.slug); return related ? `<button type="button"${related.wideCover || isCaviarSpecies ? ` class="${[related.wideCover && "is-wide-cover", isCaviarSpecies && "is-caviar-species-related"].filter(Boolean).join(" ")}"` : ""} data-reader-related="${escapeHtml(relatedId)}"><span class="lux-reader-related-media">${related.imageHtml || (related.image ? `<img loading="lazy" decoding="async" src="${escapeHtml(related.image)}" alt="${escapeHtml(related.title)}">` : topicArt(related, true))}<span class="lux-reader-related-cta">${copy.read}</span></span><span>${escapeHtml(related.archive || related.eyebrow || related.topicLabel)}</span><strong>${escapeHtml(related.title)}</strong></button>` : ""; }).join("")}</div></section>` : ""}</article>`;
+      body.innerHTML = `<article class="lux-reader-layout lux-academy-reader${article.wideCover ? " is-wide-cover" : ""}">${textHero(metadata, article.title, article.intro, article.image ? topicArt(article) : "")}<section class="lux-reader-content"><aside class="lux-reader-aside">${sidebar.map(([label, value]) => `<span>${escapeHtml(label)}：${escapeHtml(value)}</span>`).join("")}</aside><aside class="lux-reader-pull"><p>${escapeHtml(article.asideSummary || article.intro)}</p><nav class="lux-reader-toc" aria-label="${escapeHtml(tocLabel)}"><span>${escapeHtml(tocLabel)}</span>${cmsHeadings.map((heading) => `<a href="#${escapeHtml(heading.id)}">${escapeHtml(heading.textContent.trim())}</a>`).join("")}</nav></aside><div class="lux-reader-copy lux-cms-prose">${cmsDoc.innerHTML}</div></section>${article.related?.length ? `<section class="lux-reader-related"><div class="lux-reader-related-head"><h3>${copy.related}</h3></div><div class="lux-reader-related-grid">${article.related.map((relatedId) => { const related = articles[relatedId]; const isCaviarSpecies = caviarSpeciesSlugs.has(related?.slug); return related ? `<button type="button"${related.wideCover || isCaviarSpecies ? ` class="${[related.wideCover && "is-wide-cover", isCaviarSpecies && "is-caviar-species-related"].filter(Boolean).join(" ")}"` : ""} data-reader-related="${escapeHtml(relatedId)}"><span class="lux-reader-related-media">${related.imageHtml || (related.image ? `<img loading="lazy" decoding="async" src="${escapeHtml(related.image)}" alt="${escapeHtml(related.title)}">` : topicArt(related, true))}<span class="lux-reader-related-cta">${copy.read}</span></span><span>${escapeHtml(related.archive || related.eyebrow || related.topicLabel)}</span><strong>${escapeHtml(related.title)}</strong></button>` : ""; }).join("")}</div></section>` : ""}</article>`;
       showReader(copy);
       return;
     }
@@ -888,20 +920,13 @@ async function initLuxReader() {
       const productHref = productUrl.href;
       const productCta = recipe.products || relatedContent.product;
       body.innerHTML = `
-        <article class="lux-recipe-reader">
-          <section class="lux-recipe-hero">
-            <figure>${topicArt(article)}</figure>
-            <div class="lux-recipe-intro">
-              <span>${escapeHtml(article.eyebrow)}</span>
-              <h2 id="lux-reader-title">${escapeHtml(article.title)}</h2>
-              <p>${escapeHtml(article.intro)}</p>
-              <dl class="lux-recipe-facts">
+        <article class="lux-reader-layout lux-recipe-reader">
+          ${textHero([article.eyebrow, recipe.region], article.title, article.intro, topicArt(article))}
+          <dl class="lux-recipe-facts">
                 <div><dt>${recipeLabels.time}</dt><dd>${escapeHtml(recipe.time)}</dd></div>
                 <div><dt>${recipeLabels.difficulty}</dt><dd>${escapeHtml(recipe.difficulty)}</dd></div>
                 <div><dt>${recipeLabels.servings}</dt><dd>${escapeHtml(recipe.servings)}</dd></div>
-              </dl>
-            </div>
-          </section>
+          </dl>
           <section class="lux-recipe-body">
             <aside class="lux-recipe-ingredients">
               <h3>${recipeLabels.ingredients}</h3>
@@ -1064,6 +1089,7 @@ async function initLuxReader() {
 
   const renderEvent = async (id, push = false, preserveStack = false) => {
     const request = ++readerRequest;
+    enterView(`event:${id}`, push, preserveStack);
     let event = events.find((item) => item.id === id);
     if (window.LUXUREAT_WP_CONTENT) showReaderLoading(event?.[lang]?.articleTitle);
     if (window.LUXUREAT_WP_CONTENT) {
@@ -1085,10 +1111,7 @@ async function initLuxReader() {
     if (request !== readerRequest) return;
     const article = event?.[lang];
     if (!event || !article) return;
-    if (push && currentId) stack.push(currentId);
-    else if (!preserveStack) stack.length = 0;
     archiveOrigin = false;
-    currentId = `event:${id}`;
     const copy = labels();
     const relatedNews = brandNews.filter((story) => story.eventId === id && story[lang]);
     const allEvents = events.map((item) => ({ item, copy: item[lang] })).filter(({ copy: itemCopy }) => itemCopy);
@@ -1097,18 +1120,11 @@ async function initLuxReader() {
     const galleryRoute = location.protocol === "file:" || location.pathname.endsWith(".html") ? "gallery.html?v=20261025-gallery15" : lang === "zh" ? "/gallery/" : "/en/gallery/";
     const galleryHref = `${galleryRoute}#event-${encodeURIComponent(id)}`;
     body.innerHTML = `
-      <article class="lux-event-reader">
-        <header class="lux-event-reader-intro">
-          <div>
-            <p>${escapeHtml(article.eyebrow)} / ${escapeHtml(article.category)}</p>
-            <h2 id="lux-reader-title">${formatTitle(article.articleTitle)}</h2>
-            ${article.subtitle ? `<p class="lux-event-reader-subtitle">${escapeHtml(article.subtitle)}</p>` : ""}
-          </div>
-          <p>${escapeHtml(article.intro)}</p>
-        </header>
+      <article class="lux-reader-layout lux-event-reader">
+        ${textHero([article.eyebrow, article.category, article.dateIso], article.articleTitle, article.subtitle || article.intro,
+          `<img loading="lazy" decoding="async" src="${escapeHtml(event.previewImage || event.image)}" alt="${escapeHtml(article.articleTitle)}">`)}
         <div class="lux-event-reader-layout">
           <section class="lux-event-reader-article">
-            <figure><img loading="lazy" decoding="async" src="${escapeHtml(event.previewImage || event.image)}" alt="${escapeHtml(article.articleTitle)}"></figure>
             <div class="lux-event-reader-lead">
               <span>${escapeHtml(article.dateIso)}<br>${escapeHtml(article.city)}<br>${escapeHtml(article.category)}</span>
               <p>${escapeHtml(article.intro)}</p>
@@ -1138,6 +1154,7 @@ async function initLuxReader() {
     const item = brandNews.find((story) => story.id === id);
     const article = item?.[lang];
     if (!item || !article) return;
+    enterView(`news:${id}`, push, preserveStack);
     if (window.LUXUREAT_WP_CONTENT) showReaderLoading(article.title);
     if (window.LUXUREAT_WP_CONTENT) {
       try {
@@ -1159,10 +1176,7 @@ async function initLuxReader() {
       }
     }
     if (request !== readerRequest) return;
-    if (push && currentId) stack.push(currentId);
-    else if (!preserveStack) stack.length = 0;
     archiveOrigin = false;
-    currentId = `news:${id}`;
     const copy = labels();
     const cmsHtml = window.LUXUREAT_CMS?.news?.[`${id}:${lang}`]?.cmsHtml;
     const linkedEvent = events.find((event) => event.id === item.eventId);
@@ -1179,15 +1193,11 @@ async function initLuxReader() {
       ? `<div class="lux-reader-table-wrap"><table><tbody>${paragraph.rows.map((row, index) => `<tr>${row.map((cell) => `<${index ? "td" : "th"}>${escapeHtml(cell)}</${index ? "td" : "th"}>`).join("")}</tr>`).join("")}</tbody></table></div>`
       : `<p>${escapeHtml(paragraph)}</p>`;
     body.innerHTML = `
-      <article class="lux-brand-news-reader">
-        <figure class="lux-brand-news-hero">${item.imageHtml || `<img loading="eager" decoding="async" src="${escapeHtml(item.cardImage)}" alt="${escapeHtml(article.imageAlt || article.title)}">`}</figure>
+      <article class="lux-reader-layout lux-brand-news-reader">
+        ${textHero([article.date, article.category, article.author], article.title, article.intro,
+          item.imageHtml || (item.cardImage ? `<img loading="eager" decoding="async" src="${escapeHtml(item.cardImage)}" alt="${escapeHtml(article.imageAlt || article.title)}">` : ""))}
         <div class="lux-brand-news-sheet">
-          <header>
-            <p class="lux-brand-news-meta"><span>${escapeHtml(article.date)}</span><span>${escapeHtml(article.category)}</span><span>${escapeHtml(article.author)}</span></p>
-            <h2 id="lux-reader-title">${escapeHtml(article.title)}</h2>
-            <p class="lux-brand-news-intro">${escapeHtml(article.intro)}</p>
-            ${article.sourceUrl ? `<a class="lux-brand-news-source" href="${escapeHtml(article.sourceUrl)}" target="_blank" rel="noopener">${escapeHtml(article.source)}<svg class="lux-lucide notranslate" translate="no" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a>` : ""}
-          </header>
+          ${article.sourceUrl ? `<a class="lux-brand-news-source" href="${escapeHtml(article.sourceUrl)}" target="_blank" rel="noopener">${escapeHtml(article.source)}<svg class="lux-lucide notranslate" translate="no" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a>` : ""}
           <div class="lux-brand-news-copy">
             ${cmsHtml !== undefined ? cmsHtml : `
             ${article.opening.map(renderParagraph).join("")}
@@ -1215,11 +1225,12 @@ async function initLuxReader() {
       image.replaceWith(button);
       button.append(image);
     });
-    history.replaceState(history.state, "", `#news-${encodeURIComponent(id)}`);
+    setReaderHash(`#news-${encodeURIComponent(id)}`, id);
     showReader(copy);
   };
 
-  const open = (id) => {
+  const open = (id, nested = false) => {
+    if (nested && currentId) return render(id, true);
     stack.length = 0;
     archiveOrigin = false;
     currentId = "";
@@ -1268,52 +1279,19 @@ async function initLuxReader() {
     const trigger = event.target.closest("[data-reader-open]") || event.target.closest(".lux-reader-media")?.querySelector("[data-reader-open]");
     if (!trigger || !articles[trigger.dataset.readerOpen]) return;
     event.preventDefault();
-    open(trigger.dataset.readerOpen);
+    open(trigger.dataset.readerOpen, reader.contains(trigger));
   });
-  body.addEventListener("click", async (event) => {
+  body.addEventListener("click", (event) => {
     if (event.defaultPrevented) return;
-    const articleLink = event.target.closest('a[href]');
-    if (articleLink && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && articleLink.target !== "_blank") {
-      const target = new URL(articleLink.href, location.href);
-      if (target.origin === location.origin && target.pathname === location.pathname && target.hash === '#tartare') {
-        event.preventDefault();
-        close();
-        location.assign(target.href);
-        return;
-      }
-      const recipeMatch = target.origin === location.origin && target.pathname.match(/^\/(?:en\/)?recipe\/([a-z0-9-]+)\/?$/);
-      if (recipeMatch) {
-        event.preventDefault();
-        const recipeId = `${target.pathname.startsWith('/en/') ? 'en' : 'zh'}-recipe-${recipeMatch[1]}`;
-        const request = readerRequest;
-        if (!articles[recipeId]) await loadRecipeData();
-        if (request !== readerRequest) return;
-        if (articles[recipeId]) render(recipeId, true);
-        else window.luxReaderLoadError(articleLink);
-        return;
-      }
-      const match = target.origin === location.origin && target.pathname.match(/^\/(?:en\/)?blog\/([a-z0-9-]+)\/?$/);
-      const id = match && `${lang}-academy-${match[1]}`;
-      if (id && (articles[id] || window.luxLoadAcademyArticle)) {
-        event.preventDefault();
-        const show = () => { if (articles[id]) render(id, true); };
-        if (window.luxLoadAcademyArticle) window.luxLoadAcademyArticle(id).then(show);
-        else show();
-        return;
-      }
+    const tocLink = event.target.closest('.lux-reader-toc a[href^="#"]');
+    if (tocLink && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      const section = tocLink.hash && body.querySelector("#" + CSS.escape(tocLink.hash.slice(1)));
+      if (section) { event.preventDefault(); section.scrollIntoView({ block: "start" }); }
+      return;
     }
-    const detailLink = event.target.closest('a[href*="#reader-"]');
-    if (detailLink) {
-      const target = new URL(detailLink.href, location.href);
-      const id = decodeURIComponent(target.hash).replace(/^#reader-/, "");
-      const showTarget = () => { if (articles[id]) render(id, true); };
-      if (target.origin === location.origin && target.pathname === location.pathname && (articles[id] || window.luxLoadAcademyArticle)) {
-        event.preventDefault();
-        if (articles[id]) showTarget();
-        else window.luxLoadAcademyArticle(id).then(showTarget);
-        return;
-      }
-    }
+    const collection = event.target.closest('a[href$="#tartare"]');
+    if (collection && collection.origin === location.origin && collection.pathname === location.pathname &&
+        !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) close();
     const imageTrigger = event.target.closest("[data-reader-image]");
     if (imageTrigger) {
       const image = imageLightbox.querySelector("img");
@@ -1324,9 +1302,8 @@ async function initLuxReader() {
     }
     const archived = event.target.closest("[data-reader-archive-item]");
     if (archived) {
-      stack.length = 0;
       archiveOrigin = true;
-      render(archived.dataset.readerArchiveItem, false);
+      render(archived.dataset.readerArchiveItem, true);
       return;
     }
     const related = event.target.closest("[data-reader-related]");
@@ -1348,24 +1325,66 @@ async function initLuxReader() {
   body.addEventListener("scroll", syncReaderTop, { passive: true });
   backButton.addEventListener("click", () => {
     const previous = stack.pop();
-    if (previous === "__archive") renderArchive(false);
-    else if (previous?.startsWith("event:")) renderEvent(previous.slice(6), false, true);
-    else if (previous?.startsWith("news:")) renderBrandNews(previous.slice(5), false, true);
-    else if (previous) render(previous, false);
+    if (!previous) { window.luxCloseLinkedPage?.("reader"); return; }
+    returnPosition = previous;
+    if (previous.id === "__archive") renderArchive(false);
+    else if (previous.id.startsWith("event:")) renderEvent(previous.id.slice(6), false, true);
+    else if (previous.id.startsWith("news:")) renderBrandNews(previous.id.slice(5), false, true);
+    else if (previous.id.includes("-academy-") && window.luxLoadAcademyArticle) {
+      const request = ++readerRequest;
+      window.luxLoadAcademyArticle(previous.id).then(ready => {
+        if (request !== readerRequest) return;
+        if (ready) render(previous.id, false);
+        else showReaderError("", previous.id, "blog");
+      });
+    } else render(previous.id, false);
   });
-  const dismiss = () => { if (!window.luxCloseLinkedPage?.("reader")) close(); };
+  const dismiss = () => {
+    if (window.luxCloseLinkedPage?.("reader")) return;
+    if (entry) location.replace(entry.querySelector(".lux-breadcrumb a").href);
+    else close();
+  };
   closeButtons.forEach((button) => button.addEventListener("click", dismiss));
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || imageLightbox.open) return;
     if (reader.hidden) readerRequest++;
     else dismiss();
   });
+  window.luxOpenTextFragment = (hash, nested) => {
+    if (hash.startsWith("#news-") && brandNews.some(story => story.id === hash.slice(6))) {
+      renderBrandNews(hash.slice(6), nested);
+      return true;
+    }
+    if (hash.startsWith("#event-") && events.some(event => event.id === hash.slice(7))) {
+      renderEvent(hash.slice(7), nested);
+      return true;
+    }
+    if (!hash.startsWith("#reader-")) return false;
+    const id = hash.slice(8);
+    if (id.includes("-academy-") && window.luxLoadAcademyArticle) {
+      const request = ++readerRequest;
+      window.luxLoadAcademyArticle(id).then(ready => {
+        if (request !== readerRequest) return;
+        if (ready) open(id, nested);
+        else showReaderError("", id, "blog");
+      });
+    } else if (!articles[id] && id.startsWith(lang + "-recipe-")) {
+      const request = ++readerRequest;
+      loadRecipeData().then(ready => {
+        if (request !== readerRequest) return;
+        if (ready && articles[id]) open(id, nested);
+        else showReaderError("", id);
+      });
+    } else if (articles[id]) open(id, nested);
+    else return false;
+    return true;
+  };
   window.luxOpenReader = open;
   window.luxReaderReady = true;
   if (location.hash === "#archive") renderArchive(false);
   else if (!document.body.classList.contains("lux-gallery-page") && events.some((event) => event.id === eventHash)) renderEvent(eventHash);
   else if (window.LUXUREAT_WP_CONTENT && location.hash.startsWith("#event-") && !document.body.classList.contains("lux-gallery-page")) renderEvent(eventHash);
-  else if (brandNews.some((story) => story.id === newsHash)) renderBrandNews(newsHash);
+  else if ((!location.hash || location.hash.startsWith("#news-")) && brandNews.some((story) => story.id === newsHash)) renderBrandNews(newsHash);
   else if (articles[readerHash]) open(readerHash);
   else if (requestedRecipe && articles[`${lang}-recipe-${requestedRecipe}`]) open(`${lang}-recipe-${requestedRecipe}`);
 }

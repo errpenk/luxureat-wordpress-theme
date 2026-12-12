@@ -85,7 +85,7 @@ const loadAcademyArticle = (id) => {
   return loading;
 };
 window.luxLoadAcademyArticle = loadAcademyArticle;
-const academyHashId = decodeURIComponent(location.hash).replace(/^#reader-/, "");
+const academyHashId = location.hash.startsWith("#reader-") ? decodeURIComponent(location.hash.slice(8)) : document.querySelector('[data-text-kind="blog"]')?.dataset.textEntry;
 if (window.LUXUREAT_ACADEMY_DATA?.articles?.[academyHashId]) loadAcademyArticle(academyHashId);
 else if (/^(?:zh|en)-recipe-[a-z0-9-]+$/.test(academyHashId)) loadScript("../data/journal.js").then((ready) => ready && loadAcademyReader());
 const academyTriggerSelector = '[data-reader-open*="-academy-"], [data-reader-related*="-academy-"]';
@@ -109,7 +109,7 @@ document.addEventListener("click", (event) => {
   loadAcademyArticle(id).then(async (ready) => {
     const isCurrent = await opening;
     if (isCurrent && !isCurrent()) return;
-    if (ready) window.luxOpenReader(id);
+    if (ready) window.luxOpenReader(id, Boolean(trigger.closest?.(".lux-reader-body")));
     else if (window.luxReaderError) window.luxReaderError(article?.title || window.LUXUREAT_ACADEMY_DATA?.articles?.[id]?.title || "", id, "blog");
     else window.luxReaderLoadError(trigger);
   });
