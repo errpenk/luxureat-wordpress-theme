@@ -4811,13 +4811,22 @@ html[lang] body .lux-gallery-event-heading p { font-style: oblique 10deg !import
   color: #c9c5bd;
   font: 400 17px/1.75 var(--lux-page-heading);
 }
+.lux-recipe-reader .lux-reader-hero .lux-reader-meta-grid {
+  display: none;
+}
 .lux-recipe-facts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: 0;
   margin: 38px 0 0;
   padding-top: 24px;
-  border-top: 1px solid rgba(121, 228, 218, .32);
+  text-align: center;
+}
+.lux-recipe-facts > div {
+  padding-inline: 12px;
+}
+.lux-recipe-facts > div + div {
+  border-inline-start: 1px solid rgba(129, 125, 117, .4);
 }
 .lux-recipe-facts div,
 .lux-recipe-nutrition dl div {
