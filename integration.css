@@ -10949,6 +10949,7 @@ html[lang^="en"] .lux-home-timeline-steps article::after {
 }
 .lux-academy-reader .lux-reader-cover img,
 .lux-academy-reader.is-wide-cover .lux-reader-cover img {
+  border: 0;
   min-height: 0;
   height: auto;
   aspect-ratio: auto;
