@@ -502,6 +502,19 @@ function luxureat_product_body_slots($content, $summaries, $references = array()
     return $result;
 }
 
+// Resolve old reader links against the destination's current WordPress route.
+function luxureat_product_guide_href($href, $lang) {
+    if (!is_string($href) || !preg_match('~^/(en/)?(blog|recipe)/#reader-((zh|en)-(academy|recipe)-[a-z0-9-]+)$~D', $href, $match)) return $href;
+    list(, $prefix, $kind, $source, $source_lang, $collection) = $match;
+    if ($lang !== $source_lang || ($prefix === 'en/' ? 'en' : 'zh') !== $lang || ($kind === 'blog' ? 'academy' : 'recipe') !== $collection) return $href;
+    $post = luxureat_cms_post($source, $lang, $kind);
+    if (!$post) return $href;
+    $route = get_post_meta($post->ID, '_luxureat_route', true);
+    $meta = luxureat_static_seo_catalog()[$route] ?? array();
+    if (($meta['cms_source'] ?? '') !== $source || $meta['lang'] !== $lang || $meta['cms_kind'] !== $kind || !luxureat_content_route_available($route)) return $href;
+    return luxureat_static_url($route);
+}
+
 function luxureat_product_record($post) {
     $data = json_decode(get_post_meta($post->ID, '_luxureat_product_data', true), true);
     if (!is_array($data)) return array();
@@ -612,6 +625,9 @@ function luxureat_content_body($request) {
         if (!$current) return new WP_Error('luxureat_product_missing', 'Product content unavailable.', array('status' => 404));
         $resolved = luxureat_product_resolve_media($post, $current);
         if (is_wp_error($resolved)) return $resolved;
+        foreach ($resolved['relatedContent']['links'] ?? array() as $index => $link) {
+            if (isset($link[1])) $resolved['relatedContent']['links'][$index][1] = luxureat_product_guide_href($link[1], $lang);
+        }
         $resolved['responsiveImages'] = array();
         $images = array_merge(array($resolved['image']), array_values($resolved['videoPosters']));
         foreach (luxureat_product_media_roles($resolved) as $role) if ($role['type'] === 'image') $images[] = $role['url'];
