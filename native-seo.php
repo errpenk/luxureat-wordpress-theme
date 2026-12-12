@@ -33,14 +33,13 @@ function luxureat_static_seo_catalog() {
             'indexable'=>get_post_meta($post->ID, '_yoast_wpseo_meta-robots-noindex', true) !== '1');
         if ($kind === 'product') {
             $data = json_decode(get_post_meta($post->ID, '_luxureat_product_data', true), true);
+            $meta['product_layout'] = ($data['category'] ?? '') === 'caviar' ? 'product-caviar' : 'product';
             $meta += array('contentType'=>'Product', 'sku'=>$data['sku'] ?? '', 'brand'=>$data['brand'] ?? '', 'category'=>$data['eyebrow'] ?? '');
         }
         if ($kind === 'news') {
             $data = json_decode(get_post_meta($post->ID, '_luxureat_news_data', true), true);
             if (is_string($data['author'] ?? null)) $meta['author'] = $data['author'];
         }
-        $tags = wp_get_post_terms($post->ID, 'post_tag', array('fields'=>'names'));
-        if (!$page && !is_wp_error($tags)) $meta['keywords'] = $tags;
         $catalog[$route] = $meta; $ids[$post->ID] = $route;
     }
     $catalog = array_filter($catalog);
@@ -49,20 +48,30 @@ function luxureat_static_seo_catalog() {
         $peer = isset($ids[$other]) ? ($catalog[$ids[$other]] ?? null) : null;
         if ($peer && $peer['lang'] !== $meta['lang'] && $peer['cms_kind'] === $meta['cms_kind']) $meta['alternate'] = $ids[$other];
     }
-    unset($meta);
+    unset($meta, $GLOBALS['luxureat_resolved_routes']);
     return $catalog;
 }
 
-function luxureat_cms_seo_overrides($route) {
+function luxureat_post_keywords($id) {
+    $tags = wp_get_post_terms($id, 'post_tag', array('fields' => 'names'));
+    return is_wp_error($tags) ? null : $tags;
+}
+
+function luxureat_cms_seo_overrides($route, $include_keywords = true) {
     $catalog = luxureat_static_seo_catalog(); $meta = $catalog[$route] ?? null;
     if (!$meta || !luxureat_content_route_available($route)) return array();
-    return array_intersect_key($meta, array_flip(array('title', 'description', 'keywords')));
+    $fields = array_intersect_key($meta, array_flip(array('title', 'description')));
+    if ($include_keywords && $meta['cms_kind'] !== 'page') {
+        $keywords = luxureat_post_keywords($meta['native_id']);
+        if ($keywords !== null) $fields['keywords'] = $keywords;
+    }
+    return $fields;
 }
 
 function luxureat_static_seo_value($field, $unused = '') {
     $path = luxureat_static_current_path(); $aliases = luxureat_static_aliases();
     $route = $path === '' || $path === '__home' ? 'zh' : ($aliases[$path] ?? $path);
-    return luxureat_cms_seo_overrides($route)[$field] ?? '';
+    return luxureat_cms_seo_overrides($route, $field === 'keywords')[$field] ?? '';
 }
 
 function luxureat_seo_robots($robots) {

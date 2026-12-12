@@ -148,13 +148,16 @@ require_once __DIR__ . '/search-submissions.php';
 add_action('after_setup_theme', function () { add_theme_support('post-thumbnails'); });
 
 function luxureat_static_routes() {
+    // Rebuilding the native catalog invalidates this request's derived layout map.
+    $catalog = luxureat_static_seo_catalog();
+    if (isset($GLOBALS['luxureat_resolved_routes'])) return $GLOBALS['luxureat_resolved_routes'];
     $routes = require get_template_directory() . '/routes.php';
-    foreach (luxureat_static_seo_catalog() as $route=>$meta) {
-        if (!in_array($meta['cms_kind'], array('blog','news','product','recipe'), true)) continue;
-        $kind = $meta['cms_kind'];
-        if ($kind === 'product') { $data = json_decode(get_post_meta($meta['native_id'], '_luxureat_product_data', true), true); if (($data['category'] ?? '') === 'caviar') $kind = 'product-caviar'; }
-        $routes[$route] = 'layouts/' . $meta['lang'] . '/' . $kind . '.php';
+    foreach ($catalog as $route => $meta) {
+        if (!in_array($meta['cms_kind'], array('blog', 'news', 'product', 'recipe'), true)) continue;
+        $layout = $meta['product_layout'] ?? $meta['cms_kind'];
+        $routes[$route] = 'layouts/' . $meta['lang'] . '/' . $layout . '.php';
     }
+    $GLOBALS['luxureat_resolved_routes'] = $routes;
     return $routes;
 }
 
@@ -778,7 +781,7 @@ function luxureat_static_seo_head() {
         'name' => $meta['title'],
         'headline' => $is_article ? $meta['title'] : null,
         'description' => $meta['description'],
-        'keywords' => ($is_article || $meta['type'] === 'Recipe') && isset($meta['keywords']) ? $meta['keywords'] : null,
+        'keywords' => null,
         'url' => $canonical,
         'image' => $image !== '' ? $image : null,
         'inLanguage' => $content_type === 'Product' ? null : ($meta['lang'] === 'zh' ? 'zh-CN' : 'en'),
@@ -802,9 +805,13 @@ function luxureat_static_seo_head() {
         'dateModified' => $is_article && !empty($meta['datePublished']) ? ($meta['dateModified'] ?? $meta['datePublished']) : null,
         'publisher' => $is_article || $content_type === 'WebPage' ? $publisher : null,
     );
-    $schema = array_filter($schema, function ($value) { return $value !== null; });
     $geo_schema = luxureat_seo_geo_schema($post, $route);
-    if ($geo_schema !== null) $schema = $geo_schema;
+    if ($geo_schema === null) {
+        if ($is_article || $meta['type'] === 'Recipe') $schema['keywords'] = luxureat_post_keywords($post->ID);
+        $schema = array_filter($schema, function ($value) { return $value !== null; });
+    } else {
+        $schema = $geo_schema;
+    }
     if ($schema) echo '<script type="application/ld+json">' . wp_json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . '</script>' . "
 ";
     if ($route === 'zh' && $geo_schema === null) {
@@ -1426,7 +1433,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '1cc23a43294a505b44d5d70c61a75499540df40e')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), 'c1da969d9a1380ce3809fa99f684db5fd976910a')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }
