@@ -597,7 +597,7 @@ function initLuxProductDetails() {
       items: [{ item_id: product.id, item_name: product.title }],
     });
     backButton.textContent = labels.back;
-    backButton.hidden = !productStack.length && !window.LuxureatHasInternalBack?.();
+    backButton.hidden = !productStack.length;
     closeButton.textContent = labels.close;
     const recentGrid = detail.querySelector(".lux-product-recent-grid");
     if (recentGrid) {
@@ -612,6 +612,7 @@ function initLuxProductDetails() {
       history.pushState({ luxProduct: id }, "", `#product-${id}`);
       openedByPush = true;
     }
+    window.luxRestoreLinkPosition?.(body);
     galleryObserver.disconnect();
     for (const element of [body, body.querySelector('.lux-product-gallery'), body.querySelector('.lux-product-image')]) {
       if (element) galleryObserver.observe(element);
@@ -633,7 +634,7 @@ function initLuxProductDetails() {
       if (previous) {
         render(previous, false);
         history.replaceState({ luxProduct: previous }, "", `#product-${previous}`);
-      } else window.LuxureatBackInternalLink?.();
+      }
       return;
     }
     const recentScroll = event.target.closest("[data-product-recent-scroll]");
@@ -670,7 +671,6 @@ function initLuxProductDetails() {
   });
   const close = () => {
     detailRequest++;
-    if (currentProductId) window.LuxureatCloseInternalLink?.();
     detail.hidden = true;
     detail.querySelector("[data-share-qr]").hidden = true;
     document.body.classList.remove("lux-reader-open");
@@ -679,6 +679,8 @@ function initLuxProductDetails() {
     currentProductId = "";
     productStack.length = 0;
   };
+
+  const dismiss = () => { if (!window.luxCloseLinkedPage?.("product")) close(); };
 
   window.addEventListener("resize", syncRecentNav);
 
@@ -700,7 +702,7 @@ function initLuxProductDetails() {
     event.preventDefault();
     render(trigger.dataset.productOpen, true);
   });
-  detail.querySelectorAll("[data-product-close]").forEach((button) => button.addEventListener("click", close));
+  detail.querySelectorAll("[data-product-close]").forEach((button) => button.addEventListener("click", dismiss));
   window.addEventListener("popstate", () => {
     if (detail.hidden) detailRequest++;
     else close();
@@ -713,7 +715,7 @@ function initLuxProductDetails() {
       return;
     }
     if (detail.hidden) detailRequest++;
-    else close();
+    else dismiss();
   });
 
   const initialId = hash.replace(/^#product-/, "") || Object.keys(products).find((key) => key.startsWith(`${lang}-`) && products[key].id === requestedProduct) || "";

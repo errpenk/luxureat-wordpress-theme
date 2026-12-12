@@ -14693,3 +14693,12 @@ html[lang] body :is(.lux-recipe-reader, .lux-recipe-page .lux-article-page) p.lu
 @media (prefers-reduced-motion: reduce), print {
   .lux-mobile-parallax-layer { display: none; }
 }
+
+/* Contextual dismissal for a page opened from an in-content link. */
+button.lux-linked-page-close {
+  position: fixed;
+  top: calc(var(--wp-admin--admin-bar--height, 0px) + 82px);
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 45;
+}
+body.lux-reader-open > .lux-linked-page-close { display: none; }

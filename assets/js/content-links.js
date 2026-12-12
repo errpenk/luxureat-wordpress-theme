@@ -49,9 +49,126 @@ const luxArticleReaderHref = (href) => {
 document.addEventListener('click', (event) => {
   const link = event.target.closest('a[href]');
   if (event.defaultPrevented || !link || event.button > 0) return;
+  if ((link.target && link.target !== '_self') || link.hasAttribute('download') || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const url = new URL(link.href);
+  if (url.pathname === location.pathname && url.search === location.search) return;
   const href = luxArticleReaderHref(link.href);
   if (!href) return;
-  if (link.target === '_blank' || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) { link.href = href; return; }
   event.preventDefault();
   location.assign(href);
 });
+
+// Carry the source through a real document navigation. Once claimed, it belongs
+// to this history entry (including reload/Forward), not to a tab-wide URL stack.
+(() => {
+  const transferKey = 'luxureat.link-arrival';
+  const documentUrl = (url) => url.origin + url.pathname.replace(/\/$/, '') + url.search;
+  const panelFor = (url) => {
+    if (/^#product-(?:zh|en)-/.test(url.hash) || url.searchParams.has('product')) return 'product';
+    if (/^#(?:reader|news)-/.test(url.hash) || url.searchParams.has('article') || url.searchParams.has('recipe')) return 'reader';
+    if (url.hash.startsWith('#event-') && !/\/gallery\/$/.test(url.pathname)) return 'reader';
+    return '';
+  };
+  let arrival = history.state?.luxLinkArrival;
+  try {
+    const pending = JSON.parse(sessionStorage.getItem(transferKey));
+    sessionStorage.removeItem(transferKey);
+    const target = pending && new URL(pending.to);
+    const from = window.navigation?.activation?.from;
+    if (target && documentUrl(target) === documentUrl(location) && target.hash === location.hash &&
+        ((from?.key && from.key === pending.sourceKey) || (document.referrer && documentUrl(new URL(pending.from)) === documentUrl(new URL(document.referrer))))) {
+      arrival = { ...pending, to: location.href };
+      history.replaceState({ ...history.state, luxLinkArrival: arrival }, '');
+    }
+  } catch { /* Native links also work without session storage. */ }
+
+  let departing;
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href]');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+        (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
+    if (link.closest('#wpadminbar, [data-reader-open], [data-product-open], [data-event-open], [data-news-open]')) return;
+    const url = new URL(link.href);
+    if (url.origin !== location.origin || documentUrl(url) === documentUrl(location) ||
+        /\/(?:wp-(?:admin|content|includes|json)|feed)(?:\/|$)|\/[^/]+\.[a-z0-9]+$/i.test(url.pathname)) return;
+
+    const readerHref = luxArticleReaderHref(url.href);
+    let target = url;
+    if (readerHref && !url.search && !url.hash && !/\/blog\/tartare\/$/.test(url.pathname)) {
+      const reader = new URL(readerHref, location.href);
+      // A reader on the same host page would replace A's fragment in place.
+      if (documentUrl(reader) !== documentUrl(location)) target = reader;
+    }
+    const panel = link.closest('.lux-reader-body, .lux-product-body');
+    const scope = panel || document;
+    const peers = [...scope.querySelectorAll('a[href]')].filter(a => a.href === link.href);
+    const saved = {
+      url: location.href, windowY: scrollY, top: panel?.scrollTop || 0,
+      panel: panel?.classList.contains('lux-reader-body') ? 'reader' : panel ? 'product' : '',
+      link: link.href, occurrence: peers.indexOf(link), offset: link.getBoundingClientRect().top,
+    };
+    departing = { from: location.href, to: target.href, panel: panelFor(target), sourceKey: window.navigation?.currentEntry?.key };
+    history.replaceState({ ...history.state, luxLinkScroll: saved }, '');
+    event.preventDefault();
+    location.assign(target.href);
+  }, true);
+  addEventListener('pagehide', () => {
+    if (!departing) return;
+    try { sessionStorage.setItem(transferKey, JSON.stringify(departing)); } catch {}
+    departing = null;
+  });
+
+  let closing = false;
+  window.luxCloseLinkedPage = (panel = '') => {
+    if (!arrival || (panel && arrival.panel !== panel)) return false;
+    const original = new URL(arrival.to);
+    if (documentUrl(original) !== documentUrl(location) ||
+        (panel && original.hash && original.hash !== location.hash)) return false;
+    if (closing) return true;
+    closing = true;
+    const nav = window.navigation;
+    if (arrival.sourceKey && nav?.entries().some(entry => entry.key === arrival.sourceKey)) {
+      nav.traverseTo(arrival.sourceKey).committed.catch(() => { closing = false; });
+    } else history.back();
+    return true;
+  };
+
+  if (arrival) {
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'lux-reader-close lux-linked-page-close';
+    close.textContent = document.documentElement.lang.startsWith('zh') ? '关闭' : 'Close';
+    // Also available on ordinary pages and while a linked reader is loading.
+    close.addEventListener('click', () => window.luxCloseLinkedPage());
+    document.body.append(close);
+  }
+
+  let restore;
+  window.luxRestoreLinkPosition = (panel) => {
+    if (!restore || restore.url !== location.href) return;
+    if (restore.panel && !panel?.classList.contains('lux-' + restore.panel + '-body')) return;
+    const saved = restore;
+    restore = null;
+    const scope = panel || document;
+    window.scrollTo({ top: saved.windowY, behavior: 'instant' });
+    if (panel) panel.scrollTo({ top: saved.top, behavior: 'instant' });
+    const link = [...scope.querySelectorAll('a[href]')].filter(a => a.href === saved.link)[saved.occurrence];
+    if (link?.getClientRects().length) {
+      const delta = link.getBoundingClientRect().top - saved.offset;
+      if (panel) panel.scrollBy({ top: delta, behavior: 'instant' });
+      else window.scrollBy({ top: delta, behavior: 'instant' });
+    }
+  };
+  addEventListener('pageshow', (event) => {
+    closing = false;
+    if (!event.persisted && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') return;
+    restore = history.state?.luxLinkScroll;
+    if (!restore) return;
+    requestAnimationFrame(() => {
+      if (!restore) return;
+      const panel = restore.panel && document.querySelector('.lux-' + restore.panel + '-body');
+      if (panel && (!panel.clientHeight || panel.querySelector('.lux-reader-loading'))) return;
+      window.luxRestoreLinkPosition(panel || null);
+    });
+  });
+})();

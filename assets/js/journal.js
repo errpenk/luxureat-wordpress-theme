@@ -742,11 +742,12 @@ async function initLuxReader() {
     reader.hidden = false;
     reader.querySelector("[data-share-qr]").hidden = true;
     document.body.classList.add("lux-reader-open");
-    backButton.hidden = stack.length === 0 && !window.LuxureatHasInternalBack?.();
+    backButton.hidden = stack.length === 0;
     backButton.textContent = copy.back;
     reader.querySelector(".lux-reader-close").textContent = copy.close;
     body.focus();
     body.scrollTop = 0;
+    if (!body.querySelector(".lux-reader-loading")) window.luxRestoreLinkPosition?.(body);
     syncReaderTop();
   };
 
@@ -1128,7 +1129,7 @@ async function initLuxReader() {
           </aside>
         </div>
       </article>`;
-    history.replaceState(null, "", `#event-${encodeURIComponent(id)}`);
+    history.replaceState(history.state, "", `#event-${encodeURIComponent(id)}`);
     showReader(copy);
   };
 
@@ -1214,7 +1215,7 @@ async function initLuxReader() {
       image.replaceWith(button);
       button.append(image);
     });
-    history.replaceState(null, "", `#news-${encodeURIComponent(id)}`);
+    history.replaceState(history.state, "", `#news-${encodeURIComponent(id)}`);
     showReader(copy);
   };
 
@@ -1226,7 +1227,6 @@ async function initLuxReader() {
   };
   const close = () => {
     readerRequest++;
-    window.LuxureatCloseInternalLink?.();
     reader.hidden = true;
     document.body.classList.remove("lux-reader-open");
     body.innerHTML = "";
@@ -1271,6 +1271,7 @@ async function initLuxReader() {
     open(trigger.dataset.readerOpen);
   });
   body.addEventListener("click", async (event) => {
+    if (event.defaultPrevented) return;
     const articleLink = event.target.closest('a[href]');
     if (articleLink && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && articleLink.target !== "_blank") {
       const target = new URL(articleLink.href, location.href);
@@ -1351,13 +1352,13 @@ async function initLuxReader() {
     else if (previous?.startsWith("event:")) renderEvent(previous.slice(6), false, true);
     else if (previous?.startsWith("news:")) renderBrandNews(previous.slice(5), false, true);
     else if (previous) render(previous, false);
-    else window.LuxureatBackInternalLink?.();
   });
-  closeButtons.forEach((button) => button.addEventListener("click", close));
+  const dismiss = () => { if (!window.luxCloseLinkedPage?.("reader")) close(); };
+  closeButtons.forEach((button) => button.addEventListener("click", dismiss));
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || imageLightbox.open) return;
     if (reader.hidden) readerRequest++;
-    else close();
+    else dismiss();
   });
   window.luxOpenReader = open;
   window.luxReaderReady = true;
