@@ -457,7 +457,7 @@ function initLuxProductDetails() {
   let detailRequest = 0;
   const showProductStatus = (product, id, failed = false) => {
     body.innerHTML = `<article class="lux-reader-loading"><h2 id="lux-reader-title">${luxEscapeProductHtml(product.title)}</h2><p role="status">${localized(failed ? "内容暂时无法加载，请重试。" : "正在加载正文…", failed ? "Content is temporarily unavailable. Please retry." : "Loading product…")}</p>${failed ? `<button type="button" data-product-open="${luxEscapeProductHtml(id)}">${localized("重试", "Retry")}</button>` : ""}</article>`;
-    backButton.hidden = !productStack.length && !window.luxHasPreviousText?.("product");
+    window.luxUpdateReaderBack?.(body, backButton, "product", productStack.length);
     backButton.textContent = copy().back;
     closeButton.textContent = copy().close;
     detail.hidden = false;
@@ -469,7 +469,10 @@ function initLuxProductDetails() {
     const request = ++detailRequest;
     let product = Object.hasOwn(products, id) ? products[id] : undefined;
     if (!product) return;
-    const previousPosition = push && currentProductId ? window.luxReaderPosition(body) : null;
+    if (push && !detail.hidden && currentProductId && currentProductId !== id) {
+      productStack.push({ id: currentProductId, position: window.luxReaderPosition(body) });
+    }
+    currentProductId = id;
     if (window.LUXUREAT_WP_CONTENT) {
       showProductStatus(product, id);
       try {
@@ -485,8 +488,6 @@ function initLuxProductDetails() {
       }
     }
     if (request !== detailRequest) return;
-    if (push && !detail.hidden && currentProductId && currentProductId !== id) productStack.push({ id: currentProductId, position: previousPosition });
-    currentProductId = id;
     const labels = copy();
     const videos = product.videoUrls || [];
     const videoType = src => luxEscapeProductHtml(product.mediaMimeTypes?.[src] || "video/mp4");
@@ -611,7 +612,7 @@ function initLuxProductDetails() {
       items: [{ item_id: product.id, item_name: product.title }],
     });
     backButton.textContent = labels.back;
-    backButton.hidden = !productStack.length && !window.luxHasPreviousText?.("product");
+    window.luxUpdateReaderBack?.(body, backButton, "product", productStack.length);
     closeButton.textContent = labels.close;
     const recentGrid = detail.querySelector(".lux-product-recent-grid");
     if (recentGrid) {
@@ -623,7 +624,10 @@ function initLuxProductDetails() {
     body.focus();
     body.scrollTop = 0;
     if (push) {
-      history.pushState({ luxProduct: id }, "", `#product-${id}`);
+      const state = { ...history.state, luxProduct: id, luxProductParents: productStack.slice() };
+      // Keep linked product views in one entry so Close can return to the source page.
+      if (state.luxLinkArrival?.panel === "product") history.replaceState(state, "", `#product-${id}`);
+      else history.pushState(state, "", `#product-${id}`);
       openedByPush = true;
     }
     window.luxRestoreLinkPosition?.(body);
@@ -646,7 +650,7 @@ function initLuxProductDetails() {
     if (productBack) {
       const previous = productStack.pop();
       if (previous) {
-        history.replaceState({ ...history.state, luxProduct: previous.id }, "", `#product-${previous.id}`);
+        history.replaceState({ ...history.state, luxProduct: previous.id, luxProductParents: productStack.slice() }, "", `#product-${previous.id}`);
         render(previous.id, false).then(() => {
           if (!detail.hidden && currentProductId === previous.id) window.luxRestoreReaderPosition(body, previous.position);
         });
@@ -735,7 +739,11 @@ function initLuxProductDetails() {
   });
 
   const initialId = hash.replace(/^#product-/, "") || Object.keys(products).find((key) => key.startsWith(`${lang}-`) && products[key].id === requestedProduct) || "";
-  if (products[initialId]) render(initialId, false);
+  if (products[initialId]) {
+    const state = history.state;
+    if (state?.luxProduct === initialId && Array.isArray(state.luxProductParents)) productStack.push(...state.luxProductParents);
+    render(initialId, false);
+  }
 }
 
 

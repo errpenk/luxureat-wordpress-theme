@@ -762,7 +762,7 @@ async function initLuxReader() {
     if (entry) entry.inert = true;
     reader.querySelector("[data-share-qr]").hidden = true;
     document.body.classList.add("lux-reader-open");
-    backButton.hidden = stack.length === 0 && !window.luxHasPreviousText?.();
+    window.luxUpdateReaderBack?.(body, backButton, "reader", stack.filter(parent => parent.id !== "__archive").length);
     backButton.textContent = copy.back;
     reader.querySelector(".lux-reader-close").textContent = copy.close;
     body.focus();

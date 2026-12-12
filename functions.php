@@ -883,7 +883,7 @@ function luxureat_static_assets() {
         'chat' => array('src' => 'assets/js/chat.js', 'dependencies' => array('core')),
         'home-interactions' => array('src' => 'assets/js/home-interactions.js', 'dependencies' => array()),
         'new-arrivals' => array('src' => 'assets/js/new-arrivals.js', 'dependencies' => array()),
-        'reader-share' => array('src' => 'assets/js/reader-share.js', 'dependencies' => array('core')),
+        'reader-share' => array('src' => 'assets/js/reader-share.js', 'dependencies' => array('core', 'content-links')),
         'products' => array('src' => 'assets/js/products.js', 'dependencies' => array('product-data', 'reader-share')),
         'product-compare' => array('src' => 'assets/js/product-compare.js', 'dependencies' => array('reader-share')),
         'buy-soon' => array('src' => 'assets/js/buy-soon.js', 'dependencies' => array()),
@@ -998,11 +998,17 @@ function luxureat_static_assets() {
         $dependencies = array_map(function ($dependency) {
             return 'luxureat-' . $dependency;
         }, $script['dependencies']);
+        $version = filemtime($source);
+        if ($handle === 'core') {
+            $version .= '.' . filemtime($theme_dir . '/assets/js/engagement.js');
+        } elseif ($handle === 'academy') {
+            $version .= '.' . filemtime($theme_dir . '/assets/js/journal.js');
+        }
         wp_enqueue_script(
             'luxureat-' . $handle,
             $theme_uri . '/' . $script['src'],
             $dependencies,
-            filemtime($source) . ($handle === 'core' ? '.' . filemtime($theme_dir . '/assets/js/engagement.js') : ''),
+            $version,
             true
         );
         $cms_kinds = array( 'academy-index' => 'blog', 'gallery-data' => 'gallery', 'brand-news-data' => 'news');
@@ -1420,7 +1426,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '4d66589b965b6d4c3ba35fb58baa40bddacd9e23')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '1cc23a43294a505b44d5d70c61a75499540df40e')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }

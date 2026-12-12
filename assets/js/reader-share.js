@@ -110,7 +110,7 @@ document.querySelectorAll('[data-product-share]').forEach((slot) => {
   const dismiss = () => {
     if (!window.luxCloseLinkedPage?.('product')) location.replace(close.href);
   };
-  back.hidden = !window.luxHasPreviousText?.('product');
+  window.luxUpdateReaderBack?.(body, back, 'product');
   root.querySelectorAll('[data-product-page-back], [data-product-page-dismiss]').forEach(button => {
     button.addEventListener('click', event => { event.preventDefault(); dismiss(); });
   });

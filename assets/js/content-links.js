@@ -137,13 +137,20 @@ const luxArticleReaderHref = (href) => {
       if (!isArticle || documentUrl(url) === documentUrl(location)) return;
       target = url;
     }
+    const destinationPanel = isArticle ? 'reader' : panelFor(target);
+    const readingLink = Boolean(panel || link.closest('.lux-cms-prose, .lux-reader-copy, .lux-brand-news-copy'));
+    if (!destinationPanel && !readingLink) return;
     const scope = panel || document;
     const saved = {
       url: location.href, windowY: scrollY, top: panel?.scrollTop || 0,
-      panel: panel?.classList.contains('lux-reader-body') ? 'reader' : panel ? 'product' : '',
+      panel: panel?.classList.contains('lux-product-body') ? 'product' : panel ? 'reader' : '',
       ...anchorPosition(scope, link),
     };
-    departing = { from: location.href, to: target.href, panel: isArticle ? 'reader' : panelFor(target), fromReader: Boolean(panel), sourceKey: window.navigation?.currentEntry?.key };
+    departing = {
+      from: location.href, to: target.href, panel: destinationPanel, fromReader: Boolean(panel),
+      readingLink, depth: readingLink ? Number(panel?.dataset.linkDepth || 0) + 1 : 0,
+      sourceKey: window.navigation?.currentEntry?.key,
+    };
     history.replaceState({ ...history.state, luxLinkScroll: saved }, '');
     event.preventDefault();
     location.assign(target.href);
@@ -156,13 +163,18 @@ const luxArticleReaderHref = (href) => {
 
   // Older open articles may have recorded the canonical product as an ordinary page.
   if (arrival && document.querySelector('[data-product-page-reader]')) arrival.panel = 'product';
-  window.luxHasPreviousText = (panel = 'reader') => Boolean(arrival?.fromReader && arrival.panel === panel);
+  window.luxUpdateReaderBack = (body, button, kind, localSteps = 0) => {
+    const source = arrival?.panel === kind ? arrival : null;
+    // Entries created by older themes only know that one reader link was followed.
+    const depth = (source?.depth ?? Number(Boolean(source?.fromReader))) + localSteps;
+    body.dataset.linkDepth = String(depth);
+    button.hidden = depth < 2 || !(localSteps || source?.fromReader);
+  };
   let closing = false;
   window.luxCloseLinkedPage = (panel = '') => {
     if (!arrival || (panel && arrival.panel !== panel)) return false;
     const original = new URL(arrival.to);
-    if (documentUrl(original) !== documentUrl(location) ||
-        (panel && panel !== 'reader' && original.hash && original.hash !== location.hash)) return false;
+    if (documentUrl(original) !== documentUrl(location)) return false;
     if (closing) return true;
     closing = true;
     const nav = window.navigation;
@@ -172,14 +184,14 @@ const luxArticleReaderHref = (href) => {
     return true;
   };
 
-  if (arrival && !document.querySelector('[data-product-page-reader]')) {
+  const pageContent = document.querySelector('main, [role="main"]') || document.querySelector('body > section');
+  if (arrival?.readingLink && !arrival.panel && pageContent && !document.querySelector('[data-text-entry], [data-product-page-reader]')) {
     const close = document.createElement('button');
     close.type = 'button';
-    close.className = 'lux-reader-close lux-linked-page-close';
+    close.className = 'lux-content-dismiss';
     close.textContent = document.documentElement.lang.startsWith('zh') ? '关闭' : 'Close';
-    // Also available on ordinary pages and while a linked reader is loading.
     close.addEventListener('click', () => window.luxCloseLinkedPage());
-    document.body.append(close);
+    pageContent.prepend(close);
   }
 
   let restore;
