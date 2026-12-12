@@ -36,8 +36,8 @@ html[lang^="zh"] body .lux-reader-body .lux-reader-layout .lux-reader-summary { 
 .lux-share-qr [data-share-qr-image] svg { width: min(240px,65vw); height: auto; }
 .lux-share-qr p { margin: 0; font-size: 14px; }
 @media (max-width: 640px) {
-  .lux-reader-header-share { position: absolute; top: 14px; left: 14px; }
-  .lux-reader:has(.lux-reader-back:not([hidden])) .lux-reader-header-share { left: 92px; }
+  .lux-reader-header-share { position: relative; min-width: 0; }
+  .lux-reader-header-share .lux-reader-share { justify-content: flex-start; flex-wrap: nowrap; }
   .lux-reader-header-share .lux-reader-share { gap: 4px; }
   .lux-reader-header-share .lux-reader-share :is(button, a) { width: 32px; height: 32px; }
   .lux-reader-header-share .lux-share-status { position: absolute; top: 36px; left: 0; }

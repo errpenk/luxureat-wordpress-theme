@@ -73,8 +73,8 @@ function luxureat_render_product_detail($id, $lang) {
     <div class="lux-reader-backdrop" data-product-page-dismiss></div>
     <section class="lux-reader-panel is-at-top" role="dialog" aria-modal="true" aria-labelledby="lux-reader-title">
     <header class="lux-reader-header">
-        <button type="button" class="lux-reader-back" data-product-page-back hidden><?php echo esc_html($copy('返回', 'Back')); ?></button>
         <div class="lux-reader-header-share" data-product-share data-share-ui></div>
+        <button type="button" class="lux-reader-back" data-product-page-back hidden><?php echo esc_html($copy('返回', 'Back')); ?></button>
         <a class="lux-reader-close" data-product-page-dismiss href="<?php echo esc_url($parent); ?>"><?php echo esc_html($copy('关闭', 'Close')); ?></a>
     </header>
     <div class="lux-reader-body" tabindex="-1">

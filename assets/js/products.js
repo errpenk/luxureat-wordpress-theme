@@ -402,8 +402,8 @@ function initLuxProductDetails() {
   detail.innerHTML = `<div class="lux-reader-backdrop" data-product-close></div>
     <section class="lux-reader-panel lux-product-panel" role="dialog" aria-modal="true" aria-labelledby="lux-reader-title">
       <header class="lux-reader-header">
-        <button class="lux-reader-back" type="button" data-product-back hidden></button>
         <div class="lux-reader-header-share" data-share-ui></div>
+        <button class="lux-reader-back" type="button" data-product-back hidden></button>
         <button class="lux-reader-close" type="button" data-product-close></button>
       </header>
       <div class="lux-reader-body lux-product-body" tabindex="-1"></div>

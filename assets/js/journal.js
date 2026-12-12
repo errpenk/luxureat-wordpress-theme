@@ -717,8 +717,8 @@ async function initLuxReader() {
     <div class="lux-reader-backdrop" data-reader-close></div>
     <section class="lux-reader-panel" role="dialog" aria-modal="true" aria-labelledby="lux-reader-title">
       <header class="lux-reader-header">
-        <button type="button" class="lux-reader-back" data-reader-back hidden></button>
         <div class="lux-reader-header-share" data-share-ui></div>
+        <button type="button" class="lux-reader-back" data-reader-back hidden></button>
         <button type="button" class="lux-reader-close" data-reader-close></button>
       </header>
       <div class="lux-reader-body" tabindex="-1"></div>

@@ -168,7 +168,7 @@ const luxArticleReaderHref = (href) => {
     // Entries created by older themes only know that one reader link was followed.
     const depth = (source?.depth ?? Number(Boolean(source?.fromReader))) + localSteps;
     body.dataset.linkDepth = String(depth);
-    button.hidden = depth < 2 || !(localSteps || source?.fromReader);
+    button.hidden = depth < 1 || !(localSteps || source?.fromReader);
   };
   let closing = false;
   window.luxCloseLinkedPage = (panel = '') => {
