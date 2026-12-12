@@ -397,9 +397,17 @@ function initLuxProductDetails() {
   };
 
   const detail = document.createElement("div");
-  detail.className = "lux-product-detail";
+  detail.className = "lux-product-detail lux-reader";
   detail.hidden = true;
-  detail.innerHTML = `<div class="lux-product-backdrop" data-product-close></div><section class="lux-product-panel" role="dialog" aria-modal="true" aria-labelledby="lux-product-title"><button class="lux-product-back" type="button" data-product-back hidden></button><div class="lux-product-header-share" data-share-ui></div><button class="lux-product-close" type="button" data-product-close></button><div class="lux-product-body" tabindex="-1"></div></section>`;
+  detail.innerHTML = `<div class="lux-reader-backdrop" data-product-close></div>
+    <section class="lux-reader-panel lux-product-panel" role="dialog" aria-modal="true" aria-labelledby="lux-reader-title">
+      <header class="lux-reader-header">
+        <button class="lux-reader-back" type="button" data-product-back hidden></button>
+        <div class="lux-reader-header-share" data-share-ui></div>
+        <button class="lux-reader-close" type="button" data-product-close></button>
+      </header>
+      <div class="lux-reader-body lux-product-body" tabindex="-1"></div>
+    </section>`;
   document.body.appendChild(detail);
   const imageLightbox = document.createElement("dialog");
   imageLightbox.className = "lux-product-image-lightbox";
@@ -419,8 +427,8 @@ function initLuxProductDetails() {
   const body = detail.querySelector(".lux-product-body");
   const galleryObserver = new ResizeObserver(() => luxCenterProductGallery(body));
   window.luxInitReaderShare(detail, body, lang);
-  const backButton = detail.querySelector(".lux-product-back");
-  const closeButton = detail.querySelector(".lux-product-close");
+  const backButton = detail.querySelector("[data-product-back]");
+  const closeButton = detail.querySelector("button[data-product-close]");
   let openedByPush = false;
   let currentProductId = "";
   const productStack = [];
@@ -448,8 +456,9 @@ function initLuxProductDetails() {
 
   let detailRequest = 0;
   const showProductStatus = (product, id, failed = false) => {
-    body.innerHTML = `<article class="lux-reader-loading"><h2 id="lux-product-title">${luxEscapeProductHtml(product.title)}</h2><p role="status">${localized(failed ? "内容暂时无法加载，请重试。" : "正在加载正文…", failed ? "Content is temporarily unavailable. Please retry." : "Loading product…")}</p>${failed ? `<button type="button" data-product-open="${luxEscapeProductHtml(id)}">${localized("重试", "Retry")}</button>` : ""}</article>`;
-    backButton.hidden = true;
+    body.innerHTML = `<article class="lux-reader-loading"><h2 id="lux-reader-title">${luxEscapeProductHtml(product.title)}</h2><p role="status">${localized(failed ? "内容暂时无法加载，请重试。" : "正在加载正文…", failed ? "Content is temporarily unavailable. Please retry." : "Loading product…")}</p>${failed ? `<button type="button" data-product-open="${luxEscapeProductHtml(id)}">${localized("重试", "Retry")}</button>` : ""}</article>`;
+    backButton.hidden = !productStack.length && !window.luxHasPreviousText?.("product");
+    backButton.textContent = copy().back;
     closeButton.textContent = copy().close;
     detail.hidden = false;
     document.body.classList.add("lux-reader-open");
@@ -460,6 +469,7 @@ function initLuxProductDetails() {
     const request = ++detailRequest;
     let product = Object.hasOwn(products, id) ? products[id] : undefined;
     if (!product) return;
+    const previousPosition = push && currentProductId ? window.luxReaderPosition(body) : null;
     if (window.LUXUREAT_WP_CONTENT) {
       showProductStatus(product, id);
       try {
@@ -475,7 +485,7 @@ function initLuxProductDetails() {
       }
     }
     if (request !== detailRequest) return;
-    if (push && !detail.hidden && currentProductId && currentProductId !== id) productStack.push(currentProductId);
+    if (push && !detail.hidden && currentProductId && currentProductId !== id) productStack.push({ id: currentProductId, position: previousPosition });
     currentProductId = id;
     const labels = copy();
     const videos = product.videoUrls || [];
@@ -509,18 +519,22 @@ function initLuxProductDetails() {
     const summaryBlock = product.bodySlots?.summaryHtml ? `<hr class="lux-product-summary-rule"><section class="lux-product-summary-block">${product.bodySlots.summaryHtml}</section>` : "";
     const template = document.createElement('template');
     template.innerHTML = `
-      <article>
-        <section class="lux-product-hero">
+      <article class="lux-reader-layout">
+        <section class="lux-reader-hero">
+          <div class="lux-reader-hero-copy">
+            <div class="lux-reader-meta-grid">${[product.eyebrow, product.unit, product.manufacturer].filter(Boolean).map(value => `<span>${luxEscapeProductHtml(value)}</span>`).join("")}</div>
+            <h2 id="lux-reader-title">${luxEscapeProductHtml(product.title)}</h2>
+            <p class="lux-reader-summary">${luxEscapeProductHtml(product.desc)}</p>
+          </div>
           <div class="lux-product-gallery${product.series === "TrufflElixir" ? " is-elixir" : product.category === "caviar" ? " is-caviar" : ""}">
             <div class="lux-product-thumbs" aria-label="${luxEscapeProductHtml(product.title)} gallery">
               ${galleryImages.map((src, index) => `<button type="button" class="lux-product-thumb${index === 0 ? " is-active" : ""}" data-product-gallery="${index}" aria-label="${luxEscapeProductHtml(product.title)} ${index + 1}"><img loading="lazy" decoding="async" src="${luxEscapeProductHtml(src)}" alt="${luxEscapeProductHtml(product.galleryAlts?.[index] || `${product.title} ${index + 1}`)}"></button>`).join("")}
             </div>
             <button type="button" class="lux-product-image" data-product-image-zoom aria-label="${luxEscapeProductHtml(localized("放大查看", "Enlarge"))}：${luxEscapeProductHtml(product.title)}"><img loading="eager" fetchpriority="high" decoding="async" data-product-main-image src="${luxEscapeProductHtml(galleryImages[0] || product.image)}" alt="${luxEscapeProductHtml(product.galleryAlts?.[0] || product.imageAlt || product.title)}"></button>
           </div>
+        </section>
+        <section class="lux-product-reader-actions">
           <div class="lux-product-summary">
-            <span>${luxEscapeProductHtml(product.eyebrow)}</span>
-            <h2 id="lux-product-title">${luxEscapeProductHtml(product.title)}</h2>
-            <p>${luxEscapeProductHtml(product.desc)}</p>
             <strong class="lux-product-price">${product.catalogOnly ? luxEscapeProductHtml(localized("价格请询价", "Price on request")) : `${luxEscapeProductHtml(formatMoney(product.currency, product.amount))} <small>/ ${luxEscapeProductHtml(product.unit)}</small>`}</strong>
             ${product.formats ? `<div class="lux-product-formats" data-product-formats><label>${localized("规格", "Format")}<select data-product-format aria-label="${localized("选择包装规格", "Choose a packaging format")}">${product.formats.map((format) => `<option value="${format.id}" data-details="${luxEscapeProductHtml(format.details)}"${format.id === product.defaultFormat ? " selected" : ""}>${luxEscapeProductHtml(format.label)}</option>`).join("")}</select></label><p data-format-details>${luxEscapeProductHtml(product.formats.find((format) => format.id === product.defaultFormat).details)}</p><nav class="lux-product-downloads"><a href="${luxEscapeProductHtml(product.specificationPdf)}" download>${localized("下载包装规格表 PDF", "Download the Packing Specification PDF")}${documentSuffix("specificationPdf")}</a><a href="${luxEscapeProductHtml(product.cataloguePdf)}" download>${localized("下载 TinCaviar 产品目录 PDF", "Download the TinCaviar Product Catalogue PDF")}${documentSuffix("cataloguePdf")}</a>${summaryLink}</nav></div>` : ""}
             ${product.available === false || Number.isFinite(product.stockQuantity) ? `<small class="lux-product-stock">${luxEscapeProductHtml(product.available === false ? labels.unavailable : `${product.stockQuantity} ${labels.stock}`)}</small>` : ""}
@@ -597,7 +611,7 @@ function initLuxProductDetails() {
       items: [{ item_id: product.id, item_name: product.title }],
     });
     backButton.textContent = labels.back;
-    backButton.hidden = !productStack.length;
+    backButton.hidden = !productStack.length && !window.luxHasPreviousText?.("product");
     closeButton.textContent = labels.close;
     const recentGrid = detail.querySelector(".lux-product-recent-grid");
     if (recentGrid) {
@@ -632,9 +646,11 @@ function initLuxProductDetails() {
     if (productBack) {
       const previous = productStack.pop();
       if (previous) {
-        render(previous, false);
-        history.replaceState({ luxProduct: previous }, "", `#product-${previous}`);
-      }
+        history.replaceState({ ...history.state, luxProduct: previous.id }, "", `#product-${previous.id}`);
+        render(previous.id, false).then(() => {
+          if (!detail.hidden && currentProductId === previous.id) window.luxRestoreReaderPosition(body, previous.position);
+        });
+      } else window.luxCloseLinkedPage?.("product");
       return;
     }
     const recentScroll = event.target.closest("[data-product-recent-scroll]");

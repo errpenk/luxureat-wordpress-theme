@@ -52,7 +52,7 @@ const luxArticleReaderHref = (href) => {
   const transferKey = 'luxureat.link-arrival';
   const documentUrl = (url) => url.origin + url.pathname.replace(/\/$/, '') + url.search;
   const panelFor = (url) => {
-    if (/^#product-(?:zh|en)-/.test(url.hash) || url.searchParams.has('product')) return 'product';
+    if (/^\/(?:en\/)?product\/[^/]+\/?$/.test(url.pathname) || /^#product-(?:zh|en)-/.test(url.hash) || url.searchParams.has('product')) return 'product';
     if (/^#(?:reader|news)-/.test(url.hash) || url.searchParams.has('article') || url.searchParams.has('recipe')) return 'reader';
     if (url.hash.startsWith('#event-') && !/\/gallery\/$/.test(url.pathname)) return 'reader';
     return '';
@@ -64,7 +64,8 @@ const luxArticleReaderHref = (href) => {
     const target = pending && new URL(pending.to);
     const from = window.navigation?.activation?.from;
     if (target && documentUrl(target) === documentUrl(location) && target.hash === location.hash &&
-        ((from?.key && from.key === pending.sourceKey) || (document.referrer && documentUrl(new URL(pending.from)) === documentUrl(new URL(document.referrer))))) {
+        ((from?.key && from.key === pending.sourceKey) || new URL(pending.from).origin === location.origin &&
+          (!document.referrer || document.referrer === location.origin + '/' || documentUrl(new URL(pending.from)) === documentUrl(new URL(document.referrer))))) {
       arrival = { ...pending, to: location.href };
       history.replaceState({ ...history.state, luxLinkArrival: arrival }, '');
     }
@@ -119,7 +120,7 @@ const luxArticleReaderHref = (href) => {
     if (link?.closest('.lux-reader-body')) readerTrigger = link;
     if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
         (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
-    if (link.closest('#wpadminbar, [data-reader-open], [data-product-open], [data-event-open], [data-news-open]')) return;
+    if (link.closest('[data-product-page-dismiss], #wpadminbar, [data-reader-open], [data-product-open], [data-event-open], [data-news-open]')) return;
     const url = new URL(link.href);
     if (url.origin !== location.origin ||
         /\/(?:wp-(?:admin|content|includes|json)|feed)(?:\/|$)|\/[^/]+\.[a-z0-9]+$/i.test(url.pathname)) return;
@@ -142,7 +143,7 @@ const luxArticleReaderHref = (href) => {
       panel: panel?.classList.contains('lux-reader-body') ? 'reader' : panel ? 'product' : '',
       ...anchorPosition(scope, link),
     };
-    departing = { from: location.href, to: target.href, panel: isArticle ? 'reader' : panelFor(target), fromReader: saved.panel === 'reader', sourceKey: window.navigation?.currentEntry?.key };
+    departing = { from: location.href, to: target.href, panel: isArticle ? 'reader' : panelFor(target), fromReader: Boolean(panel), sourceKey: window.navigation?.currentEntry?.key };
     history.replaceState({ ...history.state, luxLinkScroll: saved }, '');
     event.preventDefault();
     location.assign(target.href);
@@ -153,7 +154,9 @@ const luxArticleReaderHref = (href) => {
     departing = null;
   });
 
-  window.luxHasPreviousText = () => Boolean(arrival?.fromReader && arrival.panel === 'reader');
+  // Older open articles may have recorded the canonical product as an ordinary page.
+  if (arrival && document.querySelector('[data-product-page-reader]')) arrival.panel = 'product';
+  window.luxHasPreviousText = (panel = 'reader') => Boolean(arrival?.fromReader && arrival.panel === panel);
   let closing = false;
   window.luxCloseLinkedPage = (panel = '') => {
     if (!arrival || (panel && arrival.panel !== panel)) return false;
@@ -169,7 +172,7 @@ const luxArticleReaderHref = (href) => {
     return true;
   };
 
-  if (arrival) {
+  if (arrival && !document.querySelector('[data-product-page-reader]')) {
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'lux-reader-close lux-linked-page-close';

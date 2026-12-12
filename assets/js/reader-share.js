@@ -101,5 +101,31 @@ window.luxInitReaderShare = (reader, body, lang, options = {}) => {
 };
 document.querySelectorAll('[data-product-share]').forEach((slot) => {
   const root = slot.closest('main');
-  window.luxInitReaderShare(root, root, document.documentElement.lang.startsWith('zh') ? 'zh' : 'en');
+  const body = root.querySelector('.lux-reader-body') || root;
+  window.luxInitReaderShare(root, body, document.documentElement.lang.startsWith('zh') ? 'zh' : 'en');
+  if (!root.hasAttribute('data-product-page-reader')) return;
+  const panel = root.querySelector('.lux-reader-panel');
+  const back = root.querySelector('[data-product-page-back]');
+  const close = root.querySelector('a[data-product-page-dismiss]');
+  const dismiss = () => {
+    if (!window.luxCloseLinkedPage?.('product')) location.replace(close.href);
+  };
+  back.hidden = !window.luxHasPreviousText?.('product');
+  root.querySelectorAll('[data-product-page-back], [data-product-page-dismiss]').forEach(button => {
+    button.addEventListener('click', event => { event.preventDefault(); dismiss(); });
+  });
+  document.body.classList.add('lux-reader-open');
+  body.focus({ preventScroll: true });
+  body.addEventListener('scroll', () => panel.classList.toggle('is-at-top', body.scrollTop <= 4), { passive: true });
+  body.addEventListener('click', event => {
+    const link = event.target.closest('a[href^="#"]');
+    const target = link?.hash && document.getElementById(link.hash.slice(1));
+    if (target && body.contains(target)) { event.preventDefault(); target.scrollIntoView(); }
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('dialog[open]')) return;
+    const qr = root.querySelector('[data-share-qr]');
+    if (!qr.hidden) qr.hidden = true;
+    else if (root.contains(document.activeElement)) dismiss();
+  });
 });
