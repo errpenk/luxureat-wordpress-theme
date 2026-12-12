@@ -92,6 +92,29 @@ function luxureat_seo_image($post, $network = 'opengraph') {
     return luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'full') ?: '');
 }
 
+// Keep a content date across metadata-only saves. Older posts start with their current WordPress date.
+function luxureat_blog_modified_date($post) {
+    $date = get_post_meta($post->ID, '_luxureat_editorial_modified', true);
+    return $date ?: get_the_modified_date('c', $post);
+}
+
+add_action('post_updated', function ($id, $after, $before) {
+    if ($after->post_type !== 'post' || get_post_meta($id, '_luxureat_kind', true) !== 'blog') return;
+    if ($before->post_content !== $after->post_content || $before->post_title !== $after->post_title ||
+        $before->post_excerpt !== $after->post_excerpt || ($before->post_status !== 'publish' && $after->post_status === 'publish')) {
+        update_post_meta($id, '_luxureat_editorial_modified', get_the_modified_date('c', $after));
+    } else {
+        add_post_meta($id, '_luxureat_editorial_modified', get_the_modified_date('c', $before), true);
+    }
+}, 10, 3);
+
+function luxureat_schema_page_node_key($nodes, $type, $url) {
+    foreach ($nodes as $key => $node) {
+        if (($node['@type'] ?? '') === $type && ($node['url'] ?? '') === $url) return $key;
+    }
+    return null;
+}
+
 function luxureat_seo_geo_schema($object, $route = '') {
     if (!class_exists('baiduseo_common') || !$object) return null;
     if (isset($object->taxonomy)) {
@@ -110,7 +133,17 @@ function luxureat_seo_geo_schema($object, $route = '') {
     $json = $config['form']['customSchemaJson'] ?? '';
     if (!is_string($json)) return null;
     $schema = json_decode($json, true);
-    return is_array($schema) && isset($schema['@context']) && (!empty($schema['@type']) || !empty($schema['@graph'])) ? $schema : null;
+    if (!is_array($schema) || !isset($schema['@context']) || (empty($schema['@type']) && empty($schema['@graph']))) return null;
+    if (($object->post_type ?? '') === 'post' && get_post_meta($object->ID, '_luxureat_kind', true) === 'blog') {
+        $url = luxureat_static_url(get_post_meta($object->ID, '_luxureat_route', true));
+        $nodes = $schema['@graph'] ?? array($schema);
+        $key = is_array($nodes) ? luxureat_schema_page_node_key($nodes, 'Article', $url) : null;
+        if ($key !== null) {
+            if (isset($schema['@graph'])) $schema['@graph'][$key]['dateModified'] = luxureat_blog_modified_date($object);
+            else $schema['dateModified'] = luxureat_blog_modified_date($object);
+        }
+    }
+    return $schema;
 }
 
 function luxureat_seo_geo_yoast_graph($graph) {
