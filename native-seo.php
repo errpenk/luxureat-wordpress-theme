@@ -124,6 +124,24 @@ function luxureat_schema_page_node_key($nodes, $type, $url) {
     return null;
 }
 
+// Custom graphs repeat the site organization. Only sync an existing postal
+// field for the same office, leaving other organizations and places alone.
+function luxureat_geo_office_postcode($schema, $form) {
+    if (!is_array($schema['@graph'] ?? null) || !is_string($form['postalCode'] ?? null)
+        || !is_string($form['companyAddress'] ?? null) || trim($form['companyAddress']) === '') return $schema;
+    $organization = luxureat_static_url('zh') . '#organization';
+    $postcode = trim($form['postalCode']);
+    foreach ($schema['@graph'] as $key => $node) {
+        if (($node['@type'] ?? '') !== 'Organization' || ($node['@id'] ?? '') !== $organization) continue;
+        $address = $node['address'] ?? null;
+        if (($address['@type'] ?? '') !== 'PostalAddress' || ($address['streetAddress'] ?? '') !== $form['companyAddress']
+            || !is_string($address['postalCode'] ?? null) || trim($address['postalCode']) === '') continue;
+        if ($postcode === '') unset($schema['@graph'][$key]['address']['postalCode']);
+        else $schema['@graph'][$key]['address']['postalCode'] = $postcode;
+    }
+    return $schema;
+}
+
 function luxureat_seo_geo_schema($object, $route = '') {
     if (!class_exists('baiduseo_common') || !$object) return null;
     if (isset($object->taxonomy)) {
@@ -152,7 +170,7 @@ function luxureat_seo_geo_schema($object, $route = '') {
             else $schema['dateModified'] = luxureat_blog_modified_date($object);
         }
     }
-    return $schema;
+    return luxureat_geo_office_postcode($schema, $common['form'] ?? array());
 }
 
 function luxureat_seo_geo_yoast_graph($graph) {
