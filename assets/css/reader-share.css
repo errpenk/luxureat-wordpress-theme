@@ -64,3 +64,50 @@ html[lang^="zh"] body .lux-reader-body .lux-reader-layout .lux-reader-summary { 
 
 [data-product-page-reader] a.lux-reader-close { display: grid; place-items: center; text-decoration: none; }
 .lux-product-detail .lux-reader-body { position: relative; inset: auto; height: 100%; }
+
+/* Keep wide WordPress comparison tables scrollable within the blog column. */
+.lux-academy-reader .lux-reader-table-wrap {
+  container-type: inline-size;
+  border-color: #b7c9c4;
+  overscroll-behavior-x: contain;
+}
+.lux-academy-reader .lux-reader-table-wrap:focus-visible { outline: 2px solid #006a64; outline-offset: 3px; }
+.lux-academy-reader .lux-reader-table-wrap table {
+  table-layout: fixed;
+  min-width: calc(var(--lux-table-columns, 1) * 94px);
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #fffefa;
+}
+.lux-academy-reader .lux-reader-table-wrap :is(th, td) {
+  min-width: 0;
+  padding: 12px 8px;
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+  vertical-align: middle;
+  border-color: #cbd7d2;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.lux-academy-reader .lux-reader-table-wrap tr > :last-child { border-right: 0; }
+.lux-academy-reader .lux-reader-table-wrap tbody tr:last-child > * { border-bottom: 0; }
+.lux-academy-reader .lux-reader-table-wrap tr:nth-child(odd) td:not(:first-child) { background: #f5f7f4; }
+.lux-academy-reader .lux-reader-table-wrap tr > :first-child { position: sticky; left: 0; z-index: 1; }
+.lux-academy-reader .lux-reader-table-wrap tr td:first-child {
+  background: #e4efea;
+  color: #07534a;
+  font-weight: 700;
+}
+.lux-academy-reader .lux-reader-table-wrap th { padding-inline: 4px; background: #07534a; color: white; border-color: #51837b; }
+html[lang] body .lux-academy-reader .lux-reader-table-wrap th a.lux-content-link {
+  color: inherit !important;
+  font: inherit !important;
+  text-underline-offset: 4px !important;
+}
+html[lang] body .lux-academy-reader .lux-reader-table-wrap th a.lux-content-link:is(:hover, :focus-visible) { color: #f5dc9a !important; }
+html[lang] body .lux-academy-reader .lux-reader-table-wrap th a.lux-content-link .lux-content-link-arrow { display: none !important; }
+@container (max-width: 657px) {
+  .lux-academy-reader .lux-reader-table-wrap table { min-width: calc(90px + (var(--lux-table-columns, 1) - 1) * 144px); }
+  .lux-academy-reader .lux-reader-table-wrap tr > :first-child { width: 90px; }
+}

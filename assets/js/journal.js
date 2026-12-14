@@ -876,6 +876,18 @@ async function initLuxReader() {
     if (article.cmsHtml !== undefined && article.slug && article.type !== "recipe") {
       const cmsDoc = document.createElement("div");
       cmsDoc.innerHTML = article.cmsHtml.replaceAll(/https?:\/\/i\d\.wp\.com\/luxureat\.cn\/wp-content\/uploads\//g, "https://luxureat.cn/wp-content/uploads/");
+      cmsDoc.querySelectorAll(":scope > table").forEach((table) => {
+        const headers = table.rows[0]?.cells;
+        if (!headers?.length || headers[0].tagName !== "TH") return;
+        const wrap = document.createElement("div");
+        wrap.className = "lux-reader-table-wrap";
+        wrap.tabIndex = 0;
+        wrap.setAttribute("role", "region");
+        wrap.setAttribute("aria-label", table.caption?.textContent || (lang === "zh" ? "数据表格" : "Data table"));
+        wrap.style.setProperty("--lux-table-columns", headers.length);
+        table.replaceWith(wrap);
+        wrap.append(table);
+      });
       const cmsHeadings = [...cmsDoc.querySelectorAll("h2, h3")];
       cmsHeadings.forEach((heading, index) => { heading.id = `lux-reader-section-${index}`; });
       const plainText = `${article.intro} ${cmsDoc.textContent}`;
