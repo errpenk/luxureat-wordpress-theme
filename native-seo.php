@@ -224,22 +224,71 @@ add_action('admin_notices', function () {
     if (($_GET['luxureat_translation_error'] ?? '') === '1') echo '<div class="notice notice-error"><p>语言关联未保存：请选择另一语种的同类内容，或重新载入已被其他窗口修改的页面。原关联已保留。</p></div>';
 });
 
+// Use the same public routes for the root XML and WordPress's post/page maps.
+// The native database also contains modal anchors and utility pages.
+function luxureat_sitemap_routes() {
+    $rows = array();
+    $host = wp_parse_url(home_url(), PHP_URL_HOST);
+    foreach (luxureat_static_seo_catalog() as $route => $meta) {
+        if (!$meta['indexable'] || !luxureat_content_route_available($route)) continue;
+        $post = get_post($meta['native_id']);
+        if (!$post) continue;
+        $url = luxureat_seo_canonical($post, $route);
+        if (!$url || strpos($url, '#') !== false || wp_parse_url($url, PHP_URL_HOST) !== $host || isset($rows[$url])) continue;
+        $rows[$url] = array('route' => $route, 'type' => $post->post_type, 'lastmod' => get_the_modified_date('c', $post));
+    }
+    ksort($rows);
+    return $rows;
+}
+
+add_filter('wp_sitemaps_post_types', function ($types) {
+    unset($types['mailpoet_page']);
+    return $types;
+});
+add_filter('wp_sitemaps_taxonomies', function ($types) {
+    // The theme renders category.php, but has no tag or format archives.
+    unset($types['post_tag'], $types['post_format']);
+    return $types;
+});
+
+function luxureat_core_sitemap_entries($type) {
+    $entries = array();
+    foreach (luxureat_sitemap_routes() as $url => $row) {
+        if ($row['type'] === $type) $entries[] = array('loc' => $url, 'lastmod' => $row['lastmod']);
+    }
+    return $entries;
+}
+
+add_filter('wp_sitemaps_posts_pre_max_num_pages', function ($pages, $type) {
+    if ($pages !== null || !in_array($type, array('post', 'page'), true)) return $pages;
+    return (int) ceil(count(luxureat_core_sitemap_entries($type)) / max(1, wp_sitemaps_get_max_urls('post')));
+}, 10, 2);
+
+add_filter('wp_sitemaps_posts_pre_url_list', function ($urls, $type, $page) {
+    if ($urls !== null || !in_array($type, array('post', 'page'), true)) return $urls;
+    if ($page < 1) return array();
+    $limit = max(1, wp_sitemaps_get_max_urls('post'));
+    $entries = luxureat_core_sitemap_entries($type);
+    if ($page > ceil(count($entries) / $limit)) return array();
+    return array_slice($entries, ($page - 1) * $limit, $limit);
+}, 10, 3);
+
 function luxureat_seo_sitemap() {
     $catalog = luxureat_static_seo_catalog(); $rows = array();
-    foreach ($catalog as $route=>$meta) {
-        if (!$meta['indexable'] || !luxureat_content_route_available($route)) continue;
-        $post = get_post($meta['native_id']); $url = luxureat_seo_canonical($post, $route);
-        // A deliberate external canonical is not a URL owned by this sitemap.
-        if (!$url || wp_parse_url($url, PHP_URL_HOST) !== wp_parse_url(home_url(), PHP_URL_HOST) || isset($rows[$url])) continue;
-        $xml = '<url><loc>' . esc_xml($url) . '</loc><lastmod>' . esc_xml(get_the_modified_date('c', $post)) . '</lastmod>';
+    $routes = luxureat_sitemap_routes();
+    $by_route = array();
+    foreach ($routes as $url => $row) $by_route[$row['route']] = $url;
+    foreach ($routes as $url => $row) {
+        $route = $row['route'];
+        $meta = $catalog[$route];
+        $xml = '<url><loc>' . esc_xml($url) . '</loc><lastmod>' . esc_xml($row['lastmod']) . '</lastmod>';
         foreach (array($route, $meta['alternate']) as $peer_route) {
-            $peer = $catalog[$peer_route] ?? null;
-            if (!$peer || !$peer['indexable'] || !luxureat_content_route_available($peer_route)) continue;
-            $peer_url = luxureat_seo_canonical(get_post($peer['native_id']), $peer_route);
+            if (!isset($by_route[$peer_route])) continue;
+            $peer = $catalog[$peer_route];
+            $peer_url = $by_route[$peer_route];
             $xml .= '<xhtml:link rel="alternate" hreflang="' . ($peer['lang'] === 'zh' ? 'zh-CN' : 'en') . '" href="' . esc_xml($peer_url) . '"/>';
         }
         $rows[$url] = $xml . '</url>';
     }
-    ksort($rows);
     return '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' . implode("\n", $rows) . '</urlset>' . "\n";
 }
