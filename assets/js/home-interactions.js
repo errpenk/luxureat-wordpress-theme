@@ -12,8 +12,11 @@ const initHomeMarquee = (section) => {
   set.before(clone());
   set.after(clone());
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let expanded = false;
+  let frame;
   let size = 0;
   const measure = () => {
+    if (expanded) return;
     const next = set.getBoundingClientRect().width;
     if (!next) return;
     const offset = size ? ((section.scrollLeft - size) % size + size) % size : 0;
@@ -59,10 +62,10 @@ const initHomeMarquee = (section) => {
       remainder -= step;
     }
     last = now;
-    requestAnimationFrame(tick);
+    frame = requestAnimationFrame(tick);
   };
   section.addEventListener('pointerdown', (event) => {
-    if (event.pointerType === 'touch' || pointer !== null || !event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    if (expanded || event.pointerType === 'touch' || pointer !== null || !event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
     pointer = event.pointerId;
     moved = false;
     startX = lastX = event.clientX;
@@ -89,7 +92,7 @@ const initHomeMarquee = (section) => {
   section.addEventListener('pointercancel', release);
   section.addEventListener('lostpointercapture', (event) => { if (event.target === section) release(event); });
   section.addEventListener('touchstart', (event) => {
-    if (event.touches.length !== 1 || pointer !== null) return;
+    if (expanded || event.touches.length !== 1 || pointer !== null) return;
     pointer = 'touch'; moved = false;
     startX = lastX = event.touches[0].clientX; startY = event.touches[0].clientY;
   }, {passive:true});
@@ -112,7 +115,52 @@ const initHomeMarquee = (section) => {
     event.stopPropagation();
     moved = false;
   }, true);
-  requestAnimationFrame(tick);
+  frame = requestAnimationFrame(tick);
+
+  if (!section.matches('.lux-home-testimonials')) return;
+  const count = set.querySelectorAll('.lux-home-testimonial-card').length;
+  if (!count) return;
+  const zh = document.documentElement.lang.startsWith('zh');
+  const showAll = zh ? `查看全部 ${count} 条评价` : `View all ${count} ${count === 1 ? 'review' : 'reviews'}`;
+  const collapse = zh ? '收起评价' : 'Collapse reviews';
+  const actions = document.createElement('div');
+  actions.className = 'lux-home-reviews-actions';
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'lux-home-reviews-toggle';
+  toggle.setAttribute('aria-controls', section.id ||= 'verified-reviews');
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.textContent = showAll;
+  actions.append(toggle);
+  section.after(actions);
+  section.classList.add('has-review-toggle');
+
+  // Keep the control outside the scrolling viewport and preserve the reader's place.
+  let position = 0;
+  toggle.addEventListener('click', () => {
+    if (!expanded) {
+      cancelAnimationFrame(frame);
+      position = size ? (section.scrollLeft % size) / size : 0;
+    }
+    expanded = !expanded;
+    pointer = null;
+    moved = hoveringSource = focusedSource = false;
+    last = 0;
+    section.classList.toggle('is-expanded', expanded);
+    toggle.setAttribute('aria-expanded', String(expanded));
+    toggle.textContent = expanded ? collapse : showAll;
+    if (expanded) {
+      section.scrollLeft = 0;
+      section.tabIndex = -1;
+      section.focus({ preventScroll: true });
+    } else {
+      section.removeAttribute('tabindex');
+      measure();
+      section.scrollLeft = size * (1 + position);
+      frame = requestAnimationFrame(tick);
+    }
+    section.scrollIntoView({ block: 'start', behavior: 'instant' });
+  });
 };
 document.querySelectorAll('.lux-home-testimonials, .lux-home-exhibitions').forEach(initHomeMarquee);
 document.addEventListener('lux:exhibitions-ready', (event) => initHomeMarquee(event.target));

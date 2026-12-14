@@ -13568,13 +13568,15 @@ html[lang^="en"] .lux-home-partnership-process-inner > a {
   font: 600 11px/1 var(--lux-page-heading);
 }
 .lux-cert-partnership-expand {
-  display: inline-flex;
   grid-column: 1 / 13;
   grid-row: 3;
+  justify-self: center;
+}
+:is(.lux-cert-partnership-expand, .lux-home-reviews-toggle) {
+  display: inline-flex;
   gap: 12px;
   min-height: 46px;
   align-items: center;
-  justify-self: center;
   padding: 0 24px;
   border: 1px solid rgba(8,127,120,.34);
   border-radius: 0;
@@ -13584,10 +13586,9 @@ html[lang^="en"] .lux-home-partnership-process-inner > a {
   letter-spacing: .08em;
   transition: color .2s ease, border-color .2s ease, background-color .2s ease;
 }
-.lux-cert-partnership-expand::after { content: "+"; font-size: 19px; line-height: 1; }
-.lux-cert-partnership-expand[aria-expanded="true"]::after { content: "−"; }
-.lux-cert-partnership-expand:hover,
-.lux-cert-partnership-expand:focus-visible {
+:is(.lux-cert-partnership-expand, .lux-home-reviews-toggle)::after { content: "+"; font-size: 19px; line-height: 1; }
+:is(.lux-cert-partnership-expand, .lux-home-reviews-toggle)[aria-expanded="true"]::after { content: "−"; }
+:is(.lux-cert-partnership-expand, .lux-home-reviews-toggle):is(:hover, :focus-visible) {
   border-color: #0abab5;
   color: #003f3c;
   background: rgba(10,186,181,.12);
