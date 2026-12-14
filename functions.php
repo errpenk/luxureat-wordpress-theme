@@ -96,12 +96,13 @@ function luxureat_cms_responsive_images($content) {
 }
 add_filter('the_content', 'luxureat_cms_responsive_images', PHP_INT_MAX);
 
-function luxureat_first_view_image_preload($content) {
+function luxureat_first_view_image_preload($content, $product = false) {
     $tags = new WP_HTML_Tag_Processor($content);
     while ($tags->next_tag()) {
         $tag = $tags->get_tag();
         // A picture's authored source selection must stay with the browser.
         if ($tag === 'PICTURE') return '';
+        if ($product && ($tag !== 'IMG' || $tags->get_attribute('data-product-main-image') === null)) continue;
         if ($tag === 'VIDEO') {
             if (!$tags->get_attribute('poster') || !preg_match('/(?:^|\s)lux-hero-video(?:\s|$)/', (string) $tags->get_attribute('class'))) return '';
             return '<link rel="preload" as="image" fetchpriority="high" href="' . esc_url($tags->get_attribute('poster')) . '">';
@@ -119,9 +120,27 @@ function luxureat_first_view_image_preload($content) {
     }
     return '';
 }
-add_action('wp_head', function () {
-    if (isset($GLOBALS['luxureat_font_view'])) echo luxureat_first_view_image_preload($GLOBALS['luxureat_font_view']);
-}, 1);
+function luxureat_page_image_hint() {
+    static $done = false;
+    if ($done || !isset($GLOBALS['luxureat_font_view'])) return;
+    $done = true;
+    echo luxureat_first_view_image_preload($GLOBALS['luxureat_font_view']);
+}
+add_action('wp_head', 'luxureat_page_image_hint', 1);
+
+// Start the same stylesheets the template uses before streaming inline CJK
+// fonts. These hints never change stylesheet order, media, or the cascade.
+function luxureat_early_page_assets($route) {
+    luxureat_page_image_hint();
+    $directory = get_template_directory();
+    $base = get_template_directory_uri();
+    $styles = array(
+        '/integration.css?ver=' . filemtime($directory . '/integration.css'),
+        '/assets/css/tailwind-' . ($route === 'index' ? 'home' : 'site') . '.css?v=20261205-soy-seo-performance2',
+    );
+    if ($route === 'index') $styles[] = '/assets/css/home-editorial.css?v=' . filemtime($directory . '/assets/css/home-editorial.css');
+    foreach ($styles as $path) echo '<link rel="preload" as="style" href="' . esc_url($base . $path) . '">';
+}
 
 require_once __DIR__ . '/page-migration.php';
 require_once __DIR__ . '/chinese-fonts.php';
@@ -1455,7 +1474,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), 'bf321f8e61ebd612538b720490a36baeb3162d96')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), 'dabb04242fabc845947e5d32ed8bb735ebe40230')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }

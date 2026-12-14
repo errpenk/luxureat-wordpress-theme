@@ -42,6 +42,20 @@ function luxureat_product_detail_media($items, $product, $lang, $story = false) 
     }
 }
 
+// Render once, so the preload uses the final WordPress image and responsive
+// candidates, including a changed gallery order or an intentionally empty one.
+function luxureat_product_view($lang) {
+    $route = luxureat_current_route();
+    $meta = luxureat_static_seo_catalog()[$route] ?? null;
+    if (!$meta || !luxureat_content_route_available($route)) {
+        return '<main class="lux-article-page"><p role="status">' . esc_html($lang === 'zh' ? '内容暂时无法访问，请稍后重试。' : 'Content is unavailable. Please try again later.') . '</p></main>';
+    }
+    ob_start();
+    if ($meta['cms_kind'] === 'product') luxureat_render_product_detail($meta['cms_source'], $meta['lang']);
+    else luxureat_cms_detail($meta['cms_source'], $meta['lang'], $meta['cms_kind']);
+    return ob_get_clean();
+}
+
 function luxureat_render_product_detail($id, $lang) {
     $response = luxureat_content_body(array('kind' => 'product', 'source' => $id, 'lang' => $lang));
     if (is_wp_error($response)) {

@@ -32,6 +32,7 @@ function luxureat_font_range_pattern($ranges) {
 }
 
 function luxureat_chinese_font_head($route) {
+    luxureat_early_page_assets($route);
     $directory = __DIR__ . '/assets/fonts/chinese/';
     $manifest = json_decode(file_get_contents($directory . 'manifest.json'), true);
     $critical = $manifest['critical'][$route] ?? $manifest['critical']['index'];

@@ -3,6 +3,10 @@
 <title><?php echo esc_html(luxureat_static_seo_value('title')); ?></title>
 <meta name="description" content="<?php echo esc_attr(luxureat_static_seo_value('description')); ?>">
 <!-- lux:seo:end -->
+<?php
+$lux_product_view = luxureat_product_view('zh');
+echo luxureat_first_view_image_preload($lux_product_view, true);
+?>
 <!-- lux:fonts:start -->
 <?php luxureat_chinese_font_head('product-caviar'); ?>
 <!-- lux:fonts:end -->
@@ -24,13 +28,7 @@
   </div>
 </header>
 <!-- lux:header:end -->
-<?php
-$meta = luxureat_static_seo_catalog()[luxureat_current_route()] ?? null;
-if ($meta && luxureat_content_route_available(luxureat_current_route())) {
-    if ($meta['cms_kind'] === 'product') luxureat_render_product_detail($meta['cms_source'], $meta['lang']);
-    else luxureat_cms_detail($meta['cms_source'], $meta['lang'], $meta['cms_kind']);
-} else echo '<main class="lux-article-page"><p role="status">' . esc_html('内容暂时无法访问，请稍后重试。') . '</p></main>';
-?>
+<?php echo $lux_product_view; ?>
 <!-- lux:footer:start -->
 <?php echo luxureat_shared_html('newsletter', 'zh'); ?>
 <footer class="lux-footer">

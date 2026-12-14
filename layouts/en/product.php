@@ -3,6 +3,10 @@
 <title><?php echo esc_html(luxureat_static_seo_value('title')); ?></title>
 <meta name="description" content="<?php echo esc_attr(luxureat_static_seo_value('description')); ?>">
 <!-- lux:seo:end -->
+<?php
+$lux_product_view = luxureat_product_view('en');
+echo luxureat_first_view_image_preload($lux_product_view, true);
+?>
 <!-- lux:fonts:start -->
 <link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/NyghtSerif-Regular.woff2?v=20261205-soy-seo-performance2'); ?>" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/Spectral-Regular.woff2?v=20261205-soy-seo-performance2'); ?>" as="font" type="font/woff2" crossorigin>
@@ -27,13 +31,7 @@
   </div>
 </header>
 <!-- lux:header:end -->
-<?php
-$meta = luxureat_static_seo_catalog()[luxureat_current_route()] ?? null;
-if ($meta && luxureat_content_route_available(luxureat_current_route())) {
-    if ($meta['cms_kind'] === 'product') luxureat_render_product_detail($meta['cms_source'], $meta['lang']);
-    else luxureat_cms_detail($meta['cms_source'], $meta['lang'], $meta['cms_kind']);
-} else echo '<main class="lux-article-page"><p role="status">' . esc_html('Content is unavailable. Please try again later.') . '</p></main>';
-?>
+<?php echo $lux_product_view; ?>
 <!-- lux:footer:start -->
 <?php echo luxureat_shared_html('newsletter', 'en'); ?>
 <footer class="lux-footer">
