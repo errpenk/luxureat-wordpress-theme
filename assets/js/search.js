@@ -1,25 +1,31 @@
-// Choose the passage covering the most query terms, keeping the original visible text.
-const luxSearchExcerpt = (text, terms) => {
-  const length = 145;
-  const normalized = text.normalize("NFKC").toLocaleLowerCase();
-  const starts = new Set([0]);
-  for (const term of terms) {
-    let at = normalized.indexOf(term);
-    while (term && at !== -1) {
-      starts.add(Math.max(0, at - 45));
-      starts.add(at);
-      at = normalized.indexOf(term, at + term.length);
-    }
+// Keep complete sentences from one WordPress summary, independent of the match location.
+const luxSearchExcerpt = (summary, zh) => {
+  const text = (summary || "").replace(/\s+/g, " ").trim();
+  const limit = zh ? 90 : 180;
+  if (text.length <= limit) return text;
+  const start = text.slice(0, limit);
+  const sentences = text.slice(0, limit + 1).match(/.*?(?:[。！？]|[.!?](?=\s|$))["”’」』]?/gu) || [];
+  let preview = "";
+  for (const sentence of sentences) {
+    if ((preview + sentence).length > limit) break;
+    preview += sentence;
   }
-  let from = 0;
-  let best = -1;
-  for (const start of starts) {
-    const passage = normalized.slice(start, start + length);
-    const score = terms.reduce((sum, term) => sum + (passage.includes(term) ? 1 : 0), 0);
-    if (score > best) { best = score; from = start; }
-  }
-  return `${from ? "…" : ""}${text.slice(from, from + length)}${text.length > from + length ? "…" : ""}`;
+  if (preview) return preview.trim();
+  const boundary = Math.max(start.lastIndexOf("，"), start.lastIndexOf(", "), start.lastIndexOf("；"));
+  if (boundary >= limit / 2) return start.slice(0, boundary).trimEnd() + "…";
+  const space = start.lastIndexOf(" ");
+  return (!zh && space > 0 ? start.slice(0, space) : start).trimEnd() + "…";
 };
+
+const luxSearchRank = (item, terms) => {
+  const title = item.title.normalize("NFKC").toLocaleLowerCase();
+  const titleMatch = terms.every(term => title.includes(term));
+  return (item.type === "product" ? 2 : 0) + Number(titleMatch);
+};
+
+const luxSearchMatches = (records, terms) => records
+  .filter(item => terms.every(term => item.searchText.includes(term)))
+  .sort((a, b) => luxSearchRank(b, terms) - luxSearchRank(a, terms) || b.sortDate.localeCompare(a.sortDate));
 
 (() => {
   const trigger = document.querySelector("[data-global-search-open]");
@@ -51,6 +57,7 @@ const luxSearchExcerpt = (text, terms) => {
   const results = dialog.querySelector(".lux-search-results");
   const pages = dialog.querySelector('.lux-search-pages');
   const hrefFor = (item) => {
+    if (item.type === "product" && item.readerHref) return item.readerHref;
     if (window.LUXUREAT_WP_SEARCH || location.pathname.endsWith(".html")) return item.href;
     const prefix = zh ? "" : "/en";
     const detail = item.href.match(/^(blog|recipe|product)\.html\?(?:article|recipe|product)=([^&#]+)/);
@@ -69,11 +76,20 @@ const luxSearchExcerpt = (text, terms) => {
   const renderPage = (page, size) => {
     results.replaceChildren();
     const fragment = document.createDocumentFragment();
-    const terms = normalize(input.value.trim()).split(/\s+/).filter(Boolean);
     for (const item of matches.slice((page - 1) * size, page * size)) {
       const link = document.createElement("a");
       link.className = "lux-search-result";
       link.href = hrefFor(item);
+      // A same-page hash change alone does not initialize the catalogue dialog.
+      if (item.type === "product" && item.readerHref && link.pathname === location.pathname) {
+        const id = link.hash.slice("#product-".length);
+        if (window.LUXUREAT_PRODUCT_DATA?.products?.[id] && document.querySelector(".lux-product-detail")) {
+          link.dataset.productOpen = id;
+          link.addEventListener("click", event => {
+            if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) dialog.close();
+          });
+        }
+      }
       const meta = document.createElement("span");
       meta.className = "lux-search-result-meta";
       meta.textContent = [labels.types[item.type], item.date].filter(Boolean).join(" · ");
@@ -81,8 +97,9 @@ const luxSearchExcerpt = (text, terms) => {
       title.textContent = item.title;
       const excerpt = document.createElement("span");
       excerpt.className = "lux-search-result-excerpt";
-      excerpt.textContent = luxSearchExcerpt(item.text, terms);
-      link.append(meta, title, excerpt);
+      excerpt.textContent = luxSearchExcerpt(item.summary ?? item.text, zh);
+      link.append(meta, title);
+      if (excerpt.textContent) link.append(excerpt);
       fragment.append(link);
     }
     results.append(fragment);
@@ -90,8 +107,7 @@ const luxSearchExcerpt = (text, terms) => {
   const pagination = luxCreatePagination(pages, { total: () => matches.length, pageSize: 10, adjustable: false, compact: true, scrollTarget: results, onChange: renderPage });
   const render = () => {
     const terms = normalize(input.value.trim()).split(/\s+/).filter(Boolean);
-    matches = terms.length && records ? records.filter((item) => terms.every((term) => item.searchText.includes(term)))
-      .sort((a, b) => b.sortDate.localeCompare(a.sortDate)) : [];
+    matches = terms.length && records ? luxSearchMatches(records, terms) : [];
     status.textContent = !terms.length ? labels.start : !records ? labels.start : matches.length ? labels.count(matches.length) : labels.empty;
     pages.hidden = matches.length <= 10;
     pagination.reset();

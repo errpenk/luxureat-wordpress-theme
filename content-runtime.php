@@ -662,6 +662,26 @@ function luxureat_content_body($request) {
     return $response;
 }
 
+// Keep the full text searchable, but never concatenate separate blocks for a preview.
+function luxureat_search_summary($post) {
+    $plain = static function ($html) {
+        return trim(html_entity_decode(wp_strip_all_tags($html, true), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    };
+    $excerpt = $plain($post->post_excerpt ?? '');
+    if ($excerpt !== '') return $excerpt;
+    $description = get_post_meta($post->ID, '_yoast_wpseo_metadesc', true);
+    if ($description && strpos($description, '%%') === false) return $plain($description);
+
+    $body = preg_replace('~<(nav|aside|footer|table|figure|form|script|style)\b[^>]*>.*?</\1>~is', '', $post->post_content);
+    preg_match_all('~<p\b[^>]*>(.*?)</p>~is', $body, $paragraphs);
+    foreach ($paragraphs[1] as $paragraph) {
+        $text = $plain($paragraph);
+        if (preg_match('~^(?:延伸阅读|相关阅读|Further reading|Read more)\s*[:：]?~iu', $text)) continue;
+        if (preg_match('~[。！？.!?]~u', $text) && preg_match('~.{10}~us', $text)) return $text;
+    }
+    return '';
+}
+
 function luxureat_content_search($request) {
     $lang = $request['lang'];
     $items = array();
@@ -678,7 +698,7 @@ function luxureat_content_search($request) {
                 $slots = luxureat_product_body_slots($search_content, array());
                 if (!is_wp_error($slots) && !empty($slots['summaryHtml'])) $search_content = $slots['summaryHtml'];
             }
-            $items[] = array(
+            $item = array(
                 'type' => $kind === 'story' ? 'article' : $kind,
                 'title' => html_entity_decode(get_the_title($post), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
                 'href' => luxureat_static_url(trim($parts[0], '/'), isset($parts[1]) ? '#' . $parts[1] : ''),
@@ -686,6 +706,16 @@ function luxureat_content_search($request) {
                 'sortDate' => in_array($kind, array('blog', 'news'), true) ? get_the_date('Y-m-d H:i:s', $post) : '',
                 'text' => html_entity_decode(wp_strip_all_tags($post->post_excerpt . ' ' . preg_replace('~>~', '> ', $search_content), true), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
             );
+            if (empty($request['knowledge'])) {
+                $item['summary'] = luxureat_search_summary($post);
+                if ($kind === 'product') {
+                    $source = get_post_meta($post->ID, '_luxureat_source_id', true);
+                    if (preg_match('/^' . preg_quote($lang, '/') . '-[a-z0-9-]+$/D', $source)) {
+                        $item['readerHref'] = luxureat_static_url($lang . '/product', '#product-' . $source);
+                    }
+                }
+            }
+            $items[] = $item;
         }
     }
     $enabled = get_option('luxureat_migration_enabled', array());
@@ -695,6 +725,7 @@ function luxureat_content_search($request) {
         if ($title && function_exists('wpseo_replace_vars')) $title = wpseo_replace_vars($title, $post);
         $items[] = array(
             'type' => 'page',
+            'summary' => empty($request['knowledge']) ? luxureat_search_summary($post) : '',
             'title' => html_entity_decode($title ?: preg_replace('~^(?:中文|English) · ~u', '', get_the_title($post)), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
             'href' => luxureat_static_url($route),
             'date' => '',
