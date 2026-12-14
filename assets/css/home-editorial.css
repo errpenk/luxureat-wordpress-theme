@@ -188,8 +188,8 @@
 .lux-home-page .lux-home-maison-head h2,
 .lux-home-page .lux-home-project-content h2 { font-size: clamp(46px, 5.5vw, 76px); line-height: 1.15; }
 .lux-home-page .lux-home-maison-head p { max-width: 600px; margin: 24px auto; color: #e4e9e5; font-size: 18px; line-height: 1.75; }
-.lux-home-page .lux-home-maison-head a { display: inline-flex; padding-inline: 21px; border: 1px solid #fff; color: #fff; letter-spacing: .1em; }
-.lux-home-page .lux-home-maison-head a:is(:hover,:focus-visible),
+.lux-home-page .lux-home-maison-actions > a { padding-inline: 21px; border: 1px solid #fff; color: #fff; letter-spacing: .1em; }
+.lux-home-page .lux-home-maison-actions > a:is(:hover,:focus-visible),
 .lux-home-page .lux-home-project-cta:is(:hover,:focus-visible) { border-color: var(--home-teal); color: #061310; background: var(--home-teal); }
 .lux-home-page .lux-home-project-banner { position: relative; isolation: isolate; display: grid; place-items: center; min-height: clamp(300px, 28vw, 440px); overflow: hidden; background: #07110e; }
 .lux-home-page .lux-home-project-banner > video,
@@ -503,7 +503,7 @@
 /* Match the framed links in the values section: 24px text + 2 × 12px + 2 × 1px. */
 .lux-home-page :is(
   .lux-home-project-cta, .lux-home-service-card figure > b, .lux-elixir-actions > a,
-  .lux-home-selected-products > div:first-of-type > a, .lux-home-maison-head a,
+  .lux-home-selected-products > div:first-of-type > a, .lux-home-maison-actions > a,
   .lux-feature-intro > a, .lux-home-why-actions > a, .lux-home-why-links > a,
   .lux-home-partnership-process-inner > a, .lux-home-reviews-toggle, .lux-newsletter-form button
 ) {
@@ -525,6 +525,7 @@
 .lux-home-page .lux-newsletter-form button { align-self: center; }
 
 @media (max-width: 600px) {
+  html[lang^="en"] .lux-home-page .lux-home-partnership-process-inner > a { min-width: max-content; }
   html[lang^="en"] .lux-home-page .lux-home-service-card figure > b {
     max-width: calc(100% - 12px);
     padding-inline: clamp(6px, 12vw - 44px, 20px);
