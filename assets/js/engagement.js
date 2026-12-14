@@ -22,11 +22,16 @@ function initLuxFooterActions() {
   const closeButton = modal.querySelector(".lux-footer-modal-close");
   let controller;
   let requestId = 0;
-  const open = async (key) => {
+  let returnTo;
+  const open = async (key, trigger) => {
     if (!["privacy", "cookie", "terms", "shipping", "wechat"].includes(key)) return;
     controller?.abort();
     controller = new AbortController();
     const currentRequest = ++requestId;
+    returnTo = key === "wechat" ? trigger : null;
+    modal.classList.toggle("lux-wx-open", key === "wechat");
+    if (key === "wechat") panel.setAttribute("aria-label", isZh ? "微信咨询" : "WeChat contact");
+    else panel.removeAttribute("aria-label");
     const isLegal = ["privacy", "cookie", "terms", "shipping"].includes(key);
     body.classList.toggle("is-wechat", key === "wechat");
     body.classList.toggle("is-legal", isLegal);
@@ -46,7 +51,8 @@ function initLuxFooterActions() {
       if (typeof data.html !== "string") throw new Error("Invalid shared content response");
       if (currentRequest !== requestId || modal.hidden) return;
       body.innerHTML = data.html;
-      if (isLegal) body.scrollTop = 0;
+      body.scrollTop = 0;
+      if (key === "wechat") luxWeChat.opened(body, trigger);
     } catch (error) {
       if (error.name === "AbortError" || currentRequest !== requestId || modal.hidden) return;
       body.innerHTML = `<p role="status">${luxEscapeCoreHtml(copy.unavailable)}</p>`;
@@ -60,6 +66,8 @@ function initLuxFooterActions() {
     body.removeAttribute("aria-busy");
     modal.hidden = true;
     document.body.classList.remove("lux-reader-open");
+    returnTo?.focus({ preventScroll: true });
+    returnTo = null;
   };
 
   document.addEventListener("click", (event) => {
@@ -67,7 +75,7 @@ function initLuxFooterActions() {
     const trigger = event.target.closest("[data-footer-modal]");
     if (trigger) {
       event.preventDefault();
-      open(trigger.dataset.footerModal);
+      open(trigger.dataset.footerModal, trigger);
     }
   });
   modal.querySelectorAll("[data-footer-close]").forEach((button) => button.addEventListener("click", close));

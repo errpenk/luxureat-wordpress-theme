@@ -268,7 +268,14 @@ const luxInquiryAttribution = (() => {
     return params;
   };
   resolve();
-  return {current, click, clear};
+  const wechat = (id, placement) => {
+    const visit = resolve();
+    if (!visit) return {};
+    const product = productKey(id) || fromProduct(path) || visit.product;
+    return {inquiry_source: visit.source, cta_location: placement, page_language: document.documentElement.lang.startsWith("zh") ? "zh" : "en",
+      ...(product && {inquiry_product: product})};
+  };
+  return {current, click, clear, wechat};
 })();
 window.luxInquiryContext = luxInquiryAttribution.current;
 window.luxQuoteContext = (hash = location.hash) => {
@@ -329,6 +336,88 @@ if (luxDelayedAnalytics) {
     addEventListener("keydown", loadAnalytics, { once: true });
   }
 }
+
+// Enhance only WeChat contact blocks published by WordPress, never reader-share QR codes.
+const luxWeChat = (() => {
+  const zh = document.documentElement.lang.startsWith("zh");
+  const button = (label, className) => {
+    const node = document.createElement("button");
+    node.type = "button";
+    node.className = className;
+    node.textContent = label;
+    return node;
+  };
+  const measure = (event, placement, block) => {
+    const product = block.closest("[data-inquiry-product]")?.dataset.inquiryProduct;
+    window.luxTrack(event, luxInquiryAttribution.wechat(product, placement));
+  };
+  const enhance = (block, placement) => {
+    const id = block.querySelector(".lux-wechat-copy b, .lux-footer-wechat-id-value");
+    const qr = block.querySelector("img");
+    if (block.querySelector(".lux-wx-action, .lux-wx-zoom")) return;
+    if (id?.textContent.trim()) {
+      const copy = button(zh ? "复制微信号" : "Copy WeChat ID", "lux-wx-action");
+      const status = document.createElement("small");
+      status.className = "lux-wx-status";
+      status.setAttribute("role", "status");
+      copy.addEventListener("click", async () => {
+        const value = id.textContent.trim();
+        if (!value || copy.disabled) return;
+        copy.disabled = true;
+        status.textContent = "";
+        try {
+          await navigator.clipboard.writeText(value);
+        } catch {
+          status.textContent = zh ? "请长按微信号或选中文字复制" : "Select or press and hold the ID to copy it.";
+          return;
+        } finally {
+          copy.disabled = false;
+        }
+        status.textContent = zh ? "已复制，请在微信中搜索" : "Copied. Search for this ID in WeChat.";
+        measure("wechat_id_copy", placement, block);
+      });
+      id.parentElement.append(copy, status);
+    }
+    if (qr && !qr.closest("button, a") && !qr.classList.contains("lux-footer-qr")) {
+      const label = document.createElement("small");
+      const zoom = button("", "lux-wx-zoom");
+      const update = (large) => {
+        block.classList.toggle("lux-wx-large", large);
+        zoom.setAttribute("aria-expanded", String(large));
+        label.textContent = large ? (zh ? "收起二维码" : "Reduce QR code") : (zh ? "放大二维码" : "Enlarge QR code");
+        zoom.setAttribute("aria-label", label.textContent);
+      };
+      update(false);
+      qr.before(zoom);
+      zoom.append(qr, label);
+      zoom.addEventListener("click", () => {
+        const large = zoom.getAttribute("aria-expanded") !== "true";
+        update(large);
+        if (large) measure("wechat_qr_expand", placement, block);
+      });
+    }
+  };
+  const init = () => {
+    document.querySelectorAll(".lux-product-wechat").forEach(block =>
+      enhance(block, block.closest("[data-inquiry-product]") ? "product_dialog" : "product_page"));
+    document.querySelectorAll(".lux-quote-wechat").forEach(block => enhance(block, "quote_page"));
+  };
+  init();
+  window.addEventListener("lux:product-rendered", init);
+  const contact = document.querySelector("#brand-consultation [data-contact-form]:not(.lux-quote-form)");
+  if (contact && document.querySelector('[data-footer-modal="wechat"]')) {
+    const show = button(zh ? "通过微信咨询" : "Contact us on WeChat", "lux-wx-action lux-wx-contact");
+    show.dataset.footerModal = "wechat";
+    show.setAttribute("aria-haspopup", "dialog");
+    contact.before(show);
+  }
+  return { opened(body, trigger) {
+    const placement = trigger?.classList.contains("lux-wx-contact") ? "contact_page" : "footer";
+    if (!body.querySelector(".lux-footer-wechat-id-value, .lux-footer-qr")) return;
+    enhance(body, placement);
+    measure("wechat_contact_open", placement, body);
+  }};
+})();
 
 const luxEngagementUrl = new URL("engagement.js", luxCoreUrl);
 luxEngagementUrl.searchParams.set("v", "wechat-contact1");

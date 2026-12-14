@@ -5910,6 +5910,57 @@ html[lang^="en"] .lux-wechat-copy > span { font-family: var(--lux-en-body); }
 .lux-footer-wechat-id-value { color: #89670f; }
 .lux-product-wechat b,
 .lux-quote-wechat b { letter-spacing: 0 !important; text-transform: none !important; }
+.lux-footer-modal-body.is-wechat {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.lux-wechat-copy { min-width: 0; }
+.lux-wechat-copy b, .lux-footer-wechat-id-value {
+  -webkit-user-select: text;
+  user-select: text;
+}
+button.lux-wx-action, button.lux-wx-zoom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.4;
+  color: #006a64;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+button.lux-wx-action { align-self: flex-start; }
+button.lux-wx-zoom { flex: none; flex-direction: column; gap: 5px; max-width: 100%; }
+button.lux-wx-zoom small { font-size: 13px; }
+button.lux-wx-contact { margin: -12px 0 24px; color: #9df5ec; }
+.lux-footer-modal.lux-wx-open { z-index: 2147483001; }
+@media (max-height: 660px) {
+  .lux-wx-open .lux-footer-modal-panel { padding: 14px 20px; }
+  .lux-wx-open .lux-footer-modal-close { margin-bottom: 4px; }
+  .lux-wx-open .lux-footer-modal-body h2 { margin-bottom: 6px; font-size: 22px !important; }
+  .lux-wx-open .lux-footer-modal-body p { font-size: 15px !important; line-height: 1.35 !important; }
+  .lux-wx-open .lux-footer-qr { margin-top: 6px; width: min(230px, 100%); }
+}
+.lux-footer-wechat-id button.lux-wx-action { margin-inline: auto; }
+.lux-wx-status { display: block; color: #006a64; font-size: 14px; line-height: 1.5; }
+.lux-wx-status:empty { display: none; }
+.lux-quote-wechat :is(.lux-wx-action, .lux-wx-zoom, .lux-wx-status) { color: #e9c349; }
+.lux-wx-action:focus-visible, .lux-wx-zoom:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.lux-product-wechat.lux-wx-large, .lux-quote-wechat.lux-wx-large { flex-direction: column; align-items: flex-start; }
+.lux-wx-large .lux-wx-zoom { width: min(280px, 100%); }
+.lux-wx-large .lux-wx-zoom img { width: 100%; height: auto; aspect-ratio: 1; }
+@media (max-width: 380px) {
+  .lux-product-wechat, .lux-quote-wechat { flex-wrap: wrap; }
+}
 .lux-contact-choice-note {
   margin-left: 6px;
   color: #e9c349 !important;
