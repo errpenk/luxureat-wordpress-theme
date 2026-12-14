@@ -881,56 +881,104 @@ const initLuxScrollReveal = (root = document) => {
     });
   }
 
+  const panels = ".lux-reader-body, .lux-product-body, .lux-footer-modal-body.is-legal";
+  const areas = `main, ${panels}, body > section, body > header:not(.lux-header)`;
+  const textAreas = `${areas}, .lux-home-partnership-continuum, .lux-home-global-reach`;
   const componentUI = [
-    "[hidden]", "form", "details", "[role=tabpanel]", "[popover]",
+    "[hidden]", "form", "[popover]", "[role=status]", "[role=alert]", ".lux-reader-loading",
     ".leaflet-container", "[data-map]", "iframe", "img", "video",
-    ".cooperation-banner", ".lux-vision-parallax", ".bg-fixed", ".lux-mobile-parallax", "#sourcing-export", "#market-entry",
-    ".lux-header", ".lux-footer", ".lux-newsletter",
+    ".lux-header", ".lux-footer", ".lux-newsletter", ".lux-chat-greeting",
     ".timeline", ".lux-home-timeline", ".vision-intro-rounds", ".lux-academy-sidebar", ".lux-gallery-stage",
-    ".lux-home-service-card", ".lux-advantage-item", ".lux-flip-orbit", ".lux-service-bento",
-    ".lux-new-filmstrip", ".lux-cert-network-story", ".lux-faq-content", ".sticky",
-    "[data-chef-carousel]", "[data-exhibition-map]", "[data-caviar-grid]",
-    "[data-product-open]", "[data-partnership-image]",
+    ".lux-flip-orbit", ".lux-new-filmstrip", ".lux-cert-quote-slides", "[data-chef-carousel]",
+    ".lux-product-gallery", ".lux-product-storage-gallery", ".lux-product-purchase",
   ].join(",");
-  const protectedUI = [componentUI, "nav", "button", "[role=button]", "[role=tablist]"].join(",");
-  const textSelector = "h1, h2, h3, h4, p, blockquote, li";
+  const protectedUI = [componentUI, "nav", "button:not([data-reader-related], [data-reader-archive-item])", "[role=button]:not(.lux-market-feature)", "[role=tablist]", "table"].join(",");
+  // A label and its value, or a comparison table, enter as a single reading unit.
+  const groups = [
+    "dl > div", ".lux-recipe-details > div", ".lux-product-specs > div", ".lux-reader-table-wrap",
+    ".lux-product-summary-table", ".lux-reader-meta-grid", ".lux-event-card-copy", ".lux-recipe-library-copy",
+    ".lux-home-why-metrics > div", ".lux-home-exhibition-card > span", ".lux-reader-archive-copy",
+    ".lux-home-partnership-process summary",
+    ".lux-event-reader-index [data-event-open] > span", ".lux-brand-news-event-link > span:not([aria-hidden])",
+  ].join(", ");
+  const textSelector = [
+    "h1", "h2", "h3", "h4", "h5", "h6", "p", "blockquote", "li", "dt", "dd", "figcaption", "address", "pre",
+    ".lux-reader-aside > span", ".lux-event-reader-lead > span", ".lux-event-reader-copy > aside",
+    ".lux-product-summary > span", ".lux-product-price", ".lux-product-registration-line", ".lux-product-recent-card > strong",
+    ".lux-brand-news-source", ".lux-cert-partnership-notes article > strong", "[data-caviar-item] h2 + span",
+    "[data-reader-related] > strong", "[data-reader-related] > span:not(.lux-reader-related-media)",
+    ".lux-new-copy > span", ".lux-new-about-copy > span", ".lux-ms-card-label", ".lux-catalogue-pages",
+    ".lux-cert-partnership-notes article > span", ".lux-home-testimonial-role", ".lux-legal-paragraph",
+  ].join(", ");
   const height = document.documentElement.clientHeight;
+  const previousHeight = new WeakMap();
   const revealEntries = (entries) => {
-    const entering = entries.filter(({ target, isIntersecting }) => isIntersecting && !target.classList.contains("is-section-visible"))
-      .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left);
-    entering.forEach(({ target }, index) => target.style.setProperty("--lux-reveal-delay", `${Math.min(index, 3) * 90}ms`));
-    entries.forEach(({ target, isIntersecting, boundingClientRect, rootBounds }) => {
-      if (!isIntersecting) target.style.setProperty("--lux-reveal-delay", "0ms");
+    // Separate the page, each open reader and media so a background image or a
+    // hidden page cannot consume the first paragraph's place in the sequence.
+    const batches = new Map();
+    entries.forEach((entry) => {
+      const { target, isIntersecting, boundingClientRect, rootBounds, intersectionRect } = entry;
+      const media = target.classList.contains("is-section-media");
+      if (isIntersecting && !target.classList.contains("is-section-visible")) {
+        const scope = media ? null : target.closest(panels) || document;
+        if (!batches.has(scope)) batches.set(scope, []);
+        batches.get(scope).push(entry);
+      }
+      if (!media && intersectionRect) {
+        const visible = intersectionRect.height;
+        // Only soften a departing edge. Tall paragraphs stay opaque throughout reading.
+        const leaving = isIntersecting && visible < previousHeight.get(target) &&
+          visible < Math.min(32, boundingClientRect.height * .5);
+        target.classList.toggle("is-section-leaving", leaving);
+        previousHeight.set(target, visible);
+      }
+      if (!isIntersecting) {
+        target.style.setProperty("--lux-reveal-delay", "0ms");
+        target.classList.remove("is-section-restored");
+      }
       target.classList.toggle("is-section-above", !isIntersecting && boundingClientRect.bottom <= (rootBounds?.top ?? 0));
       target.classList.toggle("is-section-visible", isIntersecting);
     });
+    batches.forEach((batch, scope) => {
+      batch.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left);
+      const step = Math.min(75, 300 / Math.max(1, batch.length - 1));
+      batch.forEach(({ target }, index) => {
+        const delay = scope === null ? Math.min(index, 3) * 90 : Math.round(index * step);
+        target.style.setProperty("--lux-reveal-delay", `${delay}ms`);
+      });
+    });
   };
-  // Use the full viewport so tall paragraphs and the last lines of a reader remain readable.
-  const observer = new IntersectionObserver(revealEntries, { rootMargin: "0px", threshold: 0 });
-  const areas = root === document ? root.querySelectorAll("main, .lux-reader-body, .lux-product-body, body > section, body > header:not(.lux-header)") : [root];
+  // The viewport observer already clips against each nested scrolling panel.
+  const observer = new IntersectionObserver(revealEntries, { rootMargin: "0px", threshold: [0, .05, .1, .2, .3, .45, .6, 1] });
   const prepare = (element, bounds) => {
     element.classList.remove("fade-in-up", "reveal-on-scroll");
     element.classList.add("lux-section-motion");
-    element.classList.toggle("is-section-visible", !!bounds.width && !!bounds.height && bounds.top < height && bounds.bottom > 0);
+    if (bounds) element.classList.toggle("is-section-visible", !!bounds.width && !!bounds.height && bounds.top < height && bounds.bottom > 0);
     observer.observe(element);
   };
   const observeContent = (area) => {
-    const selector = `${textSelector}, .fade-in-up, .reveal-on-scroll`;
+    const selector = `${groups}, ${textSelector}, .fade-in-up, .reveal-on-scroll`;
     const nodes = [...(area.matches?.(selector) ? [area] : []), ...area.querySelectorAll(selector)];
+    const pending = [];
     nodes.forEach((element) => {
-      if (element.closest(protectedUI) || element.matches(".opacity-0") ||
-          !element.closest("main, .lux-reader-body, .lux-product-body, body > section, body > header:not(.lux-header)")) return;
+      if (element.closest(protectedUI) || element.matches(".opacity-0") || !element.closest(textAreas) ||
+          element.closest(".lux-section-motion")) return;
       element.classList.remove("fade-in-up", "reveal-on-scroll");
-      if (!element.matches(textSelector)) return;
-      if (element.querySelector(componentUI) || element.querySelector(textSelector) || element.closest(".lux-section-motion")) return;
-      const bounds = element.getBoundingClientRect();
-      if (!bounds.width || !bounds.height) return;
+      const group = element.matches(groups);
+      if (!group && (!element.matches(textSelector) || element.querySelector(textSelector) ||
+          element.querySelector(componentUI) || element.closest(groups))) return;
       const computed = getComputedStyle(element);
-      if (["sticky", "fixed"].includes(computed.position) || computed.backgroundAttachment?.includes("fixed")) return;
-      prepare(element, bounds);
+      if (computed.display === "contents" || ["sticky", "fixed"].includes(computed.position) || computed.backgroundAttachment?.includes("fixed")) return;
+      // Back navigation restores scrollTop before the mutation observer runs.
+      pending.push({element, restored: element.closest(panels)?.scrollTop > 0});
+    });
+    pending.forEach(({element, restored}) => {
+      if (element.closest(".lux-section-motion")) return;
+      if (restored) element.classList.add("is-section-restored", "is-section-visible");
+      prepare(element);
     });
   };
-  areas.forEach(observeContent);
+  (root === document ? root.querySelectorAll(textAreas) : [root]).forEach(observeContent);
   const protectedMedia = [
     "[hidden]", "[aria-hidden=true]", "nav", ".lux-header", ".lux-footer", ".lux-newsletter",
     ".timeline", ".lux-home-timeline", ".vision-intro-rounds", ".lux-gallery-stage", ".lux-flip-orbit", ".lux-service-bento",
@@ -945,7 +993,7 @@ const initLuxScrollReveal = (root = document) => {
     const media = scope.matches?.("img, video") ? [scope] : scope.querySelectorAll("img, video");
     media.forEach((element) => {
       if (element.classList.contains("lux-section-motion") || element.closest(protectedMedia) ||
-          !element.closest("main, .lux-reader-body, .lux-product-body, body > section, body > header:not(.lux-header)")) return;
+          !element.closest(areas)) return;
       const bounds = element.getBoundingClientRect();
       if (element.closest(".lux-section-motion")) return;
       element.classList.add("is-section-media");

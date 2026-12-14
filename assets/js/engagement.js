@@ -51,6 +51,20 @@ function initLuxFooterActions() {
       if (typeof data.html !== "string") throw new Error("Invalid shared content response");
       if (currentRequest !== requestId || modal.hidden) return;
       body.innerHTML = data.html;
+      // Legal copy can be a single pre-line paragraph. Keep its exact breaks
+      // and leave any rich text (links, emphasis, etc.) intact.
+      if (isLegal) body.querySelectorAll("p").forEach((paragraph) => {
+        if (paragraph.childElementCount) return;
+        const parts = paragraph.textContent.split(/(\n{2,})/);
+        if (parts.length === 1) return;
+        paragraph.replaceChildren(...parts.map((part) => {
+          if (!part.trim()) return part;
+          const span = document.createElement("span");
+          span.className = "lux-legal-paragraph";
+          span.textContent = part;
+          return span;
+        }));
+      });
       body.scrollTop = 0;
       if (key === "wechat") luxWeChat.opened(body, trigger);
     } catch (error) {
