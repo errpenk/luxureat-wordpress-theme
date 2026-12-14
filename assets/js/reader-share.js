@@ -33,10 +33,10 @@ window.luxInitReaderShare = (reader, body, lang, options = {}) => {
   const shareBrandIcon = (name) => `<svg class="lux-share-brand" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${shareBrandPaths[name]}"/></svg>`;
   const shareUi = () => `<nav class="lux-reader-share" aria-label="${lang === "zh" ? "分享" : "Share this page"}">
     <button type="button" data-share="copy" aria-label="${lang === "zh" ? "复制链接" : "Copy link"}" title="${lang === "zh" ? "复制链接" : "Copy link"}">${luxCopyIcon}</button>
+    <span class="lux-share-status" role="status" aria-live="polite"></span>
     <a data-share="qq" href="https://connect.qq.com/widget/shareqq/index.html" target="_blank" rel="noopener noreferrer" aria-label="QQ" title="QQ">${shareBrandIcon("qq")}</a>
     <button type="button" data-share="weibo" aria-label="微博" title="微博">${shareBrandIcon("weibo")}</button>
     <button type="button" data-share="wechat" aria-label="${lang === "zh" ? "微信" : "WeChat"}" title="${lang === "zh" ? "微信" : "WeChat"}">${shareBrandIcon("wechat")}</button>
-    <span class="lux-share-status" role="status" aria-live="polite"></span>
   </nav>`;
   reader.querySelector("[data-share-ui]").innerHTML = shareUi();
   const shareUrl = () => options.getUrl?.() || location.href;
