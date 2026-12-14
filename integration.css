@@ -5885,8 +5885,8 @@ html[lang^="zh"] .lux-reader-copy .lux-reader-section:first-child p:first-of-typ
   letter-spacing: 0;
   text-transform: none;
 }
-.lux-product-summary .lux-wechat-copy > span,
-.lux-wechat-copy > span {
+.lux-product-summary .lux-wechat-copy > span:not(.lux-wx-id),
+.lux-wechat-copy > span:not(.lux-wx-id) {
   color: #111;
   font-size: 18px !important;
   font-weight: 400;
@@ -5895,10 +5895,10 @@ html[lang^="zh"] .lux-reader-copy .lux-reader-section:first-child p:first-of-typ
   text-transform: none;
 }
 .lux-product-summary > p,
-.lux-product-summary .lux-wechat-copy > span { font-size: 18px !important; }
-.lux-quote-copy .lux-wechat-copy > span { color: #fff; }
-html[lang^="zh"] .lux-wechat-copy > span { font-family: var(--lux-zh-body, "LuxurEat ZhiSong Site"); }
-html[lang^="en"] .lux-wechat-copy > span { font-family: var(--lux-en-body); }
+.lux-product-summary .lux-wechat-copy > span:not(.lux-wx-id) { font-size: 18px !important; }
+.lux-quote-copy .lux-wechat-copy > span:not(.lux-wx-id) { color: #fff; }
+html[lang^="zh"] .lux-wechat-copy > span:not(.lux-wx-id) { font-family: var(--lux-zh-body, "LuxurEat ZhiSong Site"); }
+html[lang^="en"] .lux-wechat-copy > span:not(.lux-wx-id) { font-family: var(--lux-en-body); }
 .lux-product-wechat b,
 .lux-quote-wechat b,
 .lux-footer-wechat-id-value {
@@ -5906,8 +5906,8 @@ html[lang^="en"] .lux-wechat-copy > span { font-family: var(--lux-en-body); }
   font: 700 17px/1.3 "Spectral", serif;
   overflow-wrap: anywhere;
 }
-.lux-product-wechat b { color: #af8d11; }
-.lux-footer-wechat-id-value { color: #89670f; }
+.lux-product-wechat :is(b, .lux-wx-id) { color: #af8d11; }
+.lux-footer-wechat-id-value, .lux-footer-wechat-id .lux-wx-id { color: #89670f; }
 .lux-product-wechat b,
 .lux-quote-wechat b { letter-spacing: 0 !important; text-transform: none !important; }
 .lux-footer-modal-body.is-wechat {
@@ -5950,10 +5950,59 @@ button.lux-wx-contact { margin: -12px 0 24px; color: #9df5ec; }
   .lux-wx-open .lux-footer-modal-body p { font-size: 15px !important; line-height: 1.35 !important; }
   .lux-wx-open .lux-footer-qr { margin-top: 6px; width: min(230px, 100%); }
 }
-.lux-footer-wechat-id button.lux-wx-action { margin-inline: auto; }
-.lux-wx-status { display: block; color: #006a64; font-size: 14px; line-height: 1.5; }
+.lux-wx-id {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  vertical-align: middle;
+  gap: 7px;
+  max-width: 100%;
+  width: fit-content;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.lux-quote-wechat .lux-wx-id { color: #e9c349; }
+button.lux-wx-copy {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  transition: color .18s, background .18s, border-color .18s;
+}
+.lux-wx-copy svg { width: 18px; height: 18px; }
+button.lux-wx-copy:is(:hover, :focus-visible) {
+  background: var(--lux-ui-gold, #8e6a14);
+  border-color: var(--lux-ui-gold, #8e6a14);
+  color: white;
+}
+button.lux-wx-copy:focus-visible { outline: 2px solid #131313; outline-offset: 3px; }
+@media (max-width: 640px) {
+  button.lux-wx-copy { width: 32px; height: 32px; }
+}
+.lux-wx-id .lux-wx-status {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% + 4px);
+  right: 0;
+  width: max-content;
+  max-width: 100%;
+  padding: 4px 8px;
+  background: #fff;
+  color: #07534a;
+  font-size: 14px !important;
+  line-height: 1.4 !important;
+  text-align: center;
+  pointer-events: none;
+}
 .lux-wx-status:empty { display: none; }
-.lux-quote-wechat :is(.lux-wx-action, .lux-wx-zoom, .lux-wx-status) { color: #e9c349; }
+.lux-quote-wechat .lux-wx-zoom { color: #e9c349; }
 .lux-wx-action:focus-visible, .lux-wx-zoom:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .lux-product-wechat.lux-wx-large, .lux-quote-wechat.lux-wx-large { flex-direction: column; align-items: flex-start; }
 .lux-wx-large .lux-wx-zoom { width: min(280px, 100%); }
@@ -11722,9 +11771,11 @@ html[lang^="zh"] .lux-recent-events-head > span { line-height: 1.75 !important; 
 .lux-product-summary > .lux-product-price {
   color: #9a7400 !important;
 }
-.lux-product-summary > .lux-product-price.is-inquiry {
-  font-size: clamp(20px, 2vw, 26px) !important;
-  line-height: 1.3 !important;
+html[lang] body .lux-product-price.is-inquiry {
+  color: #9a7400 !important;
+  font: 700 clamp(20px, 2vw, 26px)/1.3 var(--lux-page-heading) !important;
+  letter-spacing: 0;
+  white-space: normal;
 }
 .is-test-price {
   color: #b48700 !important;

@@ -337,6 +337,41 @@ if (luxDelayedAnalytics) {
   }
 }
 
+const luxCopyIcon = `<svg class="lux-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`;
+const luxCopyTimers = new WeakMap();
+async function luxCopyText(button, status, value, failure) {
+  if (!value || button.disabled) return false;
+  clearTimeout(luxCopyTimers.get(status));
+  status.textContent = "";
+  button.disabled = true;
+  try {
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch (error) {
+      if (!document.execCommand) throw error;
+      const field = document.createElement("textarea");
+      field.value = value;
+      field.style.cssText = "position:fixed;top:0;opacity:0";
+      document.body.appendChild(field);
+      try {
+        field.select();
+        if (!document.execCommand("copy")) throw error;
+      } finally {
+        field.remove();
+        button.focus({ preventScroll: true });
+      }
+    }
+    status.textContent = document.documentElement.lang.startsWith("zh") ? "已复制" : "Copied";
+    luxCopyTimers.set(status, setTimeout(() => { status.textContent = ""; }, 2000));
+    return true;
+  } catch {
+    status.textContent = failure;
+    return false;
+  } finally {
+    button.disabled = false;
+  }
+}
+
 // Enhance only WeChat contact blocks published by WordPress, never reader-share QR codes.
 const luxWeChat = (() => {
   const zh = document.documentElement.lang.startsWith("zh");
@@ -354,29 +389,23 @@ const luxWeChat = (() => {
   const enhance = (block, placement) => {
     const id = block.querySelector(".lux-wechat-copy b, .lux-footer-wechat-id-value");
     const qr = block.querySelector("img");
-    if (block.querySelector(".lux-wx-action, .lux-wx-zoom")) return;
+    if (block.querySelector(".lux-wx-copy, .lux-wx-zoom")) return;
     if (id?.textContent.trim()) {
-      const copy = button(zh ? "复制微信号" : "Copy WeChat ID", "lux-wx-action");
+      const row = document.createElement("span");
+      row.className = "lux-wx-id";
+      const copy = button("", "lux-wx-copy");
+      copy.title = zh ? "复制微信号" : "Copy WeChat ID";
+      copy.setAttribute("aria-label", copy.title);
+      copy.innerHTML = luxCopyIcon;
       const status = document.createElement("small");
       status.className = "lux-wx-status";
       status.setAttribute("role", "status");
       copy.addEventListener("click", async () => {
-        const value = id.textContent.trim();
-        if (!value || copy.disabled) return;
-        copy.disabled = true;
-        status.textContent = "";
-        try {
-          await navigator.clipboard.writeText(value);
-        } catch {
-          status.textContent = zh ? "请长按微信号或选中文字复制" : "Select or press and hold the ID to copy it.";
-          return;
-        } finally {
-          copy.disabled = false;
-        }
-        status.textContent = zh ? "已复制，请在微信中搜索" : "Copied. Search for this ID in WeChat.";
-        measure("wechat_id_copy", placement, block);
+        const failure = zh ? "请长按微信号或选中文字复制" : "Select or press and hold the ID to copy it.";
+        if (await luxCopyText(copy, status, id.textContent.trim(), failure)) measure("wechat_id_copy", placement, block);
       });
-      id.parentElement.append(copy, status);
+      id.before(row);
+      row.append(id, copy, status);
     }
     if (qr && !qr.closest("button, a") && !qr.classList.contains("lux-footer-qr")) {
       const label = document.createElement("small");
@@ -389,7 +418,8 @@ const luxWeChat = (() => {
       };
       update(false);
       qr.before(zoom);
-      zoom.append(qr, label);
+      zoom.append(qr);
+      if (placement === "quote_page") zoom.append(label);
       zoom.addEventListener("click", () => {
         const large = zoom.getAttribute("aria-expanded") !== "true";
         update(large);

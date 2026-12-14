@@ -62,16 +62,7 @@
   const loadIndex = async () => {
     if (products) return products;
     if (!indexRequest) indexRequest = (async () => {
-      let value = window.LUXUREAT_PRODUCT_DATA?.products;
-      if (!value) {
-        const endpoint = window.LUXUREAT_SHARED?.catalogEndpoint;
-        if (!endpoint) throw new Error('Missing product index');
-        const response = await fetch(`${endpoint}products`, {cache: 'no-store'});
-        if (!response.ok) throw new Error('Product index unavailable');
-        value = (await response.json()).products;
-      }
-      if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid product index');
-      products = Object.fromEntries(Object.entries(value).filter(([id, p]) => id.startsWith(`${lang}-`) && /^[a-z0-9-]+$/.test(id) && p && typeof p.id === 'string' && typeof p.title === 'string'));
+      products = await luxLoadProductIndex(lang);
       selected = selected.filter(id => Object.hasOwn(products, id));
       sync();
       return products;

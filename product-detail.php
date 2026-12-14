@@ -87,7 +87,7 @@ function luxureat_render_product_detail($id, $lang) {
     if ($quote_format !== '') $quote_href .= '&format=' . rawurlencode($quote_format);
     ob_start();
     ?>
-    <main class="lux-product-detail lux-reader" data-product-page-reader>
+    <main class="lux-product-detail lux-reader" data-product-page-reader data-product-source="<?php echo esc_attr($id); ?>">
     <div class="lux-reader-backdrop" data-product-page-dismiss></div>
     <section class="lux-reader-panel lux-product-panel is-at-top" role="dialog" aria-modal="true" aria-labelledby="lux-product-title">
     <header class="lux-reader-header">
