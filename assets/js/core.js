@@ -201,20 +201,39 @@ window.luxTrack = (eventName, params = {}) => {
 window.luxQuoteContext = (hash = location.hash) => {
   const params = new URLSearchParams(hash.slice(1));
   const sku = params.get("sku") || "";
+  const format = (params.get("format") || "").trim();
   return {
-    product_sku: /^[a-z0-9][a-z0-9._-]{0,79}$/i.test(sku) ? sku : "",
-    product_format: (params.get("format") || "").slice(0, 80),
+    product_sku: /^[a-z0-9][a-z0-9._-]{0,79}$/i.test(sku) && !/^\d{7,}$/.test(sku) ? sku : "",
+    // Never pass arbitrary fragment text or catalogue placeholders to GA.
+    product_format: /^(?:\d{1,3}\s*[x×]\s*)?\d{1,5}(?:[.,]\d{1,3})?\s*(?:mg|kg|g|ml|l|oz|克|千克|公斤|毫升|升)$/i.test(format) ? format : "",
   };
 };
+// Observe intent before the editorial reader handles internal navigation.
 document.addEventListener("click", (event) => {
-  const quote = event.target.closest?.("[data-quote-location]");
-  if (!quote || event.defaultPrevented) return;
-  window.luxTrack("quote_click", {
-    ...window.luxQuoteContext(new URL(quote.href).hash),
-    cta_location: quote.dataset.quoteLocation,
+  if (event.defaultPrevented || !event.isTrusted) return;
+  const link = event.target.closest?.("a[href]");
+  if (!link || link.hasAttribute("download") || link.closest("#wpadminbar, [hreflang], .lux-language-switch")) return;
+  let url;
+  try { url = new URL(link.href, location.origin); } catch { return; }
+  if (url.origin !== location.origin) return;
+  const path = url.pathname.replace(/^\/en\//, "/").replace(/\/$/, "");
+  const quote = path === "/cooperation" && /^#inquiry(?:&|$)/.test(url.hash);
+  const contact = path === "/contact" && (/^#(?:brand-consultation|product=)/.test(url.hash)
+    || (!url.hash && !/^\/(?:en\/)?contact\/?$/.test(location.pathname)));
+  if (!quote && !contact) return;
+  const marked = link.dataset.quoteLocation;
+  const placement = ["product_page", "product_dialog", "related_products"].includes(marked) ? marked
+    : link.matches(".lux-contact-b2b-cta") ? "contact_page"
+    : link.matches(".lux-context-link") ? "content"
+    : link.closest("footer, .lux-footer") ? "footer"
+    : link.closest("header, nav, .lux-header") ? "navigation" : "page";
+  window.luxTrack(quote ? "quote_click" : "contact_click", {
+    ...(quote ? window.luxQuoteContext(url.hash) : {}),
+    inquiry_form: quote ? "b2b_quote" : "contact",
+    cta_location: placement,
     page_language: document.documentElement.lang.startsWith("zh") ? "zh" : "en",
   });
-});
+}, {capture: true});
 document.addEventListener("click", (event) => {
   const cta = event.target.closest?.("[data-lux-cta]");
   if (!cta) return;
