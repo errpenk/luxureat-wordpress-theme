@@ -251,6 +251,25 @@ add_filter('wp_sitemaps_taxonomies', function ($types) {
     return $types;
 });
 
+// Keep category archives available to readers, but don't submit a second
+// URL when the editor has explicitly designated another canonical.
+add_filter('wp_sitemaps_taxonomies_query_args', function ($args, $taxonomy) {
+    if ($taxonomy !== 'category' || !class_exists('WPSEO_Taxonomy_Meta')) return $args;
+    $options = get_option('wpseo_taxonomy_meta', array());
+    $exclude = array();
+    foreach (($options['category'] ?? array()) as $id => $settings) {
+        $canonical = trim((string) ($settings['wpseo_canonical'] ?? ''));
+        if (!$canonical || !wp_parse_url($canonical, PHP_URL_HOST)) continue;
+        $archive = get_term_link((int) $id, 'category');
+        if (is_wp_error($archive)) continue;
+        if (rawurldecode($archive) !== rawurldecode($canonical)) $exclude[] = (int) $id;
+    }
+    if ($exclude) {
+        $args['exclude'] = array_unique(array_merge(wp_parse_id_list($args['exclude'] ?? array()), $exclude));
+    }
+    return $args;
+}, 10, 2);
+
 function luxureat_core_sitemap_entries($type) {
     $entries = array();
     foreach (luxureat_sitemap_routes() as $url => $row) {
