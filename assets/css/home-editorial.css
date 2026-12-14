@@ -280,7 +280,17 @@
   .lux-home-page .lux-home-testimonial-card:hover, .lux-home-page .lux-home-exhibition-card:is(:hover, :focus-visible) { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0, 0, 0, .14); }
 }
 .lux-home-page .lux-home-testimonial-card.is-dark { background: #171717; color: #fff; }
+.lux-home-page .lux-home-testimonial-heading { display: flex; justify-content: space-between; align-items: flex-start; }
 .lux-home-page .lux-home-testimonial-quote { height: 45px; font: 800 62px/.9 Georgia, serif; }
+.lux-home-page .lux-home-testimonial-stars { display: flex; gap: 3px; margin-top: 6px; color: #b57d21; }
+.lux-home-page .is-dark .lux-home-testimonial-stars { color: #efbf63; }
+.lux-home-page .lux-home-testimonial-stars > span {
+  width: 16px; height: 16px; font-size: 0; background: currentColor;
+  -webkit-mask: url("../vendor/lucide/star.svg") center / contain no-repeat;
+  mask: url("../vendor/lucide/star.svg") center / contain no-repeat;
+}
+.lux-home-page .lux-home-testimonial-stars > .is-empty { color: #cdcbc5; }
+.lux-home-page .is-dark .lux-home-testimonial-stars > .is-empty { color: #555; }
 .lux-home-page .lux-home-testimonials .lux-home-testimonial-card :is(p, .lux-home-testimonial-meta) { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif !important; }
 .lux-home-page .lux-home-testimonial-card p { margin: 0; overflow-wrap: anywhere; color: inherit !important; font-size: 17px !important; line-height: 1.48 !important; }
 .lux-home-page .lux-home-testimonial-card p + p { margin-top: 14px; color: color-mix(in srgb, currentColor 74%, transparent) !important; font-size: 15px !important; }
