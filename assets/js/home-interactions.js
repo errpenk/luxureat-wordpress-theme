@@ -40,8 +40,19 @@ const initHomeMarquee = (section) => {
   let startY = 0;
   let lastX = 0;
   let moved = false;
+  // Keep the source link still while a reader aims at it or tabs through reviews.
+  let hoveringSource = false;
+  let focusedSource = false;
+  if (set.querySelector('.lux-home-testimonial-source')) {
+    section.addEventListener('pointerover', (event) => {
+      hoveringSource = event.pointerType === 'mouse' && !!event.target.closest('.lux-home-testimonial-source');
+    });
+    section.addEventListener('pointerout', () => { hoveringSource = false; });
+    section.addEventListener('focusin', (event) => { focusedSource = event.target.matches('.lux-home-testimonial-source:focus-visible'); });
+    section.addEventListener('focusout', () => { focusedSource = false; });
+  }
   const tick = (now) => {
-    if (inView && last && !reducedMotion.matches && !document.hidden && pointer === null) {
+    if (inView && last && !hoveringSource && !focusedSource && !reducedMotion.matches && !document.hidden && pointer === null) {
       remainder += Math.min(now - last, 50) * .045;
       const step = Math.trunc(remainder);
       if (step) { section.scrollLeft += step; wrap(); }
@@ -96,7 +107,7 @@ const initHomeMarquee = (section) => {
   section.addEventListener('touchcancel', endTouch, {passive:true});
   document.addEventListener('visibilitychange', () => { pointer = null; last = 0; });
   section.addEventListener('click', (event) => {
-    if (!moved) return;
+    if (!moved || event.detail === 0) return;
     event.preventDefault();
     event.stopPropagation();
     moved = false;
