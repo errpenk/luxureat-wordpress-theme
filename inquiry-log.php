@@ -42,6 +42,45 @@ function luxureat_inquiry_warning() {
     update_option('luxureat_inquiry_last_error', gmdate('Y-m-d H:i:s'), false);
 }
 
+// Store only coarse, consented attribution inside the existing encrypted record.
+// These are client-supplied hints, never authorization or delivery evidence.
+function luxureat_inquiry_attribution($quote) {
+    $cookie = $_COOKIE['luxureat_cookie_consent'] ?? '';
+    if (!is_string($cookie)) return array();
+    $consent = json_decode(wp_unslash($cookie), true);
+    if (!is_array($consent) || ($consent['value'] ?? '') !== 'analytics'
+        || !is_numeric($consent['expires'] ?? null) || (float) $consent['expires'] <= microtime(true) * 1000) return array();
+
+    $read = static function ($key) {
+        $raw = $_POST[$key] ?? '';
+        return is_string($raw) && strlen($raw) <= 100 ? wp_unslash($raw) : '';
+    };
+    $source = $read('inquiry_source');
+    if (!isset(luxureat_inquiry_sources()[$source])) return array();
+    $fields = array('inquiry_source' => $source);
+    $placement = $read('cta_location');
+    if (in_array($placement, array('product_page', 'product_dialog', 'related_products', 'contact_page', 'content', 'navigation', 'footer', 'page'), true)) {
+        $fields['cta_location'] = $placement;
+    }
+    $product = $read('inquiry_product');
+    if (preg_match('/^[a-z0-9][a-z0-9_-]{0,79}$/iD', $product) && !preg_match('/^[0-9]{7,}$/D', $product)) $fields['inquiry_product'] = $product;
+    if ($quote) {
+        $sku = $read('product_sku');
+        if (preg_match('/^[a-z0-9][a-z0-9._-]{0,79}$/iD', $sku) && !preg_match('/^[0-9]{7,}$/D', $sku)) $fields['product_sku'] = $sku;
+        $format = $read('product_format');
+        if (preg_match('/^(?:[0-9]{1,3} *[x×] *)?[0-9]{1,5}(?:[.,][0-9]{1,3})? *(?:mg|kg|g|ml|l|oz|克|千克|公斤|毫升|升)$/iuD', $format)) $fields['product_format'] = $format;
+    }
+    return $fields;
+}
+
+function luxureat_inquiry_sources() {
+    return array(
+        'baidu' => '百度', 'google' => 'Google', 'wechat' => '微信链接',
+        'wechat_browser' => '微信内打开（渠道未确认）', 'other_campaign' => '其他推广标记',
+        'other_referral' => '其他外部引荐', 'direct_unknown' => '直接访问或未知',
+    );
+}
+
 function luxureat_inquiry_save($quote, $zh, $fields) {
     global $wpdb;
     try {
@@ -124,6 +163,7 @@ function luxureat_inquiry_admin() {
     $ref = strtoupper(trim(sanitize_text_field(wp_unslash($_GET['ref'] ?? ''))));
     $page = max(1, absint($_GET['paged'] ?? 1));
     echo '<div class="wrap"><h1>询价记录</h1><p>仅管理员可查 · 长期保留 · 只记录通过校验的表单提交。邮件接口受理后，请在收件箱中搜索询价编号，核实后再更新状态。</p>';
+    echo '<p>点开编号可查看访问来源和产品入口。仅在访客同意分析统计且有相应信息时记录。入口产品与客户最终填写的需求可能不同。</p>';
     $last = get_option('luxureat_inquiry_last_error', '');
     if ($last) echo '<div class="notice notice-error"><p>最近一次留档或状态写入异常发生于 ' . esc_html(get_date_from_gmt($last)) . '，对应记录可能不完整。</p></div>';
     if (!$key) {
@@ -160,6 +200,8 @@ function luxureat_inquiry_admin() {
         }
         echo '<h2>询价详情</h2><table class="widefat striped"><tbody>';
         $labels = array('recipient'=>'提交时的目标邮箱', 'inquiry_type'=>'咨询类别', 'name'=>'姓名', 'company'=>'公司', 'product_industry'=>'产品或行业', 'estimated_quantity'=>'预计数量', 'delivery_market'=>'交付市场', 'target_date'=>'期望日期', 'phone'=>'电话或微信', 'email'=>'电子邮箱', 'message'=>'留言');
+        $labels += array('inquiry_source'=>'访问来源（推断）', 'inquiry_product'=>'进入询价的产品标识', 'cta_location'=>'进入询价的位置', 'product_sku'=>'未改写的预填 SKU', 'product_format'=>'预填规格');
+        $fields['inquiry_source'] = luxureat_inquiry_sources()[$fields['inquiry_source'] ?? ''] ?? '未记录';
         foreach ($labels as $field => $label) {
             if (!isset($fields[$field]) || $fields[$field] === '') continue;
             echo '<tr><th style="width:12em">' . esc_html($label) . '</th><td style="overflow-wrap:anywhere;white-space:pre-wrap">' . esc_html($fields[$field]) . '</td></tr>';

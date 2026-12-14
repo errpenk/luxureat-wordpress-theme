@@ -198,6 +198,79 @@ window.luxTrack = (eventName, params = {}) => {
     else if (Array.isArray(window.dataLayer)) window.dataLayer.push({ event: eventName, ...params });
   } catch { /* Analytics must not interrupt navigation or enquiry submission. */ }
 };
+// Only keep coarse source categories in the consenting tab. Hand off a product
+// only to the next matching form, never to an unrelated later page.
+const luxInquiryAttribution = (() => {
+  const key = "lux_inquiry_visit_v1";
+  const sources = new Set(["baidu", "google", "wechat", "wechat_browser", "other_campaign", "other_referral", "direct_unknown"]);
+  const placements = new Set(["product_page", "product_dialog", "related_products", "contact_page", "content", "navigation", "footer", "page"]);
+  const productKey = (id) => typeof id === "string" && /^[a-z0-9][a-z0-9_-]{0,79}$/i.test(id) && !/^\d{7,}$/.test(id) ? id : "";
+  const fromProduct = (path) => productKey(path?.match(/^\/(?:en\/)?product\/([^/]+)\/?$/)?.[1]);
+  const path = location.pathname;
+  let visit;
+  const clear = () => {
+    visit = null;
+    try { sessionStorage.removeItem(key); } catch { /* Storage is optional. */ }
+  };
+  const save = (next) => {
+    try { sessionStorage.setItem(key, JSON.stringify(next)); } catch { /* Keep this page usable. */ }
+  };
+  const resolve = () => {
+    if (luxGetCookieConsent() !== "analytics") { clear(); return null; }
+    const now = Date.now();
+    if (visit && now - visit.time < 1800000) return visit;
+    let previous, ref;
+    try { previous = JSON.parse(sessionStorage.getItem(key)); } catch { /* No session data. */ }
+    if (!previous || !sources.has(previous.source) || !(now >= previous.time && now - previous.time < 1800000)) previous = null;
+    try { ref = new URL(document.referrer); } catch { /* Referrer unavailable. */ }
+    const internal = ref?.origin === location.origin;
+    const tag = new URLSearchParams(location.search).get("utm_source")?.trim().toLowerCase();
+    const host = ref?.hostname || "";
+    let source;
+    if (tag) {
+      source = /^(wechat|weixin|wx|weixin\.qq\.com|mp\.weixin\.qq\.com)$/.test(tag) ? "wechat"
+        : /^(baidu|baidu\.com)$/.test(tag) ? "baidu"
+        : /^(google|google\.com)$/.test(tag) ? "google" : "other_campaign";
+    } else if (ref && !internal) {
+      source = /(^|\.)baidu\.com$/.test(host) ? "baidu"
+        : /(^|\.)google\.(?:com|[a-z]{2}|com?\.[a-z]{2})$/.test(host) ? "google"
+        : /(^|\.)(weixin\.qq\.com|wechat\.com)$/.test(host) ? "wechat" : "other_referral";
+    } else {
+      source = previous?.source || (/MicroMessenger/i.test(window.navigator?.userAgent || "") ? "wechat_browser" : "direct_unknown");
+    }
+    visit = {source, time: now};
+    const next = previous?.next;
+    if (!tag && (!ref || internal) && next?.path === path && now - previous.time < 120000) {
+      if (placements.has(next.placement)) visit.placement = next.placement;
+      visit.product = productKey(next.product);
+    }
+    if (!visit.product && internal) visit.product = fromProduct(ref.pathname);
+    save({source, time: now});
+    return visit;
+  };
+  const current = () => {
+    const v = resolve();
+    if (!v) return {};
+    return {inquiry_source: v.source, ...(v.product && {inquiry_product: v.product}), ...(v.placement && {cta_location: v.placement})};
+  };
+  const click = (link, url, placement) => {
+    const v = resolve();
+    if (!v) return {};
+    const product = productKey(link.closest("[data-inquiry-product]")?.dataset.inquiryProduct)
+      || fromProduct(path) || (link.matches(".lux-contact-b2b-cta") ? v.product : "");
+    const params = {inquiry_source: v.source, ...(product && {inquiry_product: product})};
+    if (url.pathname === path) {
+      v.placement = placement;
+      if (product) v.product = product;
+    } else {
+      save({source: v.source, time: Date.now(), next: {path: url.pathname, placement, product}});
+    }
+    return params;
+  };
+  resolve();
+  return {current, click, clear};
+})();
+window.luxInquiryContext = luxInquiryAttribution.current;
 window.luxQuoteContext = (hash = location.hash) => {
   const params = new URLSearchParams(hash.slice(1));
   const sku = params.get("sku") || "";
@@ -228,6 +301,7 @@ document.addEventListener("click", (event) => {
     : link.closest("footer, .lux-footer") ? "footer"
     : link.closest("header, nav, .lux-header") ? "navigation" : "page";
   window.luxTrack(quote ? "quote_click" : "contact_click", {
+    ...luxInquiryAttribution.click(link, url, placement),
     ...(quote ? window.luxQuoteContext(url.hash) : {}),
     inquiry_form: quote ? "b2b_quote" : "contact",
     cta_location: placement,
@@ -301,8 +375,13 @@ document.addEventListener("submit", (event) => {
     if (!choice) return;
     luxSetCookieConsent(choice);
     banner.hidden = true;
-    if (choice === "analytics") loadAnalytics();
-    else if (luxAnalyticsLoaded) location.reload();
+    if (choice === "analytics") {
+      luxInquiryAttribution.current();
+      loadAnalytics();
+    } else {
+      luxInquiryAttribution.clear();
+      if (luxAnalyticsLoaded) location.reload();
+    }
   });
   banner.hidden = Boolean(luxGetCookieConsent());
 })();

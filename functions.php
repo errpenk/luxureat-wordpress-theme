@@ -1311,6 +1311,7 @@ function luxureat_static_contact_ajax() {
     $fields = compact('recipient', 'inquiry_type', 'name', 'company', 'product_industry', 'phone', 'email');
     $fields['message'] = $content;
     if ($is_b2b_quote) $fields += compact('estimated_quantity', 'delivery_market', 'target_date');
+    $fields += luxureat_inquiry_attribution($is_b2b_quote);
     $ref = luxureat_inquiry_save($is_b2b_quote, $is_zh, $fields);
     if ($ref) $subject = '[' . $ref . '] ' . $subject;
     try {
@@ -1454,7 +1455,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '8976c6307efd0504ede1ad863099c324bceecc7f')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), 'bf321f8e61ebd612538b720490a36baeb3162d96')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }

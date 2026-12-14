@@ -569,7 +569,7 @@ function initLuxProductDetails() {
     const summaryBlock = product.bodySlots?.summaryHtml ? `<hr class="lux-product-summary-rule"><section class="lux-product-summary-block">${product.bodySlots.summaryHtml}</section>` : "";
     const template = document.createElement('template');
     template.innerHTML = `
-      <article>
+      <article data-inquiry-product="${luxEscapeProductHtml(product.id)}">
         <section class="lux-product-hero">
           <div class="lux-product-gallery${product.series === "TrufflElixir" ? " is-elixir" : product.category === "caviar" ? " is-caviar" : ""}">
             <div class="lux-product-thumbs" aria-label="${luxEscapeProductHtml(product.title)} gallery">

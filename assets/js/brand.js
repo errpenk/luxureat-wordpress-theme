@@ -38,11 +38,15 @@
       window.luxTrack?.(eventName, {form_id: formId, inquiry_form: formId, page_language: lang, ...params});
     } catch { /* A blocked analytics tag must never affect the form. */ }
   };
+  const sourceContext = () => {
+    try { return window.luxInquiryContext?.() || {}; }
+    catch { return {}; }
+  };
   let started = false;
   const start = (event) => {
     if (started || !event.isTrusted || !event.target.name || event.target.name === "website") return;
     started = true;
-    track(prefix + "_start");
+    track(prefix + "_start", sourceContext());
   };
   form.addEventListener("input", start);
   form.addEventListener("change", start);
@@ -133,7 +137,8 @@
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (submit.disabled) return;
-    const context = initialContext && field("product_industry")?.value === prefilledProduct ? initialContext : {};
+    const attribution = sourceContext();
+    const context = {...attribution, ...(initialContext && field("product_industry")?.value === prefilledProduct ? initialContext : {})};
     const failure = (reason) => track(prefix + "_submit_failure", {...context, failure_reason: reason});
     if (!validate()) { failure("validation"); return; }
 
@@ -185,6 +190,11 @@
     data.set("action", "luxureat_contact");
     data.set("nonce", config.nonce);
     data.set("lang", lang);
+    if (attribution.inquiry_source) {
+      for (const key of ["inquiry_source", "inquiry_product", "cta_location", "product_sku", "product_format"]) {
+        if (context[key]) data.set(key, context[key]);
+      }
+    }
     submit.disabled = true;
     submit.textContent = text.sending;
     track(prefix + "_submit", context);
