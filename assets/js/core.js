@@ -58,13 +58,24 @@ const luxPrefetchContent = (url) => {
   request.then(response => { if (!response?.ok && luxContentPrefetch.get(url) === entry) luxContentPrefetch.delete(url); });
   setTimeout(() => { if (luxContentPrefetch.get(url) === entry) luxContentPrefetch.delete(url); }, 30000);
 };
-const luxContentTriggerSelector = '[data-reader-open], [data-reader-related], [data-event-open], [data-news-open], [data-product-open]';
+// Read product bodies only when opened. A grid can otherwise issue many PHP
+// requests while the visitor is still scrolling past unopened products.
+window.luxFetchProduct = async (url, options) => {
+  const delays = [350, 1000];
+  for (let attempt = 0; ; attempt++) {
+    options.signal?.throwIfAborted();
+    const response = await fetch(url, options);
+    if (response.status !== 500 || attempt === delays.length) return response;
+    await new Promise(resolve => setTimeout(resolve, delays[attempt]));
+  }
+};
+const luxContentTriggerSelector = '[data-reader-open], [data-reader-related], [data-event-open], [data-news-open]';
 const luxContentTriggerUrl = (trigger) => {
   if (!trigger || !window.LUXUREAT_WP_CONTENT) return '';
   const data = trigger.dataset;
-  const id = data.newsOpen || data.eventOpen || data.productOpen || data.readerOpen || data.readerRelated;
+  const id = data.newsOpen || data.eventOpen || data.readerOpen || data.readerRelated;
   if (!/^[a-z0-9-]+$/.test(id || '')) return '';
-  const kind = data.newsOpen ? 'news' : data.eventOpen ? 'event' : data.productOpen ? 'product' : /-academy-/.test(id) ? 'blog' : /-recipe-/.test(id) ? 'recipe' : 'story';
+  const kind = data.newsOpen ? 'news' : data.eventOpen ? 'event' : /-academy-/.test(id) ? 'blog' : /-recipe-/.test(id) ? 'recipe' : 'story';
   const lang = document.documentElement.lang.startsWith('zh') ? 'zh' : 'en';
   return `${window.LUXUREAT_WP_CONTENT}${kind}/${lang}/${id}`;
 };

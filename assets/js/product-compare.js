@@ -102,7 +102,7 @@
   const loadProduct = async (id, signal) => {
     const base = products[id];
     try {
-      const response = await fetch(`${window.LUXUREAT_WP_CONTENT}product/${lang}/${encodeURIComponent(id)}`, {cache: 'no-store', signal});
+      const response = await (window.luxFetchProduct || fetch)(`${window.LUXUREAT_WP_CONTENT}product/${lang}/${encodeURIComponent(id)}`, {cache: 'no-store', signal});
       if (!response.ok) throw new Error('Product unavailable');
       const record = await response.json();
       if (record.source !== id || record.lang !== lang || record.kind !== 'product' || record.product?.id !== base.id || typeof record.product.title !== 'string') throw new Error('Product identity mismatch');

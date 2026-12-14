@@ -400,7 +400,7 @@ function initLuxProductDetails() {
   detail.className = "lux-product-detail lux-reader";
   detail.hidden = true;
   detail.innerHTML = `<div class="lux-reader-backdrop" data-product-close></div>
-    <section class="lux-reader-panel lux-product-panel" role="dialog" aria-modal="true" aria-labelledby="lux-reader-title">
+    <section class="lux-reader-panel lux-product-panel" role="dialog" aria-modal="true" aria-labelledby="lux-product-title">
       <header class="lux-reader-header">
         <div class="lux-reader-header-share" data-share-ui></div>
         <button class="lux-reader-back" type="button" data-product-back hidden></button>
@@ -455,8 +455,9 @@ function initLuxProductDetails() {
           : "";
 
   let detailRequest = 0;
+  let detailController;
   const showProductStatus = (product, id, failed = false) => {
-    body.innerHTML = `<article class="lux-reader-loading"><h2 id="lux-reader-title">${luxEscapeProductHtml(product.title)}</h2><p role="status">${localized(failed ? "内容暂时无法加载，请重试。" : "正在加载正文…", failed ? "Content is temporarily unavailable. Please retry." : "Loading product…")}</p>${failed ? `<button type="button" data-product-open="${luxEscapeProductHtml(id)}">${localized("重试", "Retry")}</button>` : ""}</article>`;
+    body.innerHTML = `<article class="lux-reader-loading"><h2 id="lux-product-title">${luxEscapeProductHtml(product.title)}</h2><p role="status">${localized(failed ? "内容暂时无法加载，请重试。" : "正在加载正文…", failed ? "Content is temporarily unavailable. Please retry." : "Loading product…")}</p>${failed ? `<button type="button" data-product-open="${luxEscapeProductHtml(id)}">${localized("重试", "Retry")}</button>` : ""}</article>`;
     window.luxUpdateReaderBack?.(body, backButton, "product", productStack.length);
     backButton.textContent = copy().back;
     closeButton.textContent = copy().close;
@@ -467,6 +468,7 @@ function initLuxProductDetails() {
   };
   const render = async (id, push) => {
     const request = ++detailRequest;
+    detailController?.abort();
     let product = Object.hasOwn(products, id) ? products[id] : undefined;
     if (!product) return;
     if (push && !detail.hidden && currentProductId && currentProductId !== id) {
@@ -476,7 +478,8 @@ function initLuxProductDetails() {
     if (window.LUXUREAT_WP_CONTENT) {
       showProductStatus(product, id);
       try {
-        const response = await (window.luxFetchContent || fetch)(`${window.LUXUREAT_WP_CONTENT}product/${lang}/${encodeURIComponent(id)}`, { cache: "no-store" });
+        detailController = new AbortController();
+        const response = await (window.luxFetchProduct || fetch)(`${window.LUXUREAT_WP_CONTENT}product/${lang}/${encodeURIComponent(id)}`, { cache: "no-store", signal: detailController.signal });
         if (!response.ok) throw new Error("Product request failed");
         const record = await response.json();
         if (record.source !== id || record.lang !== lang || record.kind !== "product" || record.product?.id !== product.id || typeof record.product.bodySlots?.proseHtml !== "string" || !Array.isArray(record.product.bodySlots?.facts)) throw new Error("Product identity mismatch");
@@ -520,23 +523,19 @@ function initLuxProductDetails() {
     const summaryBlock = product.bodySlots?.summaryHtml ? `<hr class="lux-product-summary-rule"><section class="lux-product-summary-block">${product.bodySlots.summaryHtml}</section>` : "";
     const template = document.createElement('template');
     template.innerHTML = `
-      <article class="lux-reader-layout">
-        <section class="lux-reader-hero">
-          <div class="lux-reader-hero-copy">
-            <div class="lux-reader-meta-grid">${[product.eyebrow, product.unit, product.manufacturer].filter(Boolean).map(value => `<span>${luxEscapeProductHtml(value)}</span>`).join("")}</div>
-            <h2 id="lux-reader-title">${luxEscapeProductHtml(product.title)}</h2>
-            <p class="lux-reader-summary">${luxEscapeProductHtml(product.desc)}</p>
-          </div>
+      <article>
+        <section class="lux-product-hero">
           <div class="lux-product-gallery${product.series === "TrufflElixir" ? " is-elixir" : product.category === "caviar" ? " is-caviar" : ""}">
             <div class="lux-product-thumbs" aria-label="${luxEscapeProductHtml(product.title)} gallery">
               ${galleryImages.map((src, index) => `<button type="button" class="lux-product-thumb${index === 0 ? " is-active" : ""}" data-product-gallery="${index}" aria-label="${luxEscapeProductHtml(product.title)} ${index + 1}"><img loading="lazy" decoding="async" src="${luxEscapeProductHtml(src)}" alt="${luxEscapeProductHtml(product.galleryAlts?.[index] || `${product.title} ${index + 1}`)}"></button>`).join("")}
             </div>
             <button type="button" class="lux-product-image" data-product-image-zoom aria-label="${luxEscapeProductHtml(localized("放大查看", "Enlarge"))}：${luxEscapeProductHtml(product.title)}"><img loading="eager" fetchpriority="high" decoding="async" data-product-main-image src="${luxEscapeProductHtml(galleryImages[0] || product.image)}" alt="${luxEscapeProductHtml(product.galleryAlts?.[0] || product.imageAlt || product.title)}"></button>
           </div>
-        </section>
-        <section class="lux-product-reader-actions">
           <div class="lux-product-summary">
-            <strong class="lux-product-price">${product.catalogOnly ? luxEscapeProductHtml(localized("价格请询价", "Price on request")) : `${luxEscapeProductHtml(formatMoney(product.currency, product.amount))} <small>/ ${luxEscapeProductHtml(product.unit)}</small>`}</strong>
+            <span>${[product.eyebrow, product.unit, product.manufacturer].filter(Boolean).map(luxEscapeProductHtml).join(" · ")}</span>
+            <h2 id="lux-product-title">${luxEscapeProductHtml(product.title)}</h2>
+            <p>${luxEscapeProductHtml(product.desc)}</p>
+            <strong class="lux-product-price${product.catalogOnly ? " is-inquiry" : ""}">${product.catalogOnly ? luxEscapeProductHtml(localized("价格请询价", "Price on request")) : `${luxEscapeProductHtml(formatMoney(product.currency, product.amount))} <small>/ ${luxEscapeProductHtml(product.unit)}</small>`}</strong>
             ${product.formats ? `<div class="lux-product-formats" data-product-formats><label>${localized("规格", "Format")}<select data-product-format aria-label="${localized("选择包装规格", "Choose a packaging format")}">${product.formats.map((format) => `<option value="${format.id}" data-details="${luxEscapeProductHtml(format.details)}"${format.id === product.defaultFormat ? " selected" : ""}>${luxEscapeProductHtml(format.label)}</option>`).join("")}</select></label><p data-format-details>${luxEscapeProductHtml(product.formats.find((format) => format.id === product.defaultFormat).details)}</p><nav class="lux-product-downloads"><a href="${luxEscapeProductHtml(product.specificationPdf)}" download>${localized("下载包装规格表 PDF", "Download the Packing Specification PDF")}${documentSuffix("specificationPdf")}</a><a href="${luxEscapeProductHtml(product.cataloguePdf)}" download>${localized("下载 TinCaviar 产品目录 PDF", "Download the TinCaviar Product Catalogue PDF")}${documentSuffix("cataloguePdf")}</a>${summaryLink}</nav></div>` : ""}
             ${product.available === false || Number.isFinite(product.stockQuantity) ? `<small class="lux-product-stock">${luxEscapeProductHtml(product.available === false ? labels.unavailable : `${product.stockQuantity} ${labels.stock}`)}</small>` : ""}
             ${!product.formats && (product.cataloguePdf || summaryLink) ? `<nav class="lux-product-downloads">${product.cataloguePdf ? `<a href="${luxEscapeProductHtml(product.cataloguePdf)}" download>${localized("下载产品目录 PDF", "Download the Product Catalogue PDF")}${documentSuffix("cataloguePdf")}</a>` : ""}${summaryLink}</nav>` : ""}
@@ -691,6 +690,7 @@ function initLuxProductDetails() {
   });
   const close = () => {
     detailRequest++;
+    detailController?.abort();
     detail.hidden = true;
     detail.querySelector("[data-share-qr]").hidden = true;
     document.body.classList.remove("lux-reader-open");
