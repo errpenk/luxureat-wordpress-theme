@@ -1622,10 +1622,6 @@ body.lux-reader-open {
   padding: clamp(32px, 6vw, 78px);
   padding-top: clamp(72px, 6vw, 78px);
 }
-.lux-reader-body .lux-product-seo-page { padding-top: 0; }
-.lux-product-seo-page .lux-product-hero { padding-inline: 0; }
-.lux-product-cover { min-width: 0; margin: 0; }
-.lux-product-cover img { display: block; width: 100%; height: auto; max-height: calc(95dvh - 100px); object-fit: contain; }
 .lux-product-gallery {
   display: grid;
   grid-template-columns: 72px minmax(0, 1fr);
@@ -1746,7 +1742,7 @@ body.lux-reader-open {
   letter-spacing: .14em;
   text-transform: uppercase;
 }
-.lux-product-summary h2 {
+.lux-product-summary :is(h1, h2) {
   margin: 0;
   color: #1c1b1b;
   font: 600 clamp(42px, 6vw, 72px)/1.05 var(--lux-page-heading);
@@ -1842,7 +1838,6 @@ body.lux-reader-open {
   object-fit: contain;
   background: transparent;
 }
-.lux-product-seo-page .lux-product-showcase-videos { width: 100%; margin: 24px 0; }
 .lux-product-showcase-videos img { display: block; width: 0; min-width: 0; height: auto; flex-basis: 0; object-fit: contain; background: transparent; }
 .lux-product-showcase-videos.is-mixed-media { overflow-x: auto; justify-content: safe center; }
 .lux-product-story .lux-product-showcase-videos { width: 100%; margin: 24px 0; }
@@ -1852,7 +1847,7 @@ body.lux-reader-open {
   margin: 0 auto;
   padding: clamp(56px, 8vw, 110px) 0;
 }
-.lux-product-story h3 {
+.lux-product-story :is(h2, h3) {
   margin: 0 0 24px;
   font: 500 clamp(32px, 4vw, 48px)/1.15 var(--lux-page-heading);
 }
@@ -2369,7 +2364,7 @@ body:has(.lux-nav.open) { overflow-x: hidden; }
   .lux-footer-grid { grid-template-columns: 1fr; }
   .lux-product-detail { padding: 0; }
   .lux-product-hero { min-height: 0; grid-template-columns: minmax(0, 1fr); padding: 70px 20px 48px; }
-  .lux-product-hero .lux-product-image img, .lux-product-cover img { max-height: 42dvh; }
+  .lux-product-hero .lux-product-image img { max-height: 42dvh; }
   .lux-product-gallery { grid-template-columns: 1fr; align-items: stretch; }
   .lux-product-thumbs { display: flex; flex-wrap: wrap; justify-content: center; max-height: none; order: 2; }
   .lux-product-thumb { width: calc((100% - 36px) / 4); flex: 0 1 calc((100% - 36px) / 4); }
@@ -2424,7 +2419,7 @@ h2.font-headline,
 }
 h3.font-display,
 h3.font-headline,
-.lux-product-story h3,
+.lux-product-story :is(h2, h3),
 .lux-product-recent h3,
 .lux-reader-related h3 {
   font-size: var(--lux-type-lg) !important;
@@ -11666,7 +11661,7 @@ html[lang^="zh"] .lux-recent-events-head > span { line-height: 1.75 !important; 
 .lux-product-summary {
   min-width: 0;
 }
-.lux-product-summary h2,
+.lux-product-summary :is(h1, h2),
 .lux-product-summary p,
 .lux-product-summary > .lux-product-price {
   max-width: 100%;
@@ -14405,7 +14400,6 @@ html[lang^="zh"] .lux-cert-quote-slides [data-cert-quote] {
   --lux-action-ink: #9df5ec;
 }
 .lux-product-story p + p { margin-top: 1em; }
-.lux-product-seo-page.is-caviar .lux-reader-section p + p { margin-top: 1em; }
 
 .lux-product-gallery.is-caviar .lux-product-image.is-secondary img { object-fit: contain; }
 .lux-product-gallery.is-caviar .lux-product-image:hover img { transform: none; }
@@ -14656,11 +14650,6 @@ body.lux-new-page .lux-new-categories article>div{text-align:center}
   .lux-product-summary-table th:first-child { width: 29%; }
 }
 
-.lux-product-seo-page.is-elixir .lux-seo-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 24px; }
-.lux-product-seo-page.is-elixir .lux-seo-facts dd { font-size: 18px; line-height: 1.65; overflow-wrap: anywhere; }
-@media (max-width: 640px) { .lux-product-seo-page.is-elixir .lux-seo-facts { grid-template-columns: 1fr; } }
-.lux-product-seo-page.is-elixir .lux-seo-facts > div { grid-template-columns: 1fr; gap: 8px; }
-.lux-product-seo-page.is-elixir .lux-seo-facts > .lux-product-nutrition { grid-column: 1 / -1; }
 
 /* Table cells keep the same type at every breakpoint and in both reader layouts. */
 html[lang] body .lux-product-summary-table :is(table, th, td, p, span, li, a, strong, em) {

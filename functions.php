@@ -933,7 +933,14 @@ function luxureat_static_assets() {
         'en/blog/tartare' => array('image-variants', 'core', 'content-links', 'search', 'chat', 'academy-index', 'reader-share', 'academy'),
     );
     $native = luxureat_static_seo_catalog()[$path] ?? null;
-    if ($native && $native['cms_kind'] !== 'page') $assets_by_path[$path] = array_merge(array('image-variants','core','content-links','search'), $native['cms_kind'] === 'product' ? array('buy-soon', 'reader-share') : array());
+    if ($native && $native['cms_kind'] !== 'page') {
+        $assets_by_path[$path] = array('image-variants', 'core', 'content-links', 'search');
+        if ($native['cms_kind'] === 'product') {
+            // Permalinks render their own product. The full index belongs to the catalogue.
+            $catalog['products']['dependencies'] = array('reader-share');
+            array_push($assets_by_path[$path], 'buy-soon', 'reader-share', 'products');
+        }
+    }
     $detail_assets = array(
         'recipe' => array('journal-data', 'reader-share', 'journal'),
         'news' => array('event-data', 'gallery-data', 'brand-news-data', 'journal-data', 'reader-share', 'journal'),
@@ -1433,7 +1440,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '478c74fed085061572e4b53cbdd5245370afae0f')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), 'e2fa51da4752c97199dd4c82fbc8b5c76c31b28b')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }

@@ -364,6 +364,60 @@ function luxProductBodyHtml(html) {
   return result.outerHTML;
 }
 
+// Bind the same controls to the WordPress permalink and the catalogue dialog.
+function luxBindProductGallery(detail, body, lang) {
+  const imageLightbox = document.createElement("dialog");
+  imageLightbox.className = "lux-product-image-lightbox";
+  imageLightbox.setAttribute("aria-label", lang === "zh" ? "产品图片放大预览" : "Enlarged product image");
+  imageLightbox.innerHTML = `<button type="button" aria-label="${lang === "zh" ? "关闭放大图片" : "Close enlarged image"}">×</button><img alt="">`;
+  document.body.appendChild(imageLightbox);
+  const openImageLightbox = (src, alt) => {
+    const image = imageLightbox.querySelector("img");
+    image.src = src;
+    image.alt = alt;
+    imageLightbox.showModal();
+  };
+  imageLightbox.querySelector("button").addEventListener("click", () => imageLightbox.close());
+  imageLightbox.addEventListener("click", (event) => {
+    if (event.target === imageLightbox) imageLightbox.close();
+  });
+  const galleryObserver = new ResizeObserver(() => luxCenterProductGallery(body));
+  const observeGallery = () => {
+    galleryObserver.disconnect();
+    for (const element of [body, body.querySelector('.lux-product-gallery'), body.querySelector('.lux-product-image')]) {
+      if (element) galleryObserver.observe(element);
+    }
+    luxCenterProductGallery(body);
+  };
+  detail.addEventListener("click", (event) => {
+    const galleryButton = event.target.closest("[data-product-gallery]");
+    if (galleryButton) {
+      const thumbImage = galleryButton.querySelector("img");
+      const mainImage = detail.querySelector("[data-product-main-image]");
+      if (thumbImage && mainImage) {
+        mainImage.srcset = thumbImage.srcset;
+        for (const name of ['width', 'height']) {
+          if (thumbImage.hasAttribute(name)) mainImage.setAttribute(name, thumbImage.getAttribute(name));
+          else mainImage.removeAttribute(name);
+        }
+        mainImage.src = thumbImage.src;
+        mainImage.alt = thumbImage.alt;
+        mainImage.closest(".lux-product-image")?.classList.toggle("is-secondary", galleryButton.dataset.productGallery !== "0");
+        detail.querySelectorAll("[data-product-gallery]").forEach((button) => button.classList.remove("is-active"));
+        galleryButton.classList.add("is-active");
+      }
+      return;
+    }
+    const zoomButton = event.target.closest("[data-product-image-zoom]");
+    if (zoomButton) {
+      const image = zoomButton.querySelector("img");
+      if (image) openImageLightbox(image.src, image.alt);
+      return;
+    }
+  });
+  return { imageLightbox, observeGallery };
+}
+
 function luxCenterProductGallery(body) {
   const gallery = body.querySelector('.lux-product-gallery');
   const image = gallery?.querySelector('.lux-product-image');
@@ -377,12 +431,19 @@ function luxCenterProductGallery(body) {
 }
 
 function initLuxProductDetails() {
+  const page = document.querySelector("[data-product-page-reader]");
+  const lang = document.documentElement.lang?.startsWith("zh") ? "zh" : "en";
+  if (page) {
+    // The full published record is already rendered. No catalogue or second request.
+    const body = page.querySelector(".lux-product-body");
+    if (body) luxBindProductGallery(page, body, lang).observeGallery();
+    return;
+  }
   const productData = window.LUXUREAT_PRODUCT_DATA || {};
   const galleries = productData.galleries || {};
   const products = productData.products || {};
   const hash = location.hash || "";
   if (!Object.keys(products).length) return;
-  const lang = document.documentElement.lang?.startsWith("zh") ? "zh" : "en";
   const requestedProduct = new URLSearchParams(location.search).get("product");
   const localized = (zh, en) => lang === "zh" ? zh : en;
 
@@ -409,23 +470,8 @@ function initLuxProductDetails() {
       <div class="lux-reader-body lux-product-body" tabindex="-1"></div>
     </section>`;
   document.body.appendChild(detail);
-  const imageLightbox = document.createElement("dialog");
-  imageLightbox.className = "lux-product-image-lightbox";
-  imageLightbox.setAttribute("aria-label", lang === "zh" ? "产品图片放大预览" : "Enlarged product image");
-  imageLightbox.innerHTML = `<button type="button" aria-label="${lang === "zh" ? "关闭放大图片" : "Close enlarged image"}">×</button><img alt="">`;
-  document.body.appendChild(imageLightbox);
-  const openImageLightbox = (src, alt) => {
-    const image = imageLightbox.querySelector("img");
-    image.src = src;
-    image.alt = alt;
-    imageLightbox.showModal();
-  };
-  imageLightbox.querySelector("button").addEventListener("click", () => imageLightbox.close());
-  imageLightbox.addEventListener("click", (event) => {
-    if (event.target === imageLightbox) imageLightbox.close();
-  });
   const body = detail.querySelector(".lux-product-body");
-  const galleryObserver = new ResizeObserver(() => luxCenterProductGallery(body));
+  const { imageLightbox, observeGallery } = luxBindProductGallery(detail, body, lang);
   window.luxInitReaderShare(detail, body, lang);
   const backButton = detail.querySelector("[data-product-back]");
   const closeButton = detail.querySelector("button[data-product-close]");
@@ -630,11 +676,7 @@ function initLuxProductDetails() {
       openedByPush = true;
     }
     window.luxRestoreLinkPosition?.(body);
-    galleryObserver.disconnect();
-    for (const element of [body, body.querySelector('.lux-product-gallery'), body.querySelector('.lux-product-image')]) {
-      if (element) galleryObserver.observe(element);
-    }
-    luxCenterProductGallery(body);
+    observeGallery();
   };
   detail.addEventListener("click", (event) => {
     const summaryLink = event.target.closest("[data-product-summary-link]");
@@ -661,30 +703,6 @@ function initLuxProductDetails() {
       if (recentScroll.disabled) return;
       const grid = detail.querySelector(".lux-product-recent-grid");
       grid?.scrollBy({ left: Number(recentScroll.dataset.productRecentScroll) * grid.clientWidth, behavior: "smooth" });
-      return;
-    }
-    const galleryButton = event.target.closest("[data-product-gallery]");
-    if (galleryButton) {
-      const thumbImage = galleryButton.querySelector("img");
-      const mainImage = detail.querySelector("[data-product-main-image]");
-      if (thumbImage && mainImage) {
-        mainImage.srcset = thumbImage.srcset;
-        for (const name of ['width', 'height']) {
-          if (thumbImage.hasAttribute(name)) mainImage.setAttribute(name, thumbImage.getAttribute(name));
-          else mainImage.removeAttribute(name);
-        }
-        mainImage.src = thumbImage.src;
-        mainImage.alt = thumbImage.alt;
-        mainImage.closest(".lux-product-image")?.classList.toggle("is-secondary", galleryButton.dataset.productGallery !== "0");
-        detail.querySelectorAll("[data-product-gallery]").forEach((button) => button.classList.remove("is-active"));
-        galleryButton.classList.add("is-active");
-      }
-      return;
-    }
-    const zoomButton = event.target.closest("[data-product-image-zoom]");
-    if (zoomButton) {
-      const image = zoomButton.querySelector("img");
-      if (image) openImageLightbox(image.src, image.alt);
       return;
     }
   });
