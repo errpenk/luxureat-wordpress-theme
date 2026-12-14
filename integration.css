@@ -2424,6 +2424,7 @@ h2.font-headline,
 h3.font-display,
 h3.font-headline,
 .lux-product-story :is(h2, h3),
+.lux-product-summary-table h2,
 .lux-product-recent h3,
 .lux-reader-related h3 {
   font-size: var(--lux-type-lg) !important;
@@ -14748,7 +14749,7 @@ body.lux-new-page .lux-new-categories article>div{text-align:center}
 .lux-product-specs.is-elixir { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 40px; }
 .lux-product-specs.is-elixir strong { font: 400 18px/1.65 var(--lux-page-body); }
 .lux-product-summary-table { clear: both; margin-top: 40px; text-align: left; }
-.lux-product-summary-table h2 { margin: 0 0 18px; font-size: clamp(24px, 3vw, 32px); }
+.lux-product-summary-table h2 { margin: 0 0 18px; }
 .lux-product-summary-table table { width: 100%; border-collapse: collapse; table-layout: fixed; font: 400 16px/1.7 var(--lux-page-body); }
 .lux-product-summary-table th, .lux-product-summary-table td { padding: 14px 18px; border: 1px solid #ccc; vertical-align: top; overflow-wrap: anywhere; }
 .lux-product-summary-table thead th { background: #89670f; color: #fff; font-weight: 600; }
