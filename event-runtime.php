@@ -81,6 +81,10 @@ function luxureat_home_exhibition_strip($content, $lang) {
         $cards = '';
         foreach ($events as $index => $event) {
             $copy = $event[$lang];
+            // Match the client-side strip when the editor saves a blank optional override.
+            $card_title = trim($copy['cardTitle'] ?? '');
+            if ($card_title === '') $card_title = trim($copy['articleTitle'] ?? '');
+            if ($card_title === '') $card_title = $copy['title'];
             $image = $event['cardImageHtml'];
             $loading = $index < 3 ? 'eager' : 'lazy';
             $sizes = ($loading === 'lazy' ? 'auto, ' : '') . '(max-width: 600px) 240px, 300px';
@@ -89,10 +93,10 @@ function luxureat_home_exhibition_strip($content, $lang) {
                 $image = str_replace('loading="lazy"', 'loading="' . $loading . '"', $image);
             } else {
                 $src = $event['brandCardImage'] ?? $event['cardImage'] ?? $event['image'] ?? '';
-                if ($src !== '') $image = '<img loading="' . $loading . '" decoding="async" draggable="false" src="' . esc_url($src) . '" alt="' . esc_attr($copy['cardTitle'] ?? $copy['articleTitle'] ?? $copy['title']) . '">';
+                if ($src !== '') $image = '<img loading="' . $loading . '" decoding="async" draggable="false" src="' . esc_url($src) . '" alt="' . esc_attr($card_title) . '">';
             }
             $href = luxureat_static_url($lang === 'zh' ? 'zh/brand' : 'en/brand') . '#event-' . rawurlencode($event['id']);
-            $cards .= '<a class="lux-home-exhibition-card" draggable="false" href="' . esc_url($href) . '">' . $image . '<span><strong>' . esc_html($copy['cardTitle'] ?? $copy['articleTitle'] ?? $copy['title']) . '</strong><time datetime="' . esc_attr($event['startDate']) . '">' . esc_html($copy['date'] ?? $copy['dateIso'] ?? $event['startDate']) . '</time></span></a>';
+            $cards .= '<a class="lux-home-exhibition-card" draggable="false" href="' . esc_url($href) . '">' . $image . '<span><strong>' . esc_html($card_title) . '</strong><time datetime="' . esc_attr($event['startDate']) . '">' . esc_html($copy['date'] ?? $copy['dateIso'] ?? $event['startDate']) . '</time></span></a>';
         }
         return $match[1] . '<div class="lux-home-exhibitions-track"><div class="lux-home-exhibitions-set" data-marquee-set>' . $cards . '</div></div>' . $match[2];
     }, $content);

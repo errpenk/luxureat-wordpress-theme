@@ -14513,6 +14513,14 @@ html[lang] body a.lux-content-link:is(:hover, :focus-visible) {
   text-decoration-color: currentColor !important;
   transform: none !important;
 }
+/* Only the introductory links above the homepage collection cards. */
+html[lang] body #selected-products > div:first-of-type p a[href] {
+  color: var(--lux-ui-tiffany, #9df5ec) !important;
+  text-decoration-color: currentColor !important;
+}
+html[lang] body #selected-products > div:first-of-type p a[href]:is(:hover, :focus-visible, :active) {
+  color: var(--lux-ui-gold-light, #e9c349) !important;
+}
 html[lang] body a.lux-content-link .lux-content-link-end { display: inline !important; font: inherit !important; color: inherit !important; letter-spacing: inherit !important; text-transform: inherit !important; white-space: nowrap; }
 html[lang] body a.lux-content-link .lux-content-link-arrow {
   display: inline-block !important;
