@@ -4819,6 +4819,12 @@ html[lang] body .lux-gallery-event-heading p { font-style: oblique 10deg !import
   color: #c9c5bd;
   font: 400 17px/1.75 var(--lux-page-heading);
 }
+@media (min-width: 841px) {
+  .lux-recipe-reader > .lux-reader-hero {
+    min-height: 0;
+    align-items: center;
+  }
+}
 .lux-recipe-reader .lux-reader-hero .lux-reader-meta-grid {
   display: none;
 }
