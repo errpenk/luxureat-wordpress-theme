@@ -7,6 +7,7 @@ function luxureat_content_changed($id) {
     if ($post->post_type !== 'attachment' && !get_post_meta($id, '_luxureat_kind', true) && !get_post_meta($id, '_luxureat_migration_route', true)) return;
     $GLOBALS['luxureat_seo_catalog'] = null;
     $GLOBALS['luxureat_cms_posts'] = array();
+    unset($GLOBALS['luxureat_catalog_terms']);
     static $queued = false;
     if ($queued) return;
     $queued = true;
@@ -557,12 +558,65 @@ function luxureat_product_data($language) {
         $data['imageSrcset'] = implode(', ', array_filter(explode(', ', $data['imageSrcset']), function ($candidate) {
             return preg_match('/\s(\d+)w$/', $candidate, $width) && (int) $width[1] <= 768;
         }));
-        $rows[] = array('id' => get_post_meta($post->ID, '_luxureat_source_id', true), 'order' => (int) $data['order'], 'data' => array_intersect_key($data, array_flip(array('id', 'sku', 'title', 'desc', 'cardDesc', 'eyebrow', 'mainIngredients', 'unit', 'categories', 'category', 'typeKey', 'series', 'amount', 'currency', 'priceLabel', 'catalogOnly', 'available', 'stockQuantity', 'image', 'thumbnail', 'imageSrcset', 'imageAlt'))));
+        $rows[] = array('id' => get_post_meta($post->ID, '_luxureat_source_id', true), 'order' => (int) $data['order'], 'data' => array_intersect_key($data, array_flip(array('id', 'sku', 'title', 'desc', 'cardDesc', 'eyebrow', 'brand', 'mainIngredients', 'unit', 'categories', 'category', 'typeKey', 'series', 'amount', 'currency', 'priceLabel', 'catalogOnly', 'available', 'stockQuantity', 'image', 'thumbnail', 'imageSrcset', 'imageAlt'))));
     }
     usort($rows, function ($a, $b) { return ($a['order'] <=> $b['order']) ?: strcmp($a['id'], $b['id']); });
     $products = array();
     foreach ($rows as $row) $products[$row['id']] = $row['data'];
     return array('products' => (object) $products);
+}
+
+// Link the first mention of each opted-in catalogue term without modifying saved prose.
+function luxureat_catalog_links($html, $lang) {
+    if ($html === '' || !in_array($lang, array('zh', 'en'), true)) return $html;
+    $cache =& $GLOBALS['luxureat_catalog_terms'];
+    if (!isset($cache[$lang])) {
+        $cache[$lang] = array();
+        foreach (luxureat_cms_posts('product') as $post) {
+            if ($post->post_status !== 'publish' || $post->post_password !== '' || get_post_meta($post->ID, '_luxureat_lang', true) !== $lang) continue;
+            $data = json_decode(get_post_meta($post->ID, '_luxureat_product_data', true), true);
+            if (empty($data['catalogAutoLinks']) || empty($data['category']) || !isset($data['order'])) continue;
+            $url = luxureat_static_url($lang . '/product') . '?category=' . rawurlencode($data['category']);
+            if (!empty($data['eyebrow'])) $cache[$lang][$data['eyebrow']] = $url . '#product-catalogue';
+            if (!empty($data['brand'])) $cache[$lang][$data['brand']] = $url . '&brand=' . rawurlencode($data['brand']) . '#product-catalogue';
+        }
+    }
+    $terms = $cache[$lang];
+    if (!$terms) return $html;
+    $patterns = array();
+    $remaining = array();
+    foreach ($terms as $label => $href) {
+        $term = preg_quote($label, '~');
+        if (preg_match('/^[a-z0-9]/i', $label)) $term = '(?<![a-z0-9_])' . $term;
+        if (preg_match('/[a-z0-9]$/i', $label)) $term .= '(?![a-z0-9_])';
+        $patterns[] = $term;
+        $remaining[strtolower($label)] = $href;
+    }
+    $pattern = '~(?:' . implode('|', $patterns) . ')~iu';
+    if (!preg_match($pattern, $html)) return $html;
+    $parts = wp_html_split($html);
+    $prose = $skip = 0;
+    foreach ($parts as $index => $part) {
+        if ($part === '') continue;
+        if ($part[0] === '<') {
+            if (preg_match('~^<(/?)(p|li|a|code|pre|script|style|textarea|button|table|svg|h[1-6])(?=[\\s>])~i', $part, $tag)) {
+                $delta = $tag[1] === '/' ? -1 : 1;
+                if (in_array(strtolower($tag[2]), array('p','li'), true)) $prose = max(0, $prose + $delta);
+                else $skip = max(0, $skip + $delta);
+            }
+            continue;
+        }
+        if (!$prose || $skip) continue;
+        $parts[$index] = preg_replace_callback($pattern, function ($match) use (&$remaining) {
+            $key = strtolower($match[0]);
+            if (!isset($remaining[$key])) return $match[0];
+            $href = $remaining[$key];
+            unset($remaining[$key]);
+            return '<a href="' . esc_url($href) . '">' . esc_html($match[0]) . '</a>';
+        }, $part);
+        if (!$remaining) break;
+    }
+    return implode('', $parts);
 }
 
 // Fetch one public body on demand; never serve drafts or password-protected posts.
@@ -583,6 +637,7 @@ function luxureat_content_body($request) {
         return new WP_Error('luxureat_content_missing', 'Content unavailable.', array('status' => 404));
     }
     $content = luxureat_origin_upload_images(apply_filters('the_content', $post->post_content));
+    $content = luxureat_catalog_links($content, $lang);
     if ($kind === 'event') $content = luxureat_event_content($content, $post->post_content);
     $originals = luxureat_content_image_originals($content);
     $news = $kind === 'news' ? json_decode(get_post_meta($post->ID, '_luxureat_news_data', true), true) : array();

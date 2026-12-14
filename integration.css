@@ -14638,7 +14638,13 @@ html[lang] body :is(.lux-brand-news-reader, .lux-reader-layout, .lux-event-reade
   color: inherit !important;
 }
 html[lang^="en"] body :is(.lux-brand-news-reader, .lux-reader-layout, .lux-event-reader) :is(.lux-cms-prose, .lux-brand-news-copy, .lux-reader-copy, .lux-event-reader-copy) :is(h2, h3, h4, .lux-reader-inline-heading) { font-weight: 400 !important; }
-.lux-reader-loading { padding: clamp(32px, 7vw, 80px); }
+/* The reader toolbar overlays the first 66px of both article and product panels. */
+.lux-reader-loading {
+  padding: clamp(32px, 7vw, 80px);
+  padding-top: calc(90px + env(safe-area-inset-top, 0px));
+  overflow-wrap: anywhere;
+}
+.lux-reader-loading h2:empty { display: none; }
 .lux-reader-loading h2 { margin-bottom: 24px; font-size: 30px; }
 .lux-reader-loading p { color: #006a64; font-size: 18px; }
 .lux-cookie-banner[hidden] { display: none !important; }

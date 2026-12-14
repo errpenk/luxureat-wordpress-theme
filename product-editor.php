@@ -69,6 +69,7 @@ add_action('add_meta_boxes_post', function ($post) {
             echo '<p><label>' . esc_html($label) . '<br><textarea class="widefat" rows="' . (in_array($key, array('cardDesc', 'mainIngredients', 'videoNotes', 'storageNotes'), true) ? 3 : 1) . '" name="luxureat_product[' . esc_attr($key) . ']">' . esc_textarea((string) $value) . '</textarea></label></p>';
         }
         echo '<p><label><input type="checkbox" name="luxureat_product[catalogOnly]" value="1"' . checked(!empty($data['catalogOnly']), true, false) . '>仅展示目录 / 询价</label></p>';
+        echo '<p><label><input type="checkbox" name="luxureat_product[catalogAutoLinks]" value="1"' . checked(!empty($data['catalogAutoLinks']), true, false) . '>正文首次提及品牌或产品小标题时，自动链接到对应产品目录</label></p>';
         echo '<p><label>弹层相关阅读标题<br><input class="widefat" name="luxureat_product[relatedGuideTitle]" value="' . esc_attr($data['relatedContent']['title'] ?? '') . '"></label></p>';
         echo '<p><label><input type="checkbox" name="luxureat_product[followCover]" value="1"' . checked(!isset($data['galleryIds']) && isset($data['gallery'][0]) && $data['gallery'][0] === ($data['image'] ?? ''), true, false) . '>相册第一张跟随特色图片</label></p>';
         foreach (luxureat_product_editor_groups() as $group => [$label, $fields]) {
@@ -117,7 +118,10 @@ function luxureat_product_editor_data($post, $input) {
         } elseif (in_array($key, array('category', 'typeKey'), true) && $value !== '' && !preg_match('/^[a-z0-9-]+$/', $value)) return new WP_Error('luxureat_product_fields', 'Invalid category/type ID.');
         $data[$key] = $value;
     }
-    if (array_key_exists('version', $input)) $data['catalogOnly'] = !empty($input['catalogOnly']);
+    if (array_key_exists('version', $input)) {
+        $data['catalogOnly'] = !empty($input['catalogOnly']);
+        $data['catalogAutoLinks'] = !empty($input['catalogAutoLinks']);
+    }
     $ids = $data['mediaAttachmentIds'] ?? array();
     $groups = $input['groups'] ?? array();
     if (!is_array($groups)) return new WP_Error('luxureat_product_fields', 'Invalid product groups.');

@@ -216,6 +216,7 @@ function luxureat_cms_payload($kind, $language = '') {
         );
         if ($kind !== 'blog') {
             $record['cmsHtml'] = apply_filters('the_content', $post->post_content);
+            if ($kind === 'news') $record['cmsHtml'] = luxureat_catalog_links($record['cmsHtml'], $lang);
         }
         if ($kind === 'blog') $record['date'] = get_the_date('Y-m-d H:i:s', $post);
         if ($kind === 'news') $record['date'] = get_the_date('Y-m-d', $post);
@@ -251,7 +252,7 @@ function luxureat_cms_detail($source_id, $lang, $kind) {
         $category = get_post_meta($post->ID, '_luxureat_news_category', true);
         echo '<main class="lux-article-page" data-text-entry="' . esc_attr($source_id) . '" data-text-kind="' . esc_attr($kind) . '"><nav class="lux-breadcrumb"><a href="' . esc_url($parent_url) . '">' . esc_html($lang === 'zh' ? '品牌新闻' : 'Brand News') . '</a><span> / </span><span>' . esc_html($title) . '</span></nav><article class="lux-brand-news-reader lux-brand-news-seo-page">';
         if ($image) echo '<figure class="lux-brand-news-hero">' . luxureat_origin_upload_images(wp_get_attachment_image(get_post_thumbnail_id($post->ID), 'large', false, array('alt' => get_post_meta(get_post_thumbnail_id($post->ID), '_wp_attachment_image_alt', true) ?: $title, 'loading' => 'eager', 'fetchpriority' => 'high', 'decoding' => 'async', 'sizes' => '(max-width: 760px) 100vw, 1100px'))) . '</figure>';
-        echo '<div class="lux-brand-news-sheet"><header><p class="lux-brand-news-meta"><span>' . esc_html(get_the_date($lang === 'zh' ? 'Y年n月j日' : 'F j, Y', $post)) . '</span><span>' . esc_html($category) . '</span><span>LuxurEat</span></p><h1 id="lux-article-title">' . esc_html($title) . '</h1><p class="lux-brand-news-intro">' . esc_html(get_the_excerpt($post)) . '</p></header><div class="lux-brand-news-copy lux-cms-prose">' . luxureat_origin_upload_images(apply_filters('the_content', $post->post_content)) . '</div></div></article></main>';
+        echo '<div class="lux-brand-news-sheet"><header><p class="lux-brand-news-meta"><span>' . esc_html(get_the_date($lang === 'zh' ? 'Y年n月j日' : 'F j, Y', $post)) . '</span><span>' . esc_html($category) . '</span><span>LuxurEat</span></p><h1 id="lux-article-title">' . esc_html($title) . '</h1><p class="lux-brand-news-intro">' . esc_html(get_the_excerpt($post)) . '</p></header><div class="lux-brand-news-copy lux-cms-prose">' . luxureat_catalog_links(luxureat_origin_upload_images(apply_filters('the_content', $post->post_content)), $lang) . '</div></div></article></main>';
         return true;
     }
     $title = get_the_title($post);
@@ -261,7 +262,7 @@ function luxureat_cms_detail($source_id, $lang, $kind) {
     echo '<main class="lux-article-page" data-text-entry="' . esc_attr($source_id) . '" data-text-kind="' . esc_attr($kind) . '"><nav class="lux-breadcrumb"><a href="' . esc_url($parent_url) . '">' . esc_html($parent) . '</a><span> / </span><span>' . esc_html($title) . '</span></nav>';
     echo '<article class="lux-reader-layout lux-academy-reader"><section class="lux-reader-hero"><div class="lux-reader-hero-copy"><h1 id="lux-article-title">' . esc_html($title) . '</h1><p class="lux-reader-summary">' . esc_html(get_the_excerpt($post)) . '</p></div>';
     if ($image) echo '<figure class="lux-reader-cover">' . luxureat_origin_upload_images(wp_get_attachment_image(get_post_thumbnail_id($post->ID), 'large', false, array('loading' => 'eager', 'fetchpriority' => 'high', 'decoding' => 'async', 'sizes' => '(max-width: 708px) calc(100vw - 28px), (max-width: 840px) 680px, (max-width: 1220px) calc(42.5vw - 34px), 485px'))) . '</figure>';
-    $content = luxureat_origin_upload_images(apply_filters('the_content', $post->post_content));
+    $content = luxureat_catalog_links(luxureat_origin_upload_images(apply_filters('the_content', $post->post_content)), $lang);
     if ($kind === 'recipe') $content = luxureat_cms_recipe_content($content, $source_id, $image);
     echo '</section><section class="lux-reader-content"><aside class="lux-reader-aside"><a href="' . esc_url($parent_url) . '">' . esc_html($lang === 'zh' ? '返回' . $parent : 'Back to ' . $parent) . '</a></aside><div class="lux-reader-copy lux-cms-prose">' . $content . '</div></section></article></main>';
     return true;
@@ -452,7 +453,7 @@ function luxureat_static_is_allowed_public_query($key, $route) {
         return true;
     }
 
-    return in_array($route, array('zh/product', 'en/product'), true) && $key === 'category';
+    return in_array($route, array('zh/product', 'en/product'), true) && in_array($key, array('category', 'brand'), true);
 }
 
 function luxureat_static_reject_noncanonical_requests() {
@@ -1474,7 +1475,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), 'd6586d3c8d907c2627281352908f3a9b36cdbb2f')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), 'fbc27405650e41516266b0528424a04307a712c3')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }
