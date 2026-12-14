@@ -21,7 +21,17 @@
 .lux-reader-share .lux-lucide { width: 18px; height: 18px; }
 .lux-reader-share .lux-share-brand { width: 18px; height: 18px; }
 .lux-share-status { min-width: 3em; color: #07534a; font: 12px/1.3 var(--lux-page-body); }
-.lux-reader-header-share { margin-right: auto; }
+/* Reserve the confirmation beside the fourth icon so copying never shifts the controls. */
+.lux-reader-header-share { margin-right: auto; min-width: 0; }
+.lux-reader-header-share .lux-reader-share { justify-content: flex-start; flex-wrap: nowrap; }
+.lux-reader-header-share .lux-share-status {
+  flex: none;
+  width: 3.5em;
+  font-size: 14px;
+  line-height: 1.3;
+  background: transparent;
+  text-align: left;
+}
 .lux-reader-body .lux-reader-layout .lux-reader-rule { display: none; }
 .lux-reader-body .lux-reader-layout .lux-reader-hero-copy { text-align: center; }
 .lux-reader-body .lux-reader-layout #lux-reader-title { margin-inline: auto; color: #07534a; }
@@ -36,11 +46,12 @@ html[lang^="zh"] body .lux-reader-body .lux-reader-layout .lux-reader-summary { 
 .lux-share-qr [data-share-qr-image] svg { width: min(240px,65vw); height: auto; }
 .lux-share-qr p { margin: 0; font-size: 14px; }
 @media (max-width: 640px) {
-  .lux-reader-header-share { position: relative; min-width: 0; }
-  .lux-reader-header-share .lux-reader-share { justify-content: flex-start; flex-wrap: nowrap; }
   .lux-reader-header-share .lux-reader-share { gap: 4px; }
-  .lux-reader-header-share .lux-reader-share :is(button, a) { width: 32px; height: 32px; }
-  .lux-reader-header-share .lux-share-status { position: absolute; top: 36px; left: 0; }
+  .lux-reader-header-share .lux-reader-share :is(button, a) { width: 32px; height: auto; min-width: 0; aspect-ratio: 1; }
+}
+@media (max-width: 359px) {
+  .lux-reader-header-share .lux-share-status { font-size: 12px; }
+  .lux-reader-header-share .lux-reader-share { gap: 3px; }
 }
 
 .lux-product-header-share { position: absolute; z-index: 4; top: 14px; left: 18px; }
