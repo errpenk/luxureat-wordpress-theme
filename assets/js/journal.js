@@ -1120,11 +1120,18 @@ async function initLuxReader() {
     const galleryRoute = location.protocol === "file:" || location.pathname.endsWith(".html") ? "gallery.html?v=20261025-gallery15" : lang === "zh" ? "/gallery/" : "/en/gallery/";
     const galleryHref = `${galleryRoute}#event-${encodeURIComponent(id)}`;
     body.innerHTML = `
-      <article class="lux-reader-layout lux-event-reader">
-        ${textHero([article.eyebrow, article.category, article.dateIso], article.articleTitle, article.subtitle || article.intro,
-          `<img loading="lazy" decoding="async" src="${escapeHtml(event.previewImage || event.image)}" alt="${escapeHtml(article.articleTitle)}">`)}
+      <article class="lux-event-reader">
+        <header class="lux-event-reader-intro">
+          <div>
+            <p>${escapeHtml(article.eyebrow)} / ${escapeHtml(article.category)}</p>
+            <h2 id="lux-reader-title">${formatTitle(article.articleTitle)}</h2>
+            ${article.subtitle ? `<p class="lux-event-reader-subtitle">${escapeHtml(article.subtitle)}</p>` : ""}
+          </div>
+          <p>${escapeHtml(article.intro)}</p>
+        </header>
         <div class="lux-event-reader-layout">
           <section class="lux-event-reader-article">
+            ${event.previewImage || event.image ? `<figure><img loading="lazy" decoding="async" src="${escapeHtml(event.previewImage || event.image)}" alt="${escapeHtml(article.articleTitle)}"></figure>` : ""}
             <div class="lux-event-reader-lead">
               <span>${escapeHtml(article.dateIso)}<br>${escapeHtml(article.city)}<br>${escapeHtml(article.category)}</span>
               <p>${escapeHtml(article.intro)}</p>
@@ -1192,12 +1199,17 @@ async function initLuxReader() {
     const renderParagraph = (paragraph) => paragraph?.type === "table"
       ? `<div class="lux-reader-table-wrap"><table><tbody>${paragraph.rows.map((row, index) => `<tr>${row.map((cell) => `<${index ? "td" : "th"}>${escapeHtml(cell)}</${index ? "td" : "th"}>`).join("")}</tr>`).join("")}</tbody></table></div>`
       : `<p>${escapeHtml(paragraph)}</p>`;
+    const cover = item.imageHtml || (item.cardImage ? `<img loading="eager" decoding="async" src="${escapeHtml(item.cardImage)}" alt="${escapeHtml(article.imageAlt || article.title)}">` : "");
     body.innerHTML = `
-      <article class="lux-reader-layout lux-brand-news-reader">
-        ${textHero([article.date, article.category, article.author], article.title, article.intro,
-          item.imageHtml || (item.cardImage ? `<img loading="eager" decoding="async" src="${escapeHtml(item.cardImage)}" alt="${escapeHtml(article.imageAlt || article.title)}">` : ""))}
+      <article class="lux-brand-news-reader">
+        ${cover ? `<figure class="lux-brand-news-hero">${cover}</figure>` : ""}
         <div class="lux-brand-news-sheet">
-          ${article.sourceUrl ? `<a class="lux-brand-news-source" href="${escapeHtml(article.sourceUrl)}" target="_blank" rel="noopener">${escapeHtml(article.source)}<svg class="lux-lucide notranslate" translate="no" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a>` : ""}
+          <header>
+            <p class="lux-brand-news-meta">${[article.date, article.category, article.author].filter(Boolean).map(item => `<span>${escapeHtml(item)}</span>`).join("")}</p>
+            <h2 id="lux-reader-title">${escapeHtml(article.title)}</h2>
+            ${article.intro ? `<p class="lux-brand-news-intro">${escapeHtml(article.intro)}</p>` : ""}
+            ${article.sourceUrl ? `<a class="lux-brand-news-source" href="${escapeHtml(article.sourceUrl)}" target="_blank" rel="noopener">${escapeHtml(article.source)}<svg class="lux-lucide notranslate" translate="no" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a>` : ""}
+          </header>
           <div class="lux-brand-news-copy">
             ${cmsHtml !== undefined ? cmsHtml : `
             ${article.opening.map(renderParagraph).join("")}

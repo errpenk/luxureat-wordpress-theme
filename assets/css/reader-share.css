@@ -53,7 +53,13 @@ html[lang^="zh"] body .lux-reader-body .lux-reader-layout .lux-reader-summary { 
 @media (max-width: 600px) { .lux-product-header-share .lux-reader-share :is(button,a) { width: 32px; height: 32px; } .lux-product-header-share .lux-share-status { min-width: 0; } }
 
 .lux-reader-body .lux-recipe-facts dd { color: #07534a; }
-.lux-reader-body .lux-brand-news-sheet { margin-top: 0; }
+/* The news cover extends behind the reader controls. */
+@layer lux-actions {
+  .lux-reader-header:has(+ .lux-reader-body .lux-brand-news-hero) :is(button, a):not(:hover, :focus-visible, :active) {
+    background: #f4f2ee !important;
+  }
+}
+.lux-reader-body .lux-brand-news-sheet:first-child { margin-top: 0; }
 .lux-reader-body .lux-reader-cover img { min-height: 0; aspect-ratio: auto; }
 
 [data-product-page-reader] a.lux-reader-close { display: grid; place-items: center; text-decoration: none; }
