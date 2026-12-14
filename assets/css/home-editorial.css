@@ -11,7 +11,7 @@
 .lux-elixir-copy > span { display: block; color: #625e57; font: 400 18px/1.75 var(--lux-page-heading); }
 .lux-elixir-copy > span + span { margin-top: 16px; }
 .lux-elixir-actions { margin-top: 28px; }
-.lux-elixir-actions a { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 22px; border: 1px solid #004b47; color: #004b47; }
+.lux-elixir-actions a { display: inline-flex; align-items: center; padding-inline: 22px; border: 1px solid #004b47; color: #004b47; }
 .lux-elixir-actions a:is(:hover, :focus-visible) { background: #9df5ec; }
 @media (max-width: 760px) { .lux-elixir-intro { grid-template-columns: 1fr; margin-top: 40px; gap: 24px; } .lux-elixir-intro figure { height: 260px; } .lux-elixir-copy h2, .lux-elixir-actions { text-align: center; } }
 .lux-home-page {
@@ -46,7 +46,7 @@
 .lux-home-page .lux-home-selected-products > div:first-of-type { flex-direction: column; align-items: center; text-align: center; }
 .lux-home-page .lux-home-selected-products > div:first-of-type > div { margin-inline: auto; }
 .lux-home-page .lux-home-selected-products > div:first-of-type p { margin-inline: auto; }
-.lux-home-page .lux-home-selected-products > div:first-of-type > a { font-size: 16px; font-weight: 400; display: inline-flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 14px; padding: 10px 22px; border: 1px solid #fff; border-bottom: 1px solid #fff !important; color: #fff; }
+.lux-home-page .lux-home-selected-products > div:first-of-type > a { font-size: 16px; font-weight: 400; display: inline-flex; align-items: center; gap: 12px; margin-top: 14px; padding-inline: 22px; border: 1px solid #fff; border-bottom: 1px solid #fff !important; color: #fff; }
 .lux-home-page .lux-home-selected-products > div:first-of-type > a:is(:hover, :focus-visible) { background: #9df5ec; color: #111 !important; border-color: #9df5ec !important; transform: none !important; }
 
 .lux-home-page .lux-home-topic-preview { padding: clamp(80px, 8vw, 120px) clamp(22px, 5vw, 80px); background: #f8f7f4; }
@@ -97,7 +97,7 @@
 .lux-home-page .lux-feature-intro > span { color: var(--home-gold); font-size: 11px; font-weight: 700; letter-spacing: .22em; }
 .lux-home-page .lux-feature-intro h2 { margin: 22px 0; font: 500 clamp(48px, 5.7vw, 80px)/1.05 var(--lux-page-heading); }
 .lux-home-page .lux-feature-intro p { max-width: 520px; margin: 0 0 34px; color: #d7dfda; font-size: 18px; line-height: 1.8; }
-.lux-home-page .lux-feature-intro a { display: inline-flex; padding: 12px 20px; border: 1px solid #e2e8e2; color: #fff; font-size: 13px; letter-spacing: .12em; }
+.lux-home-page .lux-feature-intro a { display: inline-flex; padding-inline: 20px; border: 1px solid #e2e8e2; color: #fff; letter-spacing: .12em; }
 .lux-home-page .lux-home-link-arrow { width: 1em; height: 1em; margin-left: .45em; flex: none; align-self: center; }
 .lux-home-page .lux-feature-intro a:is(:hover, :focus-visible) { border-color: var(--home-teal); color: #05120f; background: var(--home-teal); }
 .lux-home-page .lux-feature-intro .lux-feature-values-link { margin: 10px 0 0 10px; border-color: var(--home-gold); color: var(--home-gold); }
@@ -188,7 +188,7 @@
 .lux-home-page .lux-home-maison-head h2,
 .lux-home-page .lux-home-project-content h2 { font-size: clamp(46px, 5.5vw, 76px); line-height: 1.15; }
 .lux-home-page .lux-home-maison-head p { max-width: 600px; margin: 24px auto; color: #e4e9e5; font-size: 18px; line-height: 1.75; }
-.lux-home-page .lux-home-maison-head a { display: inline-flex; padding: 12px 21px; border: 1px solid #fff; color: #fff; font-size: 13px; letter-spacing: .1em; }
+.lux-home-page .lux-home-maison-head a { display: inline-flex; padding-inline: 21px; border: 1px solid #fff; color: #fff; letter-spacing: .1em; }
 .lux-home-page .lux-home-maison-head a:is(:hover,:focus-visible),
 .lux-home-page .lux-home-project-cta:is(:hover,:focus-visible) { border-color: var(--home-teal); color: #061310; background: var(--home-teal); }
 .lux-home-page .lux-home-project-banner { position: relative; isolation: isolate; display: grid; place-items: center; min-height: clamp(300px, 28vw, 440px); overflow: hidden; background: #07110e; }
@@ -198,7 +198,7 @@
 .lux-home-page .lux-home-project-shade { background: rgb(0 0 0 / 58%); }
 .lux-home-page .lux-home-project-content { position: relative; width: min(1280px, calc(100% - 48px)); padding: 48px 0; text-align: center; color: #fff; }
 .lux-home-page .lux-home-project-content h2 { margin: 0; color: inherit; font-family: var(--lux-page-heading); font-weight: 400; }
-.lux-home-page .lux-home-project-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 60px; max-width: 100%; margin-top: 32px; padding: 12px 30px; border: 1px solid #fff; border-radius: 0; background: transparent; color: #fff; font: 400 16px/1.5 var(--lux-page-heading); letter-spacing: .1em; text-decoration: none; opacity: 1; }
+.lux-home-page .lux-home-project-cta { display: inline-flex; align-items: center; justify-content: center; max-width: 100%; margin-top: 32px; padding-inline: 30px; border: 1px solid #fff; border-radius: 0; background: transparent; color: #fff; font: 400 16px/1.5 var(--lux-page-heading); letter-spacing: .1em; text-decoration: none; opacity: 1; }
 .lux-home-page .lux-home-project-cta { transition: background .2s ease, color .2s ease, border-color .2s ease; }
 .lux-home-page .lux-home-maison-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 20px; margin-top: 40px; }
 .lux-home-page .lux-home-maison-actions a { margin: 0; }
@@ -254,7 +254,7 @@
 .lux-home-page .lux-home-why-metrics > div::before { left: 50%; transform: translateX(-50%); }
 .lux-home-page .lux-home-why-metrics span { font-size: 15px; }
 .lux-home-page .lux-home-why-actions { display: flex; grid-column: 1 / -1; justify-content: center; gap: clamp(24px, 3vw, 44px); margin-top: 0; }
-.lux-home-page .lux-home-why-actions a { display: inline-flex; min-width: 220px; min-height: 60px; align-items: center; justify-content: center; border: 1px solid #00544e; color: #00544e; font-size: 18px; transition: background .2s ease, color .2s ease; }
+.lux-home-page .lux-home-why-actions a { display: inline-flex; min-width: 220px; align-items: center; justify-content: center; border: 1px solid #00544e; color: #00544e; transition: background .2s ease, color .2s ease; }
 .lux-home-page .lux-home-why-actions a:is(:hover, :focus-visible) { background: #00544e; color: #fff; }
 @media (max-width: 600px) { .lux-home-page .lux-home-why-actions { flex-wrap: wrap; gap: 12px; } .lux-home-page .lux-home-why-actions a { min-width: min(100%, 220px); } }
 .lux-home-page .lux-home-partnership-manufacturing-head { min-height: 0; }
@@ -348,7 +348,6 @@
   .lux-home-page .lux-home-service-card .material-symbols-outlined { width: 62px; height: 62px; border-width: 5px; font-size: 29px; }
   .lux-home-page .lux-home-service-card h3 { margin-bottom: 8px; font-size: 18px; }
   .lux-home-page .lux-home-service-card p { font-size: 15px !important; line-height: 1.5 !important; text-align: center; }
-  .lux-home-page .lux-home-service-card b { padding-top: 10px; font-size: 16px; }
   .lux-home-page .lux-home-selected-products > .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .lux-home-page .lux-home-selected-products > .grid > :last-child { grid-column: 1 / -1; width: 100%; justify-self: center; }
   .lux-home-page .lux-home-selected-products > div:first-of-type { align-items: center; text-align: center; }
@@ -380,11 +379,10 @@
 }
 
 .lux-home-page .lux-home-why-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; margin: 32px auto 0; }
-.lux-home-page .lux-home-why-links a { display: inline-flex; justify-content: center; align-items: center; min-width: 154px; min-height: 50px; padding: 10px 20px; border: 1px solid #004b47; background: transparent; color: #004b47; font-size: 16px; text-decoration: none; }
+.lux-home-page .lux-home-why-links a { display: inline-flex; justify-content: center; align-items: center; min-width: 154px; padding-inline: 20px; border: 1px solid #004b47; background: transparent; color: #004b47; font-size: 16px; text-decoration: none; }
 .lux-home-page .lux-home-why-links a:is(:hover, :focus-visible) { background: #004b47; color: #fff; }
 
-.lux-home-page .lux-home-partnership-process-inner > a { width: min(220px, 100%); min-height: 60px; padding: 10px 22px; font-size: 16px; line-height: 1.4; letter-spacing: .08em; }
-.lux-home-page :is(.lux-home-selected-products > div:first-of-type > a, .lux-home-why-links a, .lux-home-service-card b, .lux-feature-intro a, .lux-home-maison-head a) { font-size: 16px; }
+.lux-home-page .lux-home-partnership-process-inner > a { width: min(220px, 100%); padding-inline: 22px; letter-spacing: .08em; }
 .lux-home-page :is(.lux-home-service-card b i, .lux-home-link-arrow, .lux-home-selected-products [data-icon="arrow_forward"]) { display: none !important; }
 .lux-home-page .lux-home-brand-logos { display: grid; width: min(840px, 100%); grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; gap: clamp(8px, 2vw, 24px); margin-top: 24px; }
 .lux-home-page .lux-home-brand-logos img { display: block; width: 100%; max-height: 72px; object-fit: contain; mix-blend-mode: screen; }
@@ -434,7 +432,7 @@
 }
 @media (max-width: 600px) {
  .lux-home-page .lux-home-why-copy .lux-home-why-actions { flex-wrap: nowrap; gap: 12px; }
- .lux-home-page .lux-home-why-actions a { min-width: 0; flex: 1; padding-inline: 8px; font-size: 15px; }
+ .lux-home-page .lux-home-why-actions a { min-width: 0; flex: 1; padding-inline: 8px; }
 }
 
 .lux-home-page :is(.lux-home-testimonials,.lux-home-exhibitions) { touch-action: pan-y pinch-zoom; overscroll-behavior-x: none; scroll-behavior: auto !important; scroll-snap-type: none; }
@@ -461,14 +459,11 @@
   justify-content: center;
   width: max-content;
   max-width: calc(100% - 24px);
-  min-height: 44px;
   margin: 0;
-  padding: 10px 20px;
+  padding-inline: 20px;
   border: 1px solid #9df5ec;
   background: #9df5ec;
   color: #073e3b;
-  font-size: 16px;
-  line-height: 1.4;
   text-align: center;
   opacity: 0;
   transform: translate(-50%, -50%);
@@ -503,4 +498,49 @@
 }
 @media (max-width: 560px) {
   .lux-home-page .lux-home-why { padding-bottom: calc(20px + clamp(42px, 4vw, 60px)); }
+}
+
+/* Match the framed links in the values section: 24px text + 2 × 12px + 2 × 1px. */
+.lux-home-page :is(
+  .lux-home-project-cta, .lux-home-service-card figure > b, .lux-elixir-actions > a,
+  .lux-home-selected-products > div:first-of-type > a, .lux-home-maison-head a,
+  .lux-feature-intro > a, .lux-home-why-actions > a, .lux-home-why-links > a,
+  .lux-home-partnership-process-inner > a, .lux-home-reviews-toggle, .lux-newsletter-form button
+) {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding-block: 12px;
+  font-size: 16px;
+  line-height: 24px;
+  text-align: center;
+}
+/* Override the global compact button typography only for these homepage actions. */
+.lux-home-page :is(.lux-home-reviews-toggle, .lux-newsletter-form button) {
+  font-size: 16px !important;
+  line-height: 24px !important;
+}
+.lux-home-page .lux-newsletter-form button { align-self: center; }
+
+@media (max-width: 600px) {
+  html[lang^="en"] .lux-home-page .lux-home-service-card figure > b {
+    max-width: calc(100% - 12px);
+    padding-inline: clamp(6px, 12vw - 44px, 20px);
+    font-size: clamp(14px, 3.8vw, 16px);
+  }
+}
+@media (max-width: 480px) {
+  /* Allow a long English action to use two lines inside its narrow photo. */
+  html[lang^="en"] .lux-home-page .lux-home-service-card figure > b { padding-block: 0; line-height: 19px; }
+}
+@media (max-width: 390px) {
+  html[lang^="en"] .lux-home-page .lux-home-why-actions > a { padding-inline: 4px; font-size: 14px; }
+  html[lang^="en"] .lux-home-page .lux-home-maison-actions > a { padding-inline: 12px; letter-spacing: normal; font-size: 15px; }
+  html[lang^="en"] .lux-home-page .lux-home-project-cta { padding-inline: 18px; }
+}
+@media (max-width: 350px) {
+  .lux-home-page .lux-home-service-card figure > b { padding-inline: 14px; }
+  html[lang^="en"] .lux-home-page .lux-home-why-actions > a { letter-spacing: -.025em; }
 }
