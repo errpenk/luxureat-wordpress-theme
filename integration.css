@@ -592,23 +592,35 @@ html[lang^="en"] .lux-nav > :is(a, .lux-nav-item) > a { letter-spacing: .1em !im
   font-variation-settings: 'FILL' 0, 'wght' 250, 'GRAD' 0, 'opsz' 24;
 }
 .lux-search-dialog {
-  width: min(760px, calc(100vw - 32px));
+  position: fixed;
+  inset: var(--lux-search-top, 0px) 0 auto;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100vh;
+  height: var(--lux-search-height, 100dvh);
   max-width: none;
-  max-height: min(86vh, 900px);
-  margin: auto;
+  max-height: none;
+  margin: 0;
   padding: 0;
-  border: 1px solid #d7d9d5;
+  border: 0;
   overflow: hidden;
   background: #f8f7f4;
   color: #17201e;
-  box-shadow: 0 28px 80px rgba(0, 0, 0, .35);
 }
 .lux-search-dialog:focus { outline: none; }
 html[lang^="zh"] .lux-search-dialog { font-family: var(--lux-zh-body); }
-.lux-search-dialog::backdrop { background: rgba(3, 14, 13, .72); }
+.lux-search-dialog::backdrop { background: #f8f7f4; }
 html:has(.lux-search-dialog[open]) { overflow: hidden; }
-.lux-search-panel { box-sizing: border-box; max-height: min(86vh, 900px); overflow-y: auto; scrollbar-width: none; padding: clamp(22px, 4vw, 38px); }
-.lux-search-panel::-webkit-scrollbar { display: none; }
+.lux-search-panel {
+  --search-gutter: max(18px, min(5vw, 38px), (100% - 900px) / 2);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100%;
+  padding-block: max(20px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-bottom));
+  padding-inline: max(var(--search-gutter), env(safe-area-inset-left)) max(var(--search-gutter), env(safe-area-inset-right));
+}
+.lux-search-panel > :not(.lux-search-results) { flex: none; }
 .lux-search-panel header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .lux-search-panel h2 { margin: 0; font: 600 clamp(26px, 3vw, 36px)/1.2 var(--lux-page-heading); }
 .lux-search-close { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border: 0; background: transparent; color: #17201e; cursor: pointer; }
@@ -616,21 +628,38 @@ html:has(.lux-search-dialog[open]) { overflow: hidden; }
 .lux-search-close:focus-visible, .lux-search-field input:focus-visible, .lux-search-result:focus-visible { outline: 2px solid #087f78; outline-offset: 3px; }
 .lux-search-field { display: flex; align-items: center; gap: 14px; margin-top: 24px; padding: 0 16px; border: 1px solid #afb9b5; }
 .lux-search-field svg { width: 22px; height: 22px; flex: 0 0 22px; color: #087f78; }
-.lux-search-field input { width: 100%; min-height: 54px; border: 0; outline: 0; background: transparent; color: #17201e; font: 400 18px/1.4 var(--lux-page-heading); }
+.lux-search-field input { width: 100%; min-width: 0; min-height: 54px; border: 0; outline: 0; background: transparent; color: #17201e; font: 400 18px/1.4 var(--lux-page-heading); }
+@media (max-width: 900px), (pointer: coarse) {
+  /* Avoid automatic page zoom when focusing the full-screen search field on iOS. */
+  .lux-search-dialog .lux-search-field input { font-size: 16px !important; }
+}
 .lux-search-field input:focus { outline: none !important; box-shadow: none !important; }
 .lux-search-field input:focus::placeholder { color: transparent; }
 .lux-search-field input::placeholder { color: #68736e; opacity: 1; }
 .lux-search-dialog .lux-pagination { padding: 18px 0 4px; color: #171715; }
 .lux-search-dialog .lux-search-pages[hidden] { display: none; }
-.lux-search-dialog:has(.lux-search-pages:not([hidden])) .lux-search-panel { display: flex; flex-direction: column; height: min(86dvh, 900px); overflow: hidden; }
-.lux-search-dialog:has(.lux-search-pages:not([hidden])) .lux-search-results { flex: 1; min-height: 0; overflow-y: auto; }
-.lux-search-dialog:has(.lux-search-pages:not([hidden])) .lux-search-pages { flex: none; border-top: 1px solid #e3e8e5; background: #f8f7f4; }
+.lux-search-dialog .lux-search-pages { border-top: 1px solid #e3e8e5; }
 .lux-search-dialog .lux-pagination button[aria-current="page"] { border-color: #087f78; color: #087f78; }
 html { scrollbar-width: none; }
 html::-webkit-scrollbar { display: none; }
 .baiduseo_linkhh_box { display: none !important; }
 .lux-search-status { margin: 18px 0 8px; color: #5c6662; font-size: 14px; }
-.lux-search-results { display: grid; }
+.lux-search-results {
+  display: grid;
+  align-content: start;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+@media (max-height: 480px) {
+  .lux-search-panel { padding-block: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-bottom)); }
+  .lux-search-field { margin-top: 6px; }
+  .lux-search-field input { min-height: 40px; }
+  .lux-search-status { margin-block: 4px; }
+  .lux-search-dialog .lux-pagination { padding-block: 4px; }
+}
 .lux-search-result { display: grid; gap: 6px; padding: 18px 4px; border-bottom: 1px solid #e3e8e5; color: #17201e; text-decoration: none; }
 .lux-search-result:hover { background: transparent; }
 .lux-search-result-meta { color: #087f78; font-size: 12px; }
@@ -14499,11 +14528,16 @@ html[lang^="zh"] .lux-cert-quote-slides [data-cert-quote] {
 .lux-buy-soon-dialog button:hover { background: #006a64; color: #fff; }
 
 .lux-search-dialog .lux-pagination { flex-wrap: nowrap; overflow: hidden; }
-.lux-search-dialog .lux-pagination-pages { flex-wrap: nowrap; justify-content: center; gap: 8px; width: 100%; white-space: nowrap; }
+.lux-search-dialog .lux-pagination-pages { min-width: 0; flex-wrap: nowrap; justify-content: center; gap: 8px; width: 100%; white-space: nowrap; }
 .lux-search-dialog .lux-pagination-pages button { height: 40px; min-height: 40px; padding: 8px; white-space: nowrap; }
 .lux-pagination-pages button:not([data-page="prev"]):not([data-page="next"]) { width: 40px; height: 40px; padding: 0; flex: none; }
 .lux-search-dialog .lux-pagination-ellipsis { align-self: center; padding-inline: 2px; }
-@media (max-width: 600px) { .lux-search-dialog .lux-pagination { padding-inline: 0; } .lux-search-dialog .lux-pagination-pages { font-size: 12px; } }
+@media (max-width: 600px) {
+  .lux-search-dialog .lux-pagination { padding-inline: 0; }
+  .lux-search-dialog .lux-pagination-pages { gap: clamp(3px, 2vw - 3px, 8px); font-size: 12px; }
+  .lux-search-dialog .lux-pagination-pages button:is([data-page="prev"], [data-page="next"]) { padding-inline: 5px; }
+  .lux-search-dialog .lux-pagination-pages button:not([data-page="prev"]):not([data-page="next"]) { flex-shrink: 1; min-width: 24px; }
+}
 
 .lux-footer nav a[aria-current="page"] { color: #9df5ec !important; }
 

@@ -74,6 +74,7 @@ const luxSearchMatches = (records, terms) => records
   let loading;
   let matches = [];
   const renderPage = (page, size) => {
+    results.scrollTop = 0;
     results.replaceChildren();
     const fragment = document.createDocumentFragment();
     for (const item of matches.slice((page - 1) * size, page * size)) {
@@ -112,8 +113,24 @@ const luxSearchMatches = (records, terms) => records
     pages.hidden = matches.length <= 10;
     pagination.reset();
   };
+  // Mobile keyboards can shrink the visible viewport without resizing 100dvh.
+  const viewport = window.visualViewport;
+  const fitSearch = () => {
+    if (!viewport || viewport.scale !== 1) return;
+    dialog.style.setProperty("--lux-search-height", viewport.height + "px");
+    dialog.style.setProperty("--lux-search-top", viewport.offsetTop + "px");
+  };
+  dialog.addEventListener("close", () => {
+    viewport?.removeEventListener("resize", fitSearch);
+    viewport?.removeEventListener("scroll", fitSearch);
+    dialog.style.removeProperty("--lux-search-height");
+    dialog.style.removeProperty("--lux-search-top");
+  });
   trigger.addEventListener("click", async () => {
     dialog.showModal();
+    fitSearch();
+    viewport?.addEventListener("resize", fitSearch);
+    viewport?.addEventListener("scroll", fitSearch);
     dialog.focus();
     if (records) return;
     status.textContent = labels.start;
