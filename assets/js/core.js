@@ -1,32 +1,6 @@
 const luxEscapeCoreHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
 }[char]));
-const pendingStorageSlides = new WeakMap();
-document.addEventListener("click", async (event) => {
-  const button = event.target.closest("[data-storage-index]");
-  if (!button) return;
-  const gallery = button.closest(".lux-product-storage-gallery");
-  // Keep the previous frame visible on slow connections. Only the last click may win.
-  if (gallery.classList.contains("is-caviar")) {
-    const slide = gallery.querySelectorAll("[data-storage-image]")[Number(button.dataset.storageIndex)];
-    const image = slide?.querySelector("img");
-    pendingStorageSlides.set(gallery, button);
-    if (image && !image.complete) {
-      image.fetchPriority = "high";
-      image.loading = "eager";
-      try { await image.decode(); } catch { /* A responsive source may have changed. */ }
-      if (!gallery.isConnected || pendingStorageSlides.get(gallery) !== button) return;
-    }
-  }
-  gallery.querySelectorAll("[data-storage-image]").forEach((image) => {
-    image.classList.toggle("is-active", image.dataset.storageImage === button.dataset.storageIndex);
-  });
-  gallery.querySelectorAll("[data-storage-index]").forEach((thumb) => {
-    thumb.setAttribute("aria-pressed", String(thumb === button));
-  });
-});
-
-
 document.addEventListener("change", (event) => {
   const select = event.target.closest('[data-product-format]');
   if (!select) return;

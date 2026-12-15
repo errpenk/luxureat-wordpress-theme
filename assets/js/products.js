@@ -432,10 +432,11 @@ function luxBindProductGallery(detail, body, lang) {
     }
   }, { root: body, rootMargin: "1100px 0px" });
   const observeGallery = () => {
-    if (warmGallery) {
-      warmGallery.disconnect();
-      const storage = body.querySelector(".lux-product-storage-gallery.is-caviar");
-      if (storage) warmGallery.observe(storage);
+    if (warmGallery) warmGallery.disconnect();
+    const storage = body.querySelector(".lux-product-storage-gallery");
+    if (storage) {
+      luxProductStorageControls(storage, lang);
+      if (warmGallery && storage.classList.contains("is-caviar")) warmGallery.observe(storage);
     }
     galleryObserver.disconnect();
     const gallery = body.querySelector(".lux-product-gallery");
@@ -455,26 +456,92 @@ function luxBindProductGallery(detail, body, lang) {
   return { imageLightbox, observeGallery };
 }
 
+function luxImageButton(name, title, path) {
+  return `<button type="button" class="lux-product-${name}" aria-label="${title}">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>
+  </button>`;
+}
+
+function luxImageNavigation(lang) {
+  const label = (zh, en) => lang === "zh" ? zh : en;
+  const nav = document.createElement("div");
+  nav.className = "lux-product-image-nav";
+  nav.innerHTML = luxImageButton("prev", label("上一张", "Previous image"), "m15 5-7 7 7 7")
+    + luxImageButton("next", label("下一张", "Next image"), "m9 5 7 7-7 7")
+    + '<span role="status" aria-atomic="true"></span>';
+  return nav;
+}
+
+function luxImageSwipe(move) {
+  let start;
+  const onStart = (event) => { start = event.touches.length === 1 ? event.touches[0] : null; };
+  const onEnd = (event) => {
+    if (!start || event.touches.length) { start = null; return; }
+    const dx = event.changedTouches[0].clientX - start.clientX;
+    const dy = event.changedTouches[0].clientY - start.clientY;
+    start = null;
+    if (Math.abs(dx) > Math.max(40, Math.abs(dy) * 1.5)) {
+      if (event.cancelable) event.preventDefault();
+      move(dx < 0 ? 1 : -1);
+    }
+  };
+  return { onStart, onEnd };
+}
+
+function luxProductStorageControls(gallery, lang) {
+  const slides = [...gallery.querySelectorAll("[data-storage-image]")];
+  const thumbs = [...gallery.querySelectorAll("[data-storage-index]")];
+  if (slides.length < 2 || slides.length !== thumbs.length || gallery.querySelector(".lux-product-image-nav")) return;
+
+  const nav = luxImageNavigation(lang);
+  gallery.classList.add("has-navigation");
+  gallery.querySelector(".lux-product-storage-thumbs").before(nav);
+  const count = nav.querySelector("span");
+  let requested = Math.max(0, slides.findIndex(slide => slide.classList.contains("is-active")));
+  let request = 0;
+  count.textContent = `${requested + 1}/${slides.length}`;
+  const select = async index => {
+    const current = ++request;
+    requested = index;
+    const image = slides[index].querySelector("img");
+    // Leave the previous slide visible while the requested image decodes.
+    if (image && !image.complete) {
+      image.fetchPriority = "high";
+      image.loading = "eager";
+      try { await image.decode(); } catch { /* The responsive source may have changed. */ }
+      if (!gallery.isConnected || current !== request) return;
+    }
+    slides.forEach((slide, i) => slide.classList.toggle("is-active", i === index));
+    thumbs.forEach((thumb, i) => thumb.setAttribute("aria-pressed", String(i === index)));
+    count.textContent = `${index + 1}/${slides.length}`;
+  };
+  const move = step => select((requested + step + slides.length) % slides.length);
+  thumbs.forEach((thumb, i) => thumb.addEventListener("click", () => select(i)));
+  nav.querySelector(".lux-product-prev").addEventListener("click", () => move(-1));
+  nav.querySelector(".lux-product-next").addEventListener("click", () => move(1));
+  gallery.addEventListener("keydown", event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    event.preventDefault();
+    move(event.key === "ArrowLeft" ? -1 : 1);
+    if (thumbs.includes(event.target)) thumbs[requested].focus({ preventScroll: true });
+  });
+  const { onStart, onEnd } = luxImageSwipe(move);
+  gallery.addEventListener("touchstart", onStart, { passive: true });
+  gallery.addEventListener("touchend", onEnd, { passive: false });
+}
+
 // The catalogue replaces the entire gallery on each product change.
 function luxProductGalleryControls(gallery, lightbox, lang) {
   const thumbs = [...gallery.querySelectorAll("[data-product-gallery]")];
   const main = gallery.querySelector(".lux-product-image");
   if (thumbs.length < 2 || !main || gallery.querySelector(".lux-product-stage")) return;
 
-  const label = (zh, en) => lang === "zh" ? zh : en;
-  const control = (name, title, path) => `<button type="button" class="lux-product-${name}" aria-label="${title}">
-    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>
-  </button>`;
   const stage = document.createElement("div");
   stage.className = "lux-product-stage";
   main.before(stage);
   stage.append(main);
-  stage.insertAdjacentHTML("beforeend", control("expand", label("全屏查看", "View fullscreen"), "M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"));
-  const nav = document.createElement("div");
-  nav.className = "lux-product-image-nav";
-  nav.innerHTML = control("prev", label("上一张", "Previous image"), "m15 5-7 7 7 7")
-    + control("next", label("下一张", "Next image"), "m9 5 7 7-7 7")
-    + '<span role="status" aria-atomic="true"></span>';
+  stage.insertAdjacentHTML("beforeend", luxImageButton("expand", lang === "zh" ? "全屏查看" : "View fullscreen", "M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"));
+  const nav = luxImageNavigation(lang);
   stage.append(nav);
   const count = nav.querySelector("span");
   const rail = gallery.querySelector(".lux-product-thumbs");
@@ -520,18 +587,7 @@ function luxProductGalleryControls(gallery, lightbox, lang) {
     if (thumbs.includes(event.target)) thumbs[index].focus({ preventScroll: true });
   };
   gallery.addEventListener("keydown", onKey);
-  let start;
-  const onStart = (event) => { start = event.touches.length === 1 ? event.touches[0] : null; };
-  const onEnd = (event) => {
-    if (!start) return;
-    const dx = event.changedTouches[0].clientX - start.clientX;
-    const dy = event.changedTouches[0].clientY - start.clientY;
-    start = null;
-    if (Math.abs(dx) > Math.max(40, Math.abs(dy) * 1.5)) {
-      event.preventDefault();
-      move(dx < 0 ? 1 : -1);
-    }
-  };
+  const { onStart, onEnd } = luxImageSwipe(move);
   stage.addEventListener("touchstart", onStart, { passive: true });
   stage.addEventListener("touchend", onEnd, { passive: false });
 

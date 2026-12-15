@@ -81,7 +81,15 @@
       const label = normalize(cells[0].textContent);
       const cell = cells[1].cloneNode(true);
       const notes = [...cell.querySelectorAll('small')].map(note => { const value = normalize(note.textContent); note.remove(); return value; });
-      if (label) rows.set(label.toLowerCase(), {label, value: normalize(cell.textContent), notes});
+      if (!label) return;
+      const key = label.normalize('NFKC').toLowerCase().replace(/\s*\/\s*/g, '/');
+      const value = normalize(cell.textContent);
+      const previous = rows.get(key);
+      if (!previous) rows.set(key, {label, value, notes});
+      else {
+        if (value && previous.value !== value) previous.value = [previous.value, value].filter(Boolean).join(' · ');
+        previous.notes = [...new Set([...previous.notes, ...notes])];
+      }
     });
     if (!rows.size) throw new Error('Overview table unavailable');
     return rows;
@@ -107,7 +115,12 @@
   };
   const renderTable = entries => {
     const labels = new Map();
-    entries.forEach(p => p.rows?.forEach((row, key) => { if (!labels.has(key)) labels.set(key, row.label); }));
+    // Keep shared fields together, then show all product-specific details in authored order.
+    const available = entries.filter(p => p.rows);
+    const fields = new Map();
+    available.forEach(p => p.rows.forEach((row, key) => { if (!fields.has(key)) fields.set(key, row.label); }));
+    for (const [key, label] of fields) if (available.every(p => p.rows.has(key))) labels.set(key, label);
+    for (const [key, label] of fields) if (!labels.has(key)) labels.set(key, label);
     if (!labels.size) labels.set('unavailable', text('产品信息', 'Product Information'));
     const failed = text('资料暂时无法加载，请重试。', 'Information is unavailable. Please retry.');
     const empty = text('未提供', 'Not Provided');
