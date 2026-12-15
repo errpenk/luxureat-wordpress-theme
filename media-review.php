@@ -31,9 +31,21 @@ function luxureat_media_review_plan($input) {
             }
             $raw = get_post_meta($id, '_luxureat_product_data', true);
             $data = is_string($raw) ? json_decode($raw, true) : null;
-            if (get_post_meta($id, '_luxureat_kind', true) !== 'product' || !is_array($data) || !is_array($row['alts'] ?? $row['fillMedia'] ?? null)) return new WP_Error('review_product', '产品媒体字段不可读取：' . $id);
+            if (get_post_meta($id, '_luxureat_kind', true) !== 'product' || !is_array($data) || (!is_array($row['alts'] ?? $row['fillMedia'] ?? null) && !isset($row['moveStoryToShowcase']))) return new WP_Error('review_product', '产品媒体字段不可读取：' . $id);
             $next = $data;
-            if (isset($row['fillMedia'])) {
+            if (isset($row['moveStoryToShowcase'])) {
+                if ($row['moveStoryToShowcase'] !== true || !current_user_can('upload_files') || isset($row['alts']) || isset($row['fillMedia'])) return new WP_Error('review_product', '请单独校验影像位置：' . $id);
+                if (empty($data['storyMedia']) && !empty($data['showcaseMedia'])) continue;
+                if (empty($data['storyMedia']) || !is_array($data['storyMedia']) || !empty($data['showcaseMedia']) || !empty($data['showcaseVideoUrls'])) return new WP_Error('review_conflict', '说明影像为空或展示区已有影像：' . $id);
+                $next['showcaseMedia'] = $data['storyMedia'];
+                $next['storyMedia'] = array();
+                foreach ($data['mediaAttachmentIds'] ?? array() as $path => $attachment) {
+                    if (strpos($path, 'showcaseMedia/') === 0) return new WP_Error('review_conflict', '展示区已有附件：' . $id);
+                    if (strpos($path, 'storyMedia/') !== 0) continue;
+                    $next['mediaAttachmentIds']['showcaseMedia/' . substr($path, strlen('storyMedia/'))] = $attachment;
+                    unset($next['mediaAttachmentIds'][$path]);
+                }
+            } elseif (isset($row['fillMedia'])) {
                 $groups = $row['fillMedia'];
                 if (!current_user_can('upload_files') || !is_array($groups) || !$groups || isset($row['alts'])) return new WP_Error('review_product', '请单独校验产品影像：' . $id);
                 $fields = array('groups' => array());
@@ -89,7 +101,7 @@ add_action('admin_post_luxureat_media_review_export', function () {
 add_action('admin_menu', function () {
     add_management_page('媒体与标签校对', '媒体与标签校对', 'manage_options', 'luxureat-media-review', function () {
         if (!current_user_can('manage_options')) return;
-        echo '<div class="wrap"><h1>媒体与标签校对</h1><p>先导出当前 WordPress 记录，核对图片与正文后上传修改文件。文件必须带原版本；遇到冲突会保留服务器内容。产品可用 fillMedia 补充空白的产品说明影像和料理与保存影像，字段使用产品编辑器中的媒体库 ID。正文和产品每批各最多 25 条，图片每批最多 1000 条；重复提交已保存的内容会跳过。</p>';
+        echo '<div class="wrap"><h1>媒体与标签校对</h1><p>先导出当前 WordPress 记录，核对图片与正文后上传修改文件。文件必须带原版本；遇到冲突会保留服务器内容。产品可用 fillMedia 补充空白的产品说明影像和料理与保存影像，字段使用产品编辑器中的媒体库 ID。单独设置 moveStoryToShowcase 为 true 可将整组说明影像移至空白的产品展示区。正文和产品每批各最多 25 条，图片每批最多 1000 条；重复提交已保存的内容会跳过。</p>';
         echo '<p><a class="button" href="' . esc_url(wp_nonce_url(admin_url('admin-post.php?action=luxureat_media_review_export'), 'luxureat-media-review-export')) . '">导出当前图片与正文记录</a></p>';
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             check_admin_referer('luxureat-media-review');

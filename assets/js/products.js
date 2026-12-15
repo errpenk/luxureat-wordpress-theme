@@ -705,7 +705,7 @@ function initLuxProductDetails() {
         <section class="lux-product-specs${product.details ? " has-label-details" : ""}${product.series === "TrufflElixir" ? " is-elixir" : ""}">
           ${(product.bodySlots?.facts || product.details || product.specs.map((value, index) => ({ label: labels.specs[index], value }))).map((item) => `<div${item.values || item.nutrition ? ' class="lux-product-nutrition"' : ""}><span>${item.labelHtml ?? luxEscapeProductHtml(item.label)}</span>${item.values ? `<strong>${item.values.map(luxEscapeProductHtml).join(lang === "zh" ? "；" : "; ")}</strong>` : `<strong>${item.valueHtml ?? luxEscapeProductHtml(item.value)}</strong>`}</div>`).join("")}
         </section>
-        <section class="lux-product-story${product.storyMedia?.some(media => media.ratio < 1) ? " has-portrait-media" : ""}">
+        <section class="lux-product-story${product.storageImages?.length && product.storageImages.every(image => image.thumbSrc === image.src) ? " has-uniform-gallery" : ""}">
           <h3>${labels.story}</h3>
 
           ${product.bodySlots ? luxProductBodyHtml(product.bodySlots.proseHtml) : product.descriptionSections ? `<div class="lux-caviar-description">${product.descriptionSections.map((section) => `<section><h4>${luxEscapeProductHtml(section.title)}</h4><ul>${section.items.map((item) => `<li>${luxEscapeProductHtml(item)}</li>`).join("")}</ul></section>`).join("")}</div>` : (product.detailDescription || product.desc).split(/\n\s*\n/).map((paragraph) => `<p>${luxEscapeProductHtml(paragraph)}</p>`).join("")}
