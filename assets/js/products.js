@@ -374,21 +374,69 @@ function luxProductBodyHtml(html) {
 function luxBindProductGallery(detail, body, lang) {
   const imageLightbox = document.createElement("dialog");
   imageLightbox.className = "lux-product-image-lightbox";
-  imageLightbox.setAttribute("aria-label", lang === "zh" ? "产品图片放大预览" : "Enlarged product image");
-  imageLightbox.innerHTML = `<button type="button" aria-label="${lang === "zh" ? "关闭放大图片" : "Close enlarged image"}">×</button><img alt="">`;
+  imageLightbox.setAttribute("aria-label", lang === "zh" ? "产品影像放大预览" : "Enlarged product media");
+  imageLightbox.innerHTML = `<button type="button" aria-label="${lang === "zh" ? "关闭放大预览" : "Close preview"}">×</button><img alt=""><video muted controls playsinline loop hidden></video>`;
   document.body.appendChild(imageLightbox);
-  const openImageLightbox = (src, alt) => {
-    const image = imageLightbox.querySelector("img");
-    image.src = src;
-    image.alt = alt;
+  const image = imageLightbox.querySelector("img");
+  const player = imageLightbox.querySelector("video");
+  const openPreview = (button) => {
+    const photo = button.querySelector("img");
+    const clip = button.querySelector("video");
+    image.hidden = !photo;
+    player.hidden = !!photo;
+    if (photo) {
+      image.src = photo.src;
+      image.alt = photo.alt;
+    } else if (clip) {
+      const source = clip.querySelector("source");
+      const src = clip.currentSrc || source?.dataset.src || source?.src;
+      if (!src) return;
+      player.setAttribute("aria-label", clip.getAttribute("aria-label") || button.getAttribute("aria-label"));
+      player.poster = clip.poster || clip.dataset.luxPoster || "";
+      player.src = src;
+      player.muted = true;
+      player.play().catch(() => {}); // Playback controls remain available.
+    } else return;
     imageLightbox.showModal();
   };
+  imageLightbox.addEventListener("close", () => {
+    image.removeAttribute("src");
+    if (player.hasAttribute("src")) {
+      player.pause();
+      player.removeAttribute("src");
+      player.removeAttribute("poster");
+      player.load();
+    }
+  });
   imageLightbox.querySelector("button").addEventListener("click", () => imageLightbox.close());
   imageLightbox.addEventListener("click", (event) => {
-    if (event.target === imageLightbox) imageLightbox.close();
+    if (event.target === imageLightbox || event.target === image) imageLightbox.close();
   });
   const galleryObserver = new ResizeObserver(() => luxCenterProductGallery(body));
+  // The reader scrolls independently. Hidden slides cannot trigger native lazy loading.
+  const warmGallery = typeof IntersectionObserver === "function" && new IntersectionObserver((entries, observer) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting || !target.isConnected) continue;
+      observer.unobserve(target);
+      if (!matchMedia("(min-width: 721px)").matches || navigator.connection?.saveData) continue;
+      const width = target.querySelector("picture.is-active img")?.clientWidth || target.clientWidth;
+      target.querySelectorAll("picture img, .lux-product-storage-thumbs img").forEach(img => {
+        const slide = img.closest("picture");
+        if (slide) {
+          img.fetchPriority = slide.classList.contains("is-active") ? "high" : "low";
+          if (img.srcset) img.sizes = `${width}px`;
+        }
+        img.loading = "eager";
+        img.decode?.().catch(() => {});
+      });
+    }
+  }, { root: body, rootMargin: "1100px 0px" });
   const observeGallery = () => {
+    if (warmGallery) {
+      warmGallery.disconnect();
+      const storage = body.querySelector(".lux-product-storage-gallery.is-caviar");
+      if (storage) warmGallery.observe(storage);
+    }
     galleryObserver.disconnect();
     for (const element of [body, body.querySelector('.lux-product-gallery'), body.querySelector('.lux-product-image')]) {
       if (element) galleryObserver.observe(element);
@@ -416,8 +464,7 @@ function luxBindProductGallery(detail, body, lang) {
     }
     const zoomButton = event.target.closest("[data-product-image-zoom]");
     if (zoomButton) {
-      const image = zoomButton.querySelector("img");
-      if (image) openImageLightbox(image.src, image.alt);
+      openPreview(zoomButton);
       return;
     }
   });
@@ -660,9 +707,22 @@ function initLuxProductDetails() {
     const labels = copy();
     const videos = product.videoUrls || [];
     const videoType = src => luxEscapeProductHtml(product.mediaMimeTypes?.[src] || "video/mp4");
-    const renderMediaRow = (items, story = false) => items?.length ? `<div class="${story ? "lux-product-videos lux-elixir-story-videos" : `lux-product-showcase-videos is-mixed-media${items.length === 5 ? " has-five" : ""}`}" aria-label="${luxEscapeProductHtml(localized("产品影像", "Product media"))}">${items.map((media, index) => media.type === "image"
-      ? `${story ? '<button type="button" class="lux-product-story-image" data-product-image-zoom>' : ""}<img style="--lux-media-ratio: ${media.ratio}; flex-grow: ${media.ratio}; aspect-ratio: ${media.ratio}" src="${luxEscapeProductHtml(media.src)}" alt="${luxEscapeProductHtml(media.alt ?? `${product.title} ${localized("风味示意", "flavour inspiration")} ${index + 1}`)}" loading="lazy" decoding="async">${story ? "</button>" : ""}`
-      : `<video style="${story ? "" : `--lux-media-ratio: ${media.ratio}; flex-grow: ${media.ratio}; aspect-ratio: ${media.ratio}`}" data-lux-autoplay muted loop playsinline webkit-playsinline preload="none" poster="${luxEscapeProductHtml(media.poster)}" aria-label="${luxEscapeProductHtml(media.alt || `${product.title} ${localized("视频", "video")} ${index + 1}`)}"><source data-src="${luxEscapeProductHtml(media.src)}" type="${videoType(media.src)}"></video>`).join("")}</div>` : "";
+    const caviar = product.category === "caviar";
+    const renderMediaRow = (items, story = false) => {
+      if (!items?.length) return "";
+      const row = story ? "lux-product-videos lux-elixir-story-videos" : `lux-product-showcase-videos is-mixed-media${items.length === 5 ? " has-five" : ""}`;
+      const mediaHtml = items.map((media, index) => {
+        const photo = media.type === "image";
+        const zoom = story ? photo : caviar;
+        const label = luxEscapeProductHtml(media.alt || `${product.title} ${photo ? localized("风味示意", "flavour inspiration") : localized("视频", "video")} ${index + 1}`);
+        const style = story ? "" : `--lux-media-ratio: ${media.ratio}; flex-grow: ${media.ratio}; aspect-ratio: ${media.ratio}`;
+        const element = photo
+          ? `<img style="${zoom ? "" : style}" src="${luxEscapeProductHtml(media.src)}" alt="${label}" loading="lazy" decoding="async">`
+          : `<video style="${zoom ? "" : style}" data-lux-autoplay muted loop playsinline webkit-playsinline preload="none" poster="${luxEscapeProductHtml(media.poster)}" aria-label="${label}"><source data-src="${luxEscapeProductHtml(media.src)}" type="${videoType(media.src)}"></video>`;
+        return zoom ? `<button type="button" class="${story ? "lux-product-story-image" : "lux-product-showcase-zoom"}" data-product-image-zoom style="${style}" aria-label="${localized("放大查看", "Enlarge")} ${label}">${element}</button>` : element;
+      }).join("");
+      return `<div class="${row}" aria-label="${localized("产品影像", "Product media")}">${mediaHtml}</div>`;
+    };
     const mediaRow = renderMediaRow(product.showcaseMedia);
     const content = product.relatedContent;
     const galleryImages = Array.from(new Set(galleryFor(product).filter(Boolean)));
@@ -671,6 +731,11 @@ function initLuxProductDetails() {
       const language = product.documentLanguages?.[key];
       return !["zh", "en"].includes(language) || language === lang ? "" : localized("（英文）", " (Chinese)");
     };
+    const storyAndLinks = `
+          ${renderMediaRow(product.storyMedia, true)}
+          ${content ? `<nav class="lux-reader-article-links" aria-label="${luxEscapeProductHtml(content.title)}">${content.links.map(([label, href]) => `<a class="lux-recipe-product-link" href="${luxEscapeProductHtml(href)}" data-lux-cta data-lux-cta-type="content" data-lux-cta-id="${luxEscapeProductHtml(product.id)}" data-lux-cta-location="product-story-related">${luxEscapeProductHtml(label)}<svg class="lux-lucide" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a>`).join("")}</nav>` : ""}
+          ${product.relatedLinks ? `<nav class="lux-reader-article-links">${product.relatedLinks.map((link) => `<a class="lux-recipe-product-link" href="${luxEscapeProductHtml(link.href)}">${luxEscapeProductHtml(link.label)} ↗</a>`).join("")}</nav>` : ""}
+          ${product.brochure ? `<nav class="lux-reader-article-links"><a class="lux-recipe-product-link" href="${luxEscapeProductHtml(product.brochure)}" target="_blank" rel="noopener">${localized("阅读 LuxurEat 产品目录", "Read the LuxurEat product brochure")}${documentSuffix("brochure")}<svg class="lux-lucide" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a></nav>` : ""}`;
     const summaryBlock = product.bodySlots?.summaryHtml ? `<hr class="lux-product-summary-rule"><section class="lux-product-summary-block">${product.bodySlots.summaryHtml}</section>` : "";
     const template = document.createElement('template');
     template.innerHTML = `
@@ -709,14 +774,12 @@ function initLuxProductDetails() {
           <h3>${labels.story}</h3>
 
           ${product.bodySlots ? luxProductBodyHtml(product.bodySlots.proseHtml) : product.descriptionSections ? `<div class="lux-caviar-description">${product.descriptionSections.map((section) => `<section><h4>${luxEscapeProductHtml(section.title)}</h4><ul>${section.items.map((item) => `<li>${luxEscapeProductHtml(item)}</li>`).join("")}</ul></section>`).join("")}</div>` : (product.detailDescription || product.desc).split(/\n\s*\n/).map((paragraph) => `<p>${luxEscapeProductHtml(paragraph)}</p>`).join("")}
-          ${renderMediaRow(product.storyMedia, true)}
-          ${content ? `<nav class="lux-reader-article-links" aria-label="${luxEscapeProductHtml(content.title)}">${content.links.map(([label, href]) => `<a class="lux-recipe-product-link" href="${luxEscapeProductHtml(href)}" data-lux-cta data-lux-cta-type="content" data-lux-cta-id="${luxEscapeProductHtml(product.id)}" data-lux-cta-location="product-story-related">${luxEscapeProductHtml(label)}<svg class="lux-lucide" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a>`).join("")}</nav>` : ""}
-          ${product.relatedLinks ? `<nav class="lux-reader-article-links">${product.relatedLinks.map((link) => `<a class="lux-recipe-product-link" href="${luxEscapeProductHtml(link.href)}">${luxEscapeProductHtml(link.label)} ↗</a>`).join("")}</nav>` : ""}
-          ${product.brochure ? `<nav class="lux-reader-article-links"><a class="lux-recipe-product-link" href="${luxEscapeProductHtml(product.brochure)}" target="_blank" rel="noopener">${localized("阅读 LuxurEat 产品目录", "Read the LuxurEat product brochure")}${documentSuffix("brochure")}<svg class="lux-lucide" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a></nav>` : ""}
+          ${caviar ? "" : storyAndLinks}
           ${videos.length ? `<div class="lux-product-videos" aria-label="${luxEscapeProductHtml(localized("产品视频", "Product videos"))}">${videos.map((videoId, index) => `<video data-lux-autoplay muted loop playsinline webkit-playsinline preload="none" poster="${luxEscapeProductHtml(product.videoPosters?.[videoId] || "")}" aria-label="${luxEscapeProductHtml(product.title)} ${luxEscapeProductHtml(localized("视频", "video"))} ${index + 1}"><source data-src="${luxEscapeProductHtml(videoId)}" type="${videoType(videoId)}"></video>`).join("")}</div>` : ""}
           ${product.videoNotes ? `<div class="lux-product-video-notes">${product.videoNotes.split(/\n\s*\n/).map((paragraph) => `<p>${luxEscapeProductHtml(paragraph)}</p>`).join("")}</div>` : ""}
           ${product.storageImages?.length ? `<div class="lux-product-storage-gallery${product.category === "caviar" ? " is-caviar" : ""}${product.storageImages.some((image) => image.type === "video") ? " has-videos" : ""}" style="--lux-storage-count: ${product.storageImages.length}">${product.storageImages.map((image, index) => image.type === "video" ? `<div data-storage-image="${index}" class="${index === 0 ? "is-active" : ""}"><video data-lux-autoplay muted loop playsinline webkit-playsinline preload="none" poster="${luxEscapeProductHtml(image.poster)}" aria-label="${luxEscapeProductHtml(product.title)} ${index + 1}"><source data-src="${luxEscapeProductHtml(image.src)}" type="${videoType(image.src)}"></video></div>` : `<picture data-storage-image="${index}" class="${index === 0 ? 'is-active' : ''}"><source media="(max-width: 720px)" srcset="${luxEscapeProductHtml(image.mobileSrc)}"><img width="1200" height="675" loading="lazy" decoding="async" src="${luxEscapeProductHtml(image.src)}" alt="${luxEscapeProductHtml(image.alt ?? `${product.title} · ${localized("料理应用参考", "Serving inspiration")} ${index + 1}`)}"></picture>`).join("")}<div class="lux-product-storage-thumbs">${product.storageImages.map((image, index) => `<button type="button" data-storage-index="${index}" aria-pressed="${index === 0}" aria-label="${luxEscapeProductHtml(`${product.title} · ${localized("料理应用参考", "Serving inspiration")} ${index + 1}`)}"><img width="120" height="120" loading="lazy" decoding="async" src="${luxEscapeProductHtml(image.poster || image.thumbSrc || image.mobileSrc)}" alt="${luxEscapeProductHtml(image.alt || product.imageAlt || product.title)}"></button>`).join("")}</div></div>` : ""}
           ${product.storageNotes ? `<div class="lux-product-storage-notes">${product.storageNotes.split(/\n\s*\n/).map((paragraph) => `<p>${luxEscapeProductHtml(paragraph)}</p>`).join("")}</div>` : ""}
+          ${caviar ? storyAndLinks : ""}
         </section>
         ${summaryBlock}
         ${luxProductRecommendations(products, id, product, lang, labels, false)}
@@ -725,7 +788,7 @@ function initLuxProductDetails() {
       const attributes = product.responsiveImages?.[image.getAttribute('src')];
       if (!attributes || image.srcset) return;
       Object.entries(attributes).forEach(([name, value]) => { if (value) image.setAttribute(name, value); });
-      image.sizes = image.closest('.lux-product-thumbs') ? '90px' : `${image.loading === 'lazy' ? 'auto, ' : ''}(max-width: 767px) calc(100vw - 56px), 50vw`;
+      image.sizes = image.closest('.lux-product-thumbs') ? '90px' : image.closest('.lux-product-storage-thumbs') ? 'auto, 230px' : `${image.loading === 'lazy' ? 'auto, ' : ''}(max-width: 767px) calc(100vw - 56px), 50vw`;
     });
     template.content.querySelectorAll('video[poster]').forEach(video => {
       const poster = video.getAttribute('poster');
