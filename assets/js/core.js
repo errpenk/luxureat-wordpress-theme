@@ -408,18 +408,15 @@ const luxWeChat = (() => {
       row.append(id, copy, status);
     }
     if (qr && !qr.closest("button, a") && !qr.classList.contains("lux-footer-qr")) {
-      const label = document.createElement("small");
       const zoom = button("", "lux-wx-zoom");
       const update = (large) => {
         block.classList.toggle("lux-wx-large", large);
         zoom.setAttribute("aria-expanded", String(large));
-        label.textContent = large ? (zh ? "收起二维码" : "Reduce QR code") : (zh ? "放大二维码" : "Enlarge QR code");
-        zoom.setAttribute("aria-label", label.textContent);
+        zoom.setAttribute("aria-label", large ? (zh ? "收起二维码" : "Reduce QR code") : (zh ? "放大二维码" : "Enlarge QR code"));
       };
       update(false);
       qr.before(zoom);
       zoom.append(qr);
-      if (placement === "quote_page") zoom.append(label);
       zoom.addEventListener("click", () => {
         const large = zoom.getAttribute("aria-expanded") !== "true";
         update(large);

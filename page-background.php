@@ -11,7 +11,13 @@ function luxureat_page_background_manifest() {
     $records = array();
     foreach (luxureat_migration_pages() as $route=>$page) {
         $mapping = get_post_meta($page->ID, '_luxureat_page_backgrounds', true);
-        if (is_array($mapping)) $records[] = array('route'=>$route, 'roles'=>array_keys(array_intersect_key($mapping, $allowed)));
+        $roles = is_array($mapping) ? array_keys(array_intersect_key($mapping, $allowed)) : array();
+        // Keep both quote image pickers available before selection and after clearing.
+        if (in_array($route, array('zh/cooperation', 'en/cooperation'), true)) {
+            $roles[] = 'quote-desktop';
+            $roles[] = 'quote-mobile';
+        }
+        if ($roles) $records[] = array('route'=>$route, 'roles'=>$roles);
     }
     return array('records'=>$records);
 }
