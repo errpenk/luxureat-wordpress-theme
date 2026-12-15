@@ -641,30 +641,26 @@ function luxLoadProductIndex(lang) {
 const luxProductMoney = (currency, amount) => `${currency}${Math.round(Number(amount) || 0)}`;
 
 function luxProductRecommendations(products, id, product, lang, labels, standalone) {
-  const productFamily = (productId) => productId
-    .replace(/-(?:60ml|250ml|50g|55g|80g|110g|170g|180g|275g|350g|350ml|500g)$/, "")
-    .replace(/-(?:water|oil)$/, "");
-  const productUse = (productId) => /honey/.test(productId) ? "sweet"
-    : /(?:oil|evoo)/.test(productId) ? "finishing"
-      : /(?:slices|whole)/.test(productId) ? "truffle-piece"
-        : /(?:sauce|juice)/.test(productId) ? "sauce"
-          : "";
-
-  const prefix = `${lang}-`;
-  const recommendations = Object.entries(products)
-    .filter(([key]) => key !== id && key.startsWith(prefix))
-    .map(([key, item], index) => ({
-      key,
-      item,
-      index,
-      score: (product.series && item.series === product.series ? 200 : 0)
-        + (productFamily(key) === productFamily(id) ? 100 : 0)
-        + (productUse(key) && productUse(key) === productUse(id) ? 40 : 0)
-        + (item.categories?.some((category) => product.categories?.includes(category)) ? 10 : 0),
-    }))
-    .sort((a, b) => b.score - a.score || a.index - b.index)
-    .slice(0, 6)
-    .map(({ key, item }) => [key, item]);
+  // Prefer an explicit series. Unlabelled products use their brand or type within the category.
+  const sameSeries = (item) => {
+    if (product.series) return item.series === product.series;
+    if (!product.category || product.category !== item.category) return false;
+    if (product.brand) return item.brand === product.brand;
+    return !product.typeKey || item.typeKey === product.typeKey;
+  };
+  const preferred = [], others = [];
+  for (const [key, item] of Object.entries(products)) {
+    if (key === id || key !== `${lang}-${item.id}`) continue;
+    (sameSeries(item) ? preferred : others).push([key, item]);
+  }
+  const shuffle = (items) => {
+    for (let i = items.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [items[i], items[j]] = [items[j], items[i]];
+    }
+    return items;
+  };
+  const recommendations = shuffle(preferred).concat(shuffle(others)).slice(0, 10);
   if (!recommendations.length) return "";
   return `<section class="lux-product-recent">
     <div class="lux-product-recent-inner">
