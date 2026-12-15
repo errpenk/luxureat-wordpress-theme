@@ -865,6 +865,12 @@ function initLuxProductDetails() {
         ${summaryBlock}
         ${luxProductRecommendations(products, id, product, lang, labels, false)}
       </article>`;
+    // Keep the photo pair between sections, outside the next heading and its divider.
+    if (caviar && product.storyMedia?.length === 2 && product.storyMedia.every(item => item.type === "image")) {
+      const sections = template.content.querySelectorAll(".lux-product-story > .lux-caviar-description > section");
+      const row = template.content.querySelector(".lux-product-story > .lux-elixir-story-videos");
+      if (row && sections.length > 1) sections[Math.ceil(sections.length / 2)].before(row);
+    }
     template.content.querySelectorAll('img').forEach(image => {
       const attributes = product.responsiveImages?.[image.getAttribute('src')];
       if (!attributes || image.srcset) return;

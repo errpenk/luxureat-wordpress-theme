@@ -7,7 +7,9 @@ function luxureat_product_document_suffix($product, $key, $lang) {
     return $lang === 'zh' ? '（英文）' : ' (Chinese)';
 }
 
-function luxureat_product_prose_html($html) {
+// Consume the optional row only when two complete sections can surround it.
+// Short or unstructured descriptions keep the original media position.
+function luxureat_product_prose_html($html, &$middle_row = '') {
     if ($html === '') return '';
     $document = new DOMDocument();
     $previous = libxml_use_internal_errors(true);
@@ -15,11 +17,21 @@ function luxureat_product_prose_html($html) {
     finally { libxml_clear_errors(); libxml_use_internal_errors($previous); }
     $body = $document->getElementsByTagName('body')->item(0);
     if (!$body || !$body->getElementsByTagName('h2')->length) return $html;
-    $result = '<div class="lux-caviar-description">'; $section = false;
+    $headings = 0;
+    foreach ($body->childNodes as $node) {
+        if ($node->nodeName === 'h2') $headings++;
+    }
+    $split = (int) ceil($headings / 2);
+    $result = '<div class="lux-caviar-description">';
+    $section = 0;
     foreach ($body->childNodes as $node) {
         if ($node->nodeName === 'h2') {
             if ($section) $result .= '</section>';
-            $section = true;
+            if ($section === $split && $middle_row !== '') {
+                $result .= $middle_row;
+                $middle_row = '';
+            }
+            $section++;
             $heading = $document->createElement('h3');
             foreach ($node->attributes as $attribute) $heading->setAttribute($attribute->name, $attribute->value);
             foreach (iterator_to_array($node->childNodes) as $child) $heading->appendChild($child->cloneNode(true));
@@ -76,12 +88,21 @@ function luxureat_render_product_detail($id, $lang) {
     }
     if (!$gallery && !empty($product['image'])) $gallery[$product['image']] = ($product['imageAlt'] ?? '') ?: $product['title'];
     $elixir = ($product['series'] ?? '') === 'TrufflElixir';
-    $prose = luxureat_product_prose_html($product['bodySlots']['proseHtml']);
     $summary_link = !empty($product['bodySlots']['summaryHtml']) ? '<a href="#lux-product-information">' . esc_html($copy('查看产品信息表格', 'View Product Overview Table')) . '</a>' : '';
     if (strpos($product['bodySlots']['summaryHtml'] ?? '', 'id="lux-product-label"') !== false) $summary_link .= '<a href="#lux-product-label">' . esc_html($copy('查看产品标签', 'View Product Label')) . '</a>';
     $showcase = $product['showcaseMedia'] ?? array();
     $showcase_videos = $product['showcaseVideoUrls'] ?? array();
     $story = $product['storyMedia'] ?? array();
+    $story_row = '';
+    if ($story) {
+        ob_start();
+        luxureat_product_detail_media($story, $product, $lang, true);
+        $story_row = '<div class="lux-product-videos lux-elixir-story-videos">' . ob_get_clean() . '</div>';
+    }
+    $caviar = ($product['category'] ?? '') === 'caviar';
+    $pair = $caviar && count($story) === 2 && array_column($story, 'type') === array('image', 'image');
+    $prose = $pair ? luxureat_product_prose_html($product['bodySlots']['proseHtml'], $story_row)
+                   : luxureat_product_prose_html($product['bodySlots']['proseHtml']);
     $storage = $product['storageImages'] ?? array();
     $uniform_gallery = $storage && !array_filter($storage, function ($image) {
         return ($image['thumbSrc'] ?? '') !== $image['src'];
@@ -149,12 +170,12 @@ function luxureat_render_product_detail($id, $lang) {
     </section>
     <?php endif; ?>
     <section class="lux-product-story<?php if ($uniform_gallery) echo ' has-uniform-gallery'; ?>"><h2><?php echo esc_html($copy('产品说明', 'Product Information')); ?></h2><?php echo $prose; ?>
-    <?php if ($story && ($product['category'] ?? '') !== 'caviar'): ?><div class="lux-product-videos lux-elixir-story-videos"><?php luxureat_product_detail_media($story, $product, $lang, true); ?></div><?php endif; ?>
+    <?php if (!$caviar) echo $story_row; ?>
     <?php if (!empty($product['videoUrls'])): ?><div class="lux-product-videos" aria-label="<?php echo esc_attr($copy('产品视频', 'Product videos')); ?>"><?php foreach ($product['videoUrls'] as $index => $src): ?><video data-lux-autoplay muted loop playsinline webkit-playsinline preload="none" poster="<?php echo esc_url($product['videoPosters'][$src] ?? ''); ?>" aria-label="<?php echo esc_attr($product['title'] . ' ' . $copy('视频', 'video') . ' ' . ($index + 1)); ?>"><source data-src="<?php echo esc_url($src); ?>" type="<?php echo esc_attr($product['mediaMimeTypes'][$src] ?? 'video/mp4'); ?>"></video><?php endforeach; ?></div><?php endif; ?>
     <?php if (!empty($product['videoNotes'])): ?><div class="lux-product-video-notes"><?php foreach (preg_split('/\n\s*\n/', $product['videoNotes']) as $paragraph): ?><p><?php echo esc_html($paragraph); ?></p><?php endforeach; ?></div><?php endif; ?>
     <?php if ($storage): ?><div class="lux-product-storage-gallery<?php echo ($product['category'] ?? '') === 'caviar' ? ' is-caviar' : ''; echo in_array('video', array_column($storage, 'type'), true) ? ' has-videos' : ''; ?>" style="--lux-storage-count: <?php echo count($storage); ?>"><?php foreach ($storage as $index => $media): ?><?php if (($media['type'] ?? '') === 'video'): ?><div data-storage-image="<?php echo (int) $index; ?>" class="<?php echo $index === 0 ? 'is-active' : ''; ?>"><video data-lux-autoplay muted loop playsinline webkit-playsinline preload="none" poster="<?php echo esc_url($media['poster']); ?>" aria-label="<?php echo esc_attr($product['title'] . ' ' . ($index + 1)); ?>"><source data-src="<?php echo esc_url($media['src']); ?>" type="<?php echo esc_attr($product['mediaMimeTypes'][$media['src']] ?? 'video/mp4'); ?>"></video></div><?php else: ?><picture data-storage-image="<?php echo (int) $index; ?>" class="<?php echo $index === 0 ? 'is-active' : ''; ?>"><source media="(max-width: 720px)" srcset="<?php echo esc_url($media['mobileSrc']); ?>"><img width="1200" height="675" loading="lazy" decoding="async" src="<?php echo esc_url($media['src']); ?>" alt="<?php echo esc_attr($media['alt'] ?? ($product['title'] . ' · ' . $copy('料理应用参考', 'Serving inspiration') . ' ' . ($index + 1))); ?>"></picture><?php endif; ?><?php endforeach; ?><div class="lux-product-storage-thumbs"><?php foreach ($storage as $index => $media): ?><button type="button" data-storage-index="<?php echo (int) $index; ?>" aria-pressed="<?php echo $index === 0 ? 'true' : 'false'; ?>" aria-label="<?php echo esc_attr($product['title'] . ' · ' . $copy('料理应用参考', 'Serving inspiration') . ' ' . ($index + 1)); ?>"><img width="120" height="120" sizes="230px" loading="lazy" decoding="async" src="<?php echo esc_url($media['poster'] ?? $media['thumbSrc'] ?? $media['mobileSrc']); ?>" alt=""></button><?php endforeach; ?></div></div><?php endif; ?>
     <?php if (!empty($product['storageNotes'])): ?><div class="lux-product-storage-notes"><?php foreach (preg_split('/\n\s*\n/', $product['storageNotes']) as $paragraph): ?><p><?php echo esc_html($paragraph); ?></p><?php endforeach; ?></div><?php endif; ?>
-    <?php if ($story && ($product['category'] ?? '') === 'caviar'): ?><div class="lux-product-videos lux-elixir-story-videos"><?php luxureat_product_detail_media($story, $product, $lang, true); ?></div><?php endif; ?>
+    <?php if ($caviar) echo $story_row; ?>
     <?php if (!empty($product['brochure'])): ?><nav class="lux-reader-article-links"><a class="lux-recipe-product-link" href="<?php echo esc_url(luxureat_static_url(($lang === 'en' ? 'en/' : '') . 'blog/caviar-after-opening')); ?>"><?php echo esc_html($copy('鱼子酱开封后的保存方法', 'How to Store Caviar After Opening')); ?><svg class="lux-lucide" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a class="lux-recipe-product-link" href="<?php echo esc_url($product['brochure']); ?>" target="_blank" rel="noopener"><?php echo esc_html($copy('阅读 LuxurEat 产品目录', 'Read the LuxurEat product brochure') . luxureat_product_document_suffix($product, 'brochure', $lang)); ?><svg class="lux-lucide" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a></nav><?php endif; ?>
     <?php if (!empty($product['relatedContent']['links'])): ?><nav class="lux-reader-article-links" aria-label="<?php echo esc_attr($product['relatedContent']['title'] ?? $copy('相关食谱与知识', 'Related recipes and knowledge')); ?>"><?php foreach ($product['relatedContent']['links'] as $link): ?><a class="lux-recipe-product-link" href="<?php echo esc_url($link[1]); ?>"><?php echo esc_html($link[0]); ?> ↗</a><?php endforeach; ?></nav><?php endif; ?>
     <?php if (!empty($product['relatedLinks'])): ?><nav class="lux-reader-article-links"><?php foreach ($product['relatedLinks'] as $link): ?><a class="lux-recipe-product-link" href="<?php echo esc_url($link['href']); ?>"><?php echo esc_html($link['label']); ?> ↗</a><?php endforeach; ?></nav><?php endif; ?>

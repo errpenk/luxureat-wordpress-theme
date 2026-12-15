@@ -14656,6 +14656,7 @@ html[lang^="zh"] body :is(#lux-search-title, .lux-search-result strong) { font-f
 
 .lux-product-nutrition { grid-column: auto; }
 .lux-caviar-description { display: grid; gap: 28px; }
+.lux-caviar-description > .lux-elixir-story-videos { margin-top: 0; min-width: 0; }
 .lux-caviar-description > section { margin: 0 !important; padding-top: 20px; border-top: 1px solid rgba(0,84,78,.15); }
 html[lang] body .lux-caviar-description :is(h3,h4) { margin: 0 0 12px; color: #00544e; font-size: 20px !important; line-height: 1.4 !important; font-weight: 700 !important; }
 .lux-caviar-description ul { margin: 0; padding-left: 1.25em; list-style: disc; }
