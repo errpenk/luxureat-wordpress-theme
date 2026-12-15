@@ -1663,7 +1663,9 @@ body.lux-reader-open {
   gap: 12px;
   max-height: min(76vh, 620px);
   overflow: auto;
+  scrollbar-width: none;
 }
+.lux-product-thumbs::-webkit-scrollbar { display: none; }
 .lux-product-thumb {
   width: 72px;
   aspect-ratio: 1;
@@ -1750,6 +1752,75 @@ body.lux-reader-open {
 .lux-product-image-lightbox button:focus-visible {
   color: #003734;
   background: #9df5ec;
+}
+.lux-product-stage {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 132px;
+  min-width: 0;
+}
+.lux-product-image-lightbox.is-gallery {
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  overscroll-behavior: contain;
+}
+.lux-product-image-lightbox.is-gallery > button {
+  display: grid;
+  place-items: center;
+  font: 300 30px/1 Arial, sans-serif;
+  padding: 0;
+}
+.lux-product-image-lightbox.is-gallery img:not([hidden]) {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+}
+.lux-product-stage .lux-product-expand,
+.lux-product-image-nav button {
+  --lux-control-bg: rgba(255,255,255,.9);
+  --lux-control-ink: #1c1b1b;
+  --lux-control-edge: rgba(28,27,27,.16);
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--lux-control-edge);
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  color: var(--lux-control-ink);
+  background: var(--lux-control-bg);
+  box-shadow: 0 1px 5px rgba(0,0,0,.1);
+  cursor: pointer;
+}
+.lux-product-stage .lux-product-expand { top: 12px; right: 12px; }
+.lux-product-image-nav button { top: 50%; transform: translateY(-50%); }
+.lux-product-image-nav .lux-product-prev { left: 10px; right: auto; }
+.lux-product-image-nav .lux-product-next { right: 10px; }
+.lux-product-stage :is(.lux-product-expand, .lux-product-image-nav button):is(:hover, :focus-visible) {
+  background: #fff;
+  border-color: #1c1b1b;
+}
+.lux-product-image-nav span {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 4px 10px;
+  background: rgba(255,255,255,.88);
+  color: #1c1b1b;
+  border-radius: 20px;
+  font: 600 13px/1.4 var(--lux-page-heading);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .06em;
+  pointer-events: none;
 }
 .lux-product-summary,
 .lux-product-panel .lux-reader-loading {

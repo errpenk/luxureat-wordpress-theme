@@ -438,30 +438,14 @@ function luxBindProductGallery(detail, body, lang) {
       if (storage) warmGallery.observe(storage);
     }
     galleryObserver.disconnect();
-    for (const element of [body, body.querySelector('.lux-product-gallery'), body.querySelector('.lux-product-image')]) {
+    const gallery = body.querySelector(".lux-product-gallery");
+    if (gallery) luxProductGalleryControls(gallery, imageLightbox, lang);
+    for (const element of [body, gallery, body.querySelector('.lux-product-image')]) {
       if (element) galleryObserver.observe(element);
     }
     luxCenterProductGallery(body);
   };
   detail.addEventListener("click", (event) => {
-    const galleryButton = event.target.closest("[data-product-gallery]");
-    if (galleryButton) {
-      const thumbImage = galleryButton.querySelector("img");
-      const mainImage = detail.querySelector("[data-product-main-image]");
-      if (thumbImage && mainImage) {
-        mainImage.srcset = thumbImage.srcset;
-        for (const name of ['width', 'height']) {
-          if (thumbImage.hasAttribute(name)) mainImage.setAttribute(name, thumbImage.getAttribute(name));
-          else mainImage.removeAttribute(name);
-        }
-        mainImage.src = thumbImage.src;
-        mainImage.alt = thumbImage.alt;
-        mainImage.closest(".lux-product-image")?.classList.toggle("is-secondary", galleryButton.dataset.productGallery !== "0");
-        detail.querySelectorAll("[data-product-gallery]").forEach((button) => button.classList.remove("is-active"));
-        galleryButton.classList.add("is-active");
-      }
-      return;
-    }
     const zoomButton = event.target.closest("[data-product-image-zoom]");
     if (zoomButton) {
       openPreview(zoomButton);
@@ -469,6 +453,103 @@ function luxBindProductGallery(detail, body, lang) {
     }
   });
   return { imageLightbox, observeGallery };
+}
+
+// The catalogue replaces the entire gallery on each product change.
+function luxProductGalleryControls(gallery, lightbox, lang) {
+  const thumbs = [...gallery.querySelectorAll("[data-product-gallery]")];
+  const main = gallery.querySelector(".lux-product-image");
+  if (thumbs.length < 2 || !main || gallery.querySelector(".lux-product-stage")) return;
+
+  const label = (zh, en) => lang === "zh" ? zh : en;
+  const control = (name, title, path) => `<button type="button" class="lux-product-${name}" aria-label="${title}">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>
+  </button>`;
+  const stage = document.createElement("div");
+  stage.className = "lux-product-stage";
+  main.before(stage);
+  stage.append(main);
+  stage.insertAdjacentHTML("beforeend", control("expand", label("全屏查看", "View fullscreen"), "M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"));
+  const nav = document.createElement("div");
+  nav.className = "lux-product-image-nav";
+  nav.innerHTML = control("prev", label("上一张", "Previous image"), "m15 5-7 7 7 7")
+    + control("next", label("下一张", "Next image"), "m9 5 7 7-7 7")
+    + '<span role="status" aria-atomic="true"></span>';
+  stage.append(nav);
+  const count = nav.querySelector("span");
+  const rail = gallery.querySelector(".lux-product-thumbs");
+  const mainImage = main.querySelector("[data-product-main-image]");
+  let index = 0;
+  const update = (current) => {
+    index = (current + thumbs.length) % thumbs.length;
+    const photo = thumbs[index].querySelector("img");
+    if (mainImage.src !== photo.src) {
+      mainImage.srcset = photo.srcset;
+      for (const name of ["width", "height"]) {
+        if (photo.hasAttribute(name)) mainImage.setAttribute(name, photo.getAttribute(name));
+        else mainImage.removeAttribute(name);
+      }
+      mainImage.src = photo.src;
+      mainImage.alt = photo.alt;
+    }
+    main.classList.toggle("is-secondary", index !== 0);
+    count.textContent = `${index + 1}/${thumbs.length}`;
+    thumbs.forEach((thumb, i) => {
+      thumb.setAttribute("aria-current", String(i === index));
+      thumb.classList.toggle("is-active", i === index);
+    });
+    // Scroll only the thumbnail rail, never the reader behind the preview.
+    const box = rail.getBoundingClientRect();
+    const item = thumbs[index].getBoundingClientRect();
+    rail.scrollTop += Math.min(0, item.top - box.top) || Math.max(0, item.bottom - box.bottom);
+    if (lightbox.open) {
+      const enlarged = lightbox.querySelector("img");
+      enlarged.src = photo.src;
+      enlarged.alt = photo.alt;
+    }
+  };
+  thumbs.forEach((thumb, i) => thumb.addEventListener("click", () => update(i)));
+  update(0);
+  const move = (step) => update(index + step);
+  nav.querySelector(".lux-product-prev").addEventListener("click", () => move(-1));
+  nav.querySelector(".lux-product-next").addEventListener("click", () => move(1));
+  const onKey = (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    event.preventDefault();
+    move(event.key === "ArrowLeft" ? -1 : 1);
+    if (thumbs.includes(event.target)) thumbs[index].focus({ preventScroll: true });
+  };
+  gallery.addEventListener("keydown", onKey);
+  let start;
+  const onStart = (event) => { start = event.touches.length === 1 ? event.touches[0] : null; };
+  const onEnd = (event) => {
+    if (!start) return;
+    const dx = event.changedTouches[0].clientX - start.clientX;
+    const dy = event.changedTouches[0].clientY - start.clientY;
+    start = null;
+    if (Math.abs(dx) > Math.max(40, Math.abs(dy) * 1.5)) {
+      event.preventDefault();
+      move(dx < 0 ? 1 : -1);
+    }
+  };
+  stage.addEventListener("touchstart", onStart, { passive: true });
+  stage.addEventListener("touchend", onEnd, { passive: false });
+
+  // Share the controls with the existing modal only while viewing this product's main images.
+  stage.querySelector(".lux-product-expand").addEventListener("click", () => main.click());
+  main.addEventListener("click", () => {
+    lightbox.classList.add("is-gallery");
+    lightbox.append(nav);
+    const session = new AbortController();
+    lightbox.addEventListener("keydown", onKey, { signal: session.signal });
+    lightbox.addEventListener("touchstart", onStart, { signal: session.signal, passive: true });
+    lightbox.addEventListener("touchend", onEnd, { signal: session.signal, passive: false });
+    lightbox.addEventListener("close", () => {
+      session.abort();
+      lightbox.classList.remove("is-gallery");
+      stage.append(nav);
+    }, { once: true });
+  });
 }
 
 function luxCenterProductGallery(body) {
