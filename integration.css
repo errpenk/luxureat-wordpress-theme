@@ -1708,9 +1708,11 @@ body.lux-reader-open {
 }
 .lux-product-image:hover img { transform: scale(1.04); }
 .lux-product-image-lightbox {
+  inset: 0;
+  margin: auto;
   width: fit-content;
   max-width: 94vw;
-  height: auto;
+  height: fit-content;
   max-height: 92dvh;
   padding: 0;
   border: 0;
