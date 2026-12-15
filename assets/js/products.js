@@ -538,6 +538,11 @@ function luxProductGalleryControls(gallery, lightbox, lang) {
 
   const stage = document.createElement("div");
   stage.className = "lux-product-stage";
+  // Capture the cover ratio once, before slide changes replace the image dimensions.
+  const mainImage = main.querySelector("[data-product-main-image]");
+  const width = Number(mainImage.getAttribute("width")) || mainImage.naturalWidth;
+  const height = Number(mainImage.getAttribute("height")) || mainImage.naturalHeight;
+  if (width > 0 && height > 0) stage.style.aspectRatio = `${width} / ${height}`;
   main.before(stage);
   stage.append(main);
   stage.insertAdjacentHTML("beforeend", luxImageButton("expand", lang === "zh" ? "全屏查看" : "View fullscreen", "M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"));
@@ -545,7 +550,6 @@ function luxProductGalleryControls(gallery, lightbox, lang) {
   stage.append(nav);
   const count = nav.querySelector("span");
   const rail = gallery.querySelector(".lux-product-thumbs");
-  const mainImage = main.querySelector("[data-product-main-image]");
   let index = 0;
   const update = (current) => {
     index = (current + thumbs.length) % thumbs.length;
@@ -559,7 +563,6 @@ function luxProductGalleryControls(gallery, lightbox, lang) {
       mainImage.src = photo.src;
       mainImage.alt = photo.alt;
     }
-    main.classList.toggle("is-secondary", index !== 0);
     count.textContent = `${index + 1}/${thumbs.length}`;
     thumbs.forEach((thumb, i) => {
       thumb.setAttribute("aria-current", String(i === index));

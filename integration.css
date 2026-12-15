@@ -1702,10 +1702,6 @@ body.lux-reader-open {
   object-position: center;
   transition: transform .7s ease;
 }
-.lux-product-thumb:not(:first-child) img,
-.lux-product-image.is-secondary img {
-  object-fit: cover;
-}
 .lux-product-image:hover img { transform: scale(1.04); }
 .lux-product-image-lightbox {
   inset: 0;
@@ -1757,11 +1753,17 @@ body.lux-reader-open {
 }
 .lux-product-stage {
   position: relative;
-  display: grid;
-  align-items: center;
+  width: 100%;
+  aspect-ratio: 1;
   min-height: 132px;
   min-width: 0;
 }
+.lux-product-stage > .lux-product-image {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.lux-product-stage > .lux-product-image img { height: 100%; }
 .lux-product-image-lightbox.is-gallery {
   inset: 0;
   margin: 0;
@@ -1843,6 +1845,7 @@ body.lux-reader-open {
     top: var(--lux-gallery-top, 78px);
     margin-top: var(--lux-gallery-start, 0px);
   }
+  .lux-product-stage,
   .lux-product-gallery .lux-product-image img { max-height: calc(95dvh - 92px); }
   .lux-product-gallery .lux-product-thumbs { max-height: min(76vh, 620px, calc(95dvh - 92px)); }
   .lux-product-after-purchase { grid-column: 2; grid-row: 2; align-self: end; }
@@ -2509,6 +2512,7 @@ body:has(.lux-nav.open) { overflow-x: hidden; }
   .lux-product-detail { padding: 0; }
   .lux-product-hero { min-height: 0; grid-template-columns: minmax(0, 1fr); padding: 70px 20px 48px; }
   .lux-product-hero .lux-product-image img { max-height: 42dvh; }
+  .lux-product-stage { max-height: 42svh; }
   .lux-product-gallery { grid-template-columns: 1fr; align-items: stretch; }
   .lux-product-thumbs { display: flex; flex-wrap: wrap; justify-content: center; max-height: none; order: 2; }
   .lux-product-thumb { width: calc((100% - 36px) / 4); flex: 0 1 calc((100% - 36px) / 4); }
@@ -14668,7 +14672,6 @@ html[lang^="zh"] .lux-cert-quote-slides [data-cert-quote] {
 }
 .lux-product-story p + p { margin-top: 1em; }
 
-.lux-product-gallery.is-caviar .lux-product-image.is-secondary img { object-fit: contain; }
 .lux-product-gallery.is-caviar .lux-product-image:hover img { transform: none; }
 html[lang^="zh"] body :is(#lux-search-title, .lux-search-result strong) { font-family: var(--lux-zh-headline) !important; font-weight: 700 !important; }
 
