@@ -89,6 +89,7 @@ function luxureat_render_product_detail($id, $lang) {
     if (!$gallery && !empty($product['image'])) $gallery[$product['image']] = ($product['imageAlt'] ?? '') ?: $product['title'];
     $elixir = ($product['series'] ?? '') === 'TrufflElixir';
     $summary_link = !empty($product['bodySlots']['summaryHtml']) ? '<a href="#lux-product-information">' . esc_html($copy('查看产品信息表格', 'View Product Overview Table')) . '</a>' : '';
+    if (!empty($product['bodySlots']['faqHtml'])) $summary_link .= '<a href="#lux-product-faq">' . esc_html($copy('产品常见问题', 'Product FAQs')) . '</a>';
     if (strpos($product['bodySlots']['summaryHtml'] ?? '', 'id="lux-product-label"') !== false) $summary_link .= '<a href="#lux-product-label">' . esc_html($copy('查看产品标签', 'View Product Label')) . '</a>';
     $showcase = $product['showcaseMedia'] ?? array();
     $showcase_videos = $product['showcaseVideoUrls'] ?? array();
@@ -180,9 +181,11 @@ function luxureat_render_product_detail($id, $lang) {
     <?php if (!empty($product['relatedContent']['links'])): ?><nav class="lux-reader-article-links" aria-label="<?php echo esc_attr($product['relatedContent']['title'] ?? $copy('相关食谱与知识', 'Related recipes and knowledge')); ?>"><?php foreach ($product['relatedContent']['links'] as $link): ?><a class="lux-recipe-product-link" href="<?php echo esc_url($link[1]); ?>"><?php echo esc_html($link[0]); ?> ↗</a><?php endforeach; ?></nav><?php endif; ?>
     <?php if (!empty($product['relatedLinks'])): ?><nav class="lux-reader-article-links"><?php foreach ($product['relatedLinks'] as $link): ?><a class="lux-recipe-product-link" href="<?php echo esc_url($link['href']); ?>"><?php echo esc_html($link['label']); ?> ↗</a><?php endforeach; ?></nav><?php endif; ?>
     </section>
-    <?php if (!empty($product['bodySlots']['summaryHtml'])): ?>
-    <hr class="lux-product-summary-rule"><section class="lux-product-summary-block"><?php echo $product['bodySlots']['summaryHtml']; ?></section>
+    <?php foreach (array('summaryHtml', 'faqHtml') as $slot): ?>
+    <?php if (!empty($product['bodySlots'][$slot])): ?>
+    <hr class="lux-product-summary-rule"><section class="lux-product-summary-block"><?php echo $product['bodySlots'][$slot]; ?></section>
     <?php endif; ?>
+    <?php endforeach; ?>
     </article></div></section></main>
     <?php
     echo luxureat_cms_responsive_images(ob_get_clean());

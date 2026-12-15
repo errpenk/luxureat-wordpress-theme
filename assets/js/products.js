@@ -859,7 +859,11 @@ function initLuxProductDetails() {
     const mediaRow = renderMediaRow(product.showcaseMedia);
     const content = product.relatedContent;
     const galleryImages = Array.from(new Set(galleryFor(product).filter(Boolean)));
-    const summaryLink = product.bodySlots?.summaryHtml ? `<a href="#lux-product-information" data-product-summary-link>${localized("查看产品信息表格", "View Product Overview Table")}</a>${product.bodySlots.summaryHtml.includes('id="lux-product-label"') ? `<a href="#lux-product-label" data-product-summary-link>${localized("查看产品标签", "View Product Label")}</a>` : ""}` : "";
+    const summaryLink = [
+      product.bodySlots?.summaryHtml && `<a href="#lux-product-information" data-product-summary-link>${localized("查看产品信息表格", "View Product Overview Table")}</a>`,
+      product.bodySlots?.faqHtml && `<a href="#lux-product-faq" data-product-summary-link>${localized("产品常见问题", "Product FAQs")}</a>`,
+      product.bodySlots?.summaryHtml?.includes('id="lux-product-label"') && `<a href="#lux-product-label" data-product-summary-link>${localized("查看产品标签", "View Product Label")}</a>`
+    ].filter(Boolean).join("");
     const documentSuffix = (key) => {
       const language = product.documentLanguages?.[key];
       return !["zh", "en"].includes(language) || language === lang ? "" : localized("（英文）", " (Chinese)");
@@ -869,7 +873,9 @@ function initLuxProductDetails() {
           ${content ? `<nav class="lux-reader-article-links" aria-label="${luxEscapeProductHtml(content.title)}">${content.links.map(([label, href]) => `<a class="lux-recipe-product-link" href="${luxEscapeProductHtml(href)}" data-lux-cta data-lux-cta-type="content" data-lux-cta-id="${luxEscapeProductHtml(product.id)}" data-lux-cta-location="product-story-related">${luxEscapeProductHtml(label)}<svg class="lux-lucide" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a>`).join("")}</nav>` : ""}
           ${product.relatedLinks ? `<nav class="lux-reader-article-links">${product.relatedLinks.map((link) => `<a class="lux-recipe-product-link" href="${luxEscapeProductHtml(link.href)}">${luxEscapeProductHtml(link.label)} ↗</a>`).join("")}</nav>` : ""}
           ${product.brochure ? `<nav class="lux-reader-article-links"><a class="lux-recipe-product-link" href="${luxEscapeProductHtml(product.brochure)}" target="_blank" rel="noopener">${localized("阅读 LuxurEat 产品目录", "Read the LuxurEat product brochure")}${documentSuffix("brochure")}<svg class="lux-lucide" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a></nav>` : ""}`;
-    const summaryBlock = product.bodySlots?.summaryHtml ? `<hr class="lux-product-summary-rule"><section class="lux-product-summary-block">${product.bodySlots.summaryHtml}</section>` : "";
+    const summaryBlock = [product.bodySlots?.summaryHtml, product.bodySlots?.faqHtml]
+      .filter(Boolean)
+      .map(html => `<hr class="lux-product-summary-rule"><section class="lux-product-summary-block">${html}</section>`).join("");
     const template = document.createElement('template');
     template.innerHTML = `
       <article data-inquiry-product="${luxEscapeProductHtml(product.id)}">
@@ -971,7 +977,9 @@ function initLuxProductDetails() {
     const summaryLink = event.target.closest("[data-product-summary-link]");
     if (summaryLink) {
       event.preventDefault();
-      const summary = body.querySelector(summaryLink.getAttribute("href") === "#lux-product-label" ? "#lux-product-label" : "#lux-product-information");
+      const target = summaryLink.getAttribute("href");
+      if (!["#lux-product-information", "#lux-product-faq", "#lux-product-label"].includes(target)) return;
+      const summary = body.querySelector(target);
       summary?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       summary?.focus({ preventScroll: true });
       return;
