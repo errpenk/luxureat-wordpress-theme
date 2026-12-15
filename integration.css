@@ -1723,6 +1723,9 @@ body.lux-reader-open {
   width: 94vw;
   max-width: 94vw;
   height: auto;
+  /* Reserve the close control's space until the full image or video metadata arrives. */
+  min-height: min(96px, 92dvh);
+  aspect-ratio: auto 16 / 9;
   max-height: 92dvh;
   display: block;
   object-fit: contain;
