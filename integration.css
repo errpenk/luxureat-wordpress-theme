@@ -6069,7 +6069,11 @@ html[lang^="en"] .lux-contact-choice-note { font-family: var(--lux-en-body); }
 }
 @media (max-width: 720px) {
   #inquiry {
-    background-image: linear-gradient(rgba(8, 8, 8, .8), rgba(8, 8, 8, .92)), var(--lux-bg-quote-mobile, none);
+    /* Frame the team behind the introduction, independently of form length. */
+    --quote-photo-height: clamp(760px, 210vw, 980px);
+    background:
+      linear-gradient(rgba(8, 8, 8, .74), rgba(8, 8, 8, .79) 68%, #101010) top / 100% var(--quote-photo-height) no-repeat,
+      var(--lux-bg-quote-mobile, none) top / auto var(--quote-photo-height) no-repeat #101010;
   }
 }
 .lux-partners-card {
