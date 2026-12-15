@@ -1717,8 +1717,11 @@ body.lux-reader-open {
   color: #003734;
   background: #9df5ec;
 }
-.lux-product-summary {
+.lux-product-summary,
+.lux-product-panel .lux-reader-loading {
   --lux-product-title-size: clamp(36px, 4vw, 64px);
+}
+.lux-product-summary {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 18px;
@@ -1859,6 +1862,14 @@ body.lux-reader-open {
   gap: 16px;
   width: 100%;
   margin-top: 40px;
+}
+@media (max-width: 720px), (pointer: coarse) {
+  .lux-product-videos,
+  .lux-product-showcase-videos {
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    overscroll-behavior-y: auto;
+  }
 }
 .lux-product-videos video {
   display: block;
@@ -13811,7 +13822,7 @@ html[lang] body .lux-brand-news-reader .lux-brand-news-meta {
   content: "·";
   margin-right: 18px;
 }
-html[lang] body .lux-brand-news-sheet #lux-reader-title {
+html[lang] body :is(.lux-brand-news-sheet, .lux-reader-loading:where(.is-news)) #lux-reader-title {
   margin: 0;
   color: #55514c;
   font: 500 40px/1.42 var(--lux-page-heading);
@@ -13968,14 +13979,14 @@ html[lang] body p.lux-further-reading {
   }
   html[lang] body .lux-brand-news-reader .lux-brand-news-meta { gap: 5px 10px; font-size: 10px !important; }
   .lux-brand-news-meta span + span::before { margin-right: 10px; }
-  html[lang] body .lux-brand-news-sheet #lux-reader-title { font-size: 30px !important; line-height: 1.42 !important; }
+  html[lang] body :is(.lux-brand-news-sheet, .lux-reader-loading:where(.is-news)) #lux-reader-title { font-size: 30px !important; line-height: 1.42 !important; }
   .lux-brand-news-event-link,
   .lux-brand-news-links > a { grid-template-columns: 74px minmax(0, 1fr) auto; gap: 12px; }
   .lux-brand-news-event-link > img,
   .lux-brand-news-links > a > img { width: 74px; height: 54px; }
 }
 html[lang^="zh"] body .lux-brand-news-reader .lux-brand-news-meta { font-size: 12px !important; }
-html[lang^="zh"] body .lux-brand-news-sheet #lux-reader-title {
+html[lang^="zh"] body :is(.lux-brand-news-sheet, .lux-reader-loading:where(.is-news)) #lux-reader-title {
   font-size: clamp(42px, 5vw, 72px) !important;
   line-height: 1.12 !important;
 }
@@ -14659,7 +14670,15 @@ html[lang^="en"] body :is(.lux-brand-news-reader, .lux-reader-layout, .lux-event
   overflow-wrap: anywhere;
 }
 .lux-reader-loading h2:empty { display: none; }
-.lux-reader-loading h2 { margin-bottom: 24px; font-size: 30px; }
+/* Heading size comes from the destination. All status views use the blog spacing. */
+html[lang] body .lux-reader-loading :is(#lux-reader-title, #lux-product-title) {
+  margin: 0 0 24px !important;
+  letter-spacing: normal;
+  line-height: 1.12 !important;
+}
+html[lang^="en"] body .lux-reader-loading :is(#lux-reader-title, #lux-product-title) {
+  line-height: 1.04 !important;
+}
 .lux-reader-loading p { color: #006a64; font-size: 18px; }
 .lux-cookie-banner[hidden] { display: none !important; }
 
@@ -14749,6 +14768,12 @@ body.lux-new-page .lux-new-categories article>div{text-align:center}
   .lux-section-motion.is-section-media.is-section-above { translate: var(--lux-media-offset, 0px) -28px; }
   .lux-section-motion.is-section-media.is-section-backdrop { translate: 0 0; scale: 1; }
   .lux-section-motion.is-section-media.is-section-visible { opacity: 1; translate: 0 0; scale: 1; }
+  /* Offscreen clips must not create vertical scroll range in a horizontal strip. */
+  @media (max-width: 720px), (pointer: coarse) {
+    :is(.lux-product-videos, .lux-product-showcase-videos) > .lux-section-motion.is-section-media {
+      translate: none;
+    }
+  }
   .lux-section-motion:is(:focus-within, :target),
   :is(a, button):focus-visible .lux-section-motion { opacity: 1 !important; translate: none; scale: none; transition: none; }
 }

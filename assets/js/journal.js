@@ -776,13 +776,13 @@ async function initLuxReader() {
     syncReaderTop();
   };
 
-  const showReaderLoading = (title = '') => {
-    body.innerHTML = `<article class="lux-reader-loading"><h2 id="lux-reader-title">${escapeHtml(title)}</h2><p role="status" aria-live="polite">${lang === "zh" ? "正在加载正文…" : "Loading article…"}</p></article>`;
+  const showReaderLoading = (title = '', kind = 'reader') => {
+    body.innerHTML = `<article class="lux-reader-loading${kind === "news" ? " is-news" : ""}"><h2 id="lux-reader-title">${escapeHtml(title)}</h2><p role="status" aria-live="polite">${lang === "zh" ? "正在加载正文…" : "Loading article…"}</p></article>`;
     showReader(labels());
   };
   const showReaderError = (title, id, kind = 'reader') => {
     const attribute = {reader:'data-reader-related', blog:'data-reader-open', news:'data-news-open'}[kind];
-    body.innerHTML = `<article class="lux-reader-loading"><h2 id="lux-reader-title">${escapeHtml(title)}</h2><p role="alert">${lang === "zh" ? "内容暂时无法加载，请重试。" : "Content is temporarily unavailable. Please retry."}</p><button type="button" ${attribute}="${escapeHtml(id)}">${lang === "zh" ? "重试" : "Retry"}</button></article>`;
+    body.innerHTML = `<article class="lux-reader-loading${kind === "news" ? " is-news" : ""}"><h2 id="lux-reader-title">${escapeHtml(title)}</h2><p role="alert">${lang === "zh" ? "内容暂时无法加载，请重试。" : "Content is temporarily unavailable. Please retry."}</p><button type="button" ${attribute}="${escapeHtml(id)}">${lang === "zh" ? "重试" : "Retry"}</button></article>`;
     showReader(labels());
   };
   window.luxReaderError = showReaderError;
@@ -1174,7 +1174,7 @@ async function initLuxReader() {
     const article = item?.[lang];
     if (!item || !article) return;
     enterView(`news:${id}`, push, preserveStack);
-    if (window.LUXUREAT_WP_CONTENT) showReaderLoading(article.title);
+    if (window.LUXUREAT_WP_CONTENT) showReaderLoading(article.title, "news");
     if (window.LUXUREAT_WP_CONTENT) {
       try {
         const response = await (window.luxFetchContent || fetch)(`${window.LUXUREAT_WP_CONTENT}news/${lang}/${encodeURIComponent(id)}`, { cache: "no-store" });
