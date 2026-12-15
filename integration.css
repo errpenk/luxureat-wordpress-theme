@@ -14999,7 +14999,11 @@ html[lang] body .lux-caviar-empty a:is(:hover, :focus-visible) { color: #e9c349 
 .lux-product-downloads:has(> a[href="#lux-product-faq"]) > a[href="#lux-product-information"] { grid-column: 1; }
 .lux-product-downloads:has(> a[href="#lux-product-faq"]) > a[href="#lux-product-faq"] { grid-column: 2; }
 .lux-product-summary-block:has(+ .lux-product-summary-rule) { padding-bottom: 32px; }
-.lux-product-faq { text-align: left; scroll-margin-top: 150px; }
+.lux-product-summary-block:has(> .lux-product-faq) { width: 100%; background: #fff; }
+.lux-product-faq {
+  width: min(780px, calc(100% - 48px)); margin-inline: auto;
+  text-align: left; scroll-margin-top: 150px; background: #fff;
+}
 .lux-product-faq details { border-top: 1px solid #d5dad7; }
 .lux-product-faq details:last-child { border-bottom: 1px solid #d5dad7; }
 .lux-product-faq summary, .lux-product-faq details p { font: 400 16px/1.7 var(--lux-page-body); }
@@ -15007,6 +15011,8 @@ html[lang] body .lux-caviar-empty a:is(:hover, :focus-visible) { color: #e9c349 
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   padding: 16px 0; cursor: pointer; list-style: none;
 }
+.lux-product-faq summary:is(:hover, :focus-visible),
+.lux-product-faq summary:is(:hover, :focus-visible)::after { color: #89670f; }
 .lux-product-faq summary::-webkit-details-marker { display: none; }
 .lux-product-faq summary::after {
   content: ""; flex: none; width: 14px; height: 14px; color: #00544e;
