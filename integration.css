@@ -14520,6 +14520,18 @@ html[lang] body .lux-caviar-description :is(h3,h4) { margin: 0 0 12px; color: #0
 
 .lux-product-story-image { display: block; min-width: 0; padding: 0; overflow: hidden; border: 0; background: transparent; cursor: zoom-in; }
 .lux-product-story-image img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; transition: transform .35s ease; }
+/* Keep portrait clips and landscape stills in equal frames, including the mobile strip. */
+.has-portrait-media > .lux-elixir-story-videos > :is(video, .lux-product-story-image) {
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  object-fit: cover;
+  scroll-snap-align: start;
+}
+.has-portrait-media > .lux-elixir-story-videos > .lux-product-story-image img {
+  height: 100%;
+  object-fit: cover;
+}
 .lux-product-story-image:is(:hover,:focus-visible) img { transform: scale(1.035); }
 .lux-product-storage-gallery.has-videos { grid-template-columns: 1fr; }
 .lux-product-storage-gallery.has-videos > [data-storage-image]:not(.is-active) { display: none; }
@@ -14613,7 +14625,9 @@ html[lang] body :is(.lux-page-top-hero,.lux-home-hero,.lux-gallery-hero,#quality
 @media (min-width: 721px) {
   .lux-product-storage-gallery.is-caviar > picture { height: clamp(320px, 45vw, 580px); max-width: 100%; justify-self: center; }
   .lux-product-storage-gallery.is-caviar > picture > img { width: auto; height: 100%; max-width: 100%; aspect-ratio: auto; object-fit: contain; }
+  .has-portrait-media > .lux-product-storage-gallery.is-caviar > picture,
   .lux-product-storage-gallery.is-caviar > picture:nth-of-type(-n + 3) { aspect-ratio: 1076 / 1088; }
+  .has-portrait-media > .lux-product-storage-gallery.is-caviar > picture > img,
   .lux-product-storage-gallery.is-caviar > picture:nth-of-type(-n + 3) > img { width: 100%; object-fit: cover; }
 }
 

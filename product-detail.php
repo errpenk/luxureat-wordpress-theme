@@ -77,6 +77,7 @@ function luxureat_render_product_detail($id, $lang) {
     $showcase = $product['showcaseMedia'] ?? array();
     $showcase_videos = $product['showcaseVideoUrls'] ?? array();
     $story = $product['storyMedia'] ?? array();
+    $portrait_story = $story && min(array_column($story, 'ratio')) < 1;
     $storage = $product['storageImages'] ?? array();
     $quote_product = implode(' · ', array_filter(array($product['title'], empty($product['sku']) ? '' : 'SKU: ' . $product['sku'])));
     $quote_format = $product['unit'] ?? '';
@@ -140,7 +141,7 @@ function luxureat_render_product_detail($id, $lang) {
         <?php endforeach; ?>
     </section>
     <?php endif; ?>
-    <section class="lux-product-story"><h2><?php echo esc_html($copy('产品说明', 'Product Information')); ?></h2><?php echo $prose; ?>
+    <section class="lux-product-story<?php if ($portrait_story) echo ' has-portrait-media'; ?>"><h2><?php echo esc_html($copy('产品说明', 'Product Information')); ?></h2><?php echo $prose; ?>
     <?php if ($story): ?><div class="lux-product-videos lux-elixir-story-videos"><?php luxureat_product_detail_media($story, $product, $lang, true); ?></div><?php endif; ?>
     <?php if (!empty($product['videoUrls'])): ?><div class="lux-product-videos" aria-label="<?php echo esc_attr($copy('产品视频', 'Product videos')); ?>"><?php foreach ($product['videoUrls'] as $index => $src): ?><video data-lux-autoplay muted loop playsinline webkit-playsinline preload="none" poster="<?php echo esc_url($product['videoPosters'][$src] ?? ''); ?>" aria-label="<?php echo esc_attr($product['title'] . ' ' . $copy('视频', 'video') . ' ' . ($index + 1)); ?>"><source data-src="<?php echo esc_url($src); ?>" type="<?php echo esc_attr($product['mediaMimeTypes'][$src] ?? 'video/mp4'); ?>"></video><?php endforeach; ?></div><?php endif; ?>
     <?php if (!empty($product['videoNotes'])): ?><div class="lux-product-video-notes"><?php foreach (preg_split('/\n\s*\n/', $product['videoNotes']) as $paragraph): ?><p><?php echo esc_html($paragraph); ?></p><?php endforeach; ?></div><?php endif; ?>
