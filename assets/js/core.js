@@ -912,7 +912,7 @@ const initLuxScrollReveal = (root = document) => {
     "dl > div", ".lux-recipe-details > div", ".lux-product-specs > div", ".lux-reader-table-wrap",
     ".lux-product-summary-table", ".lux-reader-meta-grid", ".lux-event-card-copy", ".lux-recipe-library-copy",
     ".lux-home-why-metrics > div", ".lux-home-exhibition-card > span", ".lux-reader-archive-copy",
-    ".lux-home-partnership-process summary",
+    ".lux-home-partnership-process summary", ".lux-vision-page .tc-faq > details", ".lux-vision-page .principle-grid > div",
     ".lux-event-reader-index [data-event-open] > span", ".lux-brand-news-event-link > span:not([aria-hidden])",
   ].join(", ");
   const textSelector = [
@@ -996,7 +996,7 @@ const initLuxScrollReveal = (root = document) => {
   const protectedMedia = [
     "[hidden]", "[aria-hidden=true]", "nav", ".lux-header", ".lux-footer", ".lux-newsletter",
     ".timeline", ".lux-home-timeline", ".vision-intro-rounds", ".lux-gallery-stage", ".lux-flip-orbit", ".lux-service-bento",
-    ".lux-home-service-card", ".lux-advantage-item", ".lux-new-filmstrip", ".lux-cert-network-story",
+    ".lux-home-service-card", ".tc-media", ".tc-contact", ".lux-advantage-item", ".lux-new-filmstrip", ".lux-cert-network-story",
     ".lux-home-exhibition-card",
     "[data-about-story]", "[data-chef-carousel]", "[data-exhibition-map]",
     ".lux-product-gallery", ".lux-product-thumb", ".lux-product-storage-gallery", ".lux-product-image-lightbox", ".lux-partnership-lightbox",
@@ -1828,19 +1828,62 @@ function initLuxHomeServiceCards() {
     const action = card.querySelector('div > b');
     if (!figure || !action) return;
     figure.append(action);
-    card.addEventListener('click', event => {
-      if (!matchMedia('(hover: none)').matches || event.detail === 0 || !event.target.closest('figure')) return;
-      if (card.classList.contains('is-active') && event.target.closest('b')) return;
-      event.preventDefault();
-      cards.forEach(other => other.classList.toggle('is-active', other === card));
+    bindImageAction(cards, card, 'figure', 'b');
+  });
+}
+
+// Touch previews the photo action first. Captions and keyboard links navigate directly.
+function bindImageAction(cards, card, media, action) {
+  card.addEventListener('click', event => {
+    if (!matchMedia('(hover: none)').matches || event.detail === 0 || !event.target.closest(media)) return;
+    if (card.classList.contains('is-active') && event.target.closest(action)) return;
+    event.preventDefault();
+    cards.forEach(other => other.classList.toggle('is-active', other === card));
+  });
+  card.addEventListener('focusout', () => card.classList.remove('is-active'));
+}
+
+function initVisionInteractions() {
+  const links = document.querySelectorAll('.lux-vision-page .tc-item, .lux-vision-page .tc-contact');
+  links.forEach(link => bindImageAction(links, link, '.tc-media, .direction-card-action, .tc-contact', '.direction-card-action'));
+
+  document.querySelectorAll('.lux-vision-page .principle-grid > div').forEach((card, index) => {
+    const title = card.querySelector('h2');
+    const copy = card.querySelector('p');
+    if (!title || !copy || card.querySelector('button')) return;
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'principle-toggle';
+    toggle.setAttribute('aria-label', title.textContent.trim());
+    if (!copy.id) copy.id = 'vision-principle-' + index;
+    toggle.setAttribute('aria-controls', copy.id);
+    const show = expanded => {
+      card.classList.toggle('is-showing-copy', expanded);
+      toggle.setAttribute('aria-expanded', String(expanded));
+      title.setAttribute('aria-hidden', String(expanded));
+      copy.setAttribute('aria-hidden', String(!expanded));
+    };
+    card.append(toggle);
+    card.classList.add('has-toggle');
+    show(false);
+    toggle.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') show(true);
     });
-    card.addEventListener('focusout', () => card.classList.remove('is-active'));
+    toggle.addEventListener('pointerleave', event => {
+      if (event.pointerType === 'mouse') show(false);
+    });
+    toggle.addEventListener('click', event => {
+      if (event.pointerType !== 'mouse') show(toggle.getAttribute('aria-expanded') !== 'true');
+    });
+    toggle.addEventListener('keydown', event => { if (event.key === 'Escape') show(false); });
+    toggle.addEventListener('blur', () => show(false));
   });
 }
 
 document.addEventListener("DOMContentLoaded", () => {
   initLuxHomeServiceCards();
   initLuxVisionCards();
+  initVisionInteractions();
   initLuxMobileParallax();
   initLuxScrollReveal();
   initLuxInfoPopovers();
