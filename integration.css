@@ -15005,9 +15005,12 @@ html[lang] body .lux-caviar-empty a:is(:hover, :focus-visible) { color: #e9c349 
 .lux-product-downloads:has(> a[href="#lux-product-faq"]) > a[href="#lux-product-faq"] { grid-column: 2; }
 .lux-product-summary-block:has(+ .lux-product-summary-rule) { padding-bottom: 32px; }
 .lux-product-summary-block:has(> .lux-product-faq) {
+  --faq-inset: clamp(56px, 6vw, 80px);
   --faq-row-padding: 16px;
+  width: 100%;
   /* The last question or answer already contributes one inset and a border. */
-  width: 100%; padding-block: 32px calc(32px - var(--faq-row-padding) - 1px); background: #fff;
+  padding-block: var(--faq-inset) calc(var(--faq-inset) - var(--faq-row-padding) - 1px);
+  background: #fff;
 }
 .lux-product-faq {
   width: min(780px, calc(100% - 48px)); margin-inline: auto;
