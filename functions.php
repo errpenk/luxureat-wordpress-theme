@@ -1475,7 +1475,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), 'bf92a187b16b3aed263e821c211d3c8c98d4da05')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), 'd3f1d8c00e943f70e6a1a25b1c63832c66dbd7d2')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }

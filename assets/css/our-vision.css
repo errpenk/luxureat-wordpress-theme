@@ -231,6 +231,8 @@ body.lux-vision-site .lux-newsletter{border-top:0}
 /* Match the home culture section's breathing room on phones. */
 @media(max-width:767px){
   .lux-vision-page>:is(.hero,.cooperation-banner,.heritage,.principles,.experience-band,.roadmap,.directions,.founder-section,.closing,.vision-footer-gallery){padding-block:80px}
+  .lux-vision-page>.heritage{padding-bottom:20px}
+  .lux-vision-page>.principles{padding-top:20px}
   .lux-vision-page .cooperation-banner-inner{padding-block:0}
   .lux-vision-page .hero{gap:48px}
   .lux-vision-page .closing{padding-bottom:32px}
@@ -243,9 +245,10 @@ body.lux-vision-site .lux-newsletter{border-top:0}
 }
 .lux-vision-page .principle-grid .has-toggle>h2,
 .lux-vision-page .principle-grid .has-toggle>p{
-  grid-area:1/1;align-self:start;transition:opacity .26s ease
+  grid-area:1/1;place-self:center;transition:opacity .26s ease
 }
-.lux-vision-page .principle-grid .has-toggle>p{opacity:0;align-self:end}
+.lux-vision-page .principle-grid .has-toggle>h2{text-align:center}
+.lux-vision-page .principle-grid .has-toggle>p{opacity:0;max-width:28em;text-align:left}
 .lux-vision-page .principle-grid .is-showing-copy>h2{opacity:0}
 .lux-vision-page .principle-grid .is-showing-copy>p{opacity:1}
 .lux-vision-page .principle-grid .has-toggle> :is(h2,p)[aria-hidden="false"]{transition-delay:.16s}
@@ -257,13 +260,12 @@ body.lux-vision-site .lux-newsletter{border-top:0}
   .lux-vision-page .principle-grid{grid-template-columns:1fr;text-align:center}
   .lux-vision-page .principle-grid .has-toggle{min-height:clamp(210px,54vw,280px);padding:24px}
   .lux-vision-page .principle-grid .has-toggle>:is(h2,p){
-    place-self:center;text-align:center;text-wrap:pretty;transition:none
+    text-align:center;text-wrap:pretty;transition:none
   }
   .lux-vision-page .principle-grid .has-toggle.is-section-visible>:is(h2,p){
     transition:opacity .32s ease
   }
   .lux-vision-page .principle-grid .has-toggle.is-section-visible>[aria-hidden="false"]{transition-delay:.2s}
-  .lux-vision-page .principle-grid .has-toggle>p{max-width:28em}
 }
 @media(prefers-reduced-motion:reduce){
   .lux-vision-page .principle-grid .has-toggle>:is(h2,p){transition:none!important}
@@ -360,7 +362,10 @@ body.lux-vision-site .lux-newsletter{border-top:0}
 #tincaviar .tc-item:active .direction-card-action{--lux-control-bg:var(--lux-ui-gold);--lux-control-ink:var(--lux-ui-white)}
 #tincaviar .tc-story>div{text-align:left}
 #tincaviar .tc-story .hero-description{text-align:left}
-#tincaviar .tc-story ul{width:100%;text-align:left}
+#tincaviar .tc-story ul{text-align:left}
+@media(max-width:767px){
+  #tincaviar .tc-story ul{width:fit-content;max-width:100%;margin-inline:auto}
+}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  #tincaviar .tc-item:is(:hover,:focus-visible) .tc-media img{transform:scale(1.035)}
 }
