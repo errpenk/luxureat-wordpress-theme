@@ -610,6 +610,10 @@ html[lang^="en"] .lux-nav > :is(a, .lux-nav-item) > a { letter-spacing: .1em !im
 .lux-search-dialog:focus { outline: none; }
 html[lang^="zh"] .lux-search-dialog { font-family: var(--lux-zh-body); }
 .lux-search-dialog::backdrop { background: #f8f7f4; }
+@media(min-width:768px){
+  dialog.lux-search-dialog{inset:0;width:95vw;height:95vh;height:95dvh;margin:auto;border:1px solid rgba(16,16,16,.18);box-shadow:0 28px 90px rgba(0,0,0,.42)}
+  dialog.lux-search-dialog::backdrop{background:rgba(9,9,8,.58);backdrop-filter:blur(10px)}
+}
 html:has(.lux-search-dialog[open]) { overflow: hidden; }
 .lux-search-panel {
   --search-gutter: max(18px, min(5vw, 38px), (100% - 900px) / 2);
