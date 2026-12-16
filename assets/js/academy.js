@@ -181,7 +181,7 @@ function initCaviarAcademy() {
   let matchingCards = cards;
   const pageNav = document.createElement("nav");
   list.after(pageNav);
-  const pagination = luxCreatePagination(pageNav, { total: () => matchingCards.length, scrollTarget: list, onChange: (page, size) => {
+  const pagination = luxCreatePagination(pageNav, { pageSize: 10, total: () => matchingCards.length, scrollTarget: list, onChange: (page, size) => {
     const start = (page - 1) * size;
     cards.forEach((card) => { card.hidden = true; });
     matchingCards.forEach((card, index) => { card.hidden = index < start || index >= start + size; });
