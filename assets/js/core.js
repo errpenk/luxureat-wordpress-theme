@@ -1782,25 +1782,35 @@ function initLuxSectionFlips() {
 
 
 
-function initLuxVisionCards() {
+function initLuxVisionCards(principles = new Map()) {
   const cards = document.querySelectorAll('.lux-vision-page .direction-card-media');
-  if (!cards.length) return;
-  let scheduled = false;
-  const update = () => {
-    scheduled = false;
-    const mobile = matchMedia('(max-width: 600px), (hover: none)').matches;
-    const viewport = window.visualViewport;
-    const center = (viewport?.offsetTop || 0) + (viewport?.height || window.innerHeight) / 2;
+  if (!cards.length && !principles.size) return;
+  const tiles = [...principles.keys()];
+  const centered = (items, center) => {
     let active = null, distance = Infinity;
-    cards.forEach(card => {
+    items.forEach(card => {
       const rect = card.getBoundingClientRect();
       const next = Math.abs((rect.top + rect.bottom) / 2 - center);
-      if (mobile && rect.top <= center && rect.bottom >= center && next < distance) {
+      if (rect.top <= center && rect.bottom >= center && next < distance) {
         active = card;
         distance = next;
       }
     });
+    return active;
+  };
+  let scheduled = false, tracking = false;
+  const update = () => {
+    scheduled = false;
+    const mobile = matchMedia('(max-width: 600px), (hover: none)').matches;
+    const stacked = tiles.length && matchMedia('(max-width: 767px)').matches;
+    const viewport = window.visualViewport;
+    const center = (viewport?.offsetTop || 0) + (viewport?.height || window.innerHeight) / 2;
+    const active = mobile ? centered(cards, center) : null;
+    const reading = stacked ? centered(tiles, center) : null;
     cards.forEach(card => card.classList.toggle('is-active', card === active));
+    // Clear the last mobile selection once on returning to the desktop hover layout.
+    if (stacked || tracking) principles.forEach((show, card) => show(card === reading));
+    tracking = stacked;
   };
   const schedule = () => {
     if (scheduled) return;
@@ -1847,6 +1857,7 @@ function initVisionInteractions() {
   const links = document.querySelectorAll('.lux-vision-page .tc-item, .lux-vision-page .tc-contact');
   links.forEach(link => bindImageAction(links, link, '.tc-media, .direction-card-action, .tc-contact', '.direction-card-action'));
 
+  const principles = new Map();
   document.querySelectorAll('.lux-vision-page .principle-grid > div').forEach((card, index) => {
     const title = card.querySelector('h2');
     const copy = card.querySelector('p');
@@ -1858,6 +1869,7 @@ function initVisionInteractions() {
     if (!copy.id) copy.id = 'vision-principle-' + index;
     toggle.setAttribute('aria-controls', copy.id);
     const show = expanded => {
+      if (toggle.getAttribute('aria-expanded') === String(expanded)) return;
       card.classList.toggle('is-showing-copy', expanded);
       toggle.setAttribute('aria-expanded', String(expanded));
       title.setAttribute('aria-hidden', String(expanded));
@@ -1866,11 +1878,12 @@ function initVisionInteractions() {
     card.append(toggle);
     card.classList.add('has-toggle');
     show(false);
+    principles.set(card, show);
     toggle.addEventListener('pointerenter', event => {
-      if (event.pointerType === 'mouse') show(true);
+      if (event.pointerType === 'mouse' && !matchMedia('(max-width: 767px)').matches) show(true);
     });
     toggle.addEventListener('pointerleave', event => {
-      if (event.pointerType === 'mouse') show(false);
+      if (event.pointerType === 'mouse' && !matchMedia('(max-width: 767px)').matches) show(false);
     });
     toggle.addEventListener('click', event => {
       if (event.pointerType !== 'mouse') show(toggle.getAttribute('aria-expanded') !== 'true');
@@ -1878,12 +1891,13 @@ function initVisionInteractions() {
     toggle.addEventListener('keydown', event => { if (event.key === 'Escape') show(false); });
     toggle.addEventListener('blur', () => show(false));
   });
+  return principles;
 }
 
 document.addEventListener("DOMContentLoaded", () => {
   initLuxHomeServiceCards();
-  initLuxVisionCards();
-  initVisionInteractions();
+  const principles = initVisionInteractions();
+  initLuxVisionCards(principles);
   initLuxMobileParallax();
   initLuxScrollReveal();
   initLuxInfoPopovers();

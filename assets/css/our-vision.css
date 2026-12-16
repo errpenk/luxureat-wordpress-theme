@@ -253,6 +253,18 @@ body.lux-vision-site .lux-newsletter{border-top:0}
   position:absolute;inset:0;width:100%;height:100%;background:transparent;padding:0;border:0;cursor:pointer
 }
 .lux-vision-page .principle-toggle:focus-visible{outline:2px solid var(--lux-ui-tiffany);outline-offset:-5px}
+@media(max-width:767px){
+  .lux-vision-page .principle-grid{grid-template-columns:1fr;text-align:center}
+  .lux-vision-page .principle-grid .has-toggle{min-height:clamp(210px,54vw,280px);padding:24px}
+  .lux-vision-page .principle-grid .has-toggle>:is(h2,p){
+    place-self:center;text-align:center;text-wrap:pretty;transition:none
+  }
+  .lux-vision-page .principle-grid .has-toggle.is-section-visible>:is(h2,p){
+    transition:opacity .32s ease
+  }
+  .lux-vision-page .principle-grid .has-toggle.is-section-visible>[aria-hidden="false"]{transition-delay:.2s}
+  .lux-vision-page .principle-grid .has-toggle>p{max-width:28em}
+}
 @media(prefers-reduced-motion:reduce){
   .lux-vision-page .principle-grid .has-toggle>:is(h2,p){transition:none!important}
 }
@@ -393,6 +405,19 @@ body.lux-vision-site .lux-newsletter{border-top:0}
 }
 
 #tincaviar .tc-story .hero-description{text-wrap:pretty}
+/* Keep the observed row stationary so the entrance cannot retrigger at the viewport edge. */
+@keyframes vision-faq-rise{from{transform:translateY(24px)}to{transform:translateY(0)}}
+@media screen and (prefers-reduced-motion:no-preference){
+  #tincaviar .tc-faq>details.lux-section-motion.is-section-visible{
+    --faq-delay:calc(2 * var(--lux-reveal-delay,0ms));
+    animation:lux-text-arrive .7s ease-out var(--faq-delay) backwards
+  }
+  #tincaviar .tc-faq>details.lux-section-motion.is-section-visible>summary{
+    animation:vision-faq-rise .7s cubic-bezier(.2,.7,.25,1) var(--faq-delay) backwards
+  }
+  #tincaviar .tc-faq>details:is(:focus-within,[open]){opacity:1!important}
+  #tincaviar .tc-faq>details:is(:focus-within,[open])>summary{transform:none!important}
+}
 #tincaviar .tc-faq summary:focus-visible{outline:2px solid var(--lux-ui-gold);outline-offset:3px}
 @media(min-width:768px){
   #tincaviar .tc-story .hero-description{max-width:100%}
