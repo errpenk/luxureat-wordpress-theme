@@ -14983,7 +14983,28 @@ html[lang] body .lux-product-summary-table small * { font-size: 12px !important;
 .lux-product-summary-table h2::after { content: none !important; }
 .lux-product-summary-table h2 { border: 0 !important; }
 .lux-product-downloads { align-items: baseline; }
-.lux-product-downloads > a:first-child:nth-last-child(3) { grid-column: 1 / -1; }
+.lux-product-downloads:has(> .lux-product-jumps) { width: 100%; }
+.lux-product-downloads > a:only-of-type { grid-column: 1 / -1; justify-self: start; }
+.lux-product-jumps {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: clamp(12px, 4%, 24px);
+  white-space: nowrap;
+  container: product-jumps / inline-size;
+}
+html[lang] body .lux-product-downloads .lux-product-jumps a span { font: inherit !important; letter-spacing: inherit !important; text-transform: inherit !important; color: inherit !important; }
+.lux-product-jumps a span:last-of-type { display: none; }
+@container product-jumps (width < 305px) {
+  html[lang] body .lux-product-jumps a.lux-content-link .lux-content-link-arrow { display: none !important; }
+}
+@container product-jumps (width < 440px) {
+  .lux-product-jumps a span:first-of-type { display: none; }
+  .lux-product-jumps a span:last-of-type { display: inline; }
+}
+@container product-jumps (width < 590px) {
+  .lux-product-jumps:lang(en) a span:first-of-type { display: none; }
+  .lux-product-jumps:lang(en) a span:last-of-type { display: inline; }
+}
 html[lang] body .lux-product-downloads a { min-width: 0; font-size: 16px !important; line-height: 1.5 !important; }
 /* Keep the availability action together, including its generated arrow. */
 html[lang] body .lux-caviar-empty a {
@@ -15001,12 +15022,6 @@ html[lang] body .lux-caviar-empty a:is(:hover, :focus-visible) { color: #e9c349 
 .lux-reader-copy .lux-product-summary-rule { margin-top: 32px; }
 .lux-product-summary-table { scroll-margin-top: 150px; }
 .lux-product-summary-table > .lux-product-label { margin: 32px 0 0; scroll-margin-top: 150px; }
-/* Keep the overview and FAQ together even when a download precedes them. */
-.lux-product-downloads:has(> a[href="#lux-product-faq"]) {
-  grid-template-columns: minmax(0, max-content) minmax(0, max-content);
-}
-.lux-product-downloads:has(> a[href="#lux-product-faq"]) > a[href="#lux-product-information"] { grid-column: 1; }
-.lux-product-downloads:has(> a[href="#lux-product-faq"]) > a[href="#lux-product-faq"] { grid-column: 2; }
 .lux-product-summary-block:has(+ .lux-product-summary-rule) { padding-bottom: 32px; }
 .lux-product-summary-block:has(> .lux-product-faq) {
   --faq-inset: clamp(56px, 6vw, 80px);

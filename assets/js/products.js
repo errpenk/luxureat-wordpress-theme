@@ -862,11 +862,14 @@ function initLuxProductDetails() {
     const mediaRow = renderMediaRow(product.showcaseMedia);
     const content = product.relatedContent;
     const galleryImages = Array.from(new Set(galleryFor(product).filter(Boolean)));
-    const summaryLink = [
-      product.bodySlots?.summaryHtml && `<a href="#lux-product-information" data-product-summary-link>${localized("查看产品信息表格", "View Product Overview Table")}</a>`,
-      product.bodySlots?.faqHtml && `<a href="#lux-product-faq" data-product-summary-link>${localized("产品常见问题", "Product FAQs")}</a>`,
-      product.bodySlots?.summaryHtml?.includes('id="lux-product-label"') && `<a href="#lux-product-label" data-product-summary-link>${localized("查看产品标签", "View Product Label")}</a>`
+    const jump = (target, full, short) =>
+      `<a href="#lux-product-${target}" data-product-summary-link><span>${full}</span><span>${short}</span></a>`;
+    const jumps = [
+      product.bodySlots?.summaryHtml && jump("information", localized("查看产品信息表格", "View Product Overview Table"), localized("信息表格", "Overview")),
+      product.bodySlots?.summaryHtml?.includes('id="lux-product-label"') && jump("label", localized("查看产品标签", "View Product Label"), localized("产品标签", "Label")),
+      product.bodySlots?.faqHtml && jump("faq", localized("产品常见问题", "Product FAQs"), localized("常见问题", "FAQs"))
     ].filter(Boolean).join("");
+    const summaryLink = jumps ? `<div class="lux-product-jumps">${jumps}</div>` : "";
     const documentSuffix = (key) => {
       const language = product.documentLanguages?.[key];
       return !["zh", "en"].includes(language) || language === lang ? "" : localized("（英文）", " (Chinese)");

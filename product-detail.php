@@ -88,9 +88,13 @@ function luxureat_render_product_detail($id, $lang) {
     }
     if (!$gallery && !empty($product['image'])) $gallery[$product['image']] = ($product['imageAlt'] ?? '') ?: $product['title'];
     $elixir = ($product['series'] ?? '') === 'TrufflElixir';
-    $summary_link = !empty($product['bodySlots']['summaryHtml']) ? '<a href="#lux-product-information">' . esc_html($copy('查看产品信息表格', 'View Product Overview Table')) . '</a>' : '';
-    if (!empty($product['bodySlots']['faqHtml'])) $summary_link .= '<a href="#lux-product-faq">' . esc_html($copy('产品常见问题', 'Product FAQs')) . '</a>';
-    if (strpos($product['bodySlots']['summaryHtml'] ?? '', 'id="lux-product-label"') !== false) $summary_link .= '<a href="#lux-product-label">' . esc_html($copy('查看产品标签', 'View Product Label')) . '</a>';
+    $jump = static function ($target, $full, $short) {
+        return '<a href="#lux-product-' . esc_attr($target) . '"><span>' . esc_html($full) . '</span><span>' . esc_html($short) . '</span></a>';
+    };
+    $summary_link = !empty($product['bodySlots']['summaryHtml']) ? $jump('information', $copy('查看产品信息表格', 'View Product Overview Table'), $copy('信息表格', 'Overview')) : '';
+    if (strpos($product['bodySlots']['summaryHtml'] ?? '', 'id="lux-product-label"') !== false) $summary_link .= $jump('label', $copy('查看产品标签', 'View Product Label'), $copy('产品标签', 'Label'));
+    if (!empty($product['bodySlots']['faqHtml'])) $summary_link .= $jump('faq', $copy('产品常见问题', 'Product FAQs'), $copy('常见问题', 'FAQs'));
+    if ($summary_link) $summary_link = '<div class="lux-product-jumps">' . $summary_link . '</div>';
     $showcase = $product['showcaseMedia'] ?? array();
     $showcase_videos = $product['showcaseVideoUrls'] ?? array();
     $story = $product['storyMedia'] ?? array();
