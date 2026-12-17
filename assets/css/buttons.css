@@ -210,7 +210,8 @@
   .lux-chat-greeting > div button { --lux-control-bg: var(--lux-ui-white); }
   #private-label a:is(.lux-down-hover, .border-b),
   .lux-about-program--identity .lux-about-program-lead a.lux-context-link,
-  #core-services .lux-card-photo-three a.lux-context-link {
+  #core-services .lux-card-photo-three a.lux-context-link,
+  #italian-flavor-recipes p a.lux-context-link {
     --lux-action-link: var(--lux-ui-tiffany);
     --lux-action-link-hover: var(--lux-ui-gold-light);
   }

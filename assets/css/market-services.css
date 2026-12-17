@@ -185,7 +185,7 @@ html[lang="en"] .lux-ms-faq p { font-family: var(--lux-en-body); }
 .lux-ms-cta .lux-ms-shell { max-width: 940px; }
 .lux-ms-cta p { max-width: 760px; margin: 20px auto 28px; color: #bdc9c7; font: 400 17px/1.75 var(--lux-zh-body, var(--lux-page-heading)); }
 html[lang="en"] .lux-ms-cta p { font-family: var(--lux-en-body); }
-.lux-ms-cta a {
+.lux-ms-cta .lux-ms-shell > a {
   min-height: 48px;
   display: inline-flex;
   align-items: center;
@@ -199,7 +199,7 @@ html[lang="en"] .lux-ms-cta p { font-family: var(--lux-en-body); }
   text-transform: uppercase;
   transition: color .2s ease, border-color .2s ease, transform .2s ease;
 }
-.lux-ms-cta a:hover { color: #9df5ec; border-color: #9df5ec; transform: translateY(-2px); }
+.lux-ms-cta .lux-ms-shell > a:hover { color: #9df5ec; border-color: #9df5ec; transform: translateY(-2px); }
 @media (max-width: 900px) {
   .lux-ms-heading { grid-template-columns: 1fr; gap: 28px; }
   .lux-ms-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -223,7 +223,7 @@ html[lang="en"] .lux-ms-cta p { font-family: var(--lux-en-body); }
 }
 @media (prefers-reduced-motion: reduce) {
   .lux-ms-faq summary::after,
-  .lux-ms-cta a,
+  .lux-ms-cta .lux-ms-shell > a,
   .lux-ms-inline-link { transition: none; }
 }
 
