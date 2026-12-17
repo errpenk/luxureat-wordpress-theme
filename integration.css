@@ -1756,10 +1756,10 @@ body.lux-reader-open {
   background: #9df5ec;
 }
 .lux-product-stage {
+  align-self: center;
   position: relative;
   width: 100%;
   aspect-ratio: 1;
-  min-height: 132px;
   min-width: 0;
 }
 .lux-product-stage > .lux-product-image {
@@ -1778,6 +1778,8 @@ body.lux-reader-open {
   overscroll-behavior: contain;
 }
 .lux-product-image-lightbox.is-gallery > button {
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
   display: grid;
   place-items: center;
   font: 300 30px/1 Arial, sans-serif;
@@ -1829,6 +1831,61 @@ body.lux-reader-open {
   font-variant-numeric: tabular-nums;
   letter-spacing: .06em;
   pointer-events: none;
+}
+:is(.lux-product-stage, .lux-product-image-lightbox.is-gallery) .lux-product-image-nav span {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+}
+.lux-product-image-lightbox.is-gallery .lux-product-image-nav span {
+  bottom: max(16px, env(safe-area-inset-bottom));
+}
+.lux-product-image-lightbox.is-gallery .lux-product-prev { left: max(10px, env(safe-area-inset-left)); }
+.lux-product-image-lightbox.is-gallery .lux-product-next { right: max(10px, env(safe-area-inset-right)); }
+
+/* Reserve the row even while the navigation buttons are inside the lightbox. */
+.lux-product-stage.has-short-cover {
+  --control-size: 36px;
+  --control-gap: 8px;
+  margin-bottom: calc(var(--control-gap) + var(--control-size) + 4px);
+}
+.lux-product-stage.has-short-cover :is(.lux-product-image-nav, .lux-product-expand) {
+  position: absolute;
+  top: calc(100% + var(--control-gap));
+}
+.lux-product-stage.has-short-cover .lux-product-expand { right: 0; }
+.lux-product-stage.has-short-cover .lux-product-image-nav {
+  left: 0;
+  max-width: calc(100% - var(--control-size) - 16px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lux-product-stage.has-short-cover .lux-product-image-nav :is(button, span) {
+  position: relative;
+  inset: auto;
+  transform: none;
+}
+.lux-product-stage.has-short-cover .lux-product-next { order: 1; }
+.lux-product-stage.has-short-cover .lux-product-image-nav span {
+  width: 44px;
+  font-size: 14px;
+  letter-spacing: .12em;
+  padding: 0;
+  background: transparent;
+  text-align: center;
+}
+.lux-product-stage.has-short-cover :is(.lux-product-expand, .lux-product-image-nav button) {
+  flex: none;
+  width: var(--control-size);
+  height: var(--control-size);
+  background: rgba(255,255,255,.65);
+  box-shadow: none;
+}
+.lux-product-stage.has-short-cover :is(.lux-product-expand, .lux-product-image-nav button)::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
 }
 .lux-product-summary,
 .lux-product-panel .lux-reader-loading {

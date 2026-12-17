@@ -614,7 +614,11 @@ function luxProductGalleryControls(gallery, lightbox, lang) {
 function luxCenterProductGallery(body) {
   const gallery = body.querySelector('.lux-product-gallery');
   const image = gallery?.querySelector('.lux-product-image');
-  if (!image || !body.clientHeight || !matchMedia('(min-width: 721px)').matches) return;
+  if (!image || !body.clientHeight) return;
+  // Measure only the image frame so the extra controls row cannot flip the breakpoint.
+  const stage = image.closest('.lux-product-stage');
+  if (stage) stage.classList.toggle('has-short-cover', image.getBoundingClientRect().height < 180);
+  if (!matchMedia('(min-width: 721px)').matches) return;
   const header = Math.max(0, (parseFloat(getComputedStyle(body.closest('.lux-product-panel'), '::before').height) || 0) - body.offsetTop);
   const galleryHeight = gallery.getBoundingClientRect().height;
   const top = Math.max(header + 12, (body.clientHeight + header - galleryHeight) / 2);
