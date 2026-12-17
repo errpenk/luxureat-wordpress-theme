@@ -14908,6 +14908,7 @@ body.lux-new-page .lux-new-supply-note,
 body.lux-new-page .lux-new-editorial-intro>h2+p{text-align:center}
 body.lux-new-page .lux-new-actions{justify-content:center}
 body.lux-new-page .lux-new-categories article>div{text-align:center}
+html[lang^="zh"] .lux-new-features header > span { font-size: 18px; }
 
 /* Text fades in place so scroll anchors, table columns and line positions stay stable. */
 @keyframes lux-text-arrive { from { opacity: 0; } }
