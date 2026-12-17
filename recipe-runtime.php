@@ -1,7 +1,7 @@
 <?php
 defined('ABSPATH') || exit;
 
-function luxureat_recipe_record($post) {
+function luxureat_validated_recipe_data($post) {
     if (!$post || $post->post_status !== 'publish' || $post->post_password !== '') return new WP_Error('luxureat_recipe_missing', 'Recipe unavailable.', array('status' => 404));
     $data = json_decode(get_post_meta($post->ID, '_luxureat_recipe_data', true), true);
     if (!is_array($data)) return new WP_Error('luxureat_recipe_missing', 'Recipe presentation unavailable.', array('status' => 404));
@@ -29,7 +29,13 @@ function luxureat_recipe_record($post) {
         $data['extraVideoMimes'][] = get_post_mime_type((int) $id);
         $data['extraVideoRatios'][$index] = (float) $ratio;
     }
-    return array_merge($data, array('type' => 'recipe', 'lang' => $lang, 'source' => $source,
+    return array_merge($data, array('type' => 'recipe', 'lang' => $lang, 'source' => $source));
+}
+
+function luxureat_recipe_record($post) {
+    $data = luxureat_validated_recipe_data($post);
+    if (is_wp_error($data)) return $data;
+    return array_merge($data, array(
         'title' => html_entity_decode(get_the_title($post), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
         'intro' => html_entity_decode(get_the_excerpt($post), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
         'image' => luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'full') ?: ''),

@@ -1436,16 +1436,21 @@ function luxureat_static_register_cookie_header_callback() {
 }
 add_action('init', 'luxureat_static_register_cookie_header_callback', 0);
 
+function luxureat_static_rewrite_rules() {
+    $rules = array();
+    foreach (array(luxureat_static_routes(), luxureat_static_aliases()) as $paths) {
+        foreach ($paths as $path => $target) {
+            $rules['^' . preg_quote($path, '/') . '/?$'] = 'index.php?luxureat_path=' . $path;
+        }
+    }
+    $rules['^$'] = 'index.php?luxureat_path=__home';
+    return $rules;
+}
+
 function luxureat_static_register_routes() {
-    foreach (array_keys(luxureat_static_routes()) as $route) {
-        add_rewrite_rule('^' . preg_quote($route, '/') . '/?$', 'index.php?luxureat_path=' . $route, 'top');
+    foreach (luxureat_static_rewrite_rules() as $pattern => $query) {
+        add_rewrite_rule($pattern, $query, 'top');
     }
-
-    foreach (array_keys(luxureat_static_aliases()) as $alias) {
-        add_rewrite_rule('^' . preg_quote($alias, '/') . '/?$', 'index.php?luxureat_path=' . $alias, 'top');
-    }
-
-    add_rewrite_rule('^$', 'index.php?luxureat_path=__home', 'top');
 }
 add_action('init', 'luxureat_static_register_routes');
 
@@ -1476,14 +1481,24 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), 'dbf3f8c0aa309bfd51d0cd7c9dedcc997d67a6c6')));
-    if (get_option('luxureat_static_route_version') === $route_version) {
-        return;
-    }
+    // Keep cache purges tied to deployments and routing changes. Only rebuild
+    // WordPress permalinks when the actual ordered rewrite rules change.
+    $previous = get_option('luxureat_static_route_version');
+    $route_version = array(
+        'build' => 'c1aa35021c5677d815a7d4ce838c3ce2256be70b',
+        'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
+    );
+    if (is_array($previous) && isset($previous['rules']) &&
+        ($previous['build'] ?? null) === $route_version['build'] &&
+        ($previous['routes'] ?? null) === $route_version['routes']) return;
+    $route_version['rules'] = md5(wp_json_encode(luxureat_static_rewrite_rules()));
     if (!get_option('luxureat_reading_metadata_upgraded_v1') && !wp_next_scheduled('luxureat_upgrade_reading_metadata')) {
         wp_schedule_single_event(time(), 'luxureat_upgrade_reading_metadata');
     }
-    flush_rewrite_rules(false);
+    // A legacy scalar version has no rule fingerprint. Refresh once on upgrade.
+    if (!is_array($previous) || ($previous['rules'] ?? null) !== $route_version['rules']) {
+        flush_rewrite_rules(false);
+    }
     if (function_exists('wp_cache_clear_cache')) {
         wp_cache_clear_cache();
     }

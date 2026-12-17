@@ -44,7 +44,7 @@ function luxureat_content_route_available($route) {
     }
     if (!in_array($meta['cms_kind'] ?? '', array('blog', 'news', 'product', 'recipe'), true)) return true;
     $post = luxureat_cms_post($meta['cms_source'], $meta['lang'], $meta['cms_kind']);
-    return $post && $post->post_status === 'publish' && $post->post_password === '' && ($meta['cms_kind'] !== 'recipe' || !is_wp_error(luxureat_recipe_record($post))) && ($meta['cms_kind'] !== 'product' || (class_exists('DOMDocument') && luxureat_validated_product_data($post)));
+    return $post && $post->post_status === 'publish' && $post->post_password === '' && ($meta['cms_kind'] !== 'recipe' || !is_wp_error(luxureat_validated_recipe_data($post))) && ($meta['cms_kind'] !== 'product' || (class_exists('DOMDocument') && luxureat_validated_product_data($post)));
 }
 
 function luxureat_blog_metadata($post) {

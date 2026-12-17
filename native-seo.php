@@ -41,7 +41,8 @@ function luxureat_route_index() {
     $catalog = &$luxureat_seo_catalog;
     if ($catalog !== null) return $catalog;
     $catalog = array(); $ids = array();
-    $posts = get_posts(array('post_type'=>array('post', 'page'), 'post_status'=>array_keys(get_post_stati()), 'numberposts'=>-1,
+    // Route identities use post meta only. Fetch tags for the current page on demand.
+    $posts = get_posts(array('update_post_term_cache'=>false, 'post_type'=>array('post', 'page'), 'post_status'=>array_keys(get_post_stati()), 'numberposts'=>-1,
         'meta_query'=>array('relation'=>'OR', array('key'=>'_luxureat_kind', 'compare'=>'EXISTS'), array('key'=>'_luxureat_migration_route', 'compare'=>'EXISTS'))));
     foreach ($posts as $post) {
         $page = $post->post_type === 'page';

@@ -8,21 +8,22 @@ function luxureat_root_metadata($filename) {
     if ($filename === 'robots.txt') return "User-agent: *\n" . ($public ? "Disallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\nDisallow: /wp-login.php\n\nSitemap: " . home_url('/sitemap.xml') . "\n" : "Disallow: /\n");
     if ($filename === 'sitemap.xml') return $public ? luxureat_seo_sitemap() : '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"/>';
     $site = get_option('wpseo_titles', array()); $name = $site['website_name'] ?? get_bloginfo('name');
-    $catalog = $public ? luxureat_static_seo_catalog() : array();
+    $catalog = $public ? luxureat_static_seo_catalog(false) : array();
     if ($filename === 'llms.txt') {
         $text = '# ' . str_replace(array("\r","\n"), ' ', $name) . "\n\n";
         foreach (array('zh','en') as $lang) {
             $text .= '## ' . ($lang === 'zh' ? '中文' : 'English') . "\n\n";
             foreach ($catalog as $route=>$meta) {
                 if ($meta['cms_kind'] !== 'page' || $meta['lang'] !== $lang || !$meta['indexable'] || !luxureat_content_route_available($route)) continue;
-                $text .= '- [' . str_replace(array("\r","\n"), ' ', $meta['title']) . '](' . luxureat_seo_canonical(get_post($meta['native_id']), $route) . '): ' . str_replace(array("\r","\n"), ' ', $meta['description']) . "\n";
+                $fields = luxureat_route_seo_text($route);
+                $text .= '- [' . str_replace(array("\r","\n"), ' ', $fields['title']) . '](' . luxureat_seo_canonical(get_post($meta['native_id']), $route) . '): ' . str_replace(array("\r","\n"), ' ', $fields['description']) . "\n";
             }
             $text .= "\n";
         }
         return $text;
     }
     $home = array();
-    foreach (array('zh','en') as $route) if (isset($catalog[$route]) && $catalog[$route]['indexable'] && luxureat_content_route_available($route)) { $home = $catalog[$route]; break; }
+    foreach (array('zh','en') as $route) if (isset($catalog[$route]) && $catalog[$route]['indexable'] && luxureat_content_route_available($route)) { $home = luxureat_route_seo_text($route); break; }
     return wp_json_encode(array('ard_version'=>'1.0','system_id'=>home_url('/'),'capabilities'=>array(array('name'=>$name,'description'=>$home['description'] ?? '', 'url'=>home_url('/'),'keywords'=>array(),'representativeQueries'=>array()))), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . "\n";
 }
 
@@ -41,6 +42,7 @@ function luxureat_static_publish_root_metadata() {
     $lock = fopen($directory . '/.luxureat-metadata.lock', 'c');
     if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) { if ($lock) fclose($lock); return; }
     // Read after locking and after all editor writes, including deletions.
+    luxureat_reset_render_indexes();
     $GLOBALS['luxureat_seo_catalog'] = null;
     $GLOBALS['luxureat_cms_posts'] = array();
     $dirty = get_option('luxureat_root_metadata_dirty', '');
