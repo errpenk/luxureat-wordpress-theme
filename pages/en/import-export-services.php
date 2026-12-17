@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/tailwind-site.css?v=20261205-soy-seo-performance2'); ?>">
 
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/newsletter.css?v=20261205-soy-seo-performance2'); ?>">
-<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/market-services.css?v=' . filemtime(get_template_directory() . '/assets/css/market-services.css')); ?>">
+<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/market-services.css?v=' . luxureat_asset_version('assets/css/market-services.css')); ?>">
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/import-export-catalogues.css?v=20261211-catalogue-layout'); ?>">
 <link rel="icon" type="image/png" href="<?php echo esc_url(luxureat_shared_logo_url('en')); ?>">
 <link rel="ard" href="https://luxureat.cn/.well-known/ard.json">

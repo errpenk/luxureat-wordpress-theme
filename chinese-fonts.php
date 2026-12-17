@@ -64,7 +64,7 @@ function luxureat_chinese_font_head($route) {
     $subset = luxureat_heading_subset($needed['heading'], $directory);
     if ($subset !== '') {
         list($file, $range) = $subset;
-        $url = esc_url($base . $file . '?v=' . filemtime($directory . $file));
+        $url = esc_url($base . $file . '?v=' . luxureat_asset_version('assets/fonts/chinese/' . $file));
         echo '<link rel="preload" as="font" type="font/woff2" crossorigin href="' . $url . '">';
         $early = '@font-face{font-family:"KingHwa Current View";font-weight:700;font-style:normal;font-display:swap;src:url("' . $url . '") format("woff2");unicode-range:' . $range . '}';
         $heading_missing = true;
@@ -81,7 +81,7 @@ function luxureat_chinese_font_head($route) {
             echo '<link rel="preload" as="font" type="font/woff2" crossorigin href="' . esc_url($url) . '">';
         }
     }
-    $url = $base . 'fonts.css?v=' . filemtime($directory . 'fonts.css');
+    $url = $base . 'fonts.css?v=' . luxureat_asset_version('assets/fonts/chinese/fonts.css');
     echo '<link rel="stylesheet" href="' . esc_url($url) . '" media="print" onload="this.media=&#39;all&#39;"><noscript><link rel="stylesheet" href="' . esc_url($url) . '"></noscript>';
     echo '<style data-lux-critical-fonts>';
     foreach (array('heading'=>array('KingHwa Page Critical', 700), 'body'=>array('ZhiSong Page Critical', 400)) as $role=>$face) {
