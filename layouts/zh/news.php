@@ -32,7 +32,7 @@
 </header>
 <!-- lux:header:end -->
 <?php
-$meta = luxureat_static_seo_catalog()[luxureat_current_route()] ?? null;
+$meta = luxureat_static_seo_catalog(false)[luxureat_current_route()] ?? null;
 if ($meta && luxureat_content_route_available(luxureat_current_route())) {
     if ($meta['cms_kind'] === 'product') luxureat_render_product_detail($meta['cms_source'], $meta['lang']);
     else luxureat_cms_detail($meta['cms_source'], $meta['lang'], $meta['cms_kind']);

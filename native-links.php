@@ -6,13 +6,13 @@ function luxureat_current_route() {
     return $path === '' || $path === '__home' ? 'zh' : ($aliases[$path] ?? $path);
 }
 function luxureat_language_url($lang) {
-    $catalog = luxureat_static_seo_catalog(); $route = luxureat_current_route(); $meta = $catalog[$route] ?? null;
+    $catalog = luxureat_static_seo_catalog(false); $route = luxureat_current_route(); $meta = $catalog[$route] ?? null;
     if ($meta && $meta['lang'] === $lang && luxureat_content_route_available($route)) return luxureat_static_url($route);
     $peer_route = $meta['alternate'] ?? ''; $peer = $catalog[$peer_route] ?? null;
     return $peer && $peer['lang'] === $lang && luxureat_content_route_available($peer_route) ? luxureat_static_url($peer_route) : luxureat_static_url($lang);
 }
 function luxureat_page_navigation_link($route) {
-    $meta = luxureat_static_seo_catalog()[$route] ?? null;
+    $meta = luxureat_static_seo_catalog(false)[$route] ?? null;
     if (!$meta || $meta['cms_kind'] !== 'page' || !luxureat_content_route_available($route)) return '';
     $title = preg_replace('/^(?:中文|English)\s*·\s*/u', '', trim(get_the_title($meta['native_id'])));
     if ($title === '') return '';

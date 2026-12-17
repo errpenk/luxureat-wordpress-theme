@@ -23,3 +23,7 @@ npm run check
 Use `--critical-only` to refresh compact fonts and coverage without changing the existing complete ranges. This can use the deployed common body font as its body source; characters outside that source remain covered by the complete ranged fonts.
 
 The generator checks actual WOFF2 glyph coverage and disjoint ranges. Native checks verify inline first-view faces, payload limits, and ranged delivery. Original fonts are not required for normal theme builds.
+
+After rebuilding the complete ranges, run `python3 tools/split-font-punctuation.py` to separate common punctuation from large mixed blocks. The original URLs stay available for previously cached CSS. The new rules have disjoint coverage. The CSS and the early range selector both use the same versioned files.
+
+For optional title acceleration run `python3 tools/build-heading-subsets.py --heading-source /path/to/KingHwa-OldSong-v3.ttf --pages /tmp/current-public-chinese-pages` with public HTML snapshots containing the font-wait script. A compact face is selected by the SHA-256 digest of sorted unique missing characters. Only the font files are shipped. Titles without an exact match, on hosts without mb_ord, or with missing files continue using the full ranges. Run `npm run check` after generation.

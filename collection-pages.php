@@ -8,7 +8,7 @@ function luxureat_collection_detail_links($page, $content) {
     $kind = array('blog'=>'blog', 'brand'=>'news', 'product'=>'product', 'recipe'=>'recipe')[preg_replace('~^(?:zh|en)/~', '', $route)] ?? '';
     if (!$kind || !in_array($lang, array('zh', 'en'), true)) return $content;
     $links = array();
-    foreach (luxureat_static_seo_catalog() as $target=>$meta) {
+    foreach (luxureat_static_seo_catalog(false) as $target=>$meta) {
         $collection = $kind === 'blog' && $meta['cms_kind'] === 'page'
             && metadata_exists('post', $meta['native_id'], '_luxureat_collection') && preg_match('~^(?:en/)?blog/~', $target);
         if (($meta['cms_kind'] !== $kind && !$collection) || $meta['lang'] !== $lang || !$meta['indexable'] || !luxureat_content_route_available($target)) continue;

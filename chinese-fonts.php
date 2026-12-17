@@ -10,7 +10,7 @@ function luxureat_chinese_font_text() {
         $text = array('heading'=>$heading[1][0] ?? '', 'body'=>implode(' ', array_slice($paragraphs[1], 0, 2)));
     } else {
         $route = luxureat_current_route();
-        $meta = luxureat_static_seo_catalog()[$route] ?? null;
+        $meta = luxureat_static_seo_catalog(false)[$route] ?? null;
         $post = $meta && $meta['lang'] === 'zh' && luxureat_content_route_available($route) ? get_post($meta['native_id']) : null;
         $text = array('heading'=>$post ? $post->post_title : '', 'body'=>$post ? $post->post_excerpt : '');
     }
@@ -31,6 +31,21 @@ function luxureat_font_range_pattern($ranges) {
     return '/[' . $characters . ']/u';
 }
 
+// Match only the exact missing glyph set. Unknown or edited headings keep
+// the complete ranged fallback. No page text or URL is used as a file path.
+function luxureat_heading_subset($text, $directory) {
+    if (!function_exists('mb_ord') || !preg_match_all('/[^\x{0000}-\x{00ff}]/u', $text, $matches)) return '';
+    $chars = array_unique($matches[0]);
+    if (count($chars) > 32) return '';
+    sort($chars, SORT_STRING);
+    $name = 'headings/' . hash('sha256', implode('', $chars)) . '.woff2';
+    if (!is_readable($directory . $name)) return '';
+    $ranges = array_map(function ($char) {
+        return sprintf('U+%X', mb_ord($char, 'UTF-8'));
+    }, $chars);
+    return array($name, implode(',', $ranges));
+}
+
 function luxureat_chinese_font_head($route) {
     luxureat_early_page_assets($route);
     $directory = __DIR__ . '/assets/fonts/chinese/';
@@ -46,8 +61,17 @@ function luxureat_chinese_font_head($route) {
     $css = file_get_contents($directory . 'fonts.css');
     preg_match_all('~@font-face\{font-family:"([^"]+)";font-weight:(\d+);[^}]*src:url\("((heading|body)-\d+\.woff2\?v=[a-f0-9]+)"\)[^}]*unicode-range:([^}]+)\}~', $css, $faces, PREG_SET_ORDER);
     $early = ''; $heading_missing = false;
+    $subset = luxureat_heading_subset($needed['heading'], $directory);
+    if ($subset !== '') {
+        list($file, $range) = $subset;
+        $url = esc_url($base . $file . '?v=' . filemtime($directory . $file));
+        echo '<link rel="preload" as="font" type="font/woff2" crossorigin href="' . $url . '">';
+        $early = '@font-face{font-family:"KingHwa Current View";font-weight:700;font-style:normal;font-display:swap;src:url("' . $url . '") format("woff2");unicode-range:' . $range . '}';
+        $heading_missing = true;
+    }
     foreach ($faces as $face) {
         $role = $face[4];
+        if (($role === 'heading' && $subset !== '') || $needed[$role] === '') continue;
         if (!preg_match(luxureat_font_range_pattern($face[5]), $needed[$role])) continue;
         $family = $role === 'heading' ? 'KingHwa Current View' : 'ZhiSong Current View';
         $url = $base . $face[3];

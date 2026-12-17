@@ -365,7 +365,13 @@
     "recipe-body.woff2": 30156,
     "latin.woff2": 19044,
     "our-vision-heading.woff2": 35636,
-    "our-vision-body.woff2": 24480
+    "our-vision-body.woff2": 24480,
+    "heading-900.woff2": 9652,
+    "heading-901.woff2": 12352,
+    "heading-902.woff2": 20048,
+    "body-900.woff2": 3724,
+    "body-901.woff2": 5488,
+    "body-902.woff2": 4808
   },
   "coverage": {
     "about-us-heading.woff2": "U+4E1A,U+4E2D,U+4E8B,U+4E8E,U+4EA7,U+4EC5,U+4EEC,U+4F01,U+4F5C,U+4F7F,U+5173,U+5206,U+52A1,U+5355,U+535A,U+53D7,U+53D9,U+5408,U+54C1,U+5546,U+56FD,U+573A,U+5BA2,U+5E02,U+5ECA,U+5FC5,U+613F,U+6211,U+63A5,U+653F,U+65B0,U+666F,U+670D,U+672F,U+6790,U+724C,U+7528,U+753B,U+7684,U+77E5,U+79C1,U+7B56,U+7CFB,U+8054,U+827A,U+83DC,U+8981,U+8BA4,U+8BC1,U+8BC6,U+8C31,U+8D28,U+95FB,U+9690,U+9875,U+98DF,U+9996",

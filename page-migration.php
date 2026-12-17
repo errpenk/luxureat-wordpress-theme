@@ -2,7 +2,8 @@
 if (!defined('ABSPATH')) exit;
 
 function luxureat_migration_manifest() {
-    $manifest = json_decode(file_get_contents(__DIR__ . '/migration-pages.json'), true);
+    static $manifest;
+    if (!isset($manifest)) $manifest = json_decode(file_get_contents(__DIR__ . '/migration-pages.json'), true);
     return is_array($manifest) ? $manifest : array();
 }
 

@@ -169,7 +169,7 @@ add_action('after_setup_theme', function () { add_theme_support('post-thumbnails
 
 function luxureat_static_routes() {
     // Rebuilding the native catalog invalidates this request's derived layout map.
-    $catalog = luxureat_static_seo_catalog();
+    $catalog = luxureat_static_seo_catalog(false);
     if (isset($GLOBALS['luxureat_resolved_routes'])) return $GLOBALS['luxureat_resolved_routes'];
     $routes = require get_template_directory() . '/routes.php';
     foreach ($catalog as $route => $meta) {
@@ -674,7 +674,7 @@ function luxureat_cms_canonical($canonical) {
     $lang = get_post_meta($post->ID, '_luxureat_lang', true);
     $kind = get_post_meta($post->ID, '_luxureat_kind', true);
     if (!$source || !$lang || !$kind) return $canonical;
-    foreach (luxureat_static_seo_catalog() as $route => $meta) {
+    foreach (luxureat_static_seo_catalog(false) as $route => $meta) {
         if (($meta['cms_source'] ?? '') === $source && ($meta['cms_kind'] ?? '') === $kind && $meta['lang'] === $lang) {
             return luxureat_seo_canonical($post, $route);
         }
@@ -689,7 +689,7 @@ function luxureat_static_disable_yoast_output() {
     $path = $path === '' || $path === '__home' ? 'zh' : $path;
     $aliases = luxureat_static_aliases();
     $route = isset($aliases[$path]) ? $aliases[$path] : $path;
-    if (!isset(luxureat_static_seo_catalog()[$route]) || !function_exists('YoastSEO')) {
+    if (!isset(luxureat_static_seo_catalog(false)[$route]) || !function_exists('YoastSEO')) {
         return;
     }
 
@@ -705,7 +705,7 @@ function luxureat_static_public_plugin_output() {
     $route = isset($aliases[$path]) ? $aliases[$path] : $path;
     $object = get_queried_object();
     $category = isset($object->taxonomy) && $object->taxonomy === 'category';
-    if (!isset(luxureat_static_seo_catalog()[$route]) && !is_singular(array('post', 'page')) && !$category) return;
+    if (!isset(luxureat_static_seo_catalog(false)[$route]) && !is_singular(array('post', 'page')) && !$category) return;
     add_filter('jetpack_photon_skip_image', '__return_true');
     if (!is_user_logged_in() && in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', array('GET', 'HEAD'), true)) {
         // Newsletter proofs expire in 15 minutes, so cached HTML must stay younger.
@@ -733,7 +733,7 @@ function luxureat_static_seo_head() {
     $path = $path === '' || $path === '__home' ? 'zh' : $path;
     $aliases = luxureat_static_aliases();
     $route = isset($aliases[$path]) ? $aliases[$path] : $path;
-    $catalog = luxureat_static_seo_catalog();
+    $catalog = luxureat_static_seo_catalog(false);
     if (!isset($catalog[$route])) {
         return;
     }
@@ -741,6 +741,7 @@ function luxureat_static_seo_head() {
     $meta = $catalog[$route];
     if (!luxureat_content_route_available($route)) return;
     $post = get_post($meta['native_id']);
+    $meta += luxureat_route_seo_text($route);
     if (($meta['cms_kind'] ?? '') !== 'page') {
         if ($post) {
             $meta['datePublished'] = get_the_date('c', $post);
@@ -953,7 +954,7 @@ function luxureat_static_assets() {
         'blog/tartare' => array('image-variants', 'core', 'content-links', 'search', 'chat', 'academy-index', 'reader-share', 'academy'),
         'en/blog/tartare' => array('image-variants', 'core', 'content-links', 'search', 'chat', 'academy-index', 'reader-share', 'academy'),
     );
-    $native = luxureat_static_seo_catalog()[$path] ?? null;
+    $native = luxureat_static_seo_catalog(false)[$path] ?? null;
     if ($native && $native['cms_kind'] !== 'page') {
         $assets_by_path[$path] = array('image-variants', 'core', 'content-links', 'search');
         if ($native['cms_kind'] === 'product') {
@@ -1475,7 +1476,7 @@ add_action('after_switch_theme', 'luxureat_static_flush_rewrites');
 add_action('switch_theme', 'flush_rewrite_rules');
 
 function luxureat_static_refresh_changed_routes() {
-    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '915d2d7f345f62a17979309cfeaa818ab1b6d9a5')));
+    $route_version = md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases(), '71e3796f304588196bf4604f928862addc6ab1fe')));
     if (get_option('luxureat_static_route_version') === $route_version) {
         return;
     }

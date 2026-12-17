@@ -30,7 +30,7 @@ function luxureat_baidu_update_url($id) {
     $canonical = trim((string) get_post_meta($id, '_yoast_wpseo_canonical', true));
     $url = explode('#', $canonical ?: get_permalink($post), 2)[0];
     if (wp_parse_url($url, PHP_URL_HOST) !== wp_parse_url(home_url('/'), PHP_URL_HOST)) return '';
-    foreach (luxureat_static_seo_catalog() as $route=>$meta) {
+    foreach (luxureat_static_seo_catalog(false) as $route=>$meta) {
         if ($url === luxureat_static_url($route) && $meta['indexable'] && luxureat_content_route_available($route)) return $url;
     }
     return '';

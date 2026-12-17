@@ -26,7 +26,7 @@ foreach (array('added_post_meta', 'updated_post_meta', 'deleted_post_meta') as $
 }
 
 function luxureat_content_route_available($route) {
-    $catalog = luxureat_static_seo_catalog();
+    $catalog = luxureat_static_seo_catalog(false);
     if (!isset($catalog[$route])) return false;
     $meta = $catalog[$route];
     if (($meta['cms_kind'] ?? '') === 'page') {
@@ -522,7 +522,7 @@ function luxureat_product_guide_href($href, $lang) {
     $post = luxureat_cms_post($source, $lang, $kind);
     if (!$post) return $href;
     $route = get_post_meta($post->ID, '_luxureat_route', true);
-    $meta = luxureat_static_seo_catalog()[$route] ?? array();
+    $meta = luxureat_static_seo_catalog(false)[$route] ?? array();
     if (($meta['cms_source'] ?? '') !== $source || $meta['lang'] !== $lang || $meta['cms_kind'] !== $kind || !luxureat_content_route_available($route)) return $href;
     return luxureat_static_url($route);
 }

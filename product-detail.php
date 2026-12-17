@@ -63,7 +63,7 @@ function luxureat_product_detail_media($items, $product, $lang, $story = false) 
 // candidates, including a changed gallery order or an intentionally empty one.
 function luxureat_product_view($lang) {
     $route = luxureat_current_route();
-    $meta = luxureat_static_seo_catalog()[$route] ?? null;
+    $meta = luxureat_static_seo_catalog(false)[$route] ?? null;
     if (!$meta || !luxureat_content_route_available($route)) {
         return '<main class="lux-article-page"><p role="status">' . esc_html($lang === 'zh' ? '内容暂时无法访问，请稍后重试。' : 'Content is unavailable. Please try again later.') . '</p></main>';
     }

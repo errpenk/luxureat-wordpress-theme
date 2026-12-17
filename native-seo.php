@@ -8,7 +8,35 @@ function luxureat_seo_text($post, $key, $default = '') {
     return trim(html_entity_decode(wp_strip_all_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
 }
 
-function luxureat_static_seo_catalog() {
+// Routing, availability and sitemaps only need identities. Keep the full
+// catalog for metadata exports and callers that expect the original API.
+function luxureat_static_seo_catalog($with_text = true) {
+    $catalog = luxureat_route_index();
+    if ($with_text) {
+        foreach ($catalog as $route => $meta) {
+            $catalog[$route] += luxureat_route_seo_text($route);
+            unset($catalog[$route]['seo_text']);
+        }
+    }
+    return $catalog;
+}
+
+function luxureat_route_seo_text($route) {
+    global $luxureat_seo_catalog;
+    if (!isset($luxureat_seo_catalog[$route])) return array();
+    // Memoize in the same request-local index so edits invalidate both together.
+    if (!isset($luxureat_seo_catalog[$route]['seo_text'])) {
+        $post = get_post($luxureat_seo_catalog[$route]['native_id']);
+        if (!$post) return array('title'=>'', 'description'=>'');
+        $luxureat_seo_catalog[$route]['seo_text'] = array(
+            'title'=>luxureat_seo_text($post, '_yoast_wpseo_title', $post->post_title),
+            'description'=>luxureat_seo_text($post, '_yoast_wpseo_metadesc', $post->post_excerpt),
+        );
+    }
+    return $luxureat_seo_catalog[$route]['seo_text'];
+}
+
+function luxureat_route_index() {
     global $luxureat_seo_catalog;
     $catalog = &$luxureat_seo_catalog;
     if ($catalog !== null) return $catalog;
@@ -28,8 +56,6 @@ function luxureat_static_seo_catalog() {
         if ($page && metadata_exists('post', $post->ID, '_luxureat_collection')) $type = 'CollectionPage';
         $meta = array('native_id'=>$post->ID, 'cms_source'=>$page ? $route : get_post_meta($post->ID, '_luxureat_source_id', true),
             'cms_kind'=>$kind, 'lang'=>$lang, 'type'=>$type, 'alternate'=>'',
-            'title'=>luxureat_seo_text($post, '_yoast_wpseo_title', $post->post_title),
-            'description'=>luxureat_seo_text($post, '_yoast_wpseo_metadesc', $post->post_excerpt),
             'indexable'=>get_post_meta($post->ID, '_yoast_wpseo_meta-robots-noindex', true) !== '1');
         if ($kind === 'product') {
             $data = json_decode(get_post_meta($post->ID, '_luxureat_product_data', true), true);
@@ -58,9 +84,9 @@ function luxureat_post_keywords($id) {
 }
 
 function luxureat_cms_seo_overrides($route, $include_keywords = true) {
-    $catalog = luxureat_static_seo_catalog(); $meta = $catalog[$route] ?? null;
+    $catalog = luxureat_static_seo_catalog(false); $meta = $catalog[$route] ?? null;
     if (!$meta || !luxureat_content_route_available($route)) return array();
-    $fields = array_intersect_key($meta, array_flip(array('title', 'description')));
+    $fields = luxureat_route_seo_text($route);
     if ($include_keywords && $meta['cms_kind'] !== 'page') {
         $keywords = luxureat_post_keywords($meta['native_id']);
         if ($keywords !== null) $fields['keywords'] = $keywords;
@@ -76,7 +102,7 @@ function luxureat_static_seo_value($field, $unused = '') {
 
 function luxureat_seo_robots($robots) {
     $route = luxureat_current_route();
-    $meta = luxureat_static_seo_catalog()[$route] ?? null;
+    $meta = luxureat_static_seo_catalog(false)[$route] ?? null;
     if (!$meta || !luxureat_content_route_available($route)) return $robots;
     if (!$meta['indexable'] || (in_array($route, array('zh/product', 'en/product'), true) && isset($_GET['category']))) $robots['noindex'] = true;
     if (get_post_meta($meta['native_id'], '_yoast_wpseo_meta-robots-nofollow', true) === '1') $robots['nofollow'] = true;
@@ -247,7 +273,7 @@ add_action('admin_notices', function () {
 function luxureat_sitemap_routes() {
     $rows = array();
     $host = wp_parse_url(home_url(), PHP_URL_HOST);
-    foreach (luxureat_static_seo_catalog() as $route => $meta) {
+    foreach (luxureat_static_seo_catalog(false) as $route => $meta) {
         if (!$meta['indexable'] || !luxureat_content_route_available($route)) continue;
         $post = get_post($meta['native_id']);
         if (!$post) continue;
@@ -311,7 +337,7 @@ add_filter('wp_sitemaps_posts_pre_url_list', function ($urls, $type, $page) {
 }, 10, 3);
 
 function luxureat_seo_sitemap() {
-    $catalog = luxureat_static_seo_catalog(); $rows = array();
+    $catalog = luxureat_static_seo_catalog(false); $rows = array();
     $routes = luxureat_sitemap_routes();
     $by_route = array();
     foreach ($routes as $url => $row) $by_route[$row['route']] = $url;
