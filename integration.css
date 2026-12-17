@@ -14883,11 +14883,15 @@ html[lang^="en"] body .lux-reader-loading :is(#lux-reader-title, #lux-product-ti
 }
 .lux-cert-results-lead > blockquote { background: #e5e3de; }
 
-/* Center certification content on phones without changing desktop alignment. */
+/* Certification typography and phone layout. */
 body:has(#certification-system) :is(.lux-cert-network-marks strong,.lux-cert-network-marks small,.lux-cert-partnership-notes strong,.lux-cert-partnership-notes span){font-size:18px!important}
 @media(max-width:767px){
   body:has(#certification-system) main{text-align:center}
-  body:has(#certification-system) main :is(h1,h2,h3,h4,h5,p,blockquote,figcaption,dt,dd,article,li){text-align:center}
+  body:has(#certification-system) main :is(h1,h2,h3,h4,h5,blockquote,figcaption,dt,dd,article,li){text-align:center}
+  body:has(#certification-system) :is(.lux-cert-hero-note,main p,main .lux-cert-partnership-notes span){text-align:left!important}
+  /* These card subtitles share a paragraph with their descriptions. */
+  body:has(#certification-system) main .lux-card-photo p>strong:first-child{display:block;text-align:center}
+  body:has(#certification-system) main .lux-card-photo p>strong:first-child+br{display:none}
   body:has(#certification-system) main :is(img,.lux-cert-capability-grid article>.lux-lucide){margin-inline:auto}
   body:has(#certification-system) main :is(.flex,.lux-cert-partner-intro>div){justify-content:center;text-align:center}
   .lux-cert-principle{justify-items:center}
