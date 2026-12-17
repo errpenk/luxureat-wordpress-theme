@@ -110,7 +110,7 @@ function luxureat_recipe_article($post) {
 
 function luxureat_recipe_data($lang) {
     $rows = array();
-    foreach (luxureat_cms_posts('recipe') as $post) {
+    foreach (luxureat_card_posts('recipe', $lang) as $post) {
         if (get_post_meta($post->ID, '_luxureat_lang', true) !== $lang) continue;
         $data = luxureat_recipe_record($post);
         if (is_wp_error($data)) continue;

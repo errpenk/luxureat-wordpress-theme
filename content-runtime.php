@@ -1,7 +1,16 @@
 <?php
 if (!defined('ABSPATH')) exit;
 
+// Only reuse lookups during this PHP request. A deleted identity may no longer
+// be visible to the content checks below, so invalidate before inspecting it.
+function luxureat_reset_render_indexes() {
+    unset($GLOBALS['luxureat_migration_page_index'], $GLOBALS['luxureat_shared_index']);
+}
+add_action('switch_blog', 'luxureat_reset_render_indexes');
+add_action('deleted_post', 'luxureat_reset_render_indexes');
+
 function luxureat_content_changed($id) {
+    luxureat_reset_render_indexes();
     $post = get_post($id);
     if (!$post || $post->post_type === 'revision') return;
     if ($post->post_type !== 'attachment' && !get_post_meta($id, '_luxureat_kind', true) && !get_post_meta($id, '_luxureat_migration_route', true)) return;
@@ -35,7 +44,7 @@ function luxureat_content_route_available($route) {
     }
     if (!in_array($meta['cms_kind'] ?? '', array('blog', 'news', 'product', 'recipe'), true)) return true;
     $post = luxureat_cms_post($meta['cms_source'], $meta['lang'], $meta['cms_kind']);
-    return $post && $post->post_status === 'publish' && $post->post_password === '' && ($meta['cms_kind'] !== 'recipe' || !is_wp_error(luxureat_recipe_record($post))) && ($meta['cms_kind'] !== 'product' || (class_exists('DOMDocument') && luxureat_product_record($post)));
+    return $post && $post->post_status === 'publish' && $post->post_password === '' && ($meta['cms_kind'] !== 'recipe' || !is_wp_error(luxureat_recipe_record($post))) && ($meta['cms_kind'] !== 'product' || (class_exists('DOMDocument') && luxureat_validated_product_data($post)));
 }
 
 function luxureat_blog_metadata($post) {
@@ -104,9 +113,24 @@ add_action('admin_notices', function () {
     if (($_GET['luxureat_blog_error'] ?? '') === '1') echo '<div class="notice notice-error"><p>博客展示字段未保存：请检查同语种相关阅读来源 ID 和输入内容。也可能已被另一窗口修改；原有展示字段已保留，请重新载入后再编辑。</p></div>';
 });
 
+// Warm only the attachment objects and metadata needed by this language's cards.
+// Rendering still uses the normal WordPress thumbnail functions and filters.
+function luxureat_card_posts($kind, $language) {
+    $posts = luxureat_cms_posts($kind);
+    if (!function_exists('_prime_post_caches')) return $posts;
+    $ids = array();
+    foreach ($posts as $post) {
+        if ($post->post_status !== 'publish' || $post->post_password !== '' || get_post_meta($post->ID, '_luxureat_lang', true) !== $language) continue;
+        $id = (int) get_post_meta($post->ID, '_thumbnail_id', true);
+        if ($id > 0) $ids[$id] = $id;
+    }
+    if (count($ids) > 1) _prime_post_caches(array_values($ids), false, true);
+    return $posts;
+}
+
 function luxureat_academy_data($language) {
     $rows = array();
-    foreach (luxureat_cms_posts('blog') as $post) {
+    foreach (luxureat_card_posts('blog', $language) as $post) {
         if (get_post_meta($post->ID, '_luxureat_lang', true) !== $language) continue;
         $data = luxureat_blog_metadata($post);
         if (empty($data['slug'])) continue;
@@ -248,7 +272,7 @@ add_action('admin_notices', function () {
 
 function luxureat_news_data($language) {
     $rows = array();
-    foreach (luxureat_cms_posts('news') as $post) {
+    foreach (luxureat_card_posts('news', $language) as $post) {
         if ($post->post_status !== 'publish' || $post->post_password !== '' || get_post_meta($post->ID, '_luxureat_lang', true) !== $language) continue;
         $data = json_decode(get_post_meta($post->ID, '_luxureat_news_data', true), true);
         if (!is_array($data)) continue;
@@ -527,7 +551,7 @@ function luxureat_product_guide_href($href, $lang) {
     return luxureat_static_url($route);
 }
 
-function luxureat_product_record($post) {
+function luxureat_validated_product_data($post) {
     $data = json_decode(get_post_meta($post->ID, '_luxureat_product_data', true), true);
     if (!is_array($data)) return array();
     $lang = get_post_meta($post->ID, '_luxureat_lang', true);
@@ -547,6 +571,12 @@ function luxureat_product_record($post) {
             if (!in_array($data['defaultFormat'] ?? null, array_column($data['formats'], 'id'), true)) return array();
         }
     }
+    return $data;
+}
+
+function luxureat_product_record($post) {
+    $data = luxureat_validated_product_data($post);
+    if (!$data) return array();
     $image = luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'full') ?: '');
     if (!isset($data['galleryIds']) && isset($data['gallery'][0]) && $data['gallery'][0] === ($data['image'] ?? '')) $data['gallery'][0] = $image;
     return array_merge($data, array(
@@ -560,7 +590,7 @@ function luxureat_product_record($post) {
 
 function luxureat_product_data($language) {
     $rows = array();
-    foreach (luxureat_cms_posts('product') as $post) {
+    foreach (luxureat_card_posts('product', $language) as $post) {
         if ($post->post_status !== 'publish' || $post->post_password !== '' || get_post_meta($post->ID, '_luxureat_lang', true) !== $language) continue;
         $data = luxureat_product_record($post);
         if (!isset($data['order']) || !is_numeric($data['order'])) continue;

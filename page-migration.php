@@ -55,13 +55,14 @@ function luxureat_page_image_sizes($content) {
 }
 
 function luxureat_migration_pages() {
+    if (isset($GLOBALS['luxureat_migration_page_index'])) return $GLOBALS['luxureat_migration_page_index'];
     $result = array();
     $manifest = luxureat_migration_manifest();
     foreach (get_posts(array('post_type' => 'page', 'post_status' => array('draft', 'publish', 'private', 'pending'), 'numberposts' => -1, 'meta_key' => '_luxureat_migration_route', 'orderby' => 'ID', 'order' => 'ASC')) as $page) {
         $route = get_post_meta($page->ID, '_luxureat_migration_route', true);
         if (isset($manifest[$route]) && !isset($result[$route])) $result[$route] = $page;
     }
-    return $result;
+    return $GLOBALS['luxureat_migration_page_index'] = $result;
 }
 
 
