@@ -173,39 +173,64 @@ function lux_pairs_screen() {
         });
         const ids=()=>el('pairIds').value.match(/\d+/g)?.map(Number)||[];
         bind('readPairs',async()=>log(JSON.stringify(await request('scores',ids()))));
-        const wait=ms=>new Promise(r=>setTimeout(r,ms));
         bind('analysePairs',async()=>{
             const records=await request('scores',ids());
-            await pool(Object.keys(records),2,async id=>{
-                const f=document.createElement('iframe');
-                f.style='width:46%;height:520px';
-                f.src='post.php?post='+id+'&action=edit';
-                const loaded=new Promise(r=>f.onload=r);
-                el('pairEditors').append(f);
-                try {
-                    await Promise.race([loaded,wait(45000)]);
-                    const w=f.contentWindow;
-                    for(let n=0;n<40&&!w.YoastSEO?.app;n++)await wait(500);
-                    if(!w.YoastSEO?.app)throw Error('Yoast not loaded');
-                    w.YoastSEO.app.refresh();
-                    await wait(6500);
-                    const editor=w.wp?.data?.select('core/editor');
-                    if(editor?.getCurrentPostId?.()==id && editor.isEditedPostSaveable()){
-                        await w.wp.data.dispatch('core/editor').savePost();
-                        if(editor.didPostSaveRequestFail())throw Error('Editor save failed');
-                    } else {
-                        const btn=w.document.querySelector('form#post #publish');
-                        if(!btn || btn.disabled || w.document.querySelector('#post_ID')?.value!=id)throw Error('Check editor');
-                        const saved=new Promise(r=>f.onload=r);
-                        btn.click();await Promise.race([saved,wait(40000)]);
-                    }
-                    await wait(1000);
-                    log(id+' '+JSON.stringify((await request('scores',[id]))[id]));
-                } catch(e){log(id+' '+e.message)}
-                finally{f.remove()}
-            });
+            const queue=Object.keys(records).filter(id=>records[id][2]==='publish');
+            if(!queue.length)return;
+            sessionStorage.setItem('lux-pair-review',JSON.stringify({queue,done:[],until:Date.now()+3600000}));
+            location.assign('post.php?post='+queue[0]+'&action=edit#lux-pair-review');
         });
+        const last=sessionStorage.getItem('lux-pair-report');
+        if(last){
+            sessionStorage.removeItem('lux-pair-report');
+            el('pairIds').value=last;
+            log('Reviewed '+last);
+        }
     })();
     </script>
     <?php
 }
+
+add_action('admin_footer-post.php',function(){
+    global $post;
+    if (!$post || !current_user_can('manage_options') || !current_user_can('edit_post',$post->ID) || get_post_meta($post->ID,'_luxureat_kind',true)!=='blog' || $post->post_status!=='publish') return;
+    ?>
+    <script>
+    (async()=>{
+        if(location.hash!=='#lux-pair-review')return;
+        const key='lux-pair-review', id='<?php echo (int)$post->ID; ?>';
+        const state=JSON.parse(sessionStorage.getItem(key)||'null');
+        if(!state || Date.now()>state.until || state.queue[0]!==id)return;
+        sessionStorage.removeItem(key);
+        const pause=ms=>new Promise(r=>setTimeout(r,ms));
+        const banner=document.createElement('button');
+        banner.style='position:fixed;bottom:15px;right:15px;z-index:1000000;background:#fff;padding:10px';
+        banner.textContent='Yoast · '+id+' · '+state.queue.length+' remaining · Stop';
+        document.body.append(banner);
+        let stopped=false;
+        banner.onclick=()=>{stopped=true;banner.textContent='Stopped'};
+        try {
+            for(let i=0;i<60&&(!window.YoastSEO?.app || !window.wp?.data?.select('core/editor')?.getCurrentPostId());i++)await pause(500);
+            const editor=wp.data.select('core/editor');
+            if(!window.YoastSEO?.app || editor.getCurrentPostId()!=id)throw Error('Check editor');
+            window.YoastSEO.app.refresh();
+            await pause(5000);
+            if(stopped)return;
+            if(editor.isPostSavingLocked() || !editor.isEditedPostSaveable() || editor.getEditedPostAttribute('status')!=='publish')throw Error('Check post');
+            await wp.data.dispatch('core/editor').savePost();
+            for(let i=0;i<120 && editor.isSavingPost();i++)await pause(500);
+            if(stopped)return;
+            if(!editor.didPostSaveRequestSucceed() || editor.isSavingPost())throw Error('Check editor save');
+            state.done.push(state.queue.shift());
+            if(!state.queue.length){
+                sessionStorage.setItem('lux-pair-report',state.done.join(' '));
+                location.assign('tools.php?page=lux-blog-pairs');
+            }else{
+                sessionStorage.setItem(key,JSON.stringify(state));
+                location.assign('post.php?post='+Number(state.queue[0])+'&action=edit#lux-pair-review');
+            }
+        }catch(e){banner.textContent=id+' '+e.message;}
+    })();
+    </script>
+    <?php
+});
