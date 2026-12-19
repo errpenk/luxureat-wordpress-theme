@@ -163,6 +163,12 @@
       "Brand & Media Partnerships": "Collaborazioni con brand e media",
       "Other": "Altro",
     };
+    if (isQuoteForm) Object.assign(inquiryLabels, {
+      "海外品牌进入中国": "Ingresso di un marchio nel mercato cinese",
+      "从中国采购与出口": "Approvvigionamento in Cina per esportazione",
+      "Bringing a brand to China": "Ingresso di un marchio nel mercato cinese",
+      "Sourcing from China for export": "Approvvigionamento in Cina per esportazione",
+    });
     const subject = `${data.get("name")} + ${inquiryLabels[data.get("inquiry_type")]}`;
     const quoteDetails = isQuoteForm ? [
       `Quantità stimata：${data.get("estimated_quantity")}`,

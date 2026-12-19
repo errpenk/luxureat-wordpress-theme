@@ -1300,6 +1300,14 @@ function luxureat_static_contact_ajax() {
         'Brand & Media Partnerships' => 'Collaborazioni con brand e media',
         'Other' => 'Altro',
     );
+    if ($is_b2b_quote) {
+        $inquiry_labels += array(
+            '海外品牌进入中国' => 'Ingresso di un marchio nel mercato cinese',
+            '从中国采购与出口' => 'Approvvigionamento in Cina per esportazione',
+            'Bringing a brand to China' => 'Ingresso di un marchio nel mercato cinese',
+            'Sourcing from China for export' => 'Approvvigionamento in Cina per esportazione',
+        );
+    }
     if ($name === '' || ($raw_email === '' && $phone === '') || (!$is_b2b_quote && $content === '') || !isset($inquiry_labels[$inquiry_type])) {
         wp_send_json_error(array('message' => $message('请填写所有必填信息。', 'Please complete all required fields.')), 400);
     }
@@ -1494,7 +1502,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => '025c3aba643fecf268d967a75c3142a2ac8cbf85',
+        'build' => '3c87fe9a5c91f203181a6857b199efbc05d188ec',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&
