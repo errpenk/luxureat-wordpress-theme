@@ -242,6 +242,7 @@ html.dark body.lux-academy-page {
   display: none;
 }
 .lux-academy-card-media {
+  display: block;
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 10;
@@ -252,6 +253,7 @@ html.dark body.lux-academy-page {
   cursor: pointer;
 }
 .lux-academy-card-media img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -460,9 +462,6 @@ html.dark body.lux-academy-page {
   }
   .lux-academy-card {
     gap: 18px;
-  }
-  .lux-academy-card-media {
-    aspect-ratio: 4 / 3;
   }
   .lux-academy-card-copy h2 {
     font-size: 38px;
@@ -11225,16 +11224,6 @@ html[lang^="en"] .lux-home-timeline-steps article::after {
   border-color: #9df5ec !important;
   transform: scale(1.04);
 }
-.lux-academy-card.is-wide-cover .lux-academy-card-media {
-  aspect-ratio: 16 / 8;
-  background: #f4f2ee;
-}
-.lux-academy-card.is-wide-cover .lux-academy-card-media img,
-.lux-academy-latest button.is-wide-cover img {
-  object-fit: contain;
-  object-position: center;
-  background: #f4f2ee;
-}
 .lux-academy-card:hover .lux-reader-cta,
 .lux-academy-card:focus-within .lux-reader-cta,
 .lux-academy-card .lux-reader-cta:hover,
@@ -11292,17 +11281,6 @@ html[lang^="en"] .lux-home-timeline-steps article::after {
   border: 0;
   background: transparent;
   box-shadow: none;
-}
-.lux-reader-related-grid button.is-wide-cover .lux-reader-related-media {
-  background: #f4f2ee;
-}
-.lux-reader-related-grid button.is-wide-cover img {
-  display: block;
-  height: auto;
-  aspect-ratio: 16 / 10;
-  object-fit: contain;
-  object-position: center;
-  background: transparent;
 }
 .lux-about-story .lux-reader-section-media,
 .lux-about-story .lux-about-carousel-track,
