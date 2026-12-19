@@ -20,7 +20,7 @@
 
 
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/newsletter.css?v=20261205-soy-seo-performance2'); ?>">
-<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/rituals.css?v=20261205-soy-seo-performance2-recipe2'); ?>">
+<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/rituals.css?v=20261219-recipe-layout'); ?>">
 <link rel="icon" type="image/png" href="<?php echo esc_url(luxureat_shared_logo_url('en')); ?>">
 <link rel="ard" href="https://luxureat.cn/.well-known/ard.json">
 <?php wp_head(); ?>

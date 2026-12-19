@@ -24,9 +24,9 @@
 .lux-recipe-library-copy{display:grid;gap:10px;padding-top:22px}
 .lux-recipe-library-copy small{color:#006a64;font:700 11px/1.3 var(--lux-page-heading);letter-spacing:.08em}
 .lux-recipe-library-copy strong{color:#171714;font:600 clamp(24px,2.4vw,34px)/1.08 var(--lux-page-heading)}
-.lux-recipe-library-copy>span:not(.lux-recipe-library-tags){color:#686159;font:500 14px/1.4 var(--lux-page-heading)}
-.lux-recipe-library-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-.lux-recipe-library-tags i{padding:5px 8px;border:1px solid #b9b2a7;color:#5d5850;font:normal 600 10px/1 var(--lux-page-heading)}
+.lux-recipe-library-copy>span{color:#686159;font:500 14px/1.4 var(--lux-page-heading)}
+.lux-recipe-library-tags{display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;gap:6px;margin-top:4px}
+.lux-recipe-library-tags i{padding:5px 8px;border:1px solid #b9b2a7;color:#5d5850;font:inherit;font-weight:600;line-height:1.2}
 .lux-recipe-library-empty{margin:48px 0 0;color:#686159;text-align:center}
 @media(max-width:900px){.lux-recipe-library>header{grid-template-columns:1fr}
 .lux-recipe-library-controls{grid-template-columns:1fr 1fr}

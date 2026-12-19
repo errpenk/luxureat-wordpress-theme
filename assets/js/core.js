@@ -1668,13 +1668,16 @@ function initLuxRecipePagination() {
   if (!library) return;
   const sections = [...document.querySelectorAll("#italian-flavor-recipes, [data-recipe-panel], #olive-recipes, #truffle-recipes, #healthy-light-recipes, #china-family-recipes")];
   const nav = document.createElement("nav");
-  library.after(nav);
+  const firstPageEnd = sections.at(-1);
   let panelState = new Map();
   let currentPage = 1;
   const pagination = luxCreatePagination(nav, { total: () => 2, adjustable: false, pageSize: 1, scrollTarget: () => library.hidden ? sections[0] : library, onChange: (page) => {
     if (page === 2 && currentPage !== 2) panelState = new Map(sections.filter((section) => section.hasAttribute("data-recipe-panel")).map((section) => [section, section.hidden]));
     sections.forEach((section) => { section.dataset.recipePage = "1"; section.hidden = page === 2 || (section.hasAttribute("data-recipe-panel") && (panelState.get(section) ?? section.hidden)); });
     library.hidden = page !== 2;
+    if (page === 2) library.append(nav);
+    else if (firstPageEnd) firstPageEnd.append(nav);
+    else library.before(nav);
     currentPage = page;
   } });
   if (location.hash === "#recipe-library") { pagination.setPage(2); requestAnimationFrame(() => library.scrollIntoView({ block: "start" })); }
