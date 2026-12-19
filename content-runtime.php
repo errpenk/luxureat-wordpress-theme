@@ -270,6 +270,13 @@ add_action('admin_notices', function () {
     if (($_GET['luxureat_gallery_error'] ?? '') === '1') echo '<div class="notice notice-error"><p>画廊展示字段未保存：请检查尺寸、顺序、活动 ID 和日期。也可能已被另一窗口修改；原有展示字段已保留，请重新载入后再编辑。</p></div>';
 });
 
+function luxureat_news_date($post, $language) {
+    if ($language === 'zh') return get_the_date('Y年n月j日', $post);
+    // Keep the publication day in the site timezone without translating English months into the site locale.
+    $date = get_post_datetime($post);
+    return $date ? $date->format('F j, Y') : get_the_date('Y-m-d', $post);
+}
+
 function luxureat_news_data($language) {
     $rows = array();
     foreach (luxureat_card_posts('news', $language) as $post) {
@@ -279,7 +286,7 @@ function luxureat_news_data($language) {
         $copy = array(
             'title' => html_entity_decode(get_the_title($post), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
             'intro' => html_entity_decode($data['displayIntro'] ?? get_the_excerpt($post), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
-            'date' => $data['displayDate'] ?? get_the_date($language === 'zh' ? 'Y年n月j日' : 'F j, Y', $post),
+            'date' => $data['displayDate'] ?? luxureat_news_date($post, $language),
             'category' => get_post_meta($post->ID, '_luxureat_news_category', true),
             'author' => $data['author'] ?? '', 'source' => $data['source'] ?? '', 'sourceUrl' => $data['sourceUrl'] ?? '',
         );
@@ -737,7 +744,7 @@ function luxureat_content_body($request) {
     if ($kind === 'news') $fields = array_merge(array_intersect_key($news, array_flip(array('author', 'sourceUrl'))), array(
         'category' => get_post_meta($post->ID, '_luxureat_news_category', true),
         'sourceLabel' => $news['source'] ?? '',
-        'displayDate' => $news['displayDate'] ?? get_the_date($lang === 'zh' ? 'Y年n月j日' : 'F j, Y', $post),
+        'displayDate' => $news['displayDate'] ?? luxureat_news_date($post, $lang),
         'cardImage' => luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'medium_large') ?: ''),
             'imageAlt' => (string) get_post_meta(get_post_thumbnail_id($post->ID), '_wp_attachment_image_alt', true),
     ));
