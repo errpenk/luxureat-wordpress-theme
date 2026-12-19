@@ -47,6 +47,12 @@ add_action('wp_ajax_lux_blog_pairs', function () {
         }
         wp_send_json_success($out);
     }
+    lux_pair_require(count($data)<=90,'Batch size');
+    $result=[];
+    foreach ($data as $pair) $result[$pair['slug']]=lux_checked_blog_pair($pair,$mode);
+    wp_send_json_success($result);
+});
+function lux_checked_blog_pair($data,$mode) {
     $slug=$data['slug'] ?? '';
     lux_pair_require(preg_match('/^[a-z0-9-]{2,130}$/D',$slug) && in_array($mode,['check','save'],true),'Invalid slug');
     $posts=luxureat_cms_posts('blog');
@@ -59,7 +65,10 @@ add_action('wp_ajax_lux_blog_pairs', function () {
         $row=$data[$lang]??[];
         $before=lux_pair_state($id);
         $versions[$lang]=hash('sha256',serialize([$id,$before]));
-        if ($mode==='save') lux_pair_require(hash_equals($versions[$lang],$data['versions'][$lang]??''),"Stale $id");
+        if ($mode==='save' && !hash_equals($versions[$lang],$data['versions'][$lang]??'')) {
+            lux_pair_require(get_post_meta($id,'_lux_pair_saved_version',true)===($data['versions'][$lang]??'!').$versions[$lang],"Stale $id");
+            continue;
+        }
         $blog=json_decode($before[4]['_luxureat_blog_data'],true);
         lux_pair_require(($blog['slug']??'')===$slug && (int)get_post_thumbnail_id($id)>0,"Identity $id");
         $meta=[];
@@ -104,7 +113,18 @@ add_action('wp_ajax_lux_blog_pairs', function () {
             },$body);
             lux_pair_require($idx===count($row['figs']),"Figures $id $idx");
         }
-        if (!empty($data['hash'])) {
+        if (!empty($data['replace'])) {
+            $old=$data['replace'];
+            $photo=lux_pair_photo($data['hash']);
+            lux_pair_require(substr_count($body,$old)===1,"Source $id");
+            if ($mode==='save') {
+                lux_pair_require($photo && wp_get_attachment_url($photo),"Photo $id");
+                $attr=wp_get_attachment_metadata($photo);
+                $img=sprintf('<img src="%s" width="%d" height="%d" loading="lazy" alt="%s" />',esc_url(wp_get_attachment_url($photo)),(int)$attr['width'],(int)$attr['height'],esc_attr($row['inline']));
+                $body=preg_replace_callback('~<img\b[^>]*src="'.preg_quote($old,'~').'"[^>]*>~',static fn()=>$img,$body,1,$num);
+                lux_pair_require($num===1,"Image $id");
+            }
+        } elseif (!empty($data['hash'])) {
             $photo=lux_pair_photo($data['hash']);
             $n=(int)$row['before'];
             preg_match_all('~(?:<!-- wp:heading\b.*?-->\s*)?<h2\b~i',$body,$matches,PREG_OFFSET_CAPTURE);
@@ -123,7 +143,7 @@ add_action('wp_ajax_lux_blog_pairs', function () {
         $plan[$id]=[$before,$body,$meta];
     }
     lux_pair_require((int)get_post_meta($ids['zh'],'_luxureat_translation_id',true)===$ids['en'],"Pair $slug");
-    if ($mode==='check') wp_send_json_success($versions);
+    if ($mode==='check') return $versions;
     foreach ($plan as $id=>[$before,$body,$meta]) {
         $changes=array_filter($meta,fn($v,$k)=>$v!==$before[4][$k],ARRAY_FILTER_USE_BOTH);
         if (!$changes && $body===$before[3]) continue;
@@ -136,10 +156,12 @@ add_action('wp_ajax_lux_blog_pairs', function () {
             foreach ($changes as $k=>$v) update_post_meta($id,$k,wp_slash($v));
             clean_post_cache($id);
         }
+        $final=hash('sha256',serialize([$id,lux_pair_state($id)]));
+        update_post_meta($id,'_lux_pair_saved_version',hash('sha256',serialize([$id,$before])).$final);
         foreach ($changes as $k=>$v) lux_pair_require(get_post_meta($id,$k,true)===$v,"Readback $id $k");
     }
-    wp_send_json_success($ids);
-});
+    return $ids;
+}
 
 function lux_pairs_screen() {
     if (!current_user_can('manage_options')) return;
@@ -161,8 +183,17 @@ function lux_pairs_screen() {
             fd.append('action','lux_blog_pairs'); fd.append('_ajax_nonce',<?php echo wp_json_encode(wp_create_nonce('lux_blog_pairs')); ?>);
             fd.append('mode',mode); fd.append('payload',JSON.stringify(payload));
             if(file) fd.append('photo',file,'photo.jpg');
-            const r=await fetch(ajaxurl,{method:'POST',body:fd});
-            const j=await r.json();
+            let j;
+            for(let attempt=0;attempt<5;attempt++){
+                try {
+                    const r=await fetch(ajaxurl,{method:'POST',body:fd});
+                    j=await r.json();
+                    break;
+                }catch(e){
+                    if(attempt===4)throw e;
+                    await new Promise(resolve=>setTimeout(resolve,2000*(attempt+1)));
+                }
+            }
             if(!j.success) throw Error(j.data || r.status);
             return j.data;
         };
@@ -182,10 +213,12 @@ function lux_pairs_screen() {
             ready=false;
             el('pairProgress').textContent='';
             batch=JSON.parse(await el('pairFile').files[0].text());
-            await pool(batch.pairs,3,async p=>{
-                p.versions=await request('check',p);
+            const versions=await request('check',batch.pairs);
+            for (const p of batch.pairs) {
+                if(!versions[p.slug])throw Error(p.slug);
+                p.versions=versions[p.slug];
                 log('Checked '+p.slug);
-            });
+            }
             ready=true;log(batch.pairs.length+' pairs checked');
         });
         bind('savePairs',async()=>{
@@ -195,7 +228,11 @@ function lux_pairs_screen() {
                 const img=new Blob([Uint8Array.from(atob(bytes),c=>c.charCodeAt(0))],{type:'image/jpeg'});
                 log(m.name+' '+await request('media',m,img));
             });
-            await pool(batch.pairs,2,async p=>log('Saved '+p.slug+' '+JSON.stringify(await request('save',p))));
+            const step=batch.media?.length?4:24;
+            for(let i=0;i<batch.pairs.length;i+=step){
+                const result=await request('save',batch.pairs.slice(i,i+step));
+                for (const [slug,ids] of Object.entries(result)) log('Saved '+slug+' '+JSON.stringify(ids));
+            }
         });
 
         const ids=()=>el('pairIds').value.match(/\d+/g)?.map(Number)||[];
