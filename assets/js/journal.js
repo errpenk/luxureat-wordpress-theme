@@ -717,7 +717,10 @@ async function initLuxReader() {
           if (image.hasAttribute("data-lux-src")) image.setAttribute("data-lux-src", window.luxImageSource(source, true));
           else image.src = window.luxImageSource(source, true);
         }
-        image.alt = article.cardImageAlt || article.imageAlt || article.cardTitle || article.title;
+        if (!sameImage) image.removeAttribute("data-lux-page-alt");
+        if (image.getAttribute("data-lux-page-alt") !== "1" || !image.alt.trim()) {
+          image.alt = article.cardImageAlt || article.imageAlt || article.cardTitle || article.title;
+        }
         if (article.cardPosition || article.coverPosition) image.style.objectPosition = article.cardPosition || article.coverPosition;
       } else if (background) {
         background.style.backgroundImage = `url("${article.cardImage || article.image}")`;

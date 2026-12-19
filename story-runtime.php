@@ -102,12 +102,17 @@ function luxureat_story_card_images($content, $lang) {
         $tags = new WP_HTML_Tag_Processor($match[0]);
         if (!$tags->next_tag('IMG')) return $match[0];
         // Resolve before paint; later WordPress image sizing supplies candidates for this cover.
-        if ($tags->get_attribute('src') !== $source) {
+        $same_image = $source !== '' && $tags->get_attribute('src') === $source;
+        if (!$same_image) {
+            $tags->remove_attribute('data-lux-page-alt');
             foreach (array('srcset', 'sizes', 'width', 'height') as $attribute) $tags->remove_attribute($attribute);
         }
         foreach (array('data-lux-src', 'data-lux-mobile-src') as $attribute) $tags->remove_attribute($attribute);
         $tags->set_attribute('src', $source);
-        $tags->set_attribute('alt', $story['imageAlt'] ?: $story['title']);
+        // A page may describe its own copy of this image in the page language.
+        if ($tags->get_attribute('data-lux-page-alt') !== '1' || trim((string) $tags->get_attribute('alt')) === '') {
+            $tags->set_attribute('alt', $story['imageAlt'] ?: $story['title']);
+        }
         $tags->set_attribute('style', 'object-position: ' . ($story['cardPosition'] ?? 'center'));
         if ($source === '') $tags->set_attribute('hidden', true);
         else $tags->remove_attribute('hidden');
