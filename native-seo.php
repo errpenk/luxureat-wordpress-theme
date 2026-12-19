@@ -204,6 +204,31 @@ function luxureat_seo_geo_schema($object, $route = '') {
             else $schema = $node;
         }
     }
+    // Opt in per recipe in WordPress. Never replace another recipe's graph or its other properties.
+    if (($object->post_type ?? '') === 'post' && strpos($object->post_content ?? '', 'data-lux-recipe-schema="1"') !== false
+        && get_post_meta($object->ID, '_luxureat_kind', true) === 'recipe') {
+        $url = luxureat_static_url(get_post_meta($object->ID, '_luxureat_route', true));
+        $nodes = $schema['@graph'] ?? array($schema);
+        $key = is_array($nodes) ? luxureat_schema_page_node_key($nodes, 'Recipe', $url) : null;
+        if ($key !== null) {
+            $slots = luxureat_recipe_body_slots($object->post_content, $object->post_excerpt, $object->post_title);
+            if (is_wp_error($slots)) return null;
+            $facts = luxureat_recipe_seo(array('bodySlots' => $slots));
+            $node = $nodes[$key];
+            $node['description'] = luxureat_seo_text($object, '_yoast_wpseo_metadesc', $object->post_excerpt);
+            $node['recipeIngredient'] = $facts['ingredients'];
+            $node['recipeInstructions'] = array_map(function ($text) {
+                return array('@type' => 'HowToStep', 'text' => $text);
+            }, $facts['instructions']);
+            $node['totalTime'] = $facts['totalTime'];
+            $node['recipeYield'] = $facts['yield'];
+            foreach (array('description', 'recipeIngredient', 'recipeInstructions', 'totalTime', 'recipeYield') as $field) {
+                if ($node[$field] === '' || $node[$field] === array()) unset($node[$field]);
+            }
+            if (isset($schema['@graph'])) $schema['@graph'][$key] = $node;
+            else $schema = $node;
+        }
+    }
     return luxureat_geo_office_postcode($schema, $common['form'] ?? array());
 }
 
