@@ -14844,8 +14844,8 @@ html[lang] body #lux-product-title {
 
 [data-caviar-item] h2 a, .lux-product-recent-card strong a { display: block; font-size: inherit !important; line-height: inherit !important; }
 
-html[lang] body :is(.lux-page-top-hero,.lux-home-hero,.lux-gallery-hero,#quality-system,#mission-objectives,#consumer-needs,.lux-cert-partner-intro) a.lux-content-link { color: #9df5ec !important; }
-html[lang] body :is(.lux-page-top-hero,.lux-home-hero,.lux-gallery-hero,#quality-system,#mission-objectives,#consumer-needs,.lux-cert-partner-intro) a.lux-content-link:is(:hover,:focus-visible,:active) { color: #c5a028 !important; }
+html[lang] body :is(.lux-page-top-hero,.lux-home-hero,.lux-gallery-hero,.lux-card-photo,#quality-system,#mission-objectives,#consumer-needs,.lux-cert-partner-intro) a.lux-content-link { color: #9df5ec !important; }
+html[lang] body :is(.lux-page-top-hero,.lux-home-hero,.lux-gallery-hero,.lux-card-photo,#quality-system,#mission-objectives,#consumer-needs,.lux-cert-partner-intro) a.lux-content-link:is(:hover,:focus-visible,:active) { color: #c5a028 !important; }
 
 .lux-product-showcase-videos.has-five { overflow-x: auto; }
 @media (min-width: 721px) {
