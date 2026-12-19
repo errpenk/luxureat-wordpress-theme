@@ -159,7 +159,7 @@ function initCaviarAcademy() {
   const pageNav = document.createElement("nav");
   pageNav.className = "lux-blog-pager";
   list.after(pageNav);
-  const pagination = luxCreatePagination(pageNav, { pageSize: 10, responsive: true, total: () => matchingCards.length, scrollTarget: list, onChange: (page, size) => {
+  const pagination = luxCreatePagination(pageNav, { pageSize: 5, total: () => matchingCards.length, scrollTarget: list, onChange: (page, size) => {
     const start = (page - 1) * size;
     const pages = Math.max(1, Math.ceil(matchingCards.length / size));
     pageNav.hidden = matchingCards.length === 0;
@@ -172,20 +172,34 @@ function initCaviarAcademy() {
   const newest = [...articles].sort((a,b) => (b.seriesDate || b.date || "").localeCompare(a.seriesDate || a.date || "") || a.slug.localeCompare(b.slug));
   const size = 5;
   const pages = Math.ceil(newest.length / size);
-  const controls = document.createElement("div");
-  controls.className = "lux-event-carousel-controls lux-blog-controls";
-  const directions = lang === "zh" ? ["上一组最新文章", "下一组最新文章"] : ["Previous latest posts", "Next latest posts"];
-  const arrow = (step, label) => `<button type="button" data-latest-step="${step}" aria-label="${label}"><svg class="lux-lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${step < 0 ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6'}"></path></svg></button>`;
+  const controls = document.createElement("nav");
+  controls.className = "lux-blog-controls";
   latest.innerHTML = `<h2>${copy.latest}</h2><div class="lux-blog-viewport"><div class="lux-blog-page"></div></div>`;
   const viewport = latest.querySelector(".lux-blog-viewport");
   const latestPage = viewport.firstElementChild;
-  let page = 0;
-  if (pages > 1) {
-    controls.innerHTML = arrow(-1, directions[0]) + '<span aria-live="polite" aria-atomic="true"></span>' + arrow(1, directions[1]);
+  let current = 1;
+  const renderLatest = page => {
+    const step = Math.sign(page - current);
+    current = page;
+    const start = (page - 1) * size;
+    viewport.scrollTop = 0;
+    latestPage.innerHTML = newest.slice(start, start + size).map(article => `
+      <button class="lux-reader-card${article.wideCover ? " is-wide-cover" : ""}" type="button" data-reader-open="${lang}-academy-${escapeHtml(article.slug)}">
+        ${art(article, true)}
+        <span><strong>${escapeHtml(article.title)}</strong></span>
+      </button>`).join("");
+    if (step && latestPage.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      latestPage.animate([{transform: `translateX(${step * 100}%)`}, {transform: "translateX(0)"}], { duration: 310, easing: "ease-out" });
+    }
+  };
+  if (pages <= 1) {
+    latest.hidden = !pages;
+    renderLatest(1);
+  } else {
     latest.append(controls);
-    controls.addEventListener("click", event => {
-      const button = event.target.closest("[data-latest-step]");
-      if (button) renderLatest(Number(button.dataset.latestStep));
+    const latestPager = luxCreatePagination(controls, {
+      label: copy.latest, total: () => newest.length, pageSize: size,
+      adjustable: false, scrollTarget: null, onChange: renderLatest
     });
     let touch;
     viewport.addEventListener("touchstart", e => { touch = e.touches.length === 1 ? e.touches[0] : null; }, { passive: true });
@@ -193,25 +207,10 @@ function initCaviarAcademy() {
       if (!touch) return;
       const dx = e.changedTouches[0].clientX - touch.clientX;
       const dy = e.changedTouches[0].clientY - touch.clientY;
-      if (Math.abs(dx) > Math.max(50, Math.abs(dy) * 1.6)) renderLatest(dx < 0 ? 1 : -1);
+      if (Math.abs(dx) > Math.max(50, Math.abs(dy) * 1.6)) latestPager.setPage(current + (dx < 0 ? 1 : -1));
       touch = null;
     }, { passive: true });
   }
-  const renderLatest = (step = 0) => {
-    if (!pages) { latest.hidden = true; return; }
-    page = (page + step + pages) % pages;
-    const start = Math.max(0, Math.min(page * size, newest.length - size));
-    latestPage.innerHTML = newest.slice(start, start + size).map(article => `
-      <button class="lux-reader-card${article.wideCover ? " is-wide-cover" : ""}" type="button" data-reader-open="${lang}-academy-${escapeHtml(article.slug)}">
-        ${art(article, true)}
-        <span><strong>${escapeHtml(article.title)}</strong></span>
-      </button>`).join("");
-    if (pages > 1) controls.querySelector("span").textContent = `${page + 1} / ${pages}`;
-    if (step && latestPage.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      latestPage.animate([{transform: `translateX(${step * 100}%)`}, {transform: "translateX(0)"}], { duration: 310, easing: "ease-out" });
-    }
-  };
-  renderLatest();
 
   const topicNav = document.createElement("nav");
   topicNav.className = "lux-academy-topics";

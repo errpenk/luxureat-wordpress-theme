@@ -7162,7 +7162,7 @@ input[type="search"]::-webkit-search-decoration {
   margin-top: 0;
 }
 .lux-product-catalog [hidden], .lux-academy-list [hidden], [data-recipe-page][hidden], [data-recipe-library][hidden] { display: none !important; }
-.lux-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px; padding: 32px 20px; color: #e7e3df; font: 600 13px/1.4 var(--lux-page-heading); }
+.lux-pagination { display: flex; align-items: center; justify-content: center; gap: 20px; padding: 32px 0; color: #e7e3df; font: 600 13px/1.4 var(--lux-page-heading); }
 .lux-pagination label, .lux-pagination-pages { display: flex; align-items: center; gap: 8px; }
 .lux-pagination select, .lux-pagination button { min-height: 40px; padding: 8px 13px; border: 1px solid #777; color: inherit; background: transparent; cursor: pointer; }
 .lux-pagination button[aria-current="page"] { border-color: #9df5ec; color: #9df5ec; }
@@ -14692,36 +14692,29 @@ html[lang^="zh"] .lux-cert-quote-slides [data-cert-quote] {
 .lux-buy-soon-dialog button { display: block; margin: 22px auto 0; padding: 10px 24px; border: 1px solid #006a64; background: transparent; color: #006a64; cursor: pointer; }
 .lux-buy-soon-dialog button:hover { background: #006a64; color: #fff; }
 
-.lux-search-dialog .lux-pagination { flex-wrap: nowrap; overflow: hidden; }
-.lux-search-dialog .lux-pagination-pages { min-width: 0; justify-content: center; width: 100%; }
-.lux-search-dialog .lux-pagination-pages button { height: 40px; padding: 8px; flex: none; white-space: nowrap; }
-.lux-pagination-pages button:not([data-page="prev"]):not([data-page="next"]) { width: 40px; height: 40px; padding: 0; flex: none; }
+.lux-pagination {
+  flex-wrap: nowrap;
+  min-width: 0;
+  padding-inline: 0;
+}
+.lux-pagination[hidden] { display: none; }
+.lux-pagination label { flex: none; white-space: nowrap; }
+.lux-pagination-pages { min-width: 0; justify-content: center; width: 100%; gap: 8px; }
+.lux-pagination-pages button { height: 40px; padding: 8px; flex: none; white-space: nowrap; }
+.lux-pagination-pages button:not([data-page="prev"], [data-page="next"]) { width: 40px; padding: 0; }
 .lux-pagination-ellipsis { text-align: center; width: 24px; flex: none; }
-.lux-search-pages label { flex: none; white-space: nowrap; }
-
-/* The blog pager stays in normal flow beneath the article cards. */
-.lux-blog-pager.lux-pagination { padding-inline: 0; }
-.lux-blog-pager[hidden] { display: none; }
-.lux-blog-pager:not(.lux-pagination-compact) .lux-pagination-pages { justify-content: center; flex: 1 1 580px; min-width: 0; }
-.lux-blog-pager .lux-pagination-pages button { white-space: nowrap; flex: none; }
-.lux-pagination.lux-pagination-compact { flex-wrap: nowrap; gap: 6px; }
+.lux-pagination.lux-pagination-compact { gap: 6px; }
 .lux-pagination-compact .lux-pagination-pages { width: auto; gap: 6px; }
-.lux-pagination-compact select { height: 40px; padding: 0 4px; font-size: 16px; }
-.lux-pagination-compact select[data-size] { width: 62px; }
-.lux-pagination-compact select[data-jump] {
-  appearance: none;
-  border: 1px solid #131313;
-  border-radius: 0;
-  background: var(--lux-ui-tiffany, #9df5ec);
-  color: #131313;
+.lux-pagination-compact select[data-size] { height: 40px; padding: 0 4px; font-size: 16px; width: 62px; color: var(--lux-action-ink, inherit); }
+.lux-pagination-compact select[data-size] option { color: #131313; background: #fff; }
+.lux-pagination-compact select:focus-visible { outline: 2px solid #005b55; outline-offset: -3px; }
+.lux-pagination-compact .lux-pagination-pages button[data-jump] {
+  width: auto;
   min-width: 64px;
-  text-align: center;
-  text-align-last: center;
+  padding-inline: 8px;
   font-variant-numeric: tabular-nums;
 }
-.lux-pagination-compact select[data-jump] option { background: #fff; color: #131313; }
-.lux-pagination-compact select:focus-visible { outline: 2px solid #005b55; outline-offset: -3px; }
-.lux-pagination-compact .lux-pagination-pages button[data-page] { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; }
+.lux-pagination-compact .lux-pagination-pages button[data-page] { width: 40px; padding: 0; display: grid; place-items: center; }
 .lux-pagination-compact button[data-page]::before {
   content: "";
   width: 9px;
@@ -14731,6 +14724,41 @@ html[lang^="zh"] .lux-cert-quote-slides [data-cert-quote] {
   transform: translateX(-2px) rotate(-45deg);
 }
 .lux-pagination-compact button[data-page="prev"]::before { transform: translateX(2px) rotate(135deg); }
+
+/* Attach to the active dialog or body so overflow on the pager cannot clip the list. */
+.lux-page-picker {
+  position: fixed;
+  z-index: 2147483646;
+  box-sizing: border-box;
+  width: 86px;
+  max-height: 202px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid #131313;
+  background: #f8f7f4;
+  color: #131313;
+  box-shadow: 0 5px 16px #17201e24;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: #708681 #f8f7f4;
+  scroll-snap-type: y mandatory;
+  font: 600 15px/1.2 var(--lux-page-heading);
+  font-variant-numeric: tabular-nums;
+}
+.lux-page-picker [role="option"] {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  scroll-snap-align: start;
+  cursor: pointer;
+}
+.lux-page-picker [aria-selected="true"] { background: var(--lux-ui-tiffany, #9df5ec); }
+.lux-page-picker [role="option"]:focus-visible { outline: 2px solid #005b55; outline-offset: -3px; }
+@media (hover: hover) {
+  .lux-page-picker [role="option"]:hover { background: #8e6a14; color: white; }
+}
 
 .lux-footer nav a[aria-current="page"] { color: #9df5ec !important; }
 
@@ -15167,7 +15195,7 @@ html[lang] body :is(.lux-recipe-reader, .lux-recipe-page .lux-article-page) p.lu
 /* The blog rail shares the event controls, without the event thumbnail offset. */
 .lux-academy-sidebar { min-width: 0; }
 .lux-academy-latest:not([hidden]) { display: block; }
-.lux-academy-latest .lux-blog-controls { margin: 18px auto 0; transform: none; }
+.lux-academy-latest .lux-blog-controls { margin: 18px auto 0; padding: 3px; width: 100%; }
 .lux-blog-viewport { overflow: clip; }
 .lux-blog-page { padding-inline: 3px; }
 .lux-blog-page strong { overflow-wrap: anywhere; }
