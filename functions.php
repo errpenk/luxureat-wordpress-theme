@@ -177,6 +177,8 @@ require_once __DIR__ . '/knowledge-feed.php';
 require_once __DIR__ . '/search-submissions.php';
 require_once __DIR__ . '/inquiry-log.php';
 add_action('after_setup_theme', function () { add_theme_support('post-thumbnails'); });
+// Site search uses the native page excerpt. Let editors maintain it alongside the page.
+add_action('init', function () { add_post_type_support('page', 'excerpt'); });
 
 function luxureat_static_routes() {
     // Rebuilding the native catalog invalidates this request's derived layout map.
@@ -1518,7 +1520,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => '0b892d5f962288b2c8b9546cf1f87fc7f9340cf2',
+        'build' => '822b1b584e5d11b1cfbd84d125e52146c7a53b1d',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&
