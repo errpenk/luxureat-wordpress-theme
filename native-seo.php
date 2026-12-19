@@ -193,8 +193,15 @@ function luxureat_seo_geo_schema($object, $route = '') {
         $nodes = $schema['@graph'] ?? array($schema);
         $key = is_array($nodes) ? luxureat_schema_page_node_key($nodes, 'Article', $url) : null;
         if ($key !== null) {
-            if (isset($schema['@graph'])) $schema['@graph'][$key]['dateModified'] = luxureat_blog_modified_date($object);
-            else $schema['dateModified'] = luxureat_blog_modified_date($object);
+            $node = $nodes[$key];
+            $node['dateModified'] = luxureat_blog_modified_date($object);
+            $node['name'] = $node['headline'] = luxureat_seo_text($object, '_yoast_wpseo_title', $object->post_title);
+            $node['description'] = luxureat_seo_text($object, '_yoast_wpseo_metadesc', $object->post_excerpt);
+            $image = luxureat_seo_image($object);
+            if ($image !== '') $node['image'] = $image;
+            else unset($node['image']);
+            if (isset($schema['@graph'])) $schema['@graph'][$key] = $node;
+            else $schema = $node;
         }
     }
     return luxureat_geo_office_postcode($schema, $common['form'] ?? array());
