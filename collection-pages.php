@@ -26,6 +26,7 @@ function luxureat_collection_detail_links($page, $content) {
 
 
 function luxureat_collection_content($page, $content) {
+    if (function_exists('luxureat_blog_intro_header')) $content = luxureat_blog_intro_header($page, $content);
     if (strpos($content, '<!-- lux:collection-items -->') === false) return $content;
     $data = get_post_meta($page->ID, '_luxureat_collection', true);
     $lang = get_post_meta($page->ID, '_luxureat_lang', true);

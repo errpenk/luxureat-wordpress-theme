@@ -145,6 +145,8 @@ function luxureat_early_page_assets($route) {
 require_once __DIR__ . '/page-migration.php';
 require_once __DIR__ . '/chinese-fonts.php';
 require_once __DIR__ . '/content-runtime.php';
+require_once __DIR__ . '/blog-intros.php';
+if (is_admin()) require_once __DIR__ . '/blog-batch.php';
 require_once __DIR__ . '/product-detail.php';
 require_once __DIR__ . '/product-editor.php';
 require_once __DIR__ . '/media-review.php';
@@ -1028,7 +1030,9 @@ function luxureat_static_assets() {
         if ($handle === 'academy-index') {
             wp_register_script('luxureat-academy-index', false, array(), null, true);
             wp_enqueue_script('luxureat-academy-index');
-            $academy = luxureat_academy_data(strpos($path, 'en') === 0 ? 'en' : 'zh');
+            $academy_lang = strpos($path, 'en') === 0 ? 'en' : 'zh';
+            $academy = luxureat_academy_data($academy_lang);
+            $academy['topicIntros'] = luxureat_blog_index_intros($academy_lang);
             wp_add_inline_script('luxureat-academy-index', 'window.LUXUREAT_ACADEMY_DATA = ' . wp_json_encode($academy, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . '; window.LUXUREAT_ARTICLE_DATA = window.LUXUREAT_ARTICLE_DATA || {articles:{}}; Object.assign(window.LUXUREAT_ARTICLE_DATA.articles, window.LUXUREAT_ACADEMY_DATA.articles);');
             continue;
         }
@@ -1491,7 +1495,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => '1fe3fcb65e35e1560a55c4e6e5182d3a84f8f27a',
+        'build' => 'a0e37171439e43be9e39b34d8750bc20fe6775f1',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&

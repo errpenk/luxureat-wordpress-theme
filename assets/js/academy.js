@@ -228,7 +228,9 @@ function initCaviarAcademy() {
     }
   };
   const setTopic = (topic) => {
-    const currentIntro = introCopy[topic] || [copy.topics, topics.find(([key]) => key === topic)?.[1] || introCopy.all[1], ""];
+    const label = topics.find(([key]) => key === topic)?.[1] || copy.topics;
+    const currentIntro = data.topicIntros?.[topic] || introCopy[topic] ||
+      [copy.topics, label, articles.find((item) => item.topic === topic && item.intro)?.intro || ""];
     if (introLabel) introLabel.textContent = currentIntro[0];
     if (introTitle) introTitle.textContent = currentIntro[1];
     if (introSummary) introSummary.textContent = currentIntro[2];
@@ -248,10 +250,10 @@ function initCaviarAcademy() {
     "truffle-academy": "truffle",
     "italian-food-dictionary": "dictionary",
     "producers-stories": "producers",
-  }[location.hash.slice(1)] || "all");
+  }[location.hash.slice(1)] || topics.find(([key]) => key === location.hash.slice(1))?.[0] || "all");
   const scrollToTopics = () => requestAnimationFrame(() => {
     const headerOffset = innerWidth <= 1080 ? 82 : 108;
-    scrollTo({ top: scrollY + topicNav.getBoundingClientRect().top - headerOffset, behavior: "smooth" });
+    scrollTo({ top: scrollY + (intro || topicNav).getBoundingClientRect().top - headerOffset, behavior: "smooth" });
   });
   const params = new URLSearchParams(location.search);
   const requestedTopic = params.get("topic") || topicFromHash();
