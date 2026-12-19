@@ -200,7 +200,11 @@ function initCaviarAcademy() {
   const topicNav = document.createElement("nav");
   topicNav.className = "lux-academy-topics";
   topicNav.setAttribute("aria-label", copy.topics);
-  topicNav.innerHTML = [["all", copy.all], ["culture", copy.culture], ["caviar", copy.caviar], ["olive", copy.olive], ["tartare", copy.tartare], ["pizza", copy.pizza], ["truffle", copy.truffle], ["gelato", copy.gelato], ["nutrition", copy.nutrition], ["dictionary", copy.dictionary], ["producers", copy.producers]].map(([topic, label]) => `<button type="button" data-academy-topic-filter="${topic}">${label}</button>`).join("");
+  const topics = [["all", copy.all], ["culture", copy.culture], ["caviar", copy.caviar], ["olive", copy.olive], ["tartare", copy.tartare], ["pizza", copy.pizza], ["truffle", copy.truffle], ["gelato", copy.gelato], ["nutrition", copy.nutrition], ["dictionary", copy.dictionary], ["producers", copy.producers]];
+  for (const {topic, topicLabel} of articles) {
+    if (topicLabel && /^[a-z][a-z0-9-]*$/.test(topic || "") && !topics.some(([key]) => key === topic)) topics.push([topic, topicLabel]);
+  }
+  topicNav.innerHTML = topics.map(([topic, label]) => `<button type="button" data-academy-topic-filter="${topic}">${escapeHtml(label)}</button>`).join("");
   document.querySelector(".lux-academy-intro")?.after(topicNav);
   const intro = document.querySelector(".lux-academy-intro");
   const introLabel = intro?.querySelector("span");
@@ -222,7 +226,7 @@ function initCaviarAcademy() {
     }
   };
   const setTopic = (topic) => {
-    const currentIntro = introCopy[topic] || introCopy.all;
+    const currentIntro = introCopy[topic] || [copy.topics, topics.find(([key]) => key === topic)?.[1] || introCopy.all[1], ""];
     if (introLabel) introLabel.textContent = currentIntro[0];
     if (introTitle) introTitle.textContent = currentIntro[1];
     if (introSummary) introSummary.textContent = currentIntro[2];
@@ -264,7 +268,7 @@ function initCaviarAcademy() {
     const topic = topicNav.querySelector(".is-active")?.dataset.academyTopicFilter || "all";
     applyFilters(topic);
   });
-  setTopic(["culture", "caviar", "olive", "tartare", "pizza", "gelato", "nutrition", "truffle", "dictionary", "producers"].includes(requestedTopic) ? requestedTopic : requestedTopic === "academy" ? "culture" : "all");
+  setTopic(topics.some(([key]) => key === requestedTopic) ? requestedTopic : requestedTopic === "academy" ? "culture" : "all");
   const requestedArticle = params.get("article");
   if (requestedArticle) {
     const id = `${lang}-academy-${requestedArticle}`;
