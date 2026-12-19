@@ -97,7 +97,15 @@ const luxArticleReaderHref = (href) => {
       if (Math.abs(delta) > 0.5) (scope === document ? window : scope).scrollBy({ top: delta, behavior: 'instant' });
     };
     const observer = new ResizeObserver(align);
-    const stop = () => { observer.disconnect(); controller.abort(); clearTimeout(timer); };
+    // History restoration and text wrapping can move a link without resizing the page.
+    // Recheck the offset briefly, but yield immediately to any new reading input.
+    const rechecks = scope === document ? [150, 500].map(delay => setTimeout(align, delay)) : [];
+    const stop = () => {
+      observer.disconnect();
+      controller.abort();
+      clearTimeout(timer);
+      rechecks.forEach(id => clearTimeout(id));
+    };
     const timer = setTimeout(stop, 8000);
     stopAligning = stop;
     for (const type of ['pointerdown', 'touchstart', 'wheel', 'keydown', 'pagehide']) {
