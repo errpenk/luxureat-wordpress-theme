@@ -15165,8 +15165,104 @@ html[lang] body :is(.lux-recipe-reader, .lux-recipe-page .lux-article-page) p.lu
     animation: lux-blog-arrive .54s cubic-bezier(.22,.61,.36,1) var(--lux-reveal-delay, 0ms) backwards;
   }
 }
-/* A sticky column taller than the viewport makes its lower controls unreachable. */
-@media (min-width: 901px) and (max-height: 980px) {
-  .lux-academy-sidebar { position: static; }
+/* Reserve both bottom corners for chat and back-to-top. The dock is anchored
+   to the viewport, independently of the width of the two blog columns. */
+.lux-academy-sidebar > label[for^="academy-search"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+  margin: 0;
 }
-.lux-blog-controls button { scroll-margin-block: 124px 32px; }
+.lux-academy-shell { padding-bottom: max(112px, 9vw); }
+.lux-academy-list { scroll-margin-block-start: 112px; }
+.lux-blog-pager.lux-pagination {
+  position: fixed;
+  z-index: 80;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  margin: 0;
+  width: max-content;
+  max-width: calc(100% - 180px);
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  padding: 9px 14px;
+  border: 1px solid #d5d0c6;
+  background: #f7f5f0;
+  box-shadow: 0 3px 16px #2c30211a;
+}
+.lux-blog-pager[hidden],
+body:is(.lux-reader-open, .lux-product-open, :has(.lux-nav.open, dialog[open])) .lux-blog-pager { display: none; }
+body:has(.lux-blog-pager) { padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
+html:has(.lux-blog-pager) { scroll-padding-bottom: 102px; }
+@media (min-width: 901px) {
+  .lux-academy-sidebar {
+    top: 108px;
+    position: sticky;
+    align-self: start;
+    max-height: calc(100vh - 214px);
+    max-height: calc(100dvh - 214px);
+    display: flex;
+    flex-direction: column;
+  }
+  .lux-academy-sidebar > .lux-academy-count { margin-bottom: 12px; padding-bottom: 10px; }
+  .lux-academy-sidebar .lux-academy-search { flex: none; }
+  .lux-academy-sidebar .lux-academy-latest:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    margin: clamp(14px, 2.4vh, 30px) 0 0;
+    min-height: 0;
+  }
+  .lux-academy-latest h2 { margin: 0 0 6px; }
+  .lux-blog-viewport { min-height: 0; overflow: hidden auto; overscroll-behavior: auto; scrollbar-width: thin; }
+  .lux-blog-page { padding: 0; }
+  .lux-academy-latest .lux-blog-controls { flex: none; margin-top: 10px; padding: 3px; }
+  .lux-academy-latest .lux-reader-card img { height: clamp(36px, calc(20dvh - 100px), 58px); }
+  .lux-academy-latest button.lux-reader-card { padding-block: clamp(5px, calc(5vh - 30px), 13px); }
+  .lux-blog-page button:focus-visible { outline-offset: -3px; }
+  .lux-academy-layout { min-height: calc(100dvh - 210px); }
+}
+@media (min-width: 901px) and (max-height: 700px) {
+  .lux-academy-sidebar { top: 92px; max-height: calc(100dvh - 192px); }
+  .lux-academy-latest .lux-blog-controls { margin-top: 4px; }
+  .lux-academy-latest button.lux-reader-card { grid-template-columns: 58px 1fr; gap: 9px; }
+  .lux-blog-page strong { font-size: 12px; }
+}
+@media (min-width: 901px) and (max-height: 500px) {
+  .lux-academy-sidebar { overflow-y: auto; display: block; }
+}
+@media (max-width: 1040px) {
+  .lux-blog-pager.lux-pagination { gap: 10px; padding: 7px; }
+  .lux-blog-pager .lux-pagination-pages { gap: 5px; }
+}
+@media (max-width: 960px) {
+  .lux-blog-pager button[data-page]:not([aria-current], [data-page="prev"], [data-page="next"]) { display: none; }
+  .lux-blog-pager.lux-pagination .lux-pagination-pages button[aria-current] { width: auto; min-width: 52px; padding-inline: 5px; }
+  .lux-blog-pager button[aria-current]::after { content: var(--blog-page-total); white-space: pre; }
+}
+@media (max-width: 650px) {
+  .lux-blog-pager.lux-pagination { max-width: calc(100% - 160px); padding: 5px; gap: 5px; }
+  .lux-blog-pager label { font-size: 0; gap: 0; }
+  .lux-blog-pager select { font-size: 14px; padding: 3px; width: 56px; }
+  .lux-blog-pager button:is([data-page="prev"], [data-page="next"]) {
+    width: 40px; font-size: 0; padding: 0; display: grid; place-items: center;
+  }
+  .lux-blog-pager button[data-page="prev"]::before,
+  .lux-blog-pager button[data-page="next"]::before {
+    content: ""; display: block; width: 9px; height: 9px; border: solid currentColor; border-width: 0 2px 2px 0;
+    transform: translateX(-2px) rotate(-45deg);
+  }
+  .lux-blog-pager button[data-page="prev"]::before { transform: translateX(2px) rotate(135deg); }
+}
+@media (max-width: 379px) {
+  .lux-blog-pager.lux-pagination { max-width: calc(100% - 146px); }
+  body:has(.lux-blog-pager) .lux-back-to-top { right: 7px; }
+  body:has(.lux-blog-pager) .lux-tawk-placeholder { left: 7px; }
+  .lux-blog-pager.lux-pagination, .lux-blog-pager .lux-pagination-pages { gap: 3px; }
+  .lux-blog-pager select { width: 46px; font-size: 12px; }
+  .lux-blog-pager button:is([data-page="prev"], [data-page="next"]) { width: 32px; }
+  .lux-blog-pager.lux-pagination .lux-pagination-pages button[aria-current] { min-width: 42px; padding-inline: 1px; }
+}

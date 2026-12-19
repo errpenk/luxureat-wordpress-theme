@@ -157,9 +157,14 @@ function initCaviarAcademy() {
   const cards = [...list.querySelectorAll("[data-academy-item]")];
   let matchingCards = cards;
   const pageNav = document.createElement("nav");
+  pageNav.className = "lux-blog-pager";
   list.after(pageNav);
   const pagination = luxCreatePagination(pageNav, { pageSize: 10, total: () => matchingCards.length, scrollTarget: list, onChange: (page, size) => {
     const start = (page - 1) * size;
+    const pages = Math.max(1, Math.ceil(matchingCards.length / size));
+    pageNav.style.setProperty("--blog-page-total", '" / ' + pages + '"');
+    pageNav.hidden = matchingCards.length === 0;
+    pageNav.setAttribute("aria-label", lang === "zh" ? `翻页，第 ${page} 页，共 ${pages} 页` : `Pagination, page ${page} of ${pages}`);
     cards.forEach((card) => { card.hidden = true; });
     matchingCards.forEach((card, index) => { card.hidden = index < start || index >= start + size; });
   } });
