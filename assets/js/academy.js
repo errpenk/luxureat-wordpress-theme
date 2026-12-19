@@ -104,12 +104,14 @@ document.addEventListener("click", (event) => {
   if (trigger.nextElementSibling?.classList.contains("lux-reader-load-error")) trigger.nextElementSibling.remove();
   event.preventDefault();
   event.stopImmediatePropagation();
+  // The loading view detaches the clicked card. Capture its context before replacing it.
+  const nested = Boolean(trigger.closest?.(".lux-reader-body"));
   // Load the reader alongside the body so a first click does not wait for two round trips.
-  const opening = loadAcademyReader().then((ready) => ready ? window.luxReaderLoading?.(article?.title || window.LUXUREAT_ACADEMY_DATA?.articles?.[id]?.title) : undefined);
+  const opening = loadAcademyReader().then((ready) => ready ? window.luxReaderLoading?.(article?.title || window.LUXUREAT_ACADEMY_DATA?.articles?.[id]?.title, nested ? id : null) : undefined);
   loadAcademyArticle(id).then(async (ready) => {
     const isCurrent = await opening;
     if (isCurrent && !isCurrent()) return;
-    if (ready) window.luxOpenReader(id, Boolean(trigger.closest?.(".lux-reader-body")));
+    if (ready) window.luxOpenReader(id, nested);
     else if (window.luxReaderError) window.luxReaderError(article?.title || window.LUXUREAT_ACADEMY_DATA?.articles?.[id]?.title || "", id, "blog");
     else window.luxReaderLoadError(trigger);
   });

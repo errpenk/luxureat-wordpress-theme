@@ -786,7 +786,9 @@ async function initLuxReader() {
     showReader(labels());
   };
   window.luxReaderError = showReaderError;
-  window.luxReaderLoading = (title) => {
+  window.luxReaderLoading = (title, nestedId) => {
+    // Save the parent scroll anchor while its content is still mounted.
+    if (nestedId && currentId) enterView(nestedId, true, true);
     const request = ++readerRequest;
     showReaderLoading(title);
     return () => request === readerRequest;
