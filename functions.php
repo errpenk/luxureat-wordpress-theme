@@ -145,7 +145,6 @@ function luxureat_early_page_assets($route) {
 require_once __DIR__ . '/page-migration.php';
 require_once __DIR__ . '/chinese-fonts.php';
 require_once __DIR__ . '/content-runtime.php';
-if (is_admin()) require_once __DIR__ . '/blog-batch.php';
 require_once __DIR__ . '/product-detail.php';
 require_once __DIR__ . '/product-editor.php';
 require_once __DIR__ . '/media-review.php';
@@ -1492,7 +1491,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => '1b80fff4c06f0c7321e5633776882a57cdabe623',
+        'build' => '1fe3fcb65e35e1560a55c4e6e5182d3a84f8f27a',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&
