@@ -15247,12 +15247,18 @@ html:has(.lux-blog-pager) { scroll-padding-bottom: 102px; }
   .lux-blog-pager.lux-pagination { max-width: calc(100% - 160px); padding: 5px; gap: 5px; }
   .lux-blog-pager label { font-size: 0; gap: 0; }
   .lux-blog-pager select { font-size: 14px; padding: 3px; width: 56px; }
-  .lux-blog-pager button:is([data-page="prev"], [data-page="next"]) {
-    width: 40px; font-size: 0; padding: 0; display: grid; place-items: center;
+  /* Keep the native accessible names while showing only chevrons on phones. */
+  html[lang] body.lux-academy-page .lux-blog-pager button:is([data-page="prev"], [data-page="next"]) {
+    font-size: 0 !important;
+    line-height: 0 !important;
+    letter-spacing: 0 !important;
+    overflow: hidden;
+    position: relative;
   }
+  .lux-blog-pager button:is([data-page="prev"], [data-page="next"]) { width: 40px; padding: 0; }
   .lux-blog-pager button[data-page="prev"]::before,
   .lux-blog-pager button[data-page="next"]::before {
-    content: ""; display: block; width: 9px; height: 9px; border: solid currentColor; border-width: 0 2px 2px 0;
+    content: ""; position: absolute; inset: 0; margin: auto; width: 9px; height: 9px; border: solid currentColor; border-width: 0 2px 2px 0;
     transform: translateX(-2px) rotate(-45deg);
   }
   .lux-blog-pager button[data-page="prev"]::before { transform: translateX(2px) rotate(135deg); }
