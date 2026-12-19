@@ -560,6 +560,37 @@ function luxureat_product_body_slots($content, $summaries, $references = array()
 }
 
 // Resolve old reader links against the destination's current WordPress route.
+// Keep editorial links in place and omit their duplicates from both reader menus.
+function luxureat_product_filter_recommendations(&$product, $slots) {
+    $tags = new WP_HTML_Tag_Processor($slots['proseHtml'] . ($slots['summaryHtml'] ?? '') . ($slots['faqHtml'] ?? ''));
+    $body_links = array();
+    $origin = rtrim(home_url('/'), '/');
+    $key = static function ($href) use ($origin) {
+        return strpos($href, $origin . '/') === 0 ? substr($href, strlen($origin)) : $href;
+    };
+    while ($tags->next_tag('A')) {
+        $href = $tags->get_attribute('href');
+        if (is_string($href) && $href !== '') $body_links[$key($href)] = true;
+    }
+    if (!$body_links) return;
+    if (!empty($product['relatedContent']['links'])) {
+        $keep = array();
+        foreach ($product['relatedContent']['links'] as $link) {
+            if (!isset($body_links[$key($link[1])])) $keep[] = $link;
+        }
+        if ($keep) $product['relatedContent']['links'] = $keep;
+        else unset($product['relatedContent']);
+    }
+    if (!empty($product['relatedLinks'])) {
+        $keep = array();
+        foreach ($product['relatedLinks'] as $link) {
+            if (!isset($body_links[$key($link['href'])])) $keep[] = $link;
+        }
+        if ($keep) $product['relatedLinks'] = $keep;
+        else unset($product['relatedLinks']);
+    }
+}
+
 function luxureat_product_guide_href($href, $lang) {
     if (!is_string($href) || !preg_match('~^/(en/)?(blog|recipe)/#reader-((zh|en)-(academy|recipe)-[a-z0-9-]+)$~D', $href, $match)) return $href;
     list(, $prefix, $kind, $source, $source_lang, $collection) = $match;
@@ -745,6 +776,7 @@ function luxureat_content_body($request) {
         foreach ($resolved['relatedContent']['links'] ?? array() as $index => $link) {
             if (isset($link[1])) $resolved['relatedContent']['links'][$index][1] = luxureat_product_guide_href($link[1], $lang);
         }
+        luxureat_product_filter_recommendations($resolved, $slots);
         $resolved['responsiveImages'] = array();
         $images = array_merge(array($resolved['image']), array_values($resolved['videoPosters']));
         foreach (luxureat_product_media_roles($resolved) as $role) if ($role['type'] === 'image') $images[] = $role['url'];

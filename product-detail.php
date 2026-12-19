@@ -112,10 +112,18 @@ function luxureat_render_product_detail($id, $lang) {
     $uniform_gallery = $storage && !array_filter($storage, function ($image) {
         return ($image['thumbSrc'] ?? '') !== $image['src'];
     });
-    $quote_product = implode(' · ', array_filter(array($product['title'], empty($product['sku']) ? '' : 'SKU: ' . $product['sku'])));
     $quote_format = $product['unit'] ?? '';
     foreach ($product['formats'] ?? array() as $format) if ($format['id'] === $product['defaultFormat']) $quote_format = $format['label'];
-    $quote_context = $quote_product . ($quote_format !== '' ? ' · ' . $quote_format : '');
+    $quote_title = preg_replace('/\s+/u', ' ', $product['title']);
+    $quote_suffix = ' · ' . preg_replace('/\s+/u', ' ', $quote_format);
+    $has_format = $quote_format !== '' && substr($quote_title, -strlen($quote_suffix)) === $quote_suffix;
+    $quote_sku = empty($product['sku']) ? '' : ' · SKU: ' . $product['sku'];
+    // Shorten the alternate name only when the original prefill would exceed the form limit.
+    if ($has_format && preg_match('/^.{121}/us', $quote_title . $quote_sku . $quote_suffix)) {
+        $quote_title = preg_replace('/ \([^()]+\)(?= · )/u', '', $quote_title, 1);
+    }
+    $quote_product = $quote_title . $quote_sku;
+    $quote_context = $quote_product . ($has_format || $quote_format === '' ? '' : $quote_suffix);
     $quote_href = luxureat_static_url($lang . '/cooperation') . '#inquiry&product=' . rawurlencode($quote_context);
     if (!empty($product['sku'])) $quote_href .= '&sku=' . rawurlencode($product['sku']);
     if ($quote_format !== '') $quote_href .= '&format=' . rawurlencode($quote_format);

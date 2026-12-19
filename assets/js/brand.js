@@ -5,6 +5,8 @@
 
   const text = lang === "zh" ? {
     required: "请填写所有必填信息。",
+    nameFirst: "请先填写姓名，再检查下方标出的必填项。",
+    network: "网络连接中断，暂时无法确认是否发送成功。请保留填写内容，检查网络后再试。",
     invalidEmail: "请输入有效的电子邮箱。",
     contactRequired: "请填写电子邮箱或电话/微信其中一种。",
     sending: "正在发送…",
@@ -16,6 +18,8 @@
     notProvided: "Non fornito",
   } : {
     required: "Please complete all required fields.",
+    nameFirst: "Enter your name first, then check the other highlighted fields.",
+    network: "The connection dropped. We couldn’t confirm whether your message went through. Keep your details here and check your connection before trying again.",
     invalidEmail: "Please enter a valid email address.",
     contactRequired: "Please provide either an email address or a phone / WeChat contact.",
     sending: "Sending…",
@@ -110,7 +114,7 @@
     }
     if (firstInvalid) {
       const missingContact = !String(email?.value || "").trim() && !String(phone?.value || "").trim();
-      setFeedback(missingContact ? text.contactRequired : email === firstInvalid ? text.invalidEmail : text.required);
+      setFeedback(firstInvalid === field("name") ? text.nameFirst : missingContact ? text.contactRequired : email === firstInvalid ? text.invalidEmail : text.required);
       firstInvalid.focus();
       return false;
     }
@@ -213,7 +217,7 @@
       }
     } catch (error) {
       failure(reason);
-      setFeedback(error?.message || text.failed);
+      setFeedback(reason === "network" ? text.network : error?.message || text.failed);
       return;
     } finally {
       submit.disabled = false;

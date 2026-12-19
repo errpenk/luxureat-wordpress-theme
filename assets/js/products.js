@@ -6,11 +6,20 @@ const luxEscapeProductHtml = (value) => String(value).replace(/[&<>"']/g, (char)
 
 window.luxResponsiveData?.(window.LUXUREAT_PRODUCT_DATA);
 
-const luxQuoteProduct = (product = {}) => [product.title, product.sku ? `SKU: ${product.sku}` : ""].filter(Boolean).join(" · ");
+const luxQuoteDetails = (product = {}) => {
+  const format = product.formats?.find((item) => item.id === product.defaultFormat)?.label || product.unit;
+  const suffix = format ? " · " + format.replace(/\s+/g, " ") : "";
+  let title = (product.title || "").replace(/\s+/g, " ");
+  const sku = product.sku ? " · SKU: " + product.sku : "";
+  const hasFormat = suffix && title.endsWith(suffix);
+  if (hasFormat && Array.from(title + sku + suffix).length > 120) {
+    title = title.replace(/ \([^()]+\)(?= · )/, "");
+  }
+  return { name: title + sku, context: title + sku + (hasFormat ? "" : suffix), format };
+};
 const luxQuoteHref = (product) => {
   const url = new URL(document.querySelector('.lux-nav a[href$="/cooperation/"], .lux-nav a[href$="cooperation.html"]')?.href || (document.documentElement.lang?.startsWith("zh") ? "/cooperation/" : "/en/cooperation/"), location.href);
-  const format = product?.formats?.find((item) => item.id === product.defaultFormat)?.label || product?.unit;
-  const context = [luxQuoteProduct(product), format].filter(Boolean).join(" · ");
+  const { context, format } = luxQuoteDetails(product);
   url.search = "";
   url.hash = context ? `inquiry&product=${encodeURIComponent(context)}` : "inquiry";
   if (product?.sku) url.hash += `&sku=${encodeURIComponent(product.sku)}`;
@@ -904,7 +913,7 @@ function initLuxProductDetails() {
             ${product.formats ? `<div class="lux-product-formats" data-product-formats><label>${localized("规格", "Format")}<select data-product-format aria-label="${localized("选择包装规格", "Choose a packaging format")}">${product.formats.map((format) => `<option value="${format.id}" data-details="${luxEscapeProductHtml(format.details)}"${format.id === product.defaultFormat ? " selected" : ""}>${luxEscapeProductHtml(format.label)}</option>`).join("")}</select></label><p data-format-details>${luxEscapeProductHtml(product.formats.find((format) => format.id === product.defaultFormat).details)}</p></div>` : ""}
             ${product.available === false || Number.isFinite(product.stockQuantity) ? `<small class="lux-product-stock">${luxEscapeProductHtml(product.available === false ? labels.unavailable : `${product.stockQuantity} ${labels.stock}`)}</small>` : ""}
             <div class="lux-product-purchase">
-              ${product.available === false ? `<button type="button" disabled>${luxEscapeProductHtml(labels.unavailable)}</button>` : `<button type="button" class="lux-product-buy-link" data-buy-soon>${luxEscapeProductHtml(localized("立即购买", "Buy Now"))}</button><a class="lux-product-quote-link" data-quote-location="product_dialog" data-product-quote="${luxEscapeProductHtml(luxQuoteProduct(product))}" href="${luxEscapeProductHtml(luxQuoteHref(product))}">${luxEscapeProductHtml(localized("企业报价", "Business Quote"))}</a>`}
+              ${product.available === false ? `<button type="button" disabled>${luxEscapeProductHtml(labels.unavailable)}</button>` : `<button type="button" class="lux-product-buy-link" data-buy-soon>${luxEscapeProductHtml(localized("立即购买", "Buy Now"))}</button><a class="lux-product-quote-link" data-quote-location="product_dialog" data-product-quote="${luxEscapeProductHtml(luxQuoteDetails(product).name)}" href="${luxEscapeProductHtml(luxQuoteHref(product))}">${luxEscapeProductHtml(localized("企业报价", "Business Quote"))}</a>`}
             </div>
             ${product.specificationPdf && product.cataloguePdf ? `<nav class="lux-product-downloads"><a href="${luxEscapeProductHtml(product.specificationPdf)}" download>${localized("下载包装规格表 PDF", "Download the Packing Specification PDF")}${documentSuffix("specificationPdf")}</a><a href="${luxEscapeProductHtml(product.cataloguePdf)}" download>${localized("下载 TinCaviar 产品目录 PDF", "Download the TinCaviar Product Catalogue PDF")}${documentSuffix("cataloguePdf")}</a>${summaryLink}</nav>`
               : (product.cataloguePdf || summaryLink) ? `<nav class="lux-product-downloads">${product.cataloguePdf ? `<a href="${luxEscapeProductHtml(product.cataloguePdf)}" download>${localized("下载产品目录 PDF", "Download the Product Catalogue PDF")}${documentSuffix("cataloguePdf")}</a>` : ""}${summaryLink}</nav>` : ""}

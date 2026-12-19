@@ -202,9 +202,9 @@ add_action('wp_ajax_lux_copy_edit', function(){
         foreach (array('seo','geo','tags') as $field) {
             if (!isset($changes[$field])) continue;
             $values=$changes[$field];
-            if (!is_array($values) || !$values) wp_send_json_error("Empty $field $id");
+            if (!is_array($values) || (!$values && $field!=='tags')) wp_send_json_error("Empty $field $id");
             if ($field==='tags') {
-                if ($snap['kind']!=='blog' || count($values)>8 || !current_user_can('edit_posts')) wp_send_json_error("Tags $id");
+                if ($p->post_type!=='post' || ($snap['kind']!=='blog' && array_diff($values,$snap['tags'])) || count($values)>24 || !current_user_can('edit_posts')) wp_send_json_error("Tags $id");
                 foreach ($values as $v) if (!is_string($v) || !trim($v) || sanitize_text_field($v)!==$v) wp_send_json_error("Tag $id");
                 $prev=$snap['tags']; sort($prev); sort($values);
                 if ($prev!==$values) $tags=$values;
@@ -282,9 +282,22 @@ add_action('wp_ajax_lux_copy_edit', function(){
                 update_post_meta($id,$key,wp_slash($v));
                 if (get_post_meta($id,$key,true)!==$v) wp_send_json_error("Metadata $id $key");
             }
-            if ($tags!==null && is_wp_error(wp_set_post_tags($id,$tags,false))) wp_send_json_error("Tag save $id");
-            $result=wp_update_post(wp_slash($edit),true);
+            $result=($tags!==null && count($edit)===1 && !$meta && !$others) ? $id : wp_update_post(wp_slash($edit),true);
             if (!$result || is_wp_error($result)) wp_send_json_error("Save $id");
+            // Apply the reviewed tag list after save_post callbacks finish assigning automatic tags.
+            if ($tags===null && $p->post_type==='post') {
+                $saved=wp_get_post_tags($id,array('fields'=>'names'));
+                if (is_wp_error($saved)) wp_send_json_error("Read tags $id");
+                $prev=$snap['tags']; sort($saved); sort($prev);
+                if ($saved!==$prev) $tags=$prev;
+            }
+            if ($tags!==null) {
+                if (is_wp_error(wp_set_post_tags($id,$tags,false))) wp_send_json_error("Tag save $id");
+                $saved=wp_get_post_tags($id,array('fields'=>'names'));
+                if (is_wp_error($saved)) wp_send_json_error("Read tags $id");
+                sort($saved);
+                if ($tags!==$saved) wp_send_json_error("Verify tags $id");
+            }
             $after=get_post($id);
             foreach ($edit as $key=>$value) if ($after->$key!==$value) wp_send_json_error("Verify $id $key");
         }
@@ -311,8 +324,15 @@ add_action('admin_menu',function(){
               let count=0;
               for(let i=0;i<rows.length;i+=4){
                 const body=new URLSearchParams({action:'lux_copy_edit',token:<?php echo wp_json_encode(wp_create_nonce('lux-copy')); ?>,items:JSON.stringify(rows.slice(i,i+4)),op,final_batch:i+4>=rows.length?'1':''});
-                const res=await fetch(ajaxurl,{method:'POST',body});
-                if(!res.ok) throw Error(res.status);
+                // Requests are version-checked on each attempt and unchanged rows are skipped.
+                let res;
+                for(let retry=0;retry<=4;retry++){
+                  res=await fetch(ajaxurl,{method:'POST',body});
+                  if(res.ok) break;
+                  if(![500,502,503,504].includes(res.status)||retry===4) throw Error(res.status);
+                  log.textContent=op+' '+i+' / '+rows.length+' · '+count+' · 重试 '+(retry+1);
+                  await new Promise(resolve=>setTimeout(resolve,3000*(2**retry)));
+                }
                 const result=await res.json();
                 if(!result.success) throw Error(result.data);
                 count+=result.data.length;
