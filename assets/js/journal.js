@@ -22,6 +22,40 @@ function initLuxAboutAnchor(root) {
   observer.observe(root);
 }
 
+// A fresh draw on open. Keep the same slugs on a language switch and on Back.
+const luxBlogDraws = new Map();
+function luxBlogRecommendations(article, index, returning) {
+  const {slug, topic, lang} = article;
+  if (!slug || !topic || !lang) return [];
+  const prefix = lang + "-academy-";
+  const candidates = Object.keys(index).filter(key => {
+    const item = index[key];
+    return item?.slug && item.lang === lang && key === prefix + item.slug && item.slug !== slug &&
+      (item.topic === topic || item.additionalSeries === topic);
+  }).map(key => index[key].slug);
+  const key = "lux-blog-draw:" + slug;
+  let prior = luxBlogDraws.get(key);
+  try { prior ||= JSON.parse(sessionStorage.getItem(key)); } catch {}
+  const count = Math.min(3, candidates.length);
+  const valid = Array.isArray(prior?.items) && prior.items.length === count &&
+    new Set(prior.items).size === count && prior.items.every(s => candidates.includes(s));
+  let items;
+  if (valid && (returning || prior.lang !== lang)) items = prior.items;
+  else {
+    for (let i = 0; i < count; i++) {
+      const j = i + Math.floor(Math.random() * (candidates.length - i));
+      [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+    }
+    items = candidates.slice(0, count);
+    if (valid && count > 1 && items.every((s,i) => prior.items[i] === s)) items.push(items.shift());
+  }
+  const draw = {lang, items};
+  luxBlogDraws.set(key, draw);
+  try { sessionStorage.setItem(key, JSON.stringify(draw)); } catch {}
+  return items.map(s => prefix + s);
+}
+
+
 async function initLuxReader() {
   const articleData = window.LUXUREAT_ARTICLE_DATA || {};
   window.luxResponsiveData?.(articleData);
@@ -875,6 +909,10 @@ async function initLuxReader() {
     if (request !== readerRequest) return;
     setReaderHash(`#reader-${id}`, id);
     const copy = labels();
+    if (id.startsWith(lang + "-academy-")) {
+      const index = window.LUXUREAT_ACADEMY_DATA?.articles || articles;
+      article = {...article, related: luxBlogRecommendations(article, index, returnPosition?.id === id)};
+    }
     if (article.cmsHtml !== undefined && article.slug && article.type !== "recipe") {
       const cmsDoc = document.createElement("div");
       cmsDoc.innerHTML = article.cmsHtml.replaceAll(/https?:\/\/i\d\.wp\.com\/luxureat\.cn\/wp-content\/uploads\//g, "https://luxureat.cn/wp-content/uploads/");
@@ -900,7 +938,7 @@ async function initLuxReader() {
       const metadata = [article.lang === "zh" ? "知识博客" : "Knowledge Blog", article.column || article.eyebrow, readTime, article.keyword || metaParts.find((part) => !/^(?:19|20)\d{2}/.test(part)) || article.topicLabel];
       const sidebar = [[article.lang === "zh" ? "栏目" : "Column", article.column || article.eyebrow], [article.lang === "zh" ? "档案" : "Series", article.archive || article.topicLabel], [article.lang === "zh" ? "日期" : "Date", date]];
       const tocLabel = article.lang === "zh" ? "目录" : "Contents";
-      body.innerHTML = `<article class="lux-reader-layout lux-academy-reader${article.wideCover ? " is-wide-cover" : ""}">${textHero(metadata, article.title, article.intro, article.image ? topicArt(article) : "")}<section class="lux-reader-content"><aside class="lux-reader-aside">${sidebar.map(([label, value]) => `<span>${escapeHtml(label)}：${escapeHtml(value)}</span>`).join("")}</aside><aside class="lux-reader-pull"><p>${escapeHtml(article.asideSummary || article.intro)}</p><nav class="lux-reader-toc" aria-label="${escapeHtml(tocLabel)}"><span>${escapeHtml(tocLabel)}</span>${cmsHeadings.map((heading) => `<a href="#${escapeHtml(heading.id)}">${escapeHtml(heading.textContent.trim())}</a>`).join("")}</nav></aside><div class="lux-reader-copy lux-cms-prose">${cmsDoc.innerHTML}</div></section>${article.related?.length ? `<section class="lux-reader-related"><div class="lux-reader-related-head"><h3>${copy.related}</h3></div><div class="lux-reader-related-grid">${article.related.map((relatedId) => { const related = articles[relatedId]; const isCaviarSpecies = caviarSpeciesSlugs.has(related?.slug); return related ? `<button type="button"${related.wideCover || isCaviarSpecies ? ` class="${[related.wideCover && "is-wide-cover", isCaviarSpecies && "is-caviar-species-related"].filter(Boolean).join(" ")}"` : ""} data-reader-related="${escapeHtml(relatedId)}"><span class="lux-reader-related-media">${related.imageHtml || (related.image ? `<img loading="lazy" decoding="async" src="${escapeHtml(related.image)}" alt="${escapeHtml(related.imageAlt || related.title)}">` : topicArt(related, true))}<span class="lux-reader-related-cta">${copy.read}</span></span><span>${escapeHtml(related.archive || related.eyebrow || related.topicLabel)}</span><strong>${escapeHtml(related.title)}</strong></button>` : ""; }).join("")}</div></section>` : ""}</article>`;
+      body.innerHTML = `<article class="lux-reader-layout lux-academy-reader${article.wideCover ? " is-wide-cover" : ""}">${textHero(metadata, article.title, article.intro, article.image ? topicArt(article) : "")}<section class="lux-reader-content"><aside class="lux-reader-aside">${sidebar.map(([label, value]) => `<span>${escapeHtml(label)}：${escapeHtml(value)}</span>`).join("")}</aside><aside class="lux-reader-pull"><p>${escapeHtml(article.asideSummary || article.intro)}</p><nav class="lux-reader-toc" aria-label="${escapeHtml(tocLabel)}"><span>${escapeHtml(tocLabel)}</span>${cmsHeadings.map((heading) => `<a href="#${escapeHtml(heading.id)}">${escapeHtml(heading.textContent.trim())}</a>`).join("")}</nav></aside><div class="lux-reader-copy lux-cms-prose">${cmsDoc.innerHTML}</div></section>${article.related?.length ? `<section class="lux-reader-related"><div class="lux-reader-related-head"><h3>${copy.related}</h3></div><div class="lux-reader-related-grid">${article.related.map((relatedId) => { const related = articles[relatedId]; const isCaviarSpecies = caviarSpeciesSlugs.has(related?.slug); return related ? `<button type="button"${related.wideCover || isCaviarSpecies ? ` class="${[related.wideCover && "is-wide-cover", isCaviarSpecies && "is-caviar-species-related"].filter(Boolean).join(" ")}"` : ""} data-reader-related="${escapeHtml(relatedId)}"><span class="lux-reader-related-media">${related.imageHtml || (related.image ? `<img loading="lazy" decoding="async" src="${escapeHtml(related.image)}" alt="${escapeHtml(related.imageAlt || related.title)}">` : topicArt(related, true))}<span class="lux-reader-related-cta">${copy.read}</span></span><span>${escapeHtml(article.topicLabel || related.topicLabel)}</span><strong>${escapeHtml(related.title)}</strong></button>` : ""; }).join("")}</div></section>` : ""}</article>`;
       showReader(copy);
       return;
     }

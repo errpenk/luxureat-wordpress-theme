@@ -367,7 +367,7 @@ html.dark body.lux-academy-page {
   letter-spacing: .08em;
   text-transform: uppercase;
 }
-.lux-academy-latest button {
+.lux-academy-latest button.lux-reader-card {
   width: 100%;
   display: grid;
   grid-template-columns: 76px 1fr;
@@ -15136,3 +15136,32 @@ html[lang] body :is(.lux-recipe-reader, .lux-recipe-page .lux-article-page) p.lu
   cursor: pointer;
 }
 .lux-reader-header .lux-reader-back[hidden] { display: none !important; }
+
+/* The blog rail shares the event controls, without the event thumbnail offset. */
+.lux-academy-sidebar { min-width: 0; }
+.lux-academy-latest:not([hidden]) { display: block; }
+.lux-academy-latest .lux-blog-controls { margin: 18px auto 0; transform: none; }
+.lux-blog-viewport { overflow: clip; }
+.lux-blog-page { padding-inline: 3px; }
+.lux-blog-page strong { overflow-wrap: anywhere; }
+.lux-blog-page button:focus-visible { outline-offset: -3px; }
+@media (max-width: 920px) {
+  .lux-academy-latest { margin-block: 24px; }
+  .lux-academy-latest button.lux-reader-card { padding-block: 9px; }
+  .lux-blog-page img { height: 52px; }
+}
+/* One upward entrance for blog images, text and figures, including nested readers. */
+@keyframes lux-blog-arrive {
+  from { opacity: 0; translate: 0 22px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.lux-academy-page main, .lux-reader-body .lux-academy-reader) .lux-section-motion {
+    scale: none;
+    translate: none;
+    transition: none;
+  }
+  :is(.lux-academy-page main, .lux-reader-body .lux-academy-reader) .lux-section-motion.is-section-visible:not(.is-section-restored) {
+    animation: lux-blog-arrive .54s cubic-bezier(.22,.61,.36,1) var(--lux-reveal-delay, 0ms) backwards;
+  }
+}

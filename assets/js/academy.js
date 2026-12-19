@@ -164,13 +164,48 @@ function initCaviarAcademy() {
     matchingCards.forEach((card, index) => { card.hidden = index < start || index >= start + size; });
   } });
 
-  const renderLatest = (topic = "all") => {
-    const latestArticles = (topic === "all" ? articles : articles.filter((article) => article.topic === topic)).slice(0, 4);
-    latest.innerHTML = `<h2>${copy.latest}</h2>${latestArticles.map((article) => `
+  // Keep the latest rail independent of the topic grid, including short series.
+  const newest = [...articles].sort((a,b) => (b.seriesDate || b.date || "").localeCompare(a.seriesDate || a.date || "") || a.slug.localeCompare(b.slug));
+  const size = 5;
+  const pages = Math.ceil(newest.length / size);
+  const controls = document.createElement("div");
+  controls.className = "lux-event-carousel-controls lux-blog-controls";
+  const directions = lang === "zh" ? ["上一组最新文章", "下一组最新文章"] : ["Previous latest posts", "Next latest posts"];
+  const arrow = (step, label) => `<button type="button" data-latest-step="${step}" aria-label="${label}"><svg class="lux-lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${step < 0 ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6'}"></path></svg></button>`;
+  latest.innerHTML = `<h2>${copy.latest}</h2><div class="lux-blog-viewport"><div class="lux-blog-page"></div></div>`;
+  const viewport = latest.querySelector(".lux-blog-viewport");
+  const latestPage = viewport.firstElementChild;
+  let page = 0;
+  if (pages > 1) {
+    controls.innerHTML = arrow(-1, directions[0]) + '<span aria-live="polite" aria-atomic="true"></span>' + arrow(1, directions[1]);
+    latest.append(controls);
+    controls.addEventListener("click", event => {
+      const button = event.target.closest("[data-latest-step]");
+      if (button) renderLatest(Number(button.dataset.latestStep));
+    });
+    let touch;
+    viewport.addEventListener("touchstart", e => { touch = e.touches.length === 1 ? e.touches[0] : null; }, { passive: true });
+    viewport.addEventListener("touchend", e => {
+      if (!touch) return;
+      const dx = e.changedTouches[0].clientX - touch.clientX;
+      const dy = e.changedTouches[0].clientY - touch.clientY;
+      if (Math.abs(dx) > Math.max(50, Math.abs(dy) * 1.6)) renderLatest(dx < 0 ? 1 : -1);
+      touch = null;
+    }, { passive: true });
+  }
+  const renderLatest = (step = 0) => {
+    if (!pages) { latest.hidden = true; return; }
+    page = (page + step + pages) % pages;
+    const start = Math.max(0, Math.min(page * size, newest.length - size));
+    latestPage.innerHTML = newest.slice(start, start + size).map(article => `
       <button class="lux-reader-card${article.wideCover ? " is-wide-cover" : ""}" type="button" data-reader-open="${lang}-academy-${escapeHtml(article.slug)}">
-        ${article.image ? `<img loading="lazy" decoding="async" src="${escapeHtml(window.luxImageSource(article.image, true))}" alt="${escapeHtml(article.imageAlt || article.title)}">` : art(article, true)}
+        ${art(article, true)}
         <span><strong>${escapeHtml(article.title)}</strong></span>
-      </button>`).join("")}`;
+      </button>`).join("");
+    if (pages > 1) controls.querySelector("span").textContent = `${page + 1} / ${pages}`;
+    if (step && latestPage.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      latestPage.animate([{transform: `translateX(${step * 100}%)`}, {transform: "translateX(0)"}], { duration: 310, easing: "ease-out" });
+    }
   };
   renderLatest();
 
@@ -213,7 +248,6 @@ function initCaviarAcademy() {
     if (introTitle) introTitle.textContent = currentIntro[1];
     if (introSummary) introSummary.textContent = currentIntro[2];
     topicNav.querySelectorAll("[data-academy-topic-filter]").forEach((button) => button.classList.toggle("is-active", button.dataset.academyTopicFilter === topic));
-    renderLatest(topic);
     applyFilters(topic);
   };
   const topicFromHash = () => ({

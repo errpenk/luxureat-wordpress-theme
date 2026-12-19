@@ -50,11 +50,11 @@ function luxureat_content_route_available($route) {
 function luxureat_blog_metadata($post) {
     $data = json_decode(get_post_meta($post->ID, '_luxureat_blog_data', true), true);
     if (!is_array($data)) return array();
-    return array_intersect_key($data, array_flip(array('lang', 'slug', 'topic', 'topicLabel', 'artClass', 'eyebrow', 'meta', 'archive', 'asideSummary', 'relatedSlugs', 'related', 'column', 'wideCover', 'keyword', 'sourceOrder', 'coverAlt', 'coverCaption')));
+    return array_intersect_key($data, array_flip(array('lang', 'slug', 'topic', 'topicLabel', 'additionalSeries', 'artClass', 'eyebrow', 'meta', 'archive', 'asideSummary', 'relatedSlugs', 'related', 'column', 'wideCover', 'keyword', 'sourceOrder', 'coverAlt', 'coverCaption')));
 }
 
 function luxureat_blog_editor_fields() {
-    return array('eyebrow' => '栏目眉题', 'column' => '栏目', 'archive' => '系列', 'topic' => '专题标识', 'topicLabel' => '专题名称', 'meta' => '辅助说明', 'asideSummary' => '侧栏摘要', 'keyword' => '关键词', 'coverAlt' => '当前文章的封面替代文字', 'coverCaption' => '当前文章的封面图注');
+    return array('eyebrow' => '栏目眉题', 'column' => '栏目', 'archive' => '系列', 'topic' => '专题标识', 'topicLabel' => '专题名称', 'additionalSeries' => '兼属推荐系列（专题标识）', 'meta' => '辅助说明', 'asideSummary' => '侧栏摘要', 'keyword' => '关键词', 'coverAlt' => '当前文章的封面替代文字', 'coverCaption' => '当前文章的封面图注');
 }
 
 add_action('add_meta_boxes_post', function ($post) {
@@ -131,7 +131,19 @@ function luxureat_card_posts($kind, $language) {
 
 function luxureat_academy_data($language) {
     $rows = array();
-    foreach (luxureat_card_posts('blog', $language) as $post) {
+    $published = luxureat_card_posts('blog', $language);
+    // Paired posts were sometimes imported hours apart. Sort the rail by the same
+    // publication timestamp in both languages without changing either post date.
+    $dates = array();
+    foreach ($published as $post) {
+        if ($post->post_status !== 'publish' || $post->post_password !== '') continue;
+        $slug = luxureat_blog_metadata($post)['slug'] ?? '';
+        if (!$slug) continue;
+        $date = get_the_date('Y-m-d H:i:s', $post);
+        if (!isset($dates[$slug]) || $date < $dates[$slug]) $dates[$slug] = $date;
+    }
+    foreach ($published as $post) {
+        if ($post->post_status !== 'publish' || $post->post_password !== '') continue;
         if (get_post_meta($post->ID, '_luxureat_lang', true) !== $language) continue;
         $data = luxureat_blog_metadata($post);
         if (empty($data['slug'])) continue;
@@ -140,6 +152,7 @@ function luxureat_academy_data($language) {
         $data['image'] = luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'medium_large') ?: '');
         $data['imageAlt'] = $data['coverAlt'] ?? (string) get_post_meta(get_post_thumbnail_id($post->ID), '_wp_attachment_image_alt', true);
         $data['date'] = get_the_date('Y-m-d H:i:s', $post);
+        $data['seriesDate'] = $dates[$data['slug']] ?? $data['date'];
         $data['lang'] = $language;
         $rows[] = array('post' => $post, 'data' => $data);
     }
