@@ -1632,34 +1632,97 @@ function initLuxPartnershipLightbox() {
 }
 
 
-function luxCreatePagination(mount, { total, onChange, pageSize = 20, adjustable = true, compact = false, scrollTarget = mount }) {
+/* Reserve slots for the first/last page and any gaps, shifting the whole
+   window to the near end instead of leaving empty space at either edge. */
+function luxPageWindow(page, pages, slots) {
+  const count = Math.max(5, slots);
+  const range = (start, length) => Array.from({ length }, (_, i) => start + i);
+  if (pages <= count) return range(1, pages);
+  const middle = count - 4;
+  const start = page - Math.floor((middle - 1) / 2);
+  if (start <= 3) return [...range(1, count - 2), null, pages];
+  if (start + middle >= pages - 1) return [1, null, ...range(pages - count + 3, count - 2)];
+  return [1, null, ...range(start, middle), null, pages];
+}
+
+function luxCreatePagination(mount, { total, onChange, pageSize = 20, adjustable = true, responsive = false, scrollTarget = mount }) {
   const zh = document.documentElement.lang?.startsWith("zh");
   let page = 1;
   let size = pageSize;
+  let width = 0;
   mount.classList.add("lux-pagination");
   mount.setAttribute("aria-label", zh ? "翻页" : "Pagination");
-  const draw = () => {
+  const options = (values, selected, suffix = "") => values.map(value =>
+    `<option value="${value}"${selected === value ? " selected" : ""}>${value}${suffix}</option>`).join("");
+  const controls = () => {
     const pages = Math.max(1, Math.ceil(total() / size));
-    page = Math.min(page, pages);
+    width = responsive ? mount.clientWidth : 0;
+    const small = responsive && width < 600;
+    const showSize = adjustable || small || size !== pageSize;
+    const sizeLabel = zh ? "每页显示" : "Items per page";
+    const sizes = [...new Set([pageSize, 10, 20, 50, 100])].sort((a, b) => a - b);
+    const sizeControl = showSize ? `<label>${small ? "" : zh ? "每页显示" : "Per page"}<select data-size aria-label="${sizeLabel}">${options(sizes, size)}</select></label>` : "";
+    const arrow = (direction, label, disabled) =>
+      `<button type="button" data-page="${direction}" aria-label="${label}"${disabled ? " disabled" : ""}>${small ? "" : label}</button>`;
+    const prev = arrow("prev", zh ? "上一页" : "Previous", page === 1);
+    const next = arrow("next", zh ? "下一页" : "Next", page === pages);
+    mount.classList.toggle("lux-pagination-compact", small);
+    mount.innerHTML = `${sizeControl}<div class="lux-pagination-pages">${prev}${next}</div>`;
+    const row = mount.lastElementChild;
+    let numbered;
+    if (small) {
+      const values = Array.from({ length: pages }, (_, i) => i + 1);
+      numbered = `<select data-jump aria-label="${zh ? "跳转到页码" : "Go to page"}">${options(values, page, " / " + pages)}</select>`;
+    } else {
+      let slots = pages;
+      if (responsive) {
+        const gap = parseFloat(getComputedStyle(row).columnGap);
+        const available = row.clientWidth - row.firstElementChild.offsetWidth - row.lastElementChild.offsetWidth - gap;
+        slots = Math.floor(available / (40 + gap));
+      }
+      numbered = luxPageWindow(page, pages, slots).map(value => value === null
+        ? '<span class="lux-pagination-ellipsis" aria-hidden="true">…</span>'
+        : `<button type="button" data-page="${value}"${page === value ? ' aria-current="page"' : ""}>${value}</button>`).join("");
+    }
+    row.lastElementChild.insertAdjacentHTML("beforebegin", numbered);
+  };
+  const draw = () => {
+    page = Math.min(page, Math.max(1, Math.ceil(total() / size)));
     onChange(page, size);
-    const visible = compact && pages > (innerWidth <= 600 ? 5 : 7)
-      ? [...new Set((innerWidth <= 600 ? [1, page, pages] : [1, page - 1, page, page + 1, pages]).filter((value) => value >= 1 && value <= pages))].sort((a, b) => a - b)
-      : Array.from({ length: pages }, (_, index) => index + 1);
-    const numbered = visible.map((value, index) => `${index && value - visible[index - 1] > 1 ? '<span class="lux-pagination-ellipsis" aria-hidden="true">…</span>' : ''}<button type="button" data-page="${value}"${page === value ? ' aria-current="page"' : ""}>${value}</button>`).join('');
-    mount.innerHTML = `${adjustable ? `<label>${zh ? "每页显示" : "Per page"} <select aria-label="${zh ? "每页显示" : "Items per page"}">${[...new Set([pageSize, 10, 20, 50, 100])].sort((a, b) => a - b).map((value) => `<option value="${value}"${size === value ? " selected" : ""}>${value}</option>`).join("")}</select></label>` : ""}<div class="lux-pagination-pages"><button type="button" data-page="prev"${page === 1 ? " disabled" : ""}>${zh ? "上一页" : "Previous"}</button>${numbered}<button type="button" data-page="next"${page === pages ? " disabled" : ""}>${zh ? "下一页" : "Next"}</button></div>`;
+    controls();
+  };
+  const change = (value, focus) => {
+    page = value;
+    draw();
+    if (responsive) {
+      const target = mount.querySelector(focus);
+      const active = target?.disabled ? mount.querySelector('[data-jump], [aria-current="page"]') : target;
+      active?.focus({ preventScroll: true });
+    }
+    (typeof scrollTarget === "function" ? scrollTarget() : scrollTarget).scrollIntoView({ block: "start" });
   };
   mount.addEventListener("change", (event) => {
-    if (event.target.matches("select")) { size = Number(event.target.value); page = 1; draw(); }
+    const select = event.target;
+    if (select.matches("[data-jump]")) change(Number(select.value), "[data-jump]");
+    if (select.matches("[data-size]")) {
+      size = Number(select.value);
+      if (responsive) change(1, "[data-size]");
+      else { page = 1; draw(); }
+    }
   });
   mount.addEventListener("click", (event) => {
     const button = event.target.closest("[data-page]");
-    if (!button) return;
+    if (!button || button.disabled) return;
     const value = button.dataset.page;
-    page = value === "prev" ? page - 1 : value === "next" ? page + 1 : Number(value);
-    draw();
-    (typeof scrollTarget === "function" ? scrollTarget() : scrollTarget).scrollIntoView({ block: "start" });
+    change(value === "prev" ? page - 1 : value === "next" ? page + 1 : Number(value), `[data-page="${value}"]`);
   });
   draw();
+  if (responsive) {
+    // Reflow only the controls. Resizing must not reset results or scroll position.
+    const reflow = () => { if (mount.clientWidth && mount.clientWidth !== width) controls(); };
+    if ("ResizeObserver" in window) new ResizeObserver(reflow).observe(mount);
+    else window.addEventListener("resize", reflow);
+  }
   return { reset: () => { page = 1; draw(); }, setPage: (value) => { page = value; draw(); } };
 }
 
