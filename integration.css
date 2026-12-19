@@ -15160,13 +15160,19 @@ html[lang] body :is(.lux-recipe-reader, .lux-recipe-page .lux-article-page) p.lu
 
 /* A reading link to ordinary content has an in-flow dismissal at the destination. */
 .lux-content-dismiss {
-  display: block;
-  margin: 12px 16px 12px auto;
-  padding: 6px 16px;
-  border: 1px solid currentColor;
-  background: transparent;
+  position: fixed;
+  z-index: 9990;
+  top: calc(88px + env(safe-area-inset-top, 0px));
+  right: max(16px, env(safe-area-inset-right, 0px));
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid #fff9eb80;
+  border-radius: 24px;
+  color: #fff9eb;
+  background: #103c35;
   cursor: pointer;
 }
+.lux-reader-open .lux-content-dismiss { display: none; }
 .lux-reader-header .lux-reader-back[hidden] { display: none !important; }
 
 /* The blog rail shares the event controls, without the event thumbnail offset. */

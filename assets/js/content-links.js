@@ -74,6 +74,11 @@ const luxArticleReaderHref = (href) => {
   let readerTrigger;
   const anchorPosition = (scope, link) => {
     if (!link || !scope.contains(link)) return {};
+    if (link.dataset.readerRelated) {
+      const related = link.dataset.readerRelated;
+      const peers = [...scope.querySelectorAll('[data-reader-related]')].filter(node => node.dataset.readerRelated === related);
+      return { related, occurrence: peers.indexOf(link), offset: link.getBoundingClientRect().top };
+    }
     const peers = [...scope.querySelectorAll('a[href]')].filter(a => a.href === link.href);
     return { link: link.href, occurrence: peers.indexOf(link), offset: link.getBoundingClientRect().top };
   };
@@ -84,8 +89,10 @@ const luxArticleReaderHref = (href) => {
   let stopAligning;
   const alignAnchor = (scope, saved) => {
     stopAligning?.();
-    if (!saved.link) return;
-    const link = [...scope.querySelectorAll('a[href]')].filter(a => a.href === saved.link)[saved.occurrence];
+    if (!saved.link && !saved.related) return;
+    const link = saved.related
+      ? [...scope.querySelectorAll('[data-reader-related]')].filter(node => node.dataset.readerRelated === saved.related)[saved.occurrence]
+      : [...scope.querySelectorAll('a[href]')].filter(a => a.href === saved.link)[saved.occurrence];
     if (!link) return;
     const url = location.href;
     const controller = new AbortController();
@@ -99,7 +106,7 @@ const luxArticleReaderHref = (href) => {
     const observer = new ResizeObserver(align);
     // History restoration and text wrapping can move a link without resizing the page.
     // Recheck the offset briefly, but yield immediately to any new reading input.
-    const rechecks = scope === document ? [150, 500].map(delay => setTimeout(align, delay)) : [];
+    const rechecks = [150, 500].map(delay => setTimeout(align, delay));
     const stop = () => {
       observer.disconnect();
       controller.abort();
@@ -125,7 +132,9 @@ const luxArticleReaderHref = (href) => {
   let departing;
   document.addEventListener('click', (event) => {
     const link = event.target.closest?.('a[href]');
-    if (link?.closest('.lux-reader-body')) readerTrigger = link;
+    // Related article cards are buttons. Save their visual offset before
+    // the reader replaces the previous article with its loading state.
+    readerTrigger = event.target.closest?.('[data-reader-related]') || link;
     if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
         (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
     if (link.closest('[data-product-page-dismiss], #wpadminbar, [data-reader-open], [data-product-open], [data-event-open], [data-news-open]')) return;
@@ -146,7 +155,9 @@ const luxArticleReaderHref = (href) => {
       target = url;
     }
     const destinationPanel = isArticle ? 'reader' : panelFor(target);
-    const readingLink = Boolean(panel || link.closest('.lux-cms-prose, .lux-reader-copy, .lux-brand-news-copy'));
+    const inContent = link.closest('main, [role="main"], .lux-cms-prose, .lux-reader-copy, .lux-brand-news-copy');
+    const navigation = link.closest('nav, [role="navigation"], .lux-header, .lux-footer, #wpadminbar, [role="menu"]');
+    const readingLink = Boolean(panel || (inContent && !navigation && url.pathname !== location.pathname));
     if (!destinationPanel && !readingLink) return;
     const scope = panel || document;
     const saved = {
