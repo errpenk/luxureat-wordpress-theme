@@ -11893,10 +11893,12 @@ html[lang^="zh"] .lux-recent-events-head > span { line-height: 1.75 !important; 
   box-sizing: border-box;
   padding-bottom: calc(var(--lux-hero-stem-gap) + var(--lux-hero-stem-height));
 }
-.lux-hero-tail .lux-page-hero-content > .lux-hero-support::before {
+/* Draw in the reserved space below all hero content, including collection tabs. */
+.lux-hero-tail .lux-page-hero-content::after {
   content: "";
   position: absolute;
-  top: calc(100% + var(--lux-hero-stem-gap));
+  bottom: 0;
+  pointer-events: none;
   left: 50%;
   width: 1px;
   height: var(--lux-hero-stem-height);
@@ -14528,7 +14530,10 @@ html[lang^="zh"] .lux-cert-quote-slides [data-cert-quote] {
 .lux-catalogue-switch a[aria-current="page"]:hover { background: #004b47; }
 .lux-catalogue-switch a:focus-visible { outline: 2px solid #9df5ec; outline-offset: 3px; }
 .lux-page-hero-content > .lux-catalogue-switch { margin-top: 0; }
-.lux-new-hero .lux-hero-support::before { display: none; }
+@media (min-width: 681px) and (max-height: 760px) {
+  .lux-new-hero.lux-page-top-hero { height: auto !important; }
+  .lux-new-hero .lux-page-hero-content { padding-top: 96px; }
+}
 .lux-product-video-notes, .lux-product-storage-notes { display: grid; gap: 24px; margin-top: 32px; }
 .lux-product-video-notes > p, .lux-product-storage-notes > p { margin: 0; }
 .lux-product-storage-gallery { display: grid; grid-template-columns: 1fr; gap: 20px; max-width: 960px; margin: 32px auto 0; }
