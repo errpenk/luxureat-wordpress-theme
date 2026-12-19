@@ -1485,7 +1485,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => '636c5c3ab77b1536119bb126ca040c9fd8f7419d',
+        'build' => 'd88e4a8be49d945ec8e5c2f51bd305dff9e36145',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&
@@ -1511,4 +1511,3 @@ function luxureat_static_refresh_changed_routes() {
     update_option('luxureat_static_route_version', $route_version, false);
 }
 add_action('init', 'luxureat_static_refresh_changed_routes', 20);
-if (defined('WP_ADMIN') && WP_ADMIN) require_once __DIR__ . '/blog-batch.php';
