@@ -28,7 +28,7 @@ ob_start();
     <?php endwhile; ?>
     </div>
     <?php if (!$visible): ?><p role="status"><?php esc_html_e('此分类暂无公开内容。', 'luxureat-static'); ?></p><?php endif; ?>
-    <nav class="lux-academy-pagination" aria-label="<?php esc_attr_e('分页导航', 'luxureat-static'); ?>"><?php echo wp_kses_post(paginate_links(array('show_all' => true, 'prev_next' => false))); ?></nav>
+    <nav class="lux-academy-pagination" aria-label="<?php esc_attr_e('分页导航', 'luxureat-static'); ?>"><?php echo wp_kses_post(paginate_links()); ?></nav>
 </section>
 </main>
 <?php
