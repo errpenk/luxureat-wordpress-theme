@@ -139,3 +139,118 @@ add_action('admin_menu', function () {
         echo '<p><label>已核对的 JSON 文件 <input type="file" name="review_file" accept=".json,application/json" required></label></p><p><button class="button" name="review_mode" value="validate">校验文件</button> <button class="button button-primary" name="review_mode" value="apply">保存已核对的修改</button></p></form></div>';
     });
 });
+
+// Temporary supervised bilingual editorial pass. Only an administrator can preview and apply a local file.
+function lux_copy_snapshot($post) {
+    $id = $post->ID;
+    $raw = (string) get_post_meta($id, '_luxureat_product_data', true);
+    $prod = json_decode($raw, true);
+    return array(
+        'id'=>$id, 'title'=>$post->post_title, 'excerpt'=>$post->post_excerpt, 'body'=>$post->post_content,
+        'route'=>get_post_meta($id, $post->post_type === 'page' ? '_luxureat_migration_route' : '_luxureat_route', true),
+        'type'=>$post->post_type, 'kind'=>get_post_meta($id, '_luxureat_kind', true),
+        'product'=>is_array($prod) ? array_intersect_key($prod,array_flip(array('catalogAutoLinks','cardDesc','title','desc','brand','eyebrow','relatedContent'))) : null,
+        'version'=>hash('sha256', serialize(array($post->post_title,$post->post_excerpt,$post->post_content,$raw)))
+    );
+}
+function lux_copy_allowed($post) {
+    return $post && in_array($post->post_type, array('post','page'),true) && $post->post_status==='publish' &&
+        $post->post_password==='' && current_user_can('manage_options') && current_user_can('unfiltered_html') && current_user_can('edit_post',$post->ID);
+}
+add_action('admin_post_lux_copy_export', function(){
+    check_admin_referer('lux-copy-export');
+    if (!current_user_can('manage_options') || !current_user_can('unfiltered_html')) wp_die('Forbidden');
+    $items = array();
+    foreach (get_posts(array('post_type'=>array('page','post'),'post_status'=>'publish','has_password'=>false,'numberposts'=>-1)) as $p) {
+        if (lux_copy_allowed($p)) $items[] = lux_copy_snapshot($p);
+    }
+    nocache_headers();
+    header('Content-Type: application/json; charset=utf-8');
+    header('Content-Disposition: attachment; filename="lux-copy-review.json"');
+    echo wp_json_encode($items,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
+    exit;
+});
+add_action('wp_ajax_lux_copy_edit', function(){
+    check_ajax_referer('lux-copy', 'token');
+    if (!current_user_can('manage_options') || !current_user_can('unfiltered_html')) wp_send_json_error('Forbidden');
+    $batch = json_decode(wp_unslash($_POST['items'] ?? ''), true);
+    if (!is_array($batch) || empty($batch) || count($batch)>10) wp_send_json_error('Batch');
+    $do_save = ($_POST['op'] ?? '')==='save';
+    $done = array();
+    foreach ($batch as $row) {
+        $id = absint($row['id'] ?? 0);
+        $p = get_post($id);
+        if (!$id || !lux_copy_allowed($p) || wp_check_post_lock($id)) wp_send_json_error("Unavailable $id");
+        $snap = lux_copy_snapshot($p);
+        $edit = array('ID'=>$id);
+        $changes = $row['set'] ?? null;
+        if (!is_array($changes) || !$changes || $snap['route'] !== ($row['route'] ?? null)) wp_send_json_error("Record $id");
+        $raw = (string) get_post_meta($id,'_luxureat_product_data',true);
+        $product = json_decode($raw);
+        $meta = false;
+        foreach ($changes as $k=>$v) {
+            if ($k==='auto' || $k==='cardDesc') {
+                if ($snap['kind']!=='product' || !is_object($product)) wp_send_json_error("Product $id");
+                if ($k==='auto' && $v===false) $key='catalogAutoLinks';
+                elseif ($k==='cardDesc' && is_string($v) && $v!=='' && wp_strip_all_tags($v)===$v) $key='cardDesc';
+                else wp_send_json_error("Field $id");
+                if (($product->$key ?? null)!==$v) { $product->$key=$v; $meta=true; }
+                continue;
+            }
+            if (!in_array($k,array('title','excerpt','body'),true) || !is_string($v) || trim($v)==='' || ($k!=='body' && wp_strip_all_tags($v)!==$v)) wp_send_json_error("Text $id");
+            if ($snap[$k]!==$v) $edit[$k==='body'?'post_content':'post_'.$k]=$v;
+        }
+        if (!$meta && count($edit)===1) continue;
+        if (!hash_equals($snap['version'],(string)($row['version'] ?? ''))) wp_send_json_error("Changed $id");
+        if ($do_save) {
+            if ($meta) {
+                $next=wp_json_encode($product,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
+                if (!$next || !update_post_meta($id,'_luxureat_product_data',wp_slash($next),$raw)) wp_send_json_error("Product save $id");
+            }
+            $result=wp_update_post(wp_slash($edit),true);
+            if (!$result || is_wp_error($result)) wp_send_json_error("Save $id");
+            $after=get_post($id);
+            foreach ($edit as $key=>$value) if ($after->$key!==$value) wp_send_json_error("Verify $id $key");
+        }
+        $done[]=$id;
+    }
+    if ($do_save && !empty($_POST['final_batch']) && function_exists('wp_cache_clear_cache')) wp_cache_clear_cache();
+    wp_send_json_success($done);
+});
+add_action('admin_menu',function(){
+    add_management_page('双语内容校对','双语内容校对','manage_options','lux-copy-review',function(){
+        if (!current_user_can('manage_options') || !current_user_can('unfiltered_html')) return;
+        echo '<div class="wrap"><h1>双语内容校对</h1><a href="'.esc_url(wp_nonce_url(admin_url('admin-post.php?action=lux_copy_export'),'lux-copy-export')).'">导出已发布文案</a><p><input type="file" id="copyfile" accept=".json"><button id="reviewcopy" class="button">校验版本</button> <button id="applycopy" class="button button-primary" disabled>保存校验过的文案</button></p><pre id="copylog"></pre></div>';
+        ?>
+        <script>
+        (()=>{
+          const el=id=>document.getElementById(id), file=el('copyfile'), check=el('reviewcopy'), save=el('applycopy'), log=el('copylog');
+          let rows;
+          file.onchange=()=>{save.disabled=true;rows=null;};
+          async function run(op){
+            check.disabled=save.disabled=file.disabled=true;
+            log.textContent='';
+            try {
+              if(op==='review') rows=JSON.parse(await file.files[0].text());
+              let count=0;
+              for(let i=0;i<rows.length;i+=8){
+                const body=new URLSearchParams({action:'lux_copy_edit',token:<?php echo wp_json_encode(wp_create_nonce('lux-copy')); ?>,items:JSON.stringify(rows.slice(i,i+8)),op,final_batch:i+8>=rows.length?'1':''});
+                const res=await fetch(ajaxurl,{method:'POST',body});
+                if(!res.ok) throw Error(res.status);
+                const result=await res.json();
+                if(!result.success) throw Error(result.data);
+                count+=result.data.length;
+                log.textContent=op+' '+Math.min(rows.length,i+8)+' / '+rows.length+' · '+count;
+              }
+              log.textContent+=' · 完成';
+              save.disabled=op!=='review'||count===0;
+            } catch(e){log.textContent+=' · '+e.message;}
+            finally {check.disabled=file.disabled=false;}
+          }
+          check.onclick=()=>run('review');
+          save.onclick=()=>run('save');
+        })();
+        </script>
+        <?php
+    });
+});
