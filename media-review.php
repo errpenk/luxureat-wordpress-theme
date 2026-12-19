@@ -245,6 +245,20 @@ add_action('wp_ajax_lux_copy_edit', function(){
             }
             unset($changes[$field]);
         }
+        // Match only the edited snippets on long native pages. Keep every other byte in WordPress.
+        if (isset($changes['snippets'])) {
+            $parts=$changes['snippets'];
+            if ($p->post_type!=='page' || isset($changes['body']) || !is_array($parts) || !$parts || count($parts)>20) wp_send_json_error("Snippets $id");
+            $body=$snap['body'];
+            foreach ($parts as $part) {
+                $from=$part['from'] ?? null;
+                $to=$part['to'] ?? null;
+                if (!is_string($from) || !is_string($to) || trim($from)==='' || trim($to)==='' || max(strlen($from),strlen($to))>4500 || substr_count($body,$from)!==1) wp_send_json_error("Match $id");
+                $body=str_replace($from,$to,$body);
+            }
+            unset($changes['snippets']);
+            $changes['body']=$body;
+        }
         foreach ($changes as $k=>$v) {
             if ($k==='desc' || $k==='cardDesc') {
                 if ($snap['kind']!=='product' || !is_object($product)) wp_send_json_error("Product $id");
