@@ -146,7 +146,6 @@ require_once __DIR__ . '/page-migration.php';
 require_once __DIR__ . '/chinese-fonts.php';
 require_once __DIR__ . '/content-runtime.php';
 require_once __DIR__ . '/blog-intros.php';
-if (is_admin()) require_once __DIR__ . '/blog-batch.php';
 require_once __DIR__ . '/product-detail.php';
 require_once __DIR__ . '/product-editor.php';
 require_once __DIR__ . '/media-review.php';
@@ -1495,7 +1494,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => 'a0e37171439e43be9e39b34d8750bc20fe6775f1',
+        'build' => '13484664b0a56e2b9fe682ad6ee58de3ee2076bd',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&
