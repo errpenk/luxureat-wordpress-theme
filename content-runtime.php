@@ -50,11 +50,11 @@ function luxureat_content_route_available($route) {
 function luxureat_blog_metadata($post) {
     $data = json_decode(get_post_meta($post->ID, '_luxureat_blog_data', true), true);
     if (!is_array($data)) return array();
-    return array_intersect_key($data, array_flip(array('lang', 'slug', 'topic', 'topicLabel', 'artClass', 'eyebrow', 'meta', 'archive', 'asideSummary', 'relatedSlugs', 'related', 'column', 'wideCover', 'keyword', 'sourceOrder')));
+    return array_intersect_key($data, array_flip(array('lang', 'slug', 'topic', 'topicLabel', 'artClass', 'eyebrow', 'meta', 'archive', 'asideSummary', 'relatedSlugs', 'related', 'column', 'wideCover', 'keyword', 'sourceOrder', 'coverAlt', 'coverCaption')));
 }
 
 function luxureat_blog_editor_fields() {
-    return array('eyebrow' => '栏目眉题', 'column' => '栏目', 'archive' => '系列', 'topic' => '专题标识', 'topicLabel' => '专题名称', 'meta' => '辅助说明', 'asideSummary' => '侧栏摘要', 'keyword' => '关键词');
+    return array('eyebrow' => '栏目眉题', 'column' => '栏目', 'archive' => '系列', 'topic' => '专题标识', 'topicLabel' => '专题名称', 'meta' => '辅助说明', 'asideSummary' => '侧栏摘要', 'keyword' => '关键词', 'coverAlt' => '当前文章的封面替代文字', 'coverCaption' => '当前文章的封面图注');
 }
 
 add_action('add_meta_boxes_post', function ($post) {
@@ -80,6 +80,7 @@ function luxureat_blog_editor_data($post, $input) {
     foreach (luxureat_blog_editor_fields() as $key => $label) {
         if (!array_key_exists($key, $input)) continue;
         if (!is_string($input[$key])) return new WP_Error('luxureat_blog_fields', 'Invalid blog field.');
+        if ($input[$key] === '' && !isset($data[$key]) && in_array($key, ['coverAlt', 'coverCaption'], true)) continue;
         $data[$key] = sanitize_text_field($input[$key]);
     }
     if (array_key_exists('related', $input)) {
@@ -137,7 +138,7 @@ function luxureat_academy_data($language) {
         $data['title'] = html_entity_decode(get_the_title($post), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $data['intro'] = html_entity_decode(get_the_excerpt($post), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $data['image'] = luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'medium_large') ?: '');
-        $data['imageAlt'] = (string) get_post_meta(get_post_thumbnail_id($post->ID), '_wp_attachment_image_alt', true);
+        $data['imageAlt'] = $data['coverAlt'] ?? (string) get_post_meta(get_post_thumbnail_id($post->ID), '_wp_attachment_image_alt', true);
         $data['date'] = get_the_date('Y-m-d H:i:s', $post);
         $data['lang'] = $language;
         $rows[] = array('post' => $post, 'data' => $data);
@@ -748,6 +749,8 @@ function luxureat_content_body($request) {
         'cardImage' => luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'medium_large') ?: ''),
             'imageAlt' => (string) get_post_meta(get_post_thumbnail_id($post->ID), '_wp_attachment_image_alt', true),
     ));
+    $alt = $kind === 'blog' ? ($fields['coverAlt'] ?? null) : null;
+    if ($alt !== null) $fields['imageAlt'] = $alt;
     $response = new WP_REST_Response(array_merge($fields, array(
         'source' => $id,
         'lang' => $lang,
@@ -756,7 +759,7 @@ function luxureat_content_body($request) {
         'title' => html_entity_decode(get_the_title($post), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
         'intro' => html_entity_decode($news['displayIntro'] ?? get_the_excerpt($post), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
         'image' => luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'full') ?: ''),
-        'imageHtml' => luxureat_origin_upload_images(wp_get_attachment_image(get_post_thumbnail_id($post->ID), 'full', false, array('alt' => get_post_meta(get_post_thumbnail_id($post->ID), '_wp_attachment_image_alt', true) ?: get_the_title($post), 'loading' => 'lazy', 'decoding' => 'async', 'sizes' => 'auto, (max-width: 767px) calc(100vw - 48px), 680px')) ?: ''),
+        'imageHtml' => luxureat_origin_upload_images(wp_get_attachment_image(get_post_thumbnail_id($post->ID), 'full', false, array('alt' => $alt ?? (get_post_meta(get_post_thumbnail_id($post->ID), '_wp_attachment_image_alt', true) ?: get_the_title($post)), 'loading' => 'lazy', 'decoding' => 'async', 'sizes' => 'auto, (max-width: 767px) calc(100vw - 48px), 680px')) ?: ''),
         'cmsHtml' => $content,
         'imageOriginals' => $originals,
     )));
