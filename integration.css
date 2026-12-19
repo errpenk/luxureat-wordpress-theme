@@ -375,7 +375,6 @@ html.dark body.lux-academy-page {
   align-items: center;
   padding: 13px 0;
   border: 0;
-  border-bottom: 1px solid #d7d2c8;
   color: #151513;
   background: transparent;
   text-align: left;
@@ -14712,7 +14711,7 @@ html[lang^="zh"] .lux-cert-quote-slides [data-cert-quote] {
   appearance: none;
   border: 1px solid #131313;
   border-radius: 0;
-  background: var(--lux-ui-tiffany, #9df5ec);
+  background: transparent;
   color: #131313;
   min-width: 64px;
   text-align: center;
@@ -15203,6 +15202,21 @@ html[lang] body :is(.lux-recipe-reader, .lux-recipe-page .lux-article-page) p.lu
 }
 .lux-academy-list { scroll-margin-block-start: 112px; }
 @media (min-width: 901px) {
+  /* Both columns end with a 46px control plus 3px clearance on each side. */
+  .lux-academy-layout { --lux-blog-row-height: 52px; }
+  .lux-academy-layout > :has(> .lux-blog-pager) {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    min-width: 0;
+  }
+  .lux-blog-pager.lux-pagination {
+    margin-top: auto;
+    padding-bottom: 0;
+    flex-wrap: nowrap;
+  }
+  .lux-blog-pager .lux-pagination-pages,
+  .lux-academy-latest .lux-blog-controls { min-height: var(--lux-blog-row-height); }
   .lux-academy-sidebar {
     top: 108px;
     position: sticky;

@@ -72,7 +72,7 @@
     .lux-reader-close, .lux-reader-back, .lux-product-close, .lux-product-back,
     .lux-footer-modal-close, .lux-chat-greeting > div button,
     .lux-buy-soon-dialog button, .lux-reader-loading button,
-    .lux-pagination button, .lux-gallery-reset, .lux-gallery-layout button,
+    .lux-gallery-reset, .lux-gallery-layout button,
     .lux-recipe-library-controls button, .lux-academy-topics button,
     .lux-product-filter-toggle, .lux-recipe-jump-nav button,
     .lux-search-close, .lux-gallery-close, .lux-gallery-arrow,
@@ -119,6 +119,33 @@
     &:is(:disabled, [aria-disabled="true"]) { opacity: .45 !important; cursor: not-allowed !important; }
     &[aria-busy="true"] { cursor: wait !important; }
     @media (prefers-reduced-motion: reduce) { transition: none !important; }
+  }
+
+  /* Indicate the current page without a permanent fill, including on touch screens. */
+  .lux-pagination :is(button, select) {
+    background-color: transparent !important;
+    color: var(--lux-action-ink) !important;
+    transition: background-color .14s ease;
+    &:focus-visible { outline: 2px solid currentColor !important; outline-offset: -4px; }
+    &:active:enabled {
+      background-color: var(--lux-ui-tiffany) !important;
+      color: var(--lux-ui-black) !important;
+    }
+    @media (hover: hover) {
+      &:hover:enabled {
+        background-color: var(--lux-ui-tiffany) !important;
+        color: var(--lux-ui-black) !important;
+      }
+    }
+  }
+  .lux-pagination select:open {
+    background-color: var(--lux-ui-tiffany) !important;
+    color: var(--lux-ui-black) !important;
+  }
+  .lux-pagination button {
+    border: 1px solid var(--lux-action-edge) !important;
+    &:disabled { opacity: .45 !important; cursor: not-allowed; }
+    &[aria-current="page"] { text-decoration: underline !important; text-underline-offset: .24em; }
   }
 
   /* Filled actions stay legible on both surfaces; image hover only reveals the action. */
