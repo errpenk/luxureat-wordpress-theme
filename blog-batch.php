@@ -34,6 +34,31 @@ add_action('wp_ajax_lux_blog_pairs', function () {
     $mode = $_POST['mode'] ?? '';
     $data = json_decode(wp_unslash($_POST['payload'] ?? ''), true);
     lux_pair_require(is_array($data),'Invalid data');
+    if ($mode==='links') {
+        $changes=[];
+        foreach ($data as $row) {
+            $id=absint($row['id']);
+            $lang=get_post_meta($id,'_luxureat_lang',true);
+            $source=get_post_meta($id,'_luxureat_source_id',true);
+            lux_pair_require(in_array($lang,['zh','en'],true) && $source===$lang.'-academy-'.$row['slug'] && get_post_meta($id,'_lux_pair_created',true)===$source && current_user_can('edit_post',$id) && get_post_status($id)==='publish' && !wp_check_post_lock($id),"Check source $id");
+            $before=get_post_meta($id,'_luxureat_blog_data',true);
+            $blog=json_decode($before,true);
+            $slugs=array_map('sanitize_title',$row['related']);
+            $targets=array_map(fn($slug)=>"$lang-academy-$slug",$slugs);
+            lux_pair_require(is_array($blog) && $targets && !in_array($source,$targets,true) && ($blog['relatedSlugs']===$row['prior'] || $blog['relatedSlugs']===$slugs),"Check existing links $id");
+            foreach ($slugs as $slug) {
+                $target=get_page_by_path("$lang-academy-$slug",OBJECT,'post');
+                lux_pair_require($target && $target->post_status==='publish' && get_post_meta($target->ID,'_luxureat_source_id',true)==="$lang-academy-$slug","Check target $slug");
+            }
+            $blog['related']=$targets;
+            $blog['relatedSlugs']=$slugs;
+            $changes[$id]=[$before,wp_json_encode($blog,JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)];
+        }
+        foreach ($changes as $id=>[$before,$after]) {
+            if ($before!==$after) lux_pair_require(update_post_meta($id,'_luxureat_blog_data',wp_slash($after),$before),"Post changed $id");
+        }
+        wp_send_json_success(array_keys($changes));
+    }
     if ($mode==='media') {
         $hash = $data['hash'];
         $id = lux_pair_photo($hash);
@@ -115,6 +140,7 @@ function lux_pairs_screen() {
     ?>
     <div class="wrap"><h1>Blog pairs</h1>
     <input id="pairFile" type="file" accept=".json">
+    <button id="linkPairs" class="button">Update related reading only</button>
     <button id="reviewPairs" class="button">Check identities</button>
     <button id="savePairs" class="button" disabled>Upload and publish checked pairs</button>
     <p>WordPress post IDs <input id="pairIds" class="large-text"></p>
@@ -146,6 +172,11 @@ function lux_pairs_screen() {
             finally{buttons.forEach(b=>b.disabled=false);el('savePairs').disabled=!ready;}
         };
         el('pairFile').onchange=()=>{ready=false;el('savePairs').disabled=true};
+        bind('linkPairs',async()=>{
+            const links=JSON.parse(await el('pairFile').files[0].text()).links;
+            if(!Array.isArray(links)||!links.length)throw Error('Missing links');
+            log('Linked '+JSON.stringify(await request('links',links)));
+        });
         bind('reviewPairs',async()=>{
             ready=false;
             batch=JSON.parse(await el('pairFile').files[0].text());
