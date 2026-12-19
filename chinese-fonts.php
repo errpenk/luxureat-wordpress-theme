@@ -46,7 +46,7 @@ function luxureat_heading_subset($text, $directory) {
     return array($name, implode(',', $ranges));
 }
 
-function luxureat_chinese_font_head($route) {
+function luxureat_chinese_font_head($route, $detail = false) {
     luxureat_early_page_assets($route);
     $directory = __DIR__ . '/assets/fonts/chinese/';
     $manifest = json_decode(file_get_contents($directory . 'manifest.json'), true);
@@ -85,8 +85,13 @@ function luxureat_chinese_font_head($route) {
     echo '<link rel="stylesheet" href="' . esc_url($url) . '" media="print" onload="this.media=&#39;all&#39;"><noscript><link rel="stylesheet" href="' . esc_url($url) . '"></noscript>';
     echo '<style data-lux-critical-fonts>';
     foreach (array('heading'=>array('KingHwa Page Critical', 700), 'body'=>array('ZhiSong Page Critical', 400)) as $role=>$face) {
-        $data = base64_encode(file_get_contents($directory . $critical[$role]));
-        echo '@font-face{font-family:"' . $face[0] . '";font-weight:' . $face[1] . ';font-style:normal;font-display:swap;src:url("data:font/woff2;base64,' . $data . '") format("woff2");unicode-range:' . $manifest['coverage'][$critical[$role]] . '}';
+        // Reuse the body subset across detail pages. Keep the heading inline
+        // and preserve the original first-viewport path for landing pages.
+        $file = $directory . $critical[$role];
+        $src = $role === 'body' && $detail
+            ? esc_url($base . $critical[$role] . '?v=' . filemtime($file))
+            : 'data:font/woff2;base64,' . base64_encode(file_get_contents($file));
+        echo '@font-face{font-family:"' . $face[0] . '";font-weight:' . $face[1] . ';font-style:normal;font-display:swap;src:url("' . $src . '") format("woff2");unicode-range:' . $manifest['coverage'][$critical[$role]] . '}';
     }
     $latin = base64_encode(file_get_contents($directory . 'latin.woff2'));
     echo '@font-face{font-family:Spectral;font-weight:400;font-style:normal;font-display:swap;src:url("data:font/woff2;base64,' . $latin . '") format("woff2");unicode-range:U+0-FF}';

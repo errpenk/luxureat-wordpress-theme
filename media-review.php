@@ -98,12 +98,60 @@ add_action('admin_post_luxureat_media_review_export', function () {
     exit;
 });
 
+// Offer mobile variants only for the current WordPress portrait, on explicit
+// administrator request. Never generate files during a visitor's page load.
+function luxureat_portrait_ids() {
+    $ids = array();
+    foreach (luxureat_migration_pages() as $page) {
+        if ($page->post_status !== 'publish' || $page->post_password !== '' || strpos($page->post_content, 'heritage-portrait') === false) continue;
+        $tags = new WP_HTML_Tag_Processor($page->post_content);
+        while ($tags->next_tag(array('tag_name' => 'FIGURE', 'class_name' => 'heritage-portrait'))) {
+            if (!$tags->next_tag('IMG')) break;
+            $attrs = luxureat_native_image_attributes($tags->get_attribute('src'));
+            if ($attrs && current_user_can('edit_post', $attrs['id'])) $ids[$attrs['id']] = $attrs['id'];
+        }
+    }
+    return $ids;
+}
+
+function luxureat_portrait_sizes($id) {
+    $path = get_attached_file($id);
+    $meta = wp_get_attachment_metadata($id);
+    if (!$path || !is_file($path) || empty($meta['width']) || !wp_attachment_is_image($id)) return false;
+    $before = $meta;
+    $needed = array();
+    foreach (array(368, 552) as $width) {
+        $key = 'luxureat-portrait-' . $width;
+        if ($meta['width'] <= $width || !empty($meta['sizes'][$key])) continue;
+        $needed[$key] = array('width' => $width, 'height' => 0, 'crop' => false);
+    }
+    if (!$needed) return true;
+    $editor = wp_get_image_editor($path);
+    if (is_wp_error($editor)) return false;
+    $sizes = $editor->multi_resize($needed);
+    if (is_wp_error($sizes) || !$sizes || $before !== wp_get_attachment_metadata($id)) return false;
+    foreach ($sizes as $key => $size) $meta['sizes'][$key] = $size;
+    if (!wp_update_attachment_metadata($id, $meta)) return false;
+    return count($sizes) === count($needed);
+}
+
 add_action('admin_menu', function () {
     add_management_page('媒体与标签校对', '媒体与标签校对', 'manage_options', 'luxureat-media-review', function () {
         if (!current_user_can('manage_options')) return;
         echo '<div class="wrap"><h1>媒体与标签校对</h1><p>先导出当前 WordPress 记录，核对图片与正文后上传修改文件。文件必须带原版本；遇到冲突会保留服务器内容。产品可用 fillMedia 补充空白的产品说明影像和料理与保存影像，字段使用产品编辑器中的媒体库 ID。单独设置 moveStoryToShowcase 为 true 可将整组说明影像移至空白的产品展示区。正文和产品每批各最多 25 条，图片每批最多 1000 条；重复提交已保存的内容会跳过。</p>';
         echo '<p><a class="button" href="' . esc_url(wp_nonce_url(admin_url('admin-post.php?action=luxureat_media_review_export'), 'luxureat-media-review-export')) . '">导出当前图片与正文记录</a></p>';
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $portraits = luxureat_portrait_ids();
+        foreach ($portraits as $id) {
+            echo '<form method="post"><p>' . esc_html(wp_basename(get_attached_file($id))) . ' ';
+            wp_nonce_field('luxureat-portrait-' . $id);
+            echo '<button class="button" name="portrait_size" value="' . (int) $id . '">生成 368 和 552 像素竖图（保留原图）</button></p></form>';
+        }
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['portrait_size'])) {
+            $id = absint($_POST['portrait_size']);
+            check_admin_referer('luxureat-portrait-' . $id);
+            echo isset($portraits[$id]) && current_user_can('upload_files') && luxureat_portrait_sizes($id)
+                ? '<p>竖图尺寸已就绪。</p>' : '<p>未能生成全部尺寸，请核对媒体库。</p>';
+        } elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
             check_admin_referer('luxureat-media-review');
             $file = $_FILES['review_file'] ?? array();
             $payload = (($file['error'] ?? -1) === UPLOAD_ERR_OK && ($file['size'] ?? 0) <= 8000000 && is_uploaded_file($file['tmp_name'])) ? json_decode(file_get_contents($file['tmp_name']), true) : null;

@@ -8,7 +8,7 @@ $lux_product_view = luxureat_product_view('zh');
 echo luxureat_first_view_image_preload($lux_product_view, true);
 ?>
 <!-- lux:fonts:start -->
-<?php luxureat_chinese_font_head('product-caviar'); ?>
+<?php luxureat_chinese_font_head('product-caviar', true); ?>
 <!-- lux:fonts:end -->
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/tailwind-site.css?v=20261205-soy-seo-performance2'); ?>">
 

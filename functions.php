@@ -6,6 +6,7 @@ if (!defined('ABSPATH')) {
 function luxureat_origin_upload_images($content) {
     return preg_replace('~https?://i[0-9]+\.wp\.com/luxureat\.cn/wp-content/uploads/~', 'https://luxureat.cn/wp-content/uploads/', $content);
 }
+add_filter('rest_json_encode_options', 'luxureat_index_encoding', 10, 2);
 add_filter('the_content', 'luxureat_origin_upload_images', PHP_INT_MAX);
 
 function luxureat_native_image_attributes($src) {
@@ -21,7 +22,16 @@ function luxureat_native_image_attributes($src) {
 
 function luxureat_cms_responsive_images($content) {
     $tags = new WP_HTML_Tag_Processor(luxureat_origin_upload_images($content));
-    while ($tags->next_tag('IMG')) {
+    $portrait = false;
+    while ($tags->next_tag()) {
+        if ($tags->get_tag() === 'FIGURE') {
+            $portrait = in_array('heritage-portrait', explode(' ', (string) $tags->get_attribute('class')), true);
+        }
+        if ($tags->get_tag() !== 'IMG') continue;
+        if ($portrait) {
+            $tags->set_attribute('sizes', '(max-width: 600px) calc(50vw - 27px), (max-width: 900px) 22vw, 285px');
+            $portrait = false;
+        }
         $src = $tags->get_attribute('src');
         $attributes = luxureat_native_image_attributes($src);
         if (!$attributes) continue;
@@ -1030,6 +1040,12 @@ function luxureat_static_assets() {
             wp_register_script('luxureat-academy-index', false, array(), null, true);
             wp_enqueue_script('luxureat-academy-index');
             $academy_lang = strpos($path, 'en') === 0 ? 'en' : 'zh';
+            // Standalone articles already render their title, lead and body on the server.
+            // Keep listing pages self-contained for immediate search and filtering.
+            if (($native['cms_kind'] ?? '') === 'blog') {
+                wp_add_inline_script('luxureat-academy-index', 'window.LUXUREAT_ACADEMY_URL = ' . wp_json_encode(rest_url('luxureat/v1/academy/' . $academy_lang)) . ';');
+                continue;
+            }
             $academy = luxureat_academy_data($academy_lang);
             $academy['topicIntros'] = luxureat_blog_index_intros($academy_lang);
             wp_add_inline_script('luxureat-academy-index', 'window.LUXUREAT_ACADEMY_DATA = ' . wp_json_encode($academy, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . '; window.LUXUREAT_ARTICLE_DATA = window.LUXUREAT_ARTICLE_DATA || {articles:{}}; Object.assign(window.LUXUREAT_ARTICLE_DATA.articles, window.LUXUREAT_ACADEMY_DATA.articles);');
@@ -1502,7 +1518,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => '3c87fe9a5c91f203181a6857b199efbc05d188ec',
+        'build' => '7cd6bb694fc3b44640f9fd8bb8177cc34546576e',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&

@@ -8,7 +8,7 @@
 <meta name="description" content="<?php echo esc_attr(luxureat_static_seo_value('description')); ?>">
 <!-- lux:seo:end -->
 <!-- lux:fonts:start -->
-<?php luxureat_chinese_font_head('blog'); ?>
+<?php luxureat_chinese_font_head('blog', true); ?>
 <!-- lux:fonts:end -->
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/tailwind-site.css?v=20261205-soy-seo-performance2'); ?>">
 

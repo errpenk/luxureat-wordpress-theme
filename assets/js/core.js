@@ -33,9 +33,9 @@ window.luxFetchContent = (url, options = {}) => {
   const key = String(url);
   const entry = luxContentPrefetch.get(key);
   luxContentPrefetch.delete(key);
-  if (!entry || entry.expires <= Date.now()) return fetch(url, options);
+  if (!entry || entry.expires <= Date.now()) return window.luxFetchProduct(url, options);
   // A click can consume a warm-up before its failure has evicted the cache entry.
-  return entry.request.then(response => !response || response.status >= 500 ? fetch(url, options) : response);
+  return entry.request.then(response => !response || response.status >= 500 ? window.luxFetchProduct(url, options) : response);
 };
 const luxPrefetchContent = (url) => {
   if (luxSaveData || !url || luxContentPrefetch.has(url)) return;
@@ -1975,3 +1975,26 @@ document.addEventListener("DOMContentLoaded", () => {
   initLuxAwardLightbox();
   initLuxSectionFlips();
 });
+
+// Keep short Chinese words together without inserting spaces or changing text.
+window.luxGroupHeading = heading => {
+  if (!heading || heading.childElementCount || !window.Intl?.Segmenter ||
+      !document.documentElement.lang.startsWith("zh") || !matchMedia("(max-width: 680px)").matches) return;
+  const fragment = document.createDocumentFragment();
+  const words = Array.from(new Intl.Segmenter("zh", {granularity: "word"}).segment(heading.textContent), part => part.segment);
+  for (let i = 0; i < words.length; i++) {
+    let segment = words[i];
+    // Dictionaries sometimes split both halves of a two-character noun.
+    if (/^[和与]$/.test(segment) && [words[i+1], words[i+2]].every(word => /^\p{Script=Han}$/u.test(word))) {
+      segment += words[++i] + words[++i];
+    }
+    if (/^\p{Script=Han}{2,4}$/u.test(segment)) {
+      const phrase = document.createElement("span");
+      phrase.className = "lux-heading-word";
+      phrase.textContent = segment;
+      fragment.append(phrase);
+    } else fragment.append(segment);
+  }
+  heading.replaceChildren(fragment);
+};
+window.luxGroupHeading(document.getElementById("lux-article-title"));

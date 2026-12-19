@@ -493,3 +493,10 @@ body.lux-vision-site .lux-newsletter{border-top:0}
   #tincaviar .tc-contact{height:auto}
 }
 @media(prefers-reduced-motion:reduce){#tincaviar .tc-contact::after{transition:none}}
+
+/* Keep the entire cover legible in the portrait slot, including on hover. */
+.lux-vision-page .heritage-mosaic figure.heritage-portrait img {
+  object-fit: contain;
+  object-position: center;
+  transform: none;
+}

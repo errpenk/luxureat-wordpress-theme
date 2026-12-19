@@ -817,9 +817,10 @@ function initLuxProductDetails() {
   const syncRecentNav = luxBindRecentNav(detail);
 
   let detailRequest = 0;
+  const luxProductHeading = title => luxEscapeProductHtml(title).replace(/\d+(?:[.,]\d+)?[\s\u00a0]*(?:kg|g|ml)\b/gi, '<span class="lux-quantity">$&</span>');
   let detailController;
   const showProductStatus = (product, id, failed = false) => {
-    body.innerHTML = `<article class="lux-reader-loading"><h2 id="lux-product-title">${luxEscapeProductHtml(product.title)}</h2><p role="status">${localized(failed ? "内容暂时无法加载，请重试。" : "正在加载正文…", failed ? "Content is temporarily unavailable. Please retry." : "Loading product…")}</p>${failed ? `<button type="button" data-product-open="${luxEscapeProductHtml(id)}">${localized("重试", "Retry")}</button>` : ""}</article>`;
+    body.innerHTML = `<article class="lux-reader-loading"><h2 id="lux-product-title">${luxProductHeading(product.title)}</h2><p role="status">${localized(failed ? "内容暂时无法加载，请重试。" : "正在加载正文…", failed ? "Content is temporarily unavailable. Please retry." : "Loading product…")}</p>${failed ? `<button type="button" data-product-open="${luxEscapeProductHtml(id)}">${localized("重试", "Retry")}</button>` : ""}</article>`;
     window.luxUpdateReaderBack?.(body, backButton, "product", productStack.length);
     backButton.textContent = copy().back;
     closeButton.textContent = copy().close;
@@ -907,7 +908,7 @@ function initLuxProductDetails() {
           </div>
           <div class="lux-product-summary">
             <span>${[product.eyebrow, product.unit, product.manufacturer].filter(Boolean).map(luxEscapeProductHtml).join(" · ")}</span>
-            <h2 id="lux-product-title">${luxEscapeProductHtml(product.title)}</h2>
+            <h2 id="lux-product-title">${luxProductHeading(product.title)}</h2>
             <p>${luxEscapeProductHtml(product.desc)}</p>
             <strong class="lux-product-price${product.catalogOnly ? " is-inquiry" : ""}">${product.catalogOnly ? luxEscapeProductHtml(localized("价格请询价", "Price on request")) : `${luxEscapeProductHtml(luxProductMoney(product.currency, product.amount))} <small>/ ${luxEscapeProductHtml(product.unit)}</small>`}</strong>
             ${product.formats ? `<div class="lux-product-formats" data-product-formats><label>${localized("规格", "Format")}<select data-product-format aria-label="${localized("选择包装规格", "Choose a packaging format")}">${product.formats.map((format) => `<option value="${format.id}" data-details="${luxEscapeProductHtml(format.details)}"${format.id === product.defaultFormat ? " selected" : ""}>${luxEscapeProductHtml(format.label)}</option>`).join("")}</select></label><p data-format-details>${luxEscapeProductHtml(product.formats.find((format) => format.id === product.defaultFormat).details)}</p></div>` : ""}

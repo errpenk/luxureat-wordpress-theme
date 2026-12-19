@@ -833,8 +833,47 @@ function luxureat_search_summary($post) {
     return '';
 }
 
+// Revalidate against live, public WordPress records on every visit. No stale
+// fallback after an unpublish, password change, translation edit or media change.
+function luxureat_index_response($records, $request) {
+    $response = new WP_REST_Response($records);
+    if (!is_object($request) || !empty($request['knowledge']) || is_user_logged_in()) {
+        $response->header('Cache-Control', 'no-store');
+        return $response;
+    }
+    $etag = 'W/"' . hash('sha256', wp_json_encode($records, JSON_UNESCAPED_UNICODE)) . '"';
+    $response->header('ETag', $etag);
+    $response->header('Cache-Control', 'private, no-cache, must-revalidate');
+    if ($request->get_header('if-none-match') === $etag) {
+        $response->set_status(304);
+        $response->set_data(null);
+    }
+    return $response;
+}
+
+function luxureat_index_encoding($options, $request) {
+    return preg_match('~^/luxureat/v1/(search|academy)/(zh|en)$~D', $request->get_route())
+        ? $options | JSON_UNESCAPED_UNICODE : $options;
+}
+
+
+function luxureat_product_search_names($lang) {
+    $names = array();
+    $other = $lang === 'zh' ? 'en' : 'zh';
+    foreach (luxureat_cms_posts('product') as $post) {
+        if ($post->post_status !== 'publish' || $post->post_password !== '' ||
+            get_post_meta($post->ID, '_luxureat_lang', true) !== $other ||
+            !get_post_meta($post->ID, '_luxureat_route', true)) continue;
+        $data = luxureat_validated_product_data($post);
+        if (!empty($data['id'])) $names[$data['id']] = html_entity_decode(get_the_title($post), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
+    return $names;
+}
+
 function luxureat_content_search($request) {
     $lang = $request['lang'];
+    $quick = empty($request['knowledge']) && ($request['view'] ?? '') === 'quick';
+    $names = empty($request['knowledge']) ? luxureat_product_search_names($lang) : array();
     $items = array();
     foreach (array('blog', 'recipe', 'news', 'product', 'gallery', 'event', 'story') as $kind) {
         foreach (luxureat_cms_posts($kind) as $post) {
@@ -855,11 +894,16 @@ function luxureat_content_search($request) {
                 'href' => luxureat_static_url(trim($parts[0], '/'), isset($parts[1]) ? '#' . $parts[1] : ''),
                 'date' => in_array($kind, array('blog', 'news'), true) ? get_the_date('Y-m-d', $post) : '',
                 'sortDate' => in_array($kind, array('blog', 'news'), true) ? get_the_date('Y-m-d H:i:s', $post) : '',
-                'text' => html_entity_decode(wp_strip_all_tags($post->post_excerpt . ' ' . preg_replace('~>~', '> ', $search_content), true), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                'text' => $quick ? '' : html_entity_decode(wp_strip_all_tags($post->post_excerpt . ' ' . preg_replace('~>~', '> ', $search_content), true), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
             );
             if (empty($request['knowledge'])) {
                 $item['summary'] = luxureat_search_summary($post);
                 if ($kind === 'product') {
+                    $product = luxureat_validated_product_data($post);
+                    foreach (array('sku', 'brand', 'unit', 'eyebrow') as $field) {
+                        if (is_string($product[$field] ?? null)) $item[$field] = $product[$field];
+                    }
+                    $item['alias'] = $names[$product['id'] ?? ''] ?? '';
                     $source = get_post_meta($post->ID, '_luxureat_source_id', true);
                     if (preg_match('/^' . preg_quote($lang, '/') . '-[a-z0-9-]+$/D', $source)) {
                         $item['readerHref'] = luxureat_static_url($lang . '/product', '#product-' . $source);
@@ -880,12 +924,10 @@ function luxureat_content_search($request) {
             'title' => html_entity_decode($title ?: preg_replace('~^(?:中文|English) · ~u', '', get_the_title($post)), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
             'href' => luxureat_static_url($route),
             'date' => '',
-            'text' => html_entity_decode(wp_strip_all_tags(preg_replace('~>~', '> ', $post->post_content), true), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+            'text' => $quick ? '' : html_entity_decode(wp_strip_all_tags(preg_replace('~>~', '> ', $post->post_content), true), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
         );
     }
-    $response = new WP_REST_Response($items);
-    $response->header('Cache-Control', 'no-store');
-    return $response;
+    return luxureat_index_response($items, $request);
 }
 
 function luxureat_content_catalog($request) {
@@ -912,6 +954,12 @@ function luxureat_register_content_routes() {
             $response = new WP_REST_Response(luxureat_recipe_data($request['lang']));
             $response->header('Cache-Control', 'no-store');
             return $response;
+        },
+    ));
+    register_rest_route('luxureat/v1', '/academy/(?P<lang>zh|en)', array(
+        'methods' => 'GET', 'permission_callback' => '__return_true',
+        'callback' => function ($request) {
+            return luxureat_index_response(luxureat_academy_data($request['lang']), $request);
         },
     ));
     register_rest_route('luxureat/v1', '/search/(?P<lang>zh|en)', array(

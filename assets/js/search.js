@@ -17,15 +17,80 @@ const luxSearchExcerpt = (summary, zh) => {
   return (!zh && space > 0 ? start.slice(0, space) : start).trimEnd() + "…";
 };
 
-const luxSearchRank = (item, terms) => {
-  const title = item.title.normalize("NFKC").toLocaleLowerCase();
-  const titleMatch = terms.every(term => title.includes(term));
-  return (item.type === "product" ? 2 : 0) + Number(titleMatch);
+// Fold only the comparison strings. Never change WordPress titles or excerpts.
+const luxSearchFold = value => String(value || "").normalize("NFKC").toLowerCase()
+  .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  .replace(/鱼籽酱/g, "鱼子酱").replace(/奥赛特拉/g, "奥西特拉").replace(/贝鲁加/g, "贝鲁迦")
+  .replace(/\b(?:oscietra|osetra)\b/g, "oscetra").replace(/\bbaeri\b/g, "baerii")
+  .replace(/\b(luxur|caviar)\s+eat\b/g, "$1eat").replace(/\btruffle\s+eat\b/g, "truffleat")
+  .replace(/\btruffl\s+elixir\b/g, "trufflelixir").replace(/\btin\s+caviar\b/g, "tincaviar")
+  .replace(/(\d)\s*(毫升|千克|公斤|克|ml\b|kg\b|g\b)/g,
+    (_, digit, unit) => digit + ({ "毫升": "ml", "千克": "kg", "公斤": "kg", "克": "g" }[unit] || unit))
+  .replace(/\s+/g, " ").trim();
+
+const luxSearchFields = new WeakMap();
+const luxSearchIndex = item => {
+  if (!luxSearchFields.has(item)) {
+    const title = luxSearchFold(item.title);
+    const name = luxSearchFold([title, item.brand, item.alias, item.unit, item.eyebrow].filter(Boolean).join(" "));
+    const text = luxSearchFold(item.searchText || item.text);
+    luxSearchFields.set(item, {
+      title, name, sku: luxSearchFold(item.sku), text: name + " " + text,
+      sizes: new Set(luxSearchFold(item.unit || title).match(/\d+(?:\.\d+)?(?:kg|g|ml)\b/g) || []),
+    });
+  }
+  return luxSearchFields.get(item);
 };
 
-const luxSearchMatches = (records, terms) => records
-  .filter(item => terms.every(term => item.searchText.includes(term)))
-  .sort((a, b) => luxSearchRank(b, terms) - luxSearchRank(a, terms) || b.sortDate.localeCompare(a.sortDate));
+const luxSearchMatches = (records, terms) => {
+  const query = luxSearchFold(terms.join(" "));
+  if (!query) return [];
+  const tokens = query.replace(/鲟鱼籽/g, "鱼子酱").replace(/进口服务/g, "进口 服务").replace(/(\d+(?:\.\d+)?(?:kg|g|ml)\b)/g, " $1 ")
+    .replace(/([黑白]松露)(油|酱)/g, "$1 $2")
+    .replace(/(鱼子酱)(怎么|如何|开封后|保存|空罐)/g, "$1 $2")
+    .replace(/(怎么|如何)(保存|吃)/g, " $2 ").replace(/(开封后)(保存)/g, "$1 $2")
+    .replace(/\b(?:how to store|how long does (.+?) last|storage|storing)\b/g, "$1 store")
+    .replace(/(白松露)和(黑松露)的区别/g, "$1 $2")
+    .replace(/\s+vs\.?\s+/g, " ").trim().split(/\s+/);
+  const sizes = tokens.filter(t => /^\d+(?:\.\d+)?(?:kg|g|ml)$/.test(t));
+  const words = tokens.filter(t => !sizes.includes(t));
+  const sizePatterns = sizes.map(size => new RegExp("(^|[^0-9.])" + size.replace(".", "\\.") + "\\b"));
+  const info = /保存|怎么|如何|区别|\b(?:how|storage|store|storing|vs|difference)\b/.test(query);
+  const quote = /报价|采购|贴牌|自有品牌|品牌进入中国|寄样|询价|批发|\b(?:wholesale|quote|private label|oem|market entry|brand to china|sourcing from china|samples)\b/.test(query);
+  const includes = (field, word) => {
+    if (word === "store") return /\b(?:stor(?:e|age|ing)|shelf life)\b/.test(field);
+    if (word === "tiramisu") return /tiramisu|提拉米苏/.test(field);
+    return field.includes(word);
+  };
+  const hits = [];
+  for (const item of records) {
+    const {title, name, sku, text, sizes: available} = luxSearchIndex(item);
+    const product = item.type === "product";
+    const exact = title === query;
+    const code = sku === query;
+    const enquiry = quote && item.type === "page" && /\/cooperation\/?$/.test(item.href);
+    const sizeMatch = sizes.every(size => available.has(size));
+    const full = text.includes(query);
+    const quotedProduct = product && quote && ((sku && tokens.includes(sku)) ||
+      (sku && query.replace(/报价|询价|采购|\bquote\b/g, "").trim() === sku) || (title && query.includes(title)));
+    const found = words.every(word => includes(text, word));
+    const sizeText = !product && sizePatterns.every(pattern => pattern.test(text));
+    if (!(exact || code || enquiry || quotedProduct || (found && (sizeMatch || sizeText)) || (full && !sizes.length))) continue;
+    const titleMatch = words.every(word => includes(title, word));
+    const nameMatch = words.every(word => includes(name, word));
+    const guide = info && ["blog", "recipe", "article"].includes(item.type);
+    let score = code ? 1200 : exact ? 1100 : enquiry ? 900 :
+      (titleMatch ? 400 : nameMatch ? 350 : 0) + (title.includes(query) ? 80 : 0) +
+      (product ? 30 : 0) + (guide ? 180 : 0) + (name.includes(query) ? 20 : 0);
+    if (product && !info && titleMatch && /[黑白]松露[酱油]|truffle (oil|sauce)/.test(query)) {
+      score += 150 + (title.startsWith(words.join(title.includes("松露") ? "" : " ")) ? 30 : 0);
+    }
+    if (item.brand && luxSearchFold(item.brand) === query) score = Math.max(score, 800);
+    if (quotedProduct) score = Math.max(score, 950);
+    hits.push({item, score});
+  }
+  return hits.sort((a, b) => b.score - a.score || (b.item.sortDate || "").localeCompare(a.item.sortDate || "")).map(hit => hit.item);
+};
 
 (() => {
   const trigger = document.querySelector("[data-global-search-open]");
@@ -70,8 +135,29 @@ const luxSearchMatches = (records, terms) => records
   const normalize = (value) => value.normalize("NFKC").toLocaleLowerCase();
   const blogDates = () => window.LUXUREAT_WP_SEARCH || location.pathname.endsWith(".html") ? Promise.resolve({}) : fetch("/luxureat-search-dates.json")
     .then((response) => response.ok ? response.json() : {}).catch(() => ({}));
-  let records;
-  let loading;
+  let records, preview, warming;
+  const waiting = zh ? "正在搜索全文…" : "Searching the full text…";
+  const request = async url => {
+    const response = await (window.luxFetchProduct || fetch)(url, {cache: "no-cache"});
+    if (!response.ok) throw new Error("Index unavailable");
+    return response.json();
+  };
+  // Only warm a compact index on deliberate intent. Never replace full results
+  // with a slower preview, or present a partial match count as final.
+  const warm = () => {
+    if (!window.LUXUREAT_WP_SEARCH || warming || records || navigator.connection?.saveData) return;
+    const url = new URL(indexUrl, location.href);
+    url.searchParams.set("view", "quick");
+    warming = request(url).then(items => {
+      if (records || failed || !Array.isArray(items)) return;
+      preview = items;
+      if (dialog.open) render();
+    }).catch(() => { warming = undefined; });
+  };
+  trigger.addEventListener("pointerenter", warm);
+  trigger.addEventListener("focus", warm);
+  trigger.addEventListener("pointerdown", warm, {passive: true});
+  let loading, failed;
   let matches = [];
   const renderPage = (page, size) => {
     results.scrollTop = 0;
@@ -108,8 +194,8 @@ const luxSearchMatches = (records, terms) => records
   const pagination = luxCreatePagination(pages, { total: () => matches.length, pageSize: 10, adjustable: false, responsive: true, scrollTarget: results, onChange: renderPage });
   const render = () => {
     const terms = normalize(input.value.trim()).split(/\s+/).filter(Boolean);
-    matches = terms.length && records ? luxSearchMatches(records, terms) : [];
-    status.textContent = !terms.length ? labels.start : !records ? labels.start : matches.length ? labels.count(matches.length) : labels.empty;
+    matches = terms.length && (records || preview) ? luxSearchMatches(records || preview, terms) : [];
+    status.textContent = !terms.length ? labels.start : failed ? labels.error : !records ? waiting : matches.length ? labels.count(matches.length) : labels.empty;
     pages.hidden = matches.length <= 10;
     pagination.reset();
   };
@@ -133,16 +219,14 @@ const luxSearchMatches = (records, terms) => records
     viewport?.addEventListener("scroll", fitSearch);
     dialog.focus();
     if (records) return;
-    status.textContent = labels.start;
-    loading ||= Promise.all([fetch(indexUrl, window.LUXUREAT_WP_SEARCH ? { cache: "no-store" } : {}).then((response) => {
-      if (!response.ok) throw new Error(`Search index: ${response.status}`);
-      return response.json();
-    }), blogDates()]).then(([items, dates]) => { records = items.map((item) => {
+    failed = false;
+    render();
+    loading ||= Promise.all([request(indexUrl), blogDates()]).then(([items, dates]) => { records = items.map((item) => {
       const slug = item.type === "blog" && item.href.match(/^blog\.html\?article=([^&#]+)/)?.[1];
       const published = slug ? dates[`${zh ? "zh" : "en"}-academy-${slug}`] : undefined;
       return { ...item, date: published?.slice(0, 10) || item.date, sortDate: published || item.sortDate || item.date, searchText: normalize(`${item.title} ${item.text}`) };
     }); render(); });
-    try { await loading; } catch { loading = undefined; status.textContent = labels.error; }
+    try { await loading; } catch { loading = warming = preview = undefined; failed = true; render(); }
   });
   input.addEventListener("input", render);
   dialog.querySelector(".lux-search-close").addEventListener("click", () => dialog.close());

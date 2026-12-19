@@ -156,7 +156,7 @@ function luxureat_render_product_detail($id, $lang) {
     </div>
     <div class="lux-product-summary">
     <span><?php echo esc_html(implode(' · ', array_filter(array($product['eyebrow'] ?? '', $product['unit'] ?? '', $product['manufacturer'] ?? '')))); ?></span>
-    <h1 id="lux-product-title"><?php echo esc_html($product['title']); ?></h1>
+    <h1 id="lux-product-title"><?php echo preg_replace('~\d+(?:[.,]\d+)?[\s\x{a0}]*(?:kg|g|ml)\b~iu', '<span class="lux-quantity">$0</span>', esc_html($product['title'])); ?></h1>
     <p><?php echo esc_html($product['desc']); ?></p>
     <?php if (!empty($product['catalogOnly']) || !empty($product['formats'])): ?><strong class="lux-product-price is-inquiry"><?php echo esc_html($copy('价格请询价', 'Price on request')); ?></strong><?php endif; ?>
     <?php if (!empty($product['formats'])): ?><div class="lux-product-formats" data-product-formats><label><?php echo esc_html($copy('规格', 'Format')); ?><select data-product-format><?php foreach ($product['formats'] as $format): ?><option value="<?php echo esc_attr($format['id']); ?>" data-details="<?php echo esc_attr($format['details']); ?>"<?php echo selected($format['id'], $product['defaultFormat'], false); ?>><?php echo esc_html($format['label']); ?></option><?php endforeach; ?></select></label><p data-format-details><?php foreach ($product['formats'] as $format) if ($format['id'] === $product['defaultFormat']) echo esc_html($format['details']); ?></p></div><?php endif; ?>

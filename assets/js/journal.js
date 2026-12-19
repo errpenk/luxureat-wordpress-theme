@@ -795,6 +795,7 @@ async function initLuxReader() {
   };
 
   const showReader = (copy) => {
+    window.luxGroupHeading?.(body.querySelector("#lux-reader-title"));
     reader.hidden = false;
     if (entry) entry.inert = true;
     reader.querySelector("[data-share-qr]").hidden = true;

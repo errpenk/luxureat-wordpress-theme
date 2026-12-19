@@ -31,6 +31,21 @@ const applyAcademyCms = () => {
   }
 };
 applyAcademyCms();
+let academyIndexRequest;
+const ensureAcademyIndex = () => {
+  if (window.LUXUREAT_ACADEMY_DATA || !window.LUXUREAT_ACADEMY_URL) return Promise.resolve();
+  return academyIndexRequest ||= (window.luxFetchProduct || fetch)(window.LUXUREAT_ACADEMY_URL, {cache: 'no-cache'})
+    .then(response => {
+      if (!response.ok) throw new Error('Article list unavailable');
+      return response.json();
+    }).then(data => {
+      if (!data?.articles || !Array.isArray(data.order)) throw new Error('Invalid article list');
+      window.LUXUREAT_ACADEMY_DATA = data;
+      window.LUXUREAT_ARTICLE_DATA ||= {articles: {}};
+      Object.assign(window.LUXUREAT_ARTICLE_DATA.articles, data.articles);
+      applyAcademyCms();
+    }).catch(error => { academyIndexRequest = undefined; throw error; });
+};
 const loadAcademyArticle = (id) => {
   if (!/^(?:zh|en)-academy-[a-z0-9-]+$/.test(id)) return Promise.resolve(false);
   const articles = window.LUXUREAT_ARTICLE_DATA?.articles || {};
@@ -43,7 +58,7 @@ const loadAcademyArticle = (id) => {
     if (window.LUXUREAT_WP_CONTENT) {
       try {
         const lang = id.startsWith('zh-') ? 'zh' : 'en';
-        const response = await (window.luxFetchContent || fetch)(`${window.LUXUREAT_WP_CONTENT}blog/${lang}/${encodeURIComponent(id)}`, { cache: 'no-store' });
+        const [response] = await Promise.all([(window.luxFetchContent || fetch)(`${window.LUXUREAT_WP_CONTENT}blog/${lang}/${encodeURIComponent(id)}`, { cache: 'no-store' }), ensureAcademyIndex()]);
         if (!response.ok) throw new Error('Article request failed');
         const record = await response.json();
         if (record.source !== id || record.lang !== lang || record.kind !== 'blog' || typeof record.cmsHtml !== 'string') throw new Error('Article identity mismatch');
@@ -86,7 +101,7 @@ const loadAcademyArticle = (id) => {
 };
 window.luxLoadAcademyArticle = loadAcademyArticle;
 const academyHashId = location.hash.startsWith("#reader-") ? decodeURIComponent(location.hash.slice(8)) : document.querySelector('[data-text-kind="blog"]')?.dataset.textEntry;
-if (window.LUXUREAT_ACADEMY_DATA?.articles?.[academyHashId]) loadAcademyArticle(academyHashId);
+if (window.LUXUREAT_ACADEMY_DATA?.articles?.[academyHashId] || (window.LUXUREAT_ACADEMY_URL && /^(zh|en)-academy-/.test(academyHashId))) loadAcademyArticle(academyHashId);
 else if (/^(?:zh|en)-recipe-[a-z0-9-]+$/.test(academyHashId)) loadScript("../data/journal.js").then((ready) => ready && loadAcademyReader());
 const academyTriggerSelector = '[data-reader-open*="-academy-"], [data-reader-related*="-academy-"]';
 const academyTriggerId = (trigger) => trigger?.dataset.readerOpen || trigger?.dataset.readerRelated;
