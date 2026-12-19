@@ -57,7 +57,8 @@ function luxureat_collection_content($page, $content) {
         $href = esc_url(wp_make_link_relative(luxureat_static_url($row['route'])));
         $image = luxureat_product_attachment_url(get_post_thumbnail_id($post->ID), 'image');
         $img = is_wp_error($image) ? '' : '<img src="' . esc_url($image) . '" alt="' . esc_attr($row['data']['coverAlt'] ?? $title) . '" loading="lazy">';
-        $html .= '<article class="lux-academy-card"><a class="lux-academy-card-media" href="' . $href . '" data-reader-open="' . esc_attr($id) . '">' . $img . '</a><div class="lux-academy-card-copy"><h2><a href="' . $href . '" data-reader-open="' . esc_attr($id) . '">' . esc_html($title) . '</a></h2><p>' . esc_html($intro) . '</p></div></article>';
+        $class = !empty($row['data']['wideCover']) ? ' is-wide-cover' : '';
+        $html .= '<article class="lux-academy-card' . $class . '"><a class="lux-academy-card-media" href="' . $href . '" data-reader-open="' . esc_attr($id) . '">' . $img . '</a><div class="lux-academy-card-copy"><h2><a href="' . $href . '" data-reader-open="' . esc_attr($id) . '">' . esc_html($title) . '</a></h2><p>' . esc_html($intro) . '</p></div></article>';
     }
     return str_replace('<!-- lux:collection-items -->', $html, $content);
 }
