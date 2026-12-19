@@ -15165,3 +15165,8 @@ html[lang] body :is(.lux-recipe-reader, .lux-recipe-page .lux-article-page) p.lu
     animation: lux-blog-arrive .54s cubic-bezier(.22,.61,.36,1) var(--lux-reveal-delay, 0ms) backwards;
   }
 }
+/* A sticky column taller than the viewport makes its lower controls unreachable. */
+@media (min-width: 901px) and (max-height: 980px) {
+  .lux-academy-sidebar { position: static; }
+}
+.lux-blog-controls button { scroll-margin-block: 124px 32px; }
