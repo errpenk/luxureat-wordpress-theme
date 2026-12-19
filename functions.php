@@ -1485,7 +1485,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => '9b2b558aaa2eedd8221881d5075af7d49a379ffe',
+        'build' => '3295ce79e25d5f412fa5a4442f79671a8667e6df',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&

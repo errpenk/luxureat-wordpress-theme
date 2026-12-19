@@ -8201,13 +8201,13 @@ body.lux-academy-page .lux-pagination :is(button, select):focus-visible { outlin
   color: #59615f;
   font: 400 12px/1.65 var(--lux-page-heading);
 }
-.lux-cert-capability,
 .lux-cert-network,
 .lux-cert-results {
   position: relative;
   margin-bottom: clamp(72px, 10vw, 150px);
 }
 .lux-cert-capability {
+  position: relative;
   min-height: 620px;
   display: grid;
   grid-template-columns: minmax(320px, .82fr) minmax(0, 1.65fr);
