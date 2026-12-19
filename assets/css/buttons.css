@@ -121,7 +121,7 @@
     @media (prefers-reduced-motion: reduce) { transition: none !important; }
   }
 
-  /* Indicate the current page without a permanent fill, including on touch screens. */
+  /* Only the current numbered page keeps its fill between interactions. */
   .lux-pagination :is(button, select) {
     background-color: transparent !important;
     color: var(--lux-action-ink) !important;
@@ -145,7 +145,11 @@
   .lux-pagination button {
     border: 1px solid var(--lux-action-edge) !important;
     &:disabled { opacity: .45 !important; cursor: not-allowed; }
-    &[aria-current="page"] { text-decoration: underline !important; text-underline-offset: .24em; }
+    &[aria-current="page"] {
+      background-color: var(--lux-ui-tiffany) !important;
+      color: var(--lux-ui-black) !important;
+      text-decoration: none !important;
+    }
   }
 
   /* Filled actions stay legible on both surfaces; image hover only reveals the action. */

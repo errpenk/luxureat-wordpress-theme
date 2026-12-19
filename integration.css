@@ -11889,13 +11889,14 @@ html[lang^="zh"] .lux-recent-events-head > span { line-height: 1.75 !important; 
 }
 .lux-hero-tail .lux-page-hero-content {
   --lux-hero-stem-height: clamp(96px, 12svh, 150px);
+  --lux-hero-stem-gap: 48px;
   box-sizing: border-box;
-  padding-bottom: calc(48px + var(--lux-hero-stem-height));
+  padding-bottom: calc(var(--lux-hero-stem-gap) + var(--lux-hero-stem-height));
 }
 .lux-hero-tail .lux-page-hero-content > .lux-hero-support::before {
   content: "";
   position: absolute;
-  top: calc(100% + 48px);
+  top: calc(100% + var(--lux-hero-stem-gap));
   left: 50%;
   width: 1px;
   height: var(--lux-hero-stem-height);
@@ -11904,10 +11905,10 @@ html[lang^="zh"] .lux-recent-events-head > span { line-height: 1.75 !important; 
 }
 @media (max-width: 680px) {
   .lux-hero-tail .lux-page-hero-content {
-    padding-bottom: 0;
-  }
-  .lux-hero-tail .lux-page-hero-content > .lux-hero-support::before {
-    display: none;
+    --lux-hero-stem-gap: clamp(24px, 5svh, 48px);
+    --lux-hero-stem-height: clamp(60px, 11svh, 96px);
+    /* Keep long introductions below the fixed navigation on short screens. */
+    padding-top: 96px;
   }
 }
 .lux-journal-season .lux-reader-media[data-reader-open] { cursor: pointer; }
