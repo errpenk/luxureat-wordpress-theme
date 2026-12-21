@@ -925,6 +925,7 @@ function initLuxProductDetails() {
     template.innerHTML = `
       <article data-inquiry-product="${luxEscapeProductHtml(product.id)}">
         <section class="lux-product-hero">
+          ${product.trailHtml || ""}
           <div class="lux-product-gallery${product.series === "TrufflElixir" ? " is-elixir" : product.category === "caviar" ? " is-caviar" : ""}">
             <div class="lux-product-thumbs" aria-label="${luxEscapeProductHtml(product.title)} gallery">
               ${galleryImages.map((src, index) => `<button type="button" class="lux-product-thumb${index === 0 ? " is-active" : ""}" data-product-gallery="${index}" aria-label="${luxEscapeProductHtml(product.title)} ${index + 1}"><img loading="lazy" decoding="async" src="${luxEscapeProductHtml(src)}" alt="${luxEscapeProductHtml(product.galleryAlts?.[index] || `${product.title} ${index + 1}`)}"></button>`).join("")}

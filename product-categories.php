@@ -66,6 +66,57 @@ function luxureat_add_category_routes(&$catalog, $posts) {
     }
 }
 
+// One public path for both the visible navigation and BreadcrumbList.
+// The primary WordPress category wins even when a product appears in multiple lists.
+function luxureat_catalogue_trail($route) {
+    $catalog = luxureat_static_seo_catalog(false);
+    $meta = $catalog[$route] ?? array();
+    $product = ($meta['cms_kind'] ?? '') === 'product';
+    if (!$product && !isset($meta['group'])) return array();
+    $post = get_post($meta['native_id']);
+    if (!$post || $post->post_status !== 'publish' || $post->post_password !== '') return array();
+    $lang = $meta['lang'];
+    $base = $lang . '/product';
+    $items = array();
+    $add = function ($name, $url) use (&$items) {
+        $items[] = array('@type'=>'ListItem', 'position'=>count($items)+1, 'name'=>$name, 'item'=>$url);
+    };
+    $add($lang === 'zh' ? '首页' : 'Home', luxureat_static_url($lang));
+    if (luxureat_content_route_available($base)) {
+        $add($lang === 'zh' ? '我们的产品' : 'Products', luxureat_static_url($base));
+    }
+    if ($product) {
+        $data = luxureat_validated_product_data($post);
+        $primary = $data['category'] ?? '';
+        $collection = is_string($primary) ? luxureat_category_route($lang, $primary) : '';
+        $group = $catalog[$collection] ?? array();
+        if (isset($group['members'][$route]) && $group['indexable'] && luxureat_content_route_available($collection)) {
+            $add($group['label'], luxureat_static_url($collection));
+        }
+        $title = trim(html_entity_decode(wp_strip_all_tags($post->post_title), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    } else {
+        $title = $meta['label'];
+    }
+    if ($title === '') return array();
+    $add($title, luxureat_seo_canonical($post, $route));
+    return $items;
+}
+
+function luxureat_catalogue_trail_html($route) {
+    $items = luxureat_catalogue_trail($route);
+    if (!$items) return '';
+    $lang = luxureat_static_seo_catalog(false)[$route]['lang'];
+    $html = '<nav class="lux-catalogue-trail" aria-label="' . ($lang === 'zh' ? '面包屑导航' : 'Breadcrumb') . '">';
+    foreach ($items as $item) {
+        if ($item['position'] > 1) $html .= '<span aria-hidden="true">/</span>';
+        $name = esc_html($item['name']);
+        $html .= $item['position'] === count($items)
+            ? '<span aria-current="page">' . $name . '</span>'
+            : '<a href="' . esc_url($item['item']) . '">' . $name . '</a>';
+    }
+    return $html . '</nav>';
+}
+
 function luxureat_category_items($meta) {
     $catalog = luxureat_static_seo_catalog(false);
     $links = array();
@@ -167,8 +218,8 @@ function luxureat_category_content($content, $lang, $route) {
     $fields = luxureat_route_seo_text($route);
     $guide = luxureat_category_guide($meta);
     $GLOBALS['luxureat_category_image'][$route] = $guide['image'] ?? '';
-    $content = preg_replace_callback('~(<h1\b[^>]*>).*?(</h1>)~is', function ($m) use ($meta) {
-        return $m[1].esc_html($meta['label']).$m[2];
+    $content = preg_replace_callback('~(<h1\b[^>]*>).*?(</h1>)~is', function ($m) use ($meta, $route) {
+        return luxureat_catalogue_trail_html($route).$m[1].esc_html($meta['label']).$m[2];
     }, $content, 1);
     $content = preg_replace_callback('~(<p\b[^>]*\blux-page-hero-subtitle\b[^>]*>).*?(</p>)~is', function ($m) use ($fields) {
         return $m[1].'<span class="block">'.esc_html($fields['description']).'</span>'.$m[2];

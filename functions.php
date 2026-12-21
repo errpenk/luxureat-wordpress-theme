@@ -871,34 +871,33 @@ function luxureat_static_seo_head() {
         echo '<script type="application/ld+json">' . wp_json_encode(array('@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => $site_name, 'url' => luxureat_static_url('zh')), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . '</script>' . "
 ";
     }
-    $parent_slugs = array('Article' => 'blog', 'NewsArticle' => 'brand', 'Product' => 'product', 'Event' => 'brand', 'Recipe' => 'recipe');
-    if ($group) $parent_slugs[$content_type] = 'product';
-    if ($schema && isset($parent_slugs[$content_type])) {
+    $parent_slugs = array('Article' => 'blog', 'NewsArticle' => 'brand', 'Event' => 'brand', 'Recipe' => 'recipe');
+    $trail = array();
+    if ($schema && ($group || $content_type === 'Product')) {
+        $trail = luxureat_catalogue_trail($route);
+    } elseif ($schema && isset($parent_slugs[$content_type])) {
         $is_zh = $meta['lang'] === 'zh';
         $parent_route = ($is_zh ? 'zh/' : 'en/') . $parent_slugs[$content_type];
         $parent_names = array(
             'Article' => $is_zh ? '知识博客' : 'Knowledge Blog',
             'NewsArticle' => $is_zh ? '品牌新闻' : 'Brand News',
-            'Product' => $is_zh ? '我们的产品' : 'Products',
-            'CollectionPage' => $is_zh ? '我们的产品' : 'Products',
             'Event' => $is_zh ? '品牌新闻' : 'Brand News',
             'Recipe' => $is_zh ? '食谱艺术' : 'Recipes',
         );
-        $label = $group ? $meta['label'] : $meta['title'];
+        $label = $meta['title'];
         if ($content_type === 'NewsArticle') {
             $nodes = $schema['@graph'] ?? array($schema);
             $key = is_array($nodes) ? luxureat_schema_page_node_key($nodes, 'NewsArticle', $canonical) : null;
             if ($key !== null && is_string($nodes[$key]['name'] ?? null)) $label = $nodes[$key]['name'];
         }
-        $breadcrumb = array(
-            '@context' => 'https://schema.org',
-            '@type' => 'BreadcrumbList',
-            'itemListElement' => array(
-                array('@type' => 'ListItem', 'position' => 1, 'name' => $is_zh ? '首页' : 'Home', 'item' => luxureat_static_url($is_zh ? 'zh' : 'en')),
-                array('@type' => 'ListItem', 'position' => 2, 'name' => $parent_names[$content_type], 'item' => luxureat_static_url($parent_route)),
-                array('@type' => 'ListItem', 'position' => 3, 'name' => preg_replace('/ \| LuxurEat$/', '', $label), 'item' => $canonical),
-            ),
+        $trail = array(
+            array('@type' => 'ListItem', 'position' => 1, 'name' => $is_zh ? '首页' : 'Home', 'item' => luxureat_static_url($is_zh ? 'zh' : 'en')),
+            array('@type' => 'ListItem', 'position' => 2, 'name' => $parent_names[$content_type], 'item' => luxureat_static_url($parent_route)),
+            array('@type' => 'ListItem', 'position' => 3, 'name' => preg_replace('/ \| LuxurEat$/', '', $label), 'item' => $canonical),
         );
+    }
+    if ($trail) {
+        $breadcrumb = array('@context'=>'https://schema.org', '@type'=>'BreadcrumbList', 'itemListElement'=>$trail);
         echo '<script type="application/ld+json">' . wp_json_encode($breadcrumb, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . '</script>' . "
 ";
     }
@@ -1542,7 +1541,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => '3b33d7b4d83033c340ab1a970ce707b1f6f6470c',
+        'build' => '0435617f95819b637fa8f89b1a215e2a712ad658',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&

@@ -787,6 +787,8 @@ function luxureat_content_body($request) {
             if ($attributes) $resolved['responsiveImages'][$url] = array_intersect_key($attributes, array_flip(array('width', 'height', 'srcset')));
         }
         foreach (array('details', 'descriptionSections', 'detailDescription', 'videoIds', 'showcaseVideoIds') as $unused) unset($resolved[$unused]);
+        $route = get_post_meta($post->ID, '_luxureat_route', true);
+        $resolved['trailHtml'] = is_string($route) && $route !== '' ? luxureat_catalogue_trail_html($route) : '';
         $fields['product'] = array_merge($resolved, array('bodySlots' => $slots));
     }
     if ($kind === 'news') $fields = array_merge(array_intersect_key($news, array_flip(array('author', 'sourceUrl'))), array(

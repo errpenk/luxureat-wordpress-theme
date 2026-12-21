@@ -144,6 +144,7 @@ function luxureat_render_product_detail($id, $lang) {
     <div class="lux-reader-body lux-product-body" tabindex="-1">
     <article>
     <section class="lux-product-hero">
+    <?php echo $product['trailHtml']; ?>
     <div class="lux-product-gallery<?php echo $elixir ? ' is-elixir' : (($product['category'] ?? '') === 'caviar' ? ' is-caviar' : ''); ?>">
         <?php if ($gallery): ?>
         <div class="lux-product-thumbs" aria-label="<?php echo esc_attr($copy('产品图片', 'Product images')); ?>">
