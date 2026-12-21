@@ -6543,7 +6543,7 @@ html[lang^="en"] .lux-partnership-cases-grid h3 {
   gap: 10px;
   background: transparent;
 }
-.lux-product-filter-list button[aria-pressed="true"] > span {
+.lux-product-filter-list :is(button[aria-pressed="true"],a[aria-current="page"]) > span {
   background:
     linear-gradient(135deg, transparent 42%, #081817 42% 54%, transparent 54%) 2px 1px / 12px 12px no-repeat,
     #9df5ec !important;
@@ -6789,13 +6789,13 @@ html[lang^="en"] .lux-partnership-cases-grid h3 {
   color: #171715;
 }
 .lux-product-filter-panel header button,
-.lux-product-filter-list button[aria-pressed="true"] {
+.lux-product-filter-list :is(button[aria-pressed="true"],a[aria-current="page"]) {
   color: #087f78;
 }
-.lux-product-filter-list button {
+.lux-product-filter-list :is(button,a[data-product-category]) {
   color: #59615f;
 }
-.lux-product-filter-list button > span {
+.lux-product-filter-list :is(button,a[data-product-category]) > span {
   border-color: #7d8582;
   background: #f8f6f2;
 }
@@ -7131,7 +7131,7 @@ input[type="search"]::-webkit-search-decoration {
   display: grid;
   gap: 14px;
 }
-.lux-product-filter-list button {
+.lux-product-filter-list :is(button,a[data-product-category]) {
   display: flex;
   align-items: center;
   gap: 11px;
@@ -7142,16 +7142,16 @@ input[type="search"]::-webkit-search-decoration {
   font: 500 12px/1.45 var(--lux-page-heading);
   text-align: left;
 }
-.lux-product-filter-list button > span {
+.lux-product-filter-list :is(button,a[data-product-category]) > span {
   width: 18px;
   height: 18px;
   border: 1px solid #68716f;
   background: #111;
 }
-.lux-product-filter-list button[aria-pressed="true"] {
+.lux-product-filter-list :is(button[aria-pressed="true"],a[aria-current="page"]) {
   color: #9df5ec;
 }
-.lux-product-filter-list button[aria-pressed="true"] > span {
+.lux-product-filter-list :is(button[aria-pressed="true"],a[aria-current="page"]) > span {
   border-color: #9df5ec;
   background:
     linear-gradient(135deg, transparent 42%, #081817 42% 54%, transparent 54%) 2px 1px / 12px 12px no-repeat,
@@ -9028,9 +9028,9 @@ body {
 .lux-product-filter-panel header strong,
 .lux-product-filter-panel h3 { color: #171715 !important; }
 .lux-product-filter-panel header button,
-.lux-product-filter-list button[aria-pressed="true"] { color: #087f78 !important; }
-.lux-product-filter-list button { color: #59615f !important; }
-.lux-product-filter-list button > span {
+.lux-product-filter-list :is(button[aria-pressed="true"],a[aria-current="page"]) { color: #087f78 !important; }
+.lux-product-filter-list :is(button,a[data-product-category]) { color: #59615f !important; }
+.lux-product-filter-list :is(button,a[data-product-category]) > span {
   border-color: #7d8582 !important;
   background-color: #f8f6f2 !important;
 }

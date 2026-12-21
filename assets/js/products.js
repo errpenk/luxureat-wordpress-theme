@@ -48,11 +48,13 @@ function renderLuxProductCatalog() {
     if (key.includes("champagne") || key.includes("truffle")) return "pairing";
     return "service";
   };
-  const entries = Object.entries(data.products).filter(([key]) => key.startsWith(`${lang}-`));
+  const group = document.querySelector('a[data-product-category][aria-current="page"]')?.dataset?.productCategory;
+  const entries = Object.entries(data.products).filter(([key, item]) =>
+    key.startsWith(`${lang}-`) && (!group || group === "all" || (item.categories || [item.category]).includes(group)));
   if (!entries.length) return;
   const productHref = (product) => location.pathname.endsWith(".html")
     ? `product.html?product=${encodeURIComponent(product.id)}`
-    : `${encodeURIComponent(product.id)}/`;
+    : `${lang === "zh" ? "/" : "/en/"}product/${encodeURIComponent(product.id)}/`;
 
   grid.innerHTML = entries.map(([key, product], index) => `
     <article class="group cursor-pointer flex flex-col gap-6${product.catalogOnly ? " is-catalog-only" : ""}" data-caviar-item data-brand="${luxEscapeProductHtml(product.brand || "")}" data-species="${luxEscapeProductHtml((product.categories || [product.category || speciesFor(key)]).join(" "))}" data-product-type="${luxEscapeProductHtml(product.typeKey || "")}" data-price="${Number(product.amount) || 0}" data-recommendation="${index + 1}" data-title="${luxEscapeProductHtml(product.title)}">
@@ -157,6 +159,12 @@ function initLuxCaviarControls() {
 
   const activeFilters = { category: new Set(), type: new Set() };
   let activeView = "grid";
+  const categoryLinks = Array.from(document.querySelectorAll("a[data-product-category]"));
+  if (categoryLinks.length) {
+    try {
+      if (sessionStorage.getItem("luxCatalogueView") === "list") activeView = "list";
+    } catch { /* Optional preference. */ }
+  }
   let activeSortKey = "recommended";
   let searchTerm = "";
   let matchingItems = items;
@@ -300,6 +308,11 @@ function initLuxCaviarControls() {
     applyFilter();
   });
   clearAll?.addEventListener("click", () => {
+    const all = document.querySelector('a[data-product-category="all"]');
+    if (all && (all.pathname !== location.pathname || location.search)) {
+      location.assign(all.href);
+      return;
+    }
     activeFilters.category.clear();
     activeFilters.type.clear();
     searchTerm = "";
@@ -312,6 +325,7 @@ function initLuxCaviarControls() {
   viewButtons.forEach((button) => {
     button.addEventListener("click", () => {
       activeView = button.dataset.caviarView || "grid";
+      try { sessionStorage.setItem("luxCatalogueView", activeView); } catch { /* Optional. */ }
       applyView();
     });
   });
@@ -344,12 +358,23 @@ function initLuxCaviarControls() {
     search.value = brand;
     search.dispatchEvent(new Event("input"));
   }
+  const legacyCategory = params.get("category");
+  if (brand && legacyCategory && categoryLinks.some(link => link.dataset.productCategory === legacyCategory)) {
+    activeFilters.category.add(legacyCategory);
+    categoryLinks.forEach(link => {
+      if (link.dataset.productCategory === legacyCategory) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+  }
   const requestedCategories = params.getAll("category")
     .flatMap((value) => value.split(","))
     .map((value) => value.trim())
     .filter(Boolean);
   const requestedCategory = requestedCategories.map((category) => filterButtons.find((button) => button.dataset.caviarFilterGroup === "category" && button.dataset.caviarFilter === category)).find(Boolean);
   requestedCategory?.click();
+  categoryLinks.forEach(link => link.addEventListener("click", () => {
+    if (mobileFilters.matches) setFiltersOpen(false);
+  }));
   applyFilter();
   applyView();
   applySort();

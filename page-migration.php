@@ -88,11 +88,14 @@ add_filter('template_include', function ($template) {
     $route = luxureat_static_current_path();
     $aliases = luxureat_static_aliases();
     $route = $route === '' || $route === '__home' ? 'zh' : (isset($aliases[$route]) ? $aliases[$route] : $route);
+    $requested = $route;
+    $meta = luxureat_static_seo_catalog(false)[$route] ?? array();
+    if (isset($meta['group'])) $route = $meta['cms_source'];
     $manifest = luxureat_migration_manifest();
     if (!isset($manifest[$route])) return $template;
     $pages = luxureat_migration_pages();
     $page = $pages[$route] ?? null;
-    $preview = luxureat_migration_is_preview($route, $page);
+    $preview = $requested === $route && luxureat_migration_is_preview($route, $page);
     $published = $page && $page->post_status === 'publish' && $page->post_password === '' && in_array($route, (array) get_option('luxureat_migration_enabled', array()), true);
     if ($preview) {
         if (!defined('DONOTCACHEPAGE')) define('DONOTCACHEPAGE', true);
@@ -102,6 +105,9 @@ add_filter('template_include', function ($template) {
     $content = $published || $preview ? do_blocks($page->post_content) : null;
     if ($content !== null && strpos($content, '<?') === false && function_exists('luxureat_collection_content')) $content = luxureat_collection_content($page, $content);
     if ($content !== null && strpos($content, '<?') === false && function_exists('luxureat_collection_detail_links')) $content = luxureat_collection_detail_links($page, $content);
+    if ($content !== null && strpos($content, '<?') === false && in_array($route, array('zh/product','en/product'), true)) {
+        $content = luxureat_category_content($content, substr($route,0,2), $requested);
+    }
     if ($content === null || strpos($content, '<?') !== false) {
         status_header(404);
         nocache_headers();
@@ -110,6 +116,7 @@ add_filter('template_include', function ($template) {
     }
     $content = luxureat_story_card_images($content, $page ? get_post_meta($page->ID, '_luxureat_lang', true) : '');
     $content = luxureat_home_exhibition_strip($content, $page ? get_post_meta($page->ID, '_luxureat_lang', true) : '');
+    $content = luxureat_category_links($content);
     $content = luxureat_page_image_sizes($content);
     $GLOBALS['luxureat_font_view'] = $content;
     header('X-LuxurEat-Content-Source: wordpress');

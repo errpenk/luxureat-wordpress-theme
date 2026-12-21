@@ -82,6 +82,10 @@ function luxureat_render_product_detail($id, $lang) {
     $product = $response->data['product'];
     $copy = function ($zh, $en) use ($lang) { return $lang === 'zh' ? $zh : $en; };
     $parent = luxureat_static_url($lang . '/product');
+    if (function_exists('luxureat_category_route')) {
+        $collection = luxureat_category_route($lang, $product['category'] ?? '');
+        if ($collection && luxureat_content_route_available($collection)) $parent = luxureat_static_url($collection, '#product-catalogue');
+    }
     $gallery = array();
     foreach ($product['gallery'] ?? array() as $index => $src) {
         if ($src && !isset($gallery[$src])) $gallery[$src] = ($product['galleryAlts'][$index] ?? '') ?: $product['title'];

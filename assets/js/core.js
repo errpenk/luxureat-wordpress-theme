@@ -1251,7 +1251,8 @@ if (luxNav && luxMenu) {
   const currentSlug = isStaticPage
     ? (pathParts[pathParts.length - 1] || "index.html").replace(/\.html$/, "")
     : (!pathParts.length || pathParts[pathParts.length - 1] === "en" ? "index" : pathParts[pathParts.length - 1]);
-  const currentPage = `${currentSlug}.html`;
+  const categoryPaths = window.LUXUREAT_CATEGORY_PATHS || {};
+  const currentPage = Object.values(categoryPaths).includes(location.pathname) ? "product.html" : `${currentSlug}.html`;
   // Keep the server's published links and titles; only enrich known pages with submenus.
   const pageItems = Array.from(luxNav.querySelectorAll(":scope > a"), (link) => {
     const slug = new URL(link.href, location.href).pathname.split("/").filter(Boolean).pop();
@@ -1304,6 +1305,10 @@ if (luxNav && luxMenu) {
       sectionLink.href = sectionHash.endsWith(".html")
         ? pageHref(sectionHash)
         : sectionHash.startsWith("?") ? `${pageHref(href)}${sectionHash}` : `${pageHref(href)}#${sectionHash}`;
+      if (sectionHash.startsWith("?category=")) {
+        const key = new URL(sectionLink.href, location.href).searchParams.get("category");
+        if (categoryPaths[key]) sectionLink.href = categoryPaths[key] + "#product-catalogue";
+      }
       sectionLink.textContent = sectionLabel;
       flyout.appendChild(sectionLink);
     });
@@ -1336,7 +1341,7 @@ if (luxNav && luxMenu) {
 
   const pairedPage = currentPage;
   const languageLinks = document.querySelectorAll(".lux-lang a");
-  if (languageLinks.length === 2 && (pageItems.some(([href]) => href === pairedPage) || pairedPage === "new.html")) {
+  if (!Object.values(categoryPaths).includes(location.pathname) && languageLinks.length === 2 && (pageItems.some(([href]) => href === pairedPage) || pairedPage === "new.html")) {
     languageLinks[0].href = language === "zh" ? "#" : pageHref(pairedPage, "zh");
     languageLinks[1].href = language === "en" ? "#" : pageHref(pairedPage, "en");
   }

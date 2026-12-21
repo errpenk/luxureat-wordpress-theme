@@ -135,7 +135,7 @@ const luxArticleReaderHref = (href) => {
     // Related article cards are buttons. Save their visual offset before
     // the reader replaces the previous article with its loading state.
     readerTrigger = event.target.closest?.('[data-reader-related]') || link;
-    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+    if (!link || link.hasAttribute('data-product-category') || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
         (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
     if (link.closest('[data-product-page-dismiss], #wpadminbar, [data-reader-open], [data-product-open], [data-event-open], [data-news-open]')) return;
     const url = new URL(link.href);

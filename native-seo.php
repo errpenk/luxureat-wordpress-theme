@@ -26,6 +26,9 @@ function luxureat_route_seo_text($route) {
     if (!isset($luxureat_seo_catalog[$route])) return array();
     // Memoize in the same request-local index so edits invalidate both together.
     if (!isset($luxureat_seo_catalog[$route]['seo_text'])) {
+        if (isset($luxureat_seo_catalog[$route]['group'])) {
+            return $luxureat_seo_catalog[$route]['seo_text'] = luxureat_category_text($luxureat_seo_catalog[$route]);
+        }
         $post = get_post($luxureat_seo_catalog[$route]['native_id']);
         if (!$post) return array('title'=>'', 'description'=>'');
         $luxureat_seo_catalog[$route]['seo_text'] = array(
@@ -76,6 +79,7 @@ function luxureat_route_index() {
         if ($peer && $peer['lang'] !== $meta['lang'] && $peer['cms_kind'] === $meta['cms_kind']) $meta['alternate'] = $ids[$other];
     }
     unset($meta, $GLOBALS['luxureat_resolved_routes']);
+    if (function_exists('luxureat_add_category_routes')) luxureat_add_category_routes($catalog, $posts);
     return $catalog;
 }
 
@@ -266,6 +270,7 @@ add_action('pre_get_posts', function ($query) {
 });
 
 function luxureat_seo_canonical($post, $route) {
+    if (isset($GLOBALS['luxureat_seo_catalog'][$route]['group'])) return luxureat_static_url($route);
     $url = trim((string) get_post_meta($post->ID, '_yoast_wpseo_canonical', true));
     return ($url !== '' ? esc_url_raw($url, array('http', 'https')) : '') ?: luxureat_static_url($route);
 }
@@ -312,7 +317,14 @@ function luxureat_sitemap_routes() {
         if (!$post) continue;
         $url = luxureat_seo_canonical($post, $route);
         if (!$url || strpos($url, '#') !== false || wp_parse_url($url, PHP_URL_HOST) !== $host || isset($rows[$url])) continue;
-        $rows[$url] = array('route' => $route, 'type' => $post->post_type, 'lastmod' => get_the_modified_date('c', $post));
+        $modified = get_the_modified_date('c', $post);
+        if (isset($meta['group'])) {
+            $catalog = luxureat_static_seo_catalog(false);
+            foreach ($meta['members'] as $member=>$order) {
+                $modified = max($modified, get_the_modified_date('c', get_post($catalog[$member]['native_id'])));
+            }
+        }
+        $rows[$url] = array('route'=>$route, 'type'=>$post->post_type, 'lastmod'=>$modified);
     }
     ksort($rows);
     return $rows;

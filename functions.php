@@ -168,6 +168,7 @@ require_once __DIR__ . '/story-editor.php';
 require_once __DIR__ . '/page-background.php';
 require_once __DIR__ . '/shared-content.php';
 require_once __DIR__ . '/collection-pages.php';
+require_once __DIR__ . '/product-categories.php';
 require_once __DIR__ . '/native-seo.php';
 require_once __DIR__ . '/reading-metadata-upgrade.php';
 require_once __DIR__ . '/legacy-media.php';
@@ -186,6 +187,10 @@ function luxureat_static_routes() {
     if (isset($GLOBALS['luxureat_resolved_routes'])) return $GLOBALS['luxureat_resolved_routes'];
     $routes = require get_template_directory() . '/routes.php';
     foreach ($catalog as $route => $meta) {
+        if (isset($meta['group'])) {
+            $routes[$route] = 'pages/' . $meta['lang'] . '/product.php';
+            continue;
+        }
         if (!in_array($meta['cms_kind'], array('blog', 'news', 'product', 'recipe'), true)) continue;
         $layout = $meta['product_layout'] ?? $meta['cms_kind'];
         $routes[$route] = 'layouts/' . $meta['lang'] . '/' . $layout . '.php';
@@ -336,8 +341,7 @@ function luxureat_static_aliases() {
         'journal.html' => 'zh/about-us',
         'product' => 'zh/product',
         'product.html' => 'zh/product',
-        'caviar' => 'zh/product',
-        'caviar.html' => 'zh/product',
+        'caviar.html' => 'caviar',
         'recipe' => 'zh/recipe',
         'recipe.html' => 'zh/recipe',
         'rituals' => 'zh/recipe',
@@ -368,8 +372,7 @@ function luxureat_static_aliases() {
         'en/journal.html' => 'en/about-us',
         'en/products' => 'en/product',
         'en/products.html' => 'en/product',
-        'en/caviar' => 'en/product',
-        'en/caviar.html' => 'en/product',
+        'en/caviar.html' => 'en/caviar',
         'en/rituals' => 'en/recipe',
         'en/rituals.html' => 'en/recipe',
         'en/news' => 'en/brand',
@@ -775,6 +778,10 @@ function luxureat_static_seo_head() {
     $canonical = luxureat_seo_canonical($post, $route);
     $image = luxureat_seo_image($post);
     $twitter_image = metadata_exists('post', $post->ID, '_yoast_wpseo_twitter-image') || metadata_exists('post', $post->ID, '_yoast_wpseo_twitter-image-id') ? luxureat_seo_image($post, 'twitter') : $image;
+    $group = isset($meta['group']);
+    if ($group && $meta['group'] !== 'caviar') {
+        $image = $twitter_image = $GLOBALS['luxureat_category_image'][$route] ?? '';
+    }
     $site = get_option('wpseo_titles', array());
     $site_name = $site['website_name'] ?? get_bloginfo('name');
     $publisher = array('@type'=>'Organization', 'name'=>$site['company_name'] ?? $site_name, 'url'=>luxureat_static_url('zh'));
@@ -800,9 +807,9 @@ function luxureat_static_seo_head() {
 ";
     echo '<meta property="og:locale" content="' . esc_attr($meta['lang'] === 'zh' ? 'zh_CN' : 'en_US') . '">' . "
 ";
-    echo '<meta property="og:title" content="' . esc_attr(luxureat_seo_text($post, '_yoast_wpseo_opengraph-title', $meta['title'])) . '">' . "
+    echo '<meta property="og:title" content="' . esc_attr($group ? $meta['title'] : luxureat_seo_text($post, '_yoast_wpseo_opengraph-title', $meta['title'])) . '">' . "
 ";
-    echo '<meta property="og:description" content="' . esc_attr(luxureat_seo_text($post, '_yoast_wpseo_opengraph-description', $meta['description'])) . '">' . "
+    echo '<meta property="og:description" content="' . esc_attr($group ? $meta['description'] : luxureat_seo_text($post, '_yoast_wpseo_opengraph-description', $meta['description'])) . '">' . "
 ";
     echo '<meta property="og:url" content="' . esc_url($canonical) . '">' . "
 ";
@@ -810,9 +817,9 @@ function luxureat_static_seo_head() {
 ";
     echo '<meta name="twitter:card" content="summary_large_image">' . "
 ";
-    echo '<meta name="twitter:title" content="' . esc_attr(luxureat_seo_text($post, '_yoast_wpseo_twitter-title', $meta['title'])) . '">' . "
+    echo '<meta name="twitter:title" content="' . esc_attr($group ? $meta['title'] : luxureat_seo_text($post, '_yoast_wpseo_twitter-title', $meta['title'])) . '">' . "
 ";
-    echo '<meta name="twitter:description" content="' . esc_attr(luxureat_seo_text($post, '_yoast_wpseo_twitter-description', $meta['description'])) . '">' . "
+    echo '<meta name="twitter:description" content="' . esc_attr($group ? $meta['description'] : luxureat_seo_text($post, '_yoast_wpseo_twitter-description', $meta['description'])) . '">' . "
 ";
     if ($twitter_image !== '') echo '<meta name="twitter:image" content="' . esc_url($twitter_image) . '">' . "
 ";
@@ -846,7 +853,12 @@ function luxureat_static_seo_head() {
         'dateModified' => $is_article && !empty($meta['datePublished']) ? ($meta['dateModified'] ?? $meta['datePublished']) : null,
         'publisher' => $is_article || $content_type === 'WebPage' ? $publisher : null,
     );
-    $geo_schema = luxureat_seo_geo_schema($post, $route);
+    if ($group) {
+        $items = luxureat_category_items($meta);
+        $schema['mainEntity'] = array('@type'=>'ItemList', 'numberOfItems'=>count($items), 'itemListElement'=>$items);
+        $schema['isPartOf'] = array('@type'=>'CollectionPage','url'=>luxureat_static_url($meta['cms_source']));
+    }
+    $geo_schema = $group ? null : luxureat_seo_geo_schema($post, $route);
     if ($geo_schema === null) {
         if ($is_article || $meta['type'] === 'Recipe') $schema['keywords'] = luxureat_post_keywords($post->ID);
         $schema = array_filter($schema, function ($value) { return $value !== null; });
@@ -860,6 +872,7 @@ function luxureat_static_seo_head() {
 ";
     }
     $parent_slugs = array('Article' => 'blog', 'NewsArticle' => 'brand', 'Product' => 'product', 'Event' => 'brand', 'Recipe' => 'recipe');
+    if ($group) $parent_slugs[$content_type] = 'product';
     if ($schema && isset($parent_slugs[$content_type])) {
         $is_zh = $meta['lang'] === 'zh';
         $parent_route = ($is_zh ? 'zh/' : 'en/') . $parent_slugs[$content_type];
@@ -867,10 +880,11 @@ function luxureat_static_seo_head() {
             'Article' => $is_zh ? '知识博客' : 'Knowledge Blog',
             'NewsArticle' => $is_zh ? '品牌新闻' : 'Brand News',
             'Product' => $is_zh ? '我们的产品' : 'Products',
+            'CollectionPage' => $is_zh ? '我们的产品' : 'Products',
             'Event' => $is_zh ? '品牌新闻' : 'Brand News',
             'Recipe' => $is_zh ? '食谱艺术' : 'Recipes',
         );
-        $label = $meta['title'];
+        $label = $group ? $meta['label'] : $meta['title'];
         if ($content_type === 'NewsArticle') {
             $nodes = $schema['@graph'] ?? array($schema);
             $key = is_array($nodes) ? luxureat_schema_page_node_key($nodes, 'NewsArticle', $canonical) : null;
@@ -974,6 +988,7 @@ function luxureat_static_assets() {
         'en/blog/tartare' => array('image-variants', 'core', 'content-links', 'search', 'chat', 'academy-index', 'reader-share', 'academy'),
     );
     $native = luxureat_static_seo_catalog(false)[$path] ?? null;
+    if (isset($native['group'])) $path = $native['cms_source'];
     if ($native && $native['cms_kind'] !== 'page') {
         $assets_by_path[$path] = array('image-variants', 'core', 'content-links', 'search');
         if ($native['cms_kind'] === 'product') {
@@ -1092,6 +1107,13 @@ function luxureat_static_assets() {
             wp_add_inline_script('luxureat-' . $handle, 'window.LUXUREAT_WP_CONTENT = ' . wp_json_encode(rest_url('luxureat/v1/content/')) . ';', 'before');
         }
         if ($handle === 'core') {
+            $paths = array();
+            foreach (luxureat_static_seo_catalog(false) as $key=>$entry) {
+                if (isset($entry['group']) && $entry['lang'] === (strpos($path,'en/') === 0 || $path === 'en' ? 'en':'zh')) {
+                    $paths[$entry['group']] = wp_parse_url(luxureat_static_url($key), PHP_URL_PATH);
+                }
+            }
+            wp_add_inline_script('luxureat-core', 'window.LUXUREAT_CATEGORY_PATHS = ' . wp_json_encode($paths, JSON_HEX_TAG) . ';', 'before');
             wp_localize_script('luxureat-core', 'LuxureatNewsletter', array(
                 'ajaxUrl' => admin_url('admin-ajax.php'),
             ));
@@ -1520,7 +1542,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => '822b1b584e5d11b1cfbd84d125e52146c7a53b1d',
+        'build' => '3b33d7b4d83033c340ab1a970ce707b1f6f6470c',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&

@@ -670,7 +670,9 @@ function luxureat_catalog_links($html, $lang) {
             $data = json_decode(get_post_meta($post->ID, '_luxureat_product_data', true), true);
             if (empty($data['catalogAutoLinks']) || empty($data['category']) || !isset($data['order'])) continue;
             $url = luxureat_static_url($lang . '/product') . '?category=' . rawurlencode($data['category']);
-            if (!empty($data['eyebrow'])) $cache[$lang][$data['eyebrow']] = $url . '#product-catalogue';
+            $collection = function_exists('luxureat_category_route') ? luxureat_category_route($lang, $data['category']) : '';
+            $listing = $collection && luxureat_content_route_available($collection) ? luxureat_static_url($collection) : $url;
+            if (!empty($data['eyebrow'])) $cache[$lang][$data['eyebrow']] = $listing . '#product-catalogue';
             if (!empty($data['brand'])) $cache[$lang][$data['brand']] = $url . '&brand=' . rawurlencode($data['brand']) . '#product-catalogue';
         }
     }
@@ -926,6 +928,14 @@ function luxureat_content_search($request) {
             'date' => '',
             'text' => $quick ? '' : html_entity_decode(wp_strip_all_tags(preg_replace('~>~', '> ', $post->post_content), true), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
         );
+    }
+    if (function_exists('luxureat_category_slugs') && empty($request['knowledge'])) {
+        foreach (luxureat_static_seo_catalog(false) as $route=>$meta) {
+            if (!isset($meta['group']) || $meta['lang'] !== $lang || !$meta['indexable'] || !luxureat_content_route_available($route)) continue;
+            $fields = luxureat_route_seo_text($route);
+            $items[] = array('type'=>'page','title'=>$meta['label'],'href'=>luxureat_static_url($route),
+                'summary'=>$fields['description'],'date'=>'','text'=>$quick ? '' : $fields['description']);
+        }
     }
     return luxureat_index_response($items, $request);
 }
