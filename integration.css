@@ -15133,6 +15133,7 @@ dialog.lux-welcome {
   box-shadow: 0 24px 80px #0005;
   overscroll-behavior: contain;
 }
+dialog.lux-welcome:focus { outline: none; }
 @supports (height: 1svh) {
   dialog.lux-welcome { --welcome-limit: 92svh; }
 }
