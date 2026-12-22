@@ -15071,7 +15071,7 @@ html[lang] body :is(#lux-article-title,#lux-reader-title) .lux-heading-word {
   white-space: nowrap;
 }
 
-/* Catalogue paths use the existing hero gap and reader toolbar space. */
+/* On phones the product trail occupies its own grid row above the gallery. */
 .lux-catalogue-trail {
   display: flex;
   align-items: center;
@@ -15101,18 +15101,11 @@ html[lang] body :is(#lux-article-title,#lux-reader-title) .lux-heading-word {
   text-shadow: 0 1px 4px #000;
 }
 .lux-products-main .lux-catalogue-trail > a { color: #b6fff4; }
-.lux-product-hero > .lux-catalogue-trail {
-  position: absolute;
-  z-index: 5;
-  inset: 17px 188px auto 260px;
-}
-@media (max-width: 720px) {
-  /* Use the existing grid gap between the gallery and title, clear of the share controls. */
-  .lux-product-hero:has(> .lux-catalogue-trail) { position: relative; }
+@media (min-width: 721px) {
   .lux-product-hero > .lux-catalogue-trail {
-    grid-area: 2 / 1 / 3 / 2;
-    inset: -28px 0 auto;
-    z-index: 1;
+    position: absolute;
+    z-index: 5;
+    inset: 17px 188px auto 260px;
   }
 }
 @media (max-width: 480px), (min-width: 721px) and (max-width: 860px) {
