@@ -43,7 +43,22 @@ function luxureat_shared_post($role, $lang, $public = true) {
 
 function luxureat_shared_html($role, $lang) {
     $post = luxureat_shared_post($role, $lang);
-    return $post ? do_blocks($post->post_content) : '';
+    $html = $post ? do_blocks($post->post_content) : '';
+    if ($role !== 'footer-brand' || stripos($html, '<img') === false) return $html;
+
+    // The same mark appears in the hero. Let the footer reuse its small
+    // WordPress variant instead of competing for the original at startup.
+    $tags = new WP_HTML_Tag_Processor($html);
+    if (!$tags->next_tag('IMG')) return $html;
+    $tags->set_attribute('loading', 'lazy');
+    if (!$tags->get_attribute('srcset')) {
+        $attrs = luxureat_native_image_attributes($tags->get_attribute('src'));
+        if (!empty($attrs['srcset'])) {
+            $tags->set_attribute('srcset', $attrs['srcset']);
+            $tags->set_attribute('sizes', 'auto, 112px');
+        }
+    }
+    return $tags->get_updated_html();
 }
 
 function luxureat_shared_logo_url($lang) {

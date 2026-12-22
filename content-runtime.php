@@ -474,12 +474,23 @@ function luxureat_product_media_ids($post, $data) {
     return $ids;
 }
 
-function luxureat_product_resolve_media($post, $data) {
+function luxureat_product_resolve_media($post, $data, &$image_ids = array()) {
     $stored = json_decode(get_post_meta($post->ID, '_luxureat_product_data', true), true);
     $linked_cover = !isset($stored['galleryIds']) && isset($stored['gallery'][0]) && $stored['gallery'][0] === ($stored['image'] ?? null);
     $roles = luxureat_product_media_roles($data);
     $data['videoPosters'] = array();
     $data['documentLanguages'] = array();
+    // Prime the media for this product in one round trip. Every attachment
+    // still goes through the normal visibility, password and type checks.
+    $image_ids = array();
+    $media = $data['mediaAttachmentIds'] ?? array();
+    if (is_array($media) && function_exists('_prime_post_caches')) {
+        $ids = array();
+        foreach (array_intersect_key($media, $roles) as $id) {
+            if (is_numeric($id) && (int) $id > 0) $ids[(int) $id] = (int) $id;
+        }
+        if (count($ids) > 1) _prime_post_caches(array_values($ids), false, true);
+    }
     foreach ($data['mediaAttachmentIds'] ?? array() as $path => $id) {
         if (!isset($roles[$path]) || ($path === 'gallery/0' && $linked_cover)) continue;
         $url = luxureat_product_attachment_url($id, $roles[$path]['type']);
@@ -488,6 +499,7 @@ function luxureat_product_resolve_media($post, $data) {
         foreach (explode('/', $path) as $key) $value = &$value[$key];
         $value = $url;
         unset($value);
+        if ($roles[$path]['type'] === 'image') $image_ids[$url] = (int) $id;
         if ($roles[$path]['type'] === 'application/pdf') {
             $language = get_post_meta((int) $id, '_luxureat_document_language', true);
             if (in_array($language, array('zh', 'en'), true)) $data['documentLanguages'][$path] = $language;
@@ -497,7 +509,10 @@ function luxureat_product_resolve_media($post, $data) {
             $poster_id = get_post_thumbnail_id((int) $id);
             if ($poster_id) {
                 $poster = luxureat_product_attachment_url($poster_id, 'image');
-                if (!is_wp_error($poster)) $data['videoPosters'][$url] = $poster;
+                if (!is_wp_error($poster)) {
+                    $data['videoPosters'][$url] = $poster;
+                    $image_ids[$poster] = (int) $poster_id;
+                }
             }
         }
     }
@@ -687,13 +702,15 @@ function luxureat_catalog_links($html, $lang) {
     $cache =& $GLOBALS['luxureat_catalog_terms'];
     if (!isset($cache[$lang])) {
         $cache[$lang] = array();
+        $available = array();
         foreach (luxureat_cms_posts('product') as $post) {
             if ($post->post_status !== 'publish' || $post->post_password !== '' || get_post_meta($post->ID, '_luxureat_lang', true) !== $lang) continue;
             $data = json_decode(get_post_meta($post->ID, '_luxureat_product_data', true), true);
             if (empty($data['catalogAutoLinks']) || empty($data['category']) || !isset($data['order'])) continue;
             $url = luxureat_static_url($lang . '/product') . '?category=' . rawurlencode($data['category']);
             $collection = function_exists('luxureat_category_route') ? luxureat_category_route($lang, $data['category']) : '';
-            $listing = $collection && luxureat_content_route_available($collection) ? luxureat_static_url($collection) : $url;
+            if ($collection && !isset($available[$collection])) $available[$collection] = luxureat_content_route_available($collection);
+            $listing = $collection && $available[$collection] ? luxureat_static_url($collection) : $url;
             if (!empty($data['eyebrow'])) $cache[$lang][$data['eyebrow']] = $listing . '#product-catalogue';
             if (!empty($data['brand'])) $cache[$lang][$data['brand']] = $url . '&brand=' . rawurlencode($data['brand']) . '#product-catalogue';
         }
@@ -795,17 +812,18 @@ function luxureat_content_body($request) {
         if (is_wp_error($slots)) return $slots;
         $current = luxureat_product_record($post);
         if (!$current) return new WP_Error('luxureat_product_missing', 'Product content unavailable.', array('status' => 404));
-        $resolved = luxureat_product_resolve_media($post, $current);
+        $resolved = luxureat_product_resolve_media($post, $current, $image_ids);
         if (is_wp_error($resolved)) return $resolved;
         foreach ($resolved['relatedContent']['links'] ?? array() as $index => $link) {
             if (isset($link[1])) $resolved['relatedContent']['links'][$index][1] = luxureat_product_guide_href($link[1], $lang);
         }
         luxureat_product_filter_recommendations($resolved, $slots);
         $resolved['responsiveImages'] = array();
+        if ($resolved['image']) $image_ids[$resolved['image']] = (int) get_post_thumbnail_id($post->ID);
         $images = array_merge(array($resolved['image']), array_values($resolved['videoPosters']));
         foreach (luxureat_product_media_roles($resolved) as $role) if ($role['type'] === 'image') $images[] = $role['url'];
         foreach (array_unique($images) as $url) {
-            $attributes = luxureat_native_image_attributes($url);
+            $attributes = luxureat_native_image_attributes($url, $image_ids[$url] ?? 0);
             if ($attributes) $resolved['responsiveImages'][$url] = array_intersect_key($attributes, array_flip(array('width', 'height', 'srcset')));
         }
         foreach (array('details', 'descriptionSections', 'detailDescription', 'videoIds', 'showcaseVideoIds') as $unused) unset($resolved[$unused]);

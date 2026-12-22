@@ -9,15 +9,16 @@ function luxureat_origin_upload_images($content) {
 add_filter('rest_json_encode_options', 'luxureat_index_encoding', 10, 2);
 add_filter('the_content', 'luxureat_origin_upload_images', PHP_INT_MAX);
 
-function luxureat_native_image_attributes($src) {
+function luxureat_native_image_attributes($src, $attachment_id = 0) {
     static $cache = array();
     if (!is_string($src) || strpos($src, home_url('/wp-content/uploads/')) !== 0) return array();
     $url = strtok($src, '?');
-    if (isset($cache[$url])) return $cache[$url];
-    $id = attachment_url_to_postid($url);
+    $key = $attachment_id . ':' . $url;
+    if (isset($cache[$key])) return $cache[$key];
+    $id = $attachment_id ?: attachment_url_to_postid($url);
     $meta = $id ? wp_get_attachment_metadata($id) : false;
-    if (!$meta || empty($meta['width']) || empty($meta['height'])) return $cache[$url] = array();
-    return $cache[$url] = array('id' => $id, 'width' => $meta['width'], 'height' => $meta['height'], 'srcset' => wp_get_attachment_image_srcset($id, 'full', $meta) ?: '');
+    if (!$meta || empty($meta['width']) || empty($meta['height'])) return $cache[$key] = array();
+    return $cache[$key] = array('id' => $id, 'width' => $meta['width'], 'height' => $meta['height'], 'srcset' => wp_get_attachment_image_srcset($id, 'full', $meta) ?: '');
 }
 
 function luxureat_cms_responsive_images($content) {
@@ -160,12 +161,12 @@ function luxureat_early_page_assets($route) {
     $base = get_template_directory_uri();
     if ($route === 'index' && is_file($directory . '/home.css')) return;
     $styles = array(
-        '/integration.css?ver=' . filemtime($directory . '/integration.css'),
+        '/integration.css?ver=' . luxureat_asset_version($directory . '/integration.css'),
         '/assets/css/tailwind-' . ($route === 'index' ? 'home' : 'site') . '.css?v=20261205-soy-seo-performance2',
     );
     $styles[] = '/assets/css/newsletter.css?v=20261205-soy-seo-performance2';
-    $styles[] = '/assets/css/buttons.css?ver=' . filemtime($directory . '/assets/css/buttons.css');
-    if ($route === 'index') $styles[] = '/assets/css/home-editorial.css?v=' . filemtime($directory . '/assets/css/home-editorial.css');
+    $styles[] = '/assets/css/buttons.css?ver=' . luxureat_asset_version($directory . '/assets/css/buttons.css');
+    if ($route === 'index') $styles[] = '/assets/css/home-editorial.css?v=' . luxureat_asset_version($directory . '/assets/css/home-editorial.css');
     foreach ($styles as $path) echo '<link rel="preload" as="style" href="' . esc_url($base . $path) . '">';
 }
 
@@ -229,7 +230,8 @@ function luxureat_cms_posts($kind) {
     if (isset($cache[$kind])) return $cache[$kind];
     $posts = get_posts(array(
         'post_type' => 'post', 'post_status' => 'publish',
-        'numberposts' => -1, 'has_password' => false, 'meta_key' => '_luxureat_kind', 'meta_value' => $kind,
+        'numberposts' => -1, 'has_password' => false, 'update_post_term_cache' => false,
+        'meta_key' => '_luxureat_kind', 'meta_value' => $kind,
     ));
     $result = array();
     foreach ($posts as $post) {
@@ -986,14 +988,14 @@ function luxureat_static_assets() {
         'luxureat-integration',
         $theme_uri . '/integration.css',
         array(),
-        filemtime($theme_dir . '/integration.css')
+        luxureat_asset_version($theme_dir . '/integration.css')
     );
     if (in_array($path, array('zh/our-vision', 'en/our-vision'), true)) {
-        wp_enqueue_style('luxureat-our-vision', $theme_uri . '/assets/css/our-vision.css', array('luxureat-integration'), filemtime($theme_dir . '/assets/css/our-vision.css'));
+        wp_enqueue_style('luxureat-our-vision', $theme_uri . '/assets/css/our-vision.css', array('luxureat-integration'), luxureat_asset_version($theme_dir . '/assets/css/our-vision.css'));
     }
 
 
-    wp_enqueue_style('luxureat-buttons', $theme_uri . '/assets/css/buttons.css', array('luxureat-integration'), filemtime($theme_dir . '/assets/css/buttons.css'));
+    wp_enqueue_style('luxureat-buttons', $theme_uri . '/assets/css/buttons.css', array('luxureat-integration'), luxureat_asset_version($theme_dir . '/assets/css/buttons.css'));
 
     $catalog = array(
         'image-variants' => array('src' => false, 'dependencies' => array()),
@@ -1078,11 +1080,11 @@ function luxureat_static_assets() {
     }
     if (is_category()) $assets_by_path[$path] = array('image-variants', 'core', 'content-links', 'search', 'chat');
     if (in_array('reader-share', $assets_by_path[$path] ?? array(), true)) {
-        wp_enqueue_style('luxureat-reader-share', $theme_uri . '/assets/css/reader-share.css', array('luxureat-integration'), filemtime($theme_dir . '/assets/css/reader-share.css'));
+        wp_enqueue_style('luxureat-reader-share', $theme_uri . '/assets/css/reader-share.css', array('luxureat-integration'), luxureat_asset_version($theme_dir . '/assets/css/reader-share.css'));
     }
     if (in_array($path, array('zh/product', 'en/product'), true) || ($native['cms_kind'] ?? '') === 'product') {
         $assets_by_path[$path][] = 'product-compare';
-        wp_enqueue_style('luxureat-product-compare', $theme_uri . '/assets/css/product-compare.css', array('luxureat-integration'), filemtime($theme_dir . '/assets/css/product-compare.css'));
+        wp_enqueue_style('luxureat-product-compare', $theme_uri . '/assets/css/product-compare.css', array('luxureat-integration'), luxureat_asset_version($theme_dir . '/assets/css/product-compare.css'));
     }
 
 
@@ -1092,7 +1094,7 @@ function luxureat_static_assets() {
         }
         if (in_array($handle, array('image-variants','brand-data'), true)) { wp_register_script('luxureat-' . $handle, false, array(), null, true); wp_enqueue_script('luxureat-' . $handle); continue; }
         if ($handle === 'event-data') {
-            wp_register_script('luxureat-event-utils', $theme_uri . '/assets/js/event-utils.js', array(), filemtime($theme_dir . '/assets/js/event-utils.js'), true);
+            wp_register_script('luxureat-event-utils', $theme_uri . '/assets/js/event-utils.js', array(), luxureat_asset_version($theme_dir . '/assets/js/event-utils.js'), true);
             wp_register_script('luxureat-event-data', false, array('luxureat-event-utils'), null, true);
             wp_enqueue_script('luxureat-event-data');
             $events = luxureat_event_data(strpos($path, 'en') === 0 ? 'en' : 'zh');
@@ -1175,12 +1177,7 @@ function luxureat_static_assets() {
         $dependencies = array_map(function ($dependency) {
             return 'luxureat-' . $dependency;
         }, $script['dependencies']);
-        $version = filemtime($source);
-        if ($handle === 'core') {
-            $version .= '.' . filemtime($theme_dir . '/assets/js/engagement.js');
-        } elseif ($handle === 'academy') {
-            $version .= '.' . filemtime($theme_dir . '/assets/js/journal.js');
-        }
+        $version = luxureat_asset_version($source);
         if (in_array($path, array('zh/product', 'en/product', 'zh/blog', 'en/blog'), true) && in_array($handle, array('core', 'products', 'academy'), true)) {
             $url = $theme_uri . '/' . $script['src'] . '?ver=' . $version;
             add_action('wp_head', function () use ($url) {
@@ -1648,7 +1645,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => '571f27ed3c903dfd71d3f60a13350fc5dc66973d',
+        'build' => '9de63258563327fc8d6916b2da5da1204dd1679a',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&

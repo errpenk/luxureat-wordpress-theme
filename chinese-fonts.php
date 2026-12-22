@@ -1,6 +1,16 @@
 <?php
 defined('ABSPATH') || exit;
 
+function luxureat_asset_version($file) {
+    static $versions;
+    if (!isset($versions)) {
+        $manifest = __DIR__ . '/asset-versions.php';
+        $versions = is_file($manifest) ? require $manifest : array();
+    }
+    $key = substr($file, strlen(__DIR__) + 1);
+    return $versions[$key] ?? filemtime($file);
+}
+
 function luxureat_chinese_font_text() {
     if (isset($GLOBALS['luxureat_font_view'])) {
         $html = $GLOBALS['luxureat_font_view'];
@@ -86,7 +96,7 @@ function luxureat_chinese_font_head($route, $detail = false) {
     $subset = luxureat_heading_subset($needed['heading'], $directory);
     if ($subset !== '') {
         list($file, $range) = $subset;
-        $url = esc_url($base . $file . '?v=' . filemtime($directory . $file));
+        $url = esc_url($base . $file . '?v=' . luxureat_asset_version($directory . $file));
         echo '<link rel="preload" as="font" type="font/woff2" crossorigin href="' . $url . '">';
         $early = '@font-face{font-family:"KingHwa Current View";font-weight:700;font-style:normal;font-display:swap;src:url("' . $url . '") format("woff2");unicode-range:' . $range . '}';
         $heading_missing = true;
@@ -103,18 +113,18 @@ function luxureat_chinese_font_head($route, $detail = false) {
             echo '<link rel="preload" as="font" type="font/woff2" crossorigin href="' . esc_url($url) . '">';
         }
     }
-    $url = $base . 'fonts.css?v=' . filemtime($directory . 'fonts.css');
+    $url = $base . 'fonts.css?v=' . luxureat_asset_version($directory . 'fonts.css');
     echo '<link rel="stylesheet" href="' . esc_url($url) . '" media="print" onload="this.media=&#39;all&#39;"><noscript><link rel="stylesheet" href="' . esc_url($url) . '"></noscript>';
-    // The full homepage CSS now ships in the document. Preload the same
-    // font files separately so they can be reused across visits.
-    $home = $route === 'index';
+    // Keep card hints and images close to the start of the HTML. Reuse
+    // the same font responses on repeat visits to these collection pages.
+    $preload = !$detail && in_array($route, array('index', 'product', 'blog'), true);
     $sources = array();
     foreach ($critical + array('latin'=>'latin.woff2') as $role=>$name) {
         $file = $directory . $name;
-        $sources[$role] = $home || ($role === 'body' && $detail)
-            ? esc_url($base . $name . '?v=' . filemtime($file))
+        $sources[$role] = $preload || ($role === 'body' && $detail)
+            ? esc_url($base . $name . '?v=' . luxureat_asset_version($file))
             : 'data:font/woff2;base64,' . base64_encode(file_get_contents($file));
-        if ($home) echo '<link rel="preload" as="font" type="font/woff2" crossorigin href="' . $sources[$role] . '">';
+        if ($preload) echo '<link rel="preload" as="font" type="font/woff2" crossorigin href="' . $sources[$role] . '">';
     }
     echo '<style data-lux-critical-fonts>';
     foreach (array('heading'=>array('KingHwa Page Critical', 700), 'body'=>array('ZhiSong Page Critical', 400)) as $role=>$face) {
