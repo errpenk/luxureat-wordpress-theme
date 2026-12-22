@@ -40,6 +40,12 @@ function luxureat_event_record($post) {
         if (is_wp_error($url)) return $url;
         $data[$key] = $url;
     }
+    // The full slide and the strip may share an attachment or have separate art.
+    // Always derive candidates from the slide's current WordPress source.
+    $poster_role = !empty($data['displayPoster']) ? 'displayPoster' : 'poster';
+    $poster_id = in_array($poster_role, $featured_roles, true) ? get_post_thumbnail_id($post->ID) : ($data['mediaAttachmentIds'][$poster_role] ?? 0);
+    $data['displayPosterSrcset'] = $poster_id && !empty($data[$poster_role])
+        ? luxureat_origin_upload_images(wp_get_attachment_image_srcset($poster_id, 'full') ?: '') : '';
     $data['cardImageHtml'] = '';
     foreach (array('brandCardImage', 'cardImage', 'image') as $role) {
         if (empty($data[$role])) continue;
