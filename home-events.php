@@ -20,9 +20,9 @@ $brand = luxureat_static_url($zh ? 'zh/brand' : 'en/brand');
             <a href="<?php echo esc_url($href); ?>" data-event-open="<?php echo esc_attr($event['id']); ?>" aria-label="<?php echo esc_attr(($copy['detail'] ?? '') . ': ' . $copy['title']); ?>">
               <picture>
                 <?php if (!empty($event['displayPosterMobile'])): ?>
-                  <source <?php if (!$index) echo 'data-home-event-poster'; ?> media="(max-width: 440px)" srcset="<?php echo esc_url($event['displayPosterMobile']); ?>">
+                  <source media="(max-width: 440px)" srcset="<?php echo esc_url($event['displayPosterMobile']); ?>">
                 <?php endif; ?>
-                <img loading="<?php echo $index ? 'lazy' : 'eager'; ?>" decoding="async"
+                <img loading="lazy" decoding="async"
                   <?php if (!empty($event['displayWidth']) && !empty($event['displayHeight'])): ?>width="<?php echo (int) $event['displayWidth']; ?>" height="<?php echo (int) $event['displayHeight']; ?>"<?php endif; ?>
                   <?php if (!empty($event['displayPosterSrcset'])): ?>srcset="<?php echo esc_attr($event['displayPosterSrcset']); ?>" sizes="(max-width: 440px) calc(100vw - 44px), (max-width: 860px) 90vw, 520px"<?php endif; ?>
                   src="<?php echo esc_url($poster); ?>" alt="<?php echo esc_attr($copy['posterAlt'] ?? ''); ?>">

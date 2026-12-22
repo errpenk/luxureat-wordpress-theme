@@ -62,7 +62,23 @@
 
     // Only an eligible first visit competes with the hero for image bandwidth.
     const image = card.querySelector("img[src]");
+    let releasePhoto;
     if (image) {
+      // WordPress can supply the visible band of the portrait for the short,
+      // full-width phone slot. Keep the portrait for narrow or side-by-side layouts.
+      const mobile = image.dataset?.welcomeMobile;
+      if (mobile) {
+        const portrait = image.srcset;
+        const slot = matchMedia("(min-width: 327px) and (max-width: 720px) and (orientation: portrait), (min-width: 327px) and (max-width: 560px)");
+        const update = () => { image.srcset = slot.matches ? mobile : portrait; };
+        update();
+        slot.addEventListener("change", update);
+        releasePhoto = () => slot.removeEventListener("change", update);
+        image.addEventListener("error", () => {
+          releasePhoto();
+          if (image.srcset === mobile) image.srcset = portrait;
+        }, { once: true });
+      }
       image.loading = "eager";
       image.fetchPriority = "high";
       const hint = document.createElement("link");
@@ -75,13 +91,19 @@
       document.head.append(hint);
     }
 
+    // Track early scrolling without forcing a full layout before showModal.
+    let atTop = !location.hash;
+    const scrolled = () => { atTop = false; };
+    window.addEventListener("scroll", scrolled, { once: true });
     // At interactive the footer blocks exist, even if deferred JS is still downloading.
     document.addEventListener("readystatechange", () => {
-      if (luxWelcomeActive(card.dataset, Date.now())) showWelcome(card);
+      window.removeEventListener("scroll", scrolled);
+      if (luxWelcomeActive(card.dataset, Date.now())) showWelcome(card, atTop && !location.hash, releasePhoto);
+      else releasePhoto?.();
     }, { once: true });
   }
 
-  function showWelcome(card) {
+  function showWelcome(card, atTop, releasePhoto) {
     const dialog = document.createElement("dialog");
     dialog.className = "lux-welcome";
     dialog.autofocus = true;
@@ -104,6 +126,8 @@
     });
     dialog.append(close, card);
     document.body.append(dialog);
+    // Never disturb a deep link or an already scrolled viewport.
+    if (atTop) dialog.dataset.atTop = "";
     dialog.showModal();
 
     // Close before a history snapshot and expire an open dialog at the cutoff.
@@ -118,6 +142,7 @@
     dialog.addEventListener("close", () => {
       clearTimeout(timer);
       window.removeEventListener("pagehide", dismiss);
+      releasePhoto?.();
       dialog.remove();
     }, { once: true });
   }

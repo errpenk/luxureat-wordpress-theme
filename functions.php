@@ -146,17 +146,9 @@ function luxureat_page_image_hint() {
     static $done = false;
     if ($done || !isset($GLOBALS['luxureat_font_view'])) return;
     $done = true;
-    $content = $GLOBALS['luxureat_font_view'];
-    echo luxureat_first_view_image_preload($content);
-    // Warm just the first phone slide. The strip can reuse this WP derivative.
-    if (strpos($content, 'data-home-event-poster') === false) return;
-    $tags = new WP_HTML_Tag_Processor($content);
-    while ($tags->next_tag('SOURCE')) {
-        if ($tags->get_attribute('data-home-event-poster') === null) continue;
-        $src = $tags->get_attribute('srcset');
-        if ($src) echo '<link rel="preload" as="image" fetchpriority="low" media="' . esc_attr($tags->get_attribute('media')) . '" href="' . esc_url($src) . '">';
-        break;
-    }
+    // The below-fold event poster has a native responsive picture. Let it
+    // load near the viewport without competing with the welcome and hero.
+    echo luxureat_first_view_image_preload($GLOBALS['luxureat_font_view']);
 }
 add_action('wp_head', 'luxureat_page_image_hint', 1);
 
@@ -1628,7 +1620,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => 'e711d2219e5e5e88c0c3abf16ed86b53c8e9899f',
+        'build' => '38ad27df0b943c2b883156345318338201750dbc',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&

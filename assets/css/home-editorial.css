@@ -545,3 +545,13 @@
   .lux-home-page .lux-home-service-card figure > b { padding-inline: 14px; }
   html[lang^="en"] .lux-home-page .lux-home-why-actions > a { letter-spacing: -.025em; }
 }
+
+/* The phone hero fills the viewport. While the native modal locks scrolling
+   at the top, skip layout below the strip. Closing restores it in the same
+   style pass, before a visitor can scroll. Keep the hero and strip intact. */
+@media screen and (max-width: 720px) {
+  .lux-home-page:has(> dialog.lux-welcome[open][data-at-top]) > .lux-home-exhibitions ~ :is(section, aside, .lux-partnership-parallax, .lux-home-partnership-continuum, footer) {
+    content-visibility: hidden;
+    contain-intrinsic-block-size: auto 100svh;
+  }
+}
