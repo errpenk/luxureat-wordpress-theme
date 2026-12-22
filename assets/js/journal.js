@@ -1172,6 +1172,10 @@ async function initLuxReader() {
     if (!event || !article) return;
     archiveOrigin = false;
     const copy = labels();
+    const status = window.LUXUREAT_EVENT_UTILS?.getEventStatus(event);
+    const eventLabel = (lang === "zh"
+      ? {upcoming: "展会预告", current: "展会进行中", past: "活动回顾"}
+      : {upcoming: "Upcoming exhibition", current: "Now showing", past: "Event Journal"})[status] || article.category;
     const relatedNews = brandNews.filter((story) => story.eventId === id && story[lang]);
     const allEvents = events.map((item) => ({ item, copy: item[lang] })).filter(({ copy: itemCopy }) => itemCopy);
     const videoHtml = event.video ? `<figure class="lux-brand-news-media is-video"><video controls playsinline webkit-playsinline preload="metadata" width="${event.videoWidth || 720}" height="${event.videoHeight || 768}" poster="${escapeHtml(event.videoPoster || event.previewImage || event.image)}"><source src="${escapeHtml(event.video)}" type="video/mp4"></video><figcaption>${escapeHtml(event.videoSource?.[lang] || "")}</figcaption></figure>` : "";
@@ -1196,7 +1200,7 @@ async function initLuxReader() {
               <p>${escapeHtml(article.intro)}</p>
             </div>
             <div class="lux-event-reader-copy">
-              <aside>${lang === "zh" ? "活动回顾" : "Event Journal"}<br>${escapeHtml(article.location)}</aside>
+              <aside>${eventLabel}<br>${escapeHtml(article.location)}</aside>
               <div>
                 ${event.cmsHtml !== undefined ? event.cmsHtml : `${article.sections.map(([heading, text]) => `<section><h3>${escapeHtml(heading)}</h3>${(Array.isArray(text) ? text : [text]).map((paragraph) => `<p>${formatEmphasis(paragraph)}</p>`).join("")}</section>`).join("")}
                 ${videoHtml}

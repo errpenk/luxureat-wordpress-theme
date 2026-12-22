@@ -32,6 +32,8 @@
     section.hidden = true;
     return;
   }
+  // The strip straddles the hero. Keep the active exhibition immediately below it.
+  if (strip && section.nextElementSibling === strip) strip.after(section);
   const formatEmphasis = (value) => escapeHtml(value).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   const icons = {
     location: '<svg class="lux-lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg>',
@@ -67,7 +69,7 @@
         </figure>
         <div class="lux-event-copy">
           <h2>${escapeHtml(copy.title)}</h2>
-          ${copy.paragraphs.map((paragraph) => `<p>${formatEmphasis(paragraph)}</p>`).join("")}
+          ${(copy.paragraphs || []).map((paragraph) => `<p>${formatEmphasis(paragraph)}</p>`).join("")}
           <a class="lux-event-meta" href="${escapeHtml(mapHref)}" target="_blank" rel="noopener" title="${escapeHtml(copy.mapTitle)}">${icons.location}${escapeHtml(copy.location)}</a>
           <a class="lux-event-meta" href="${escapeHtml(event.calendar)}" title="${escapeHtml(copy.calendarTitle)}">${icons.calendar}${escapeHtml(copy.date)}</a>
           <p><strong>${escapeHtml(copy.tagline)}</strong></p>
@@ -99,6 +101,7 @@
       </aside>
     </div>`;
 
+  if (location.hash === "#meet-us") section.scrollIntoView({block: "start"});
   if (events.length < 2) return;
   const carousel = section.querySelector(".lux-latest-event-carousel");
   const track = carousel.querySelector(".lux-latest-event-track");

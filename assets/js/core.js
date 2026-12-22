@@ -2023,6 +2023,39 @@ function luxWelcomeActive({ start, end }, now) {
   return Date.parse(start) <= now && now < Date.parse(end);
 }
 
+// Keep labels, validation messages, destinations and artwork in the native
+// shared blocks. The delegated newsletter handler also serves this form.
+function luxWelcomeContact(card, dismiss) {
+  const copy = card.querySelector(".lux-welcome-copy");
+  if (!copy) return;
+  const form = document.querySelector(".lux-newsletter [data-newsletter-form]")?.cloneNode(true);
+  const email = form?.querySelector('input[name="email"]');
+  if (email && form.querySelector("[data-newsletter-feedback]") && form.querySelector('button[type="submit"]')) {
+    form.className = "lux-welcome-form";
+    email.id = "lux-welcome-email";
+    const label = form.querySelector("label");
+    if (label) label.htmlFor = email.id;
+    form.reset();
+    copy.append(form);
+  }
+  const social = document.createElement("div");
+  social.className = "lux-welcome-social";
+  for (const icon of ["wechat", "rednote", "douyin"]) {
+    const source = document.querySelector(`.lux-footer-social img[src*="/${icon}.svg"]`)?.closest("a, button");
+    if (!source) continue;
+    const link = source.cloneNode(true);
+    link.setAttribute("aria-label", source.textContent.trim());
+    link.title = source.textContent.trim();
+    link.replaceChildren(link.querySelector("img"));
+    if (link.dataset.footerModal === "wechat") {
+      // Hand off to the existing, localized contact dialog outside the top layer.
+      link.addEventListener("click", dismiss);
+    }
+    social.append(link);
+  }
+  if (social.childElementCount) copy.append(social);
+}
+
 (() => {
   const html = window.LUXUREAT_SHARED?.welcomeHtml;
   if (!html || !window.HTMLDialogElement?.prototype.showModal || !luxFirstVisit()) return;
@@ -2046,6 +2079,7 @@ function luxWelcomeActive({ start, end }, now) {
   dialog.addEventListener("click", event => {
     if (event.target === dialog) dismiss();
   });
+  luxWelcomeContact(card, dismiss);
   dialog.append(close, card);
   document.body.append(dialog);
   dialog.showModal();
