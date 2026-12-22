@@ -12,10 +12,16 @@ function luxureat_page_background_manifest() {
     foreach (luxureat_migration_pages() as $route=>$page) {
         $mapping = get_post_meta($page->ID, '_luxureat_page_backgrounds', true);
         $roles = is_array($mapping) ? array_keys(array_intersect_key($mapping, $allowed)) : array();
-        // Keep both quote image pickers available before selection and after clearing.
+        // Keep these positions editable even when an image has not yet been selected.
         if (in_array($route, array('zh/cooperation', 'en/cooperation'), true)) {
             $roles[] = 'quote-desktop';
             $roles[] = 'quote-mobile';
+            $roles[] = 'bulk-supply';
+            $roles[] = 'hospitality';
+            $roles[] = 'catalogue-texture';
+        } elseif (in_array($route, array('zh/certification', 'en/certification'), true)) {
+            $roles[] = 'food-safety';
+            $roles[] = 'market-access';
         }
         if ($roles) $records[] = array('route'=>$route, 'roles'=>$roles);
     }
@@ -68,8 +74,9 @@ add_action('add_meta_boxes_page', function ($post) {
     add_meta_box('luxureat-page-backgrounds', 'LuxurEat 页面背景图片', function ($post) {
         $mapping = get_post_meta($post->ID, '_luxureat_page_backgrounds', true);
         wp_nonce_field('luxureat-page-background-editor', 'luxureat_page_background_nonce');
-        echo '<div id="luxureat-page-background-editor" data-editor-prefix="luxureat_page_background"><input type="hidden" name="luxureat_page_background[version]" value="' . esc_attr(hash('sha256', serialize($mapping))) . '"><p>背景图片按原有位置选择，桌面图和手机图分别保存；清空后该位置不显示图片。</p>';
-        foreach (luxureat_page_background_roles(get_post_meta($post->ID, '_luxureat_migration_route', true)) as $role) luxureat_product_editor_row($role, 0, array('_mime'=>'image', 'src'=>$mapping[$role] ?? ''), array('src'=>$role), 'luxureat_page_background');
+        echo '<div id="luxureat-page-background-editor" data-editor-prefix="luxureat_page_background"><input type="hidden" name="luxureat_page_background[version]" value="' . esc_attr(hash('sha256', serialize($mapping))) . '"><p>标有 desktop 和 mobile 的位置分别选图，其他位置会自动适配手机尺寸。清空后该位置不显示图片。</p>';
+        $labels = array('bulk-supply'=>'大宗采购服务', 'hospitality'=>'餐饮供应', 'catalogue-texture'=>'采购与定制方案背景', 'food-safety'=>'食品安全控制', 'market-access'=>'多元市场准入');
+        foreach (luxureat_page_background_roles(get_post_meta($post->ID, '_luxureat_migration_route', true)) as $role) luxureat_product_editor_row($role, 0, array('_mime'=>'image', 'src'=>$mapping[$role] ?? ''), array('src'=>$labels[$role] ?? $role), 'luxureat_page_background');
         echo '</div>';
     }, 'page', 'normal');
 });

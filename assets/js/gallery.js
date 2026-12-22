@@ -151,19 +151,41 @@
     }
   };
 
-  const renderPage = (page, size) => {
+  // Keep each album together when it fits. Only split albums larger than a page.
+  const albumPages = (items, size) => {
     const groups = new Map();
-    for (const media of matches.slice((page - 1) * size, page * size)) {
+    for (const media of items) {
       const key = media.eventId || media.id;
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(media);
     }
-    grid.innerHTML = [...groups.values()].map(group).join("");
-    empty.hidden = matches.length !== 0;
+    const pages = [];
+    let used = 0;
+    for (const album of groups.values()) {
+      for (let start = 0; start < album.length; start += size) {
+        const part = album.slice(start, start + size);
+        if (!pages.length || used + part.length > size) {
+          pages.push([]);
+          used = 0;
+        }
+        pages.at(-1).push(part);
+        used += part.length;
+      }
+    }
+    return pages;
   };
 
   filterMatches();
-  const pagination = luxCreatePagination(pageNav, { total: () => matches.length, scrollTarget: grid, onChange: renderPage });
+  const pagination = luxCreatePagination(pageNav, {
+    pageSize: 24,
+    pageCount: size => albumPages(matches, size).length,
+    scrollTarget: grid,
+    onChange(page, size) {
+      const albums = albumPages(matches, size)[page - 1] || [];
+      grid.innerHTML = albums.map(group).join("");
+      empty.hidden = matches.length !== 0;
+    },
+  });
   if (form.elements.event.value) requestAnimationFrame(() => grid.scrollIntoView({ block: "start" }));
   form.addEventListener("input", () => { filterMatches(); pagination.reset(); });
   form.addEventListener("change", () => {
