@@ -105,18 +105,22 @@ function luxureat_chinese_font_head($route, $detail = false) {
     }
     $url = $base . 'fonts.css?v=' . filemtime($directory . 'fonts.css');
     echo '<link rel="stylesheet" href="' . esc_url($url) . '" media="print" onload="this.media=&#39;all&#39;"><noscript><link rel="stylesheet" href="' . esc_url($url) . '"></noscript>';
+    // The full homepage CSS now ships in the document. Preload the same
+    // font files separately so they can be reused across visits.
+    $home = $route === 'index';
+    $sources = array();
+    foreach ($critical + array('latin'=>'latin.woff2') as $role=>$name) {
+        $file = $directory . $name;
+        $sources[$role] = $home || ($role === 'body' && $detail)
+            ? esc_url($base . $name . '?v=' . filemtime($file))
+            : 'data:font/woff2;base64,' . base64_encode(file_get_contents($file));
+        if ($home) echo '<link rel="preload" as="font" type="font/woff2" crossorigin href="' . $sources[$role] . '">';
+    }
     echo '<style data-lux-critical-fonts>';
     foreach (array('heading'=>array('KingHwa Page Critical', 700), 'body'=>array('ZhiSong Page Critical', 400)) as $role=>$face) {
-        // Reuse the body subset across detail pages. Keep the heading inline
-        // and preserve the original first-viewport path for landing pages.
-        $file = $directory . $critical[$role];
-        $src = $role === 'body' && $detail
-            ? esc_url($base . $critical[$role] . '?v=' . filemtime($file))
-            : 'data:font/woff2;base64,' . base64_encode(file_get_contents($file));
-        echo '@font-face{font-family:"' . $face[0] . '";font-weight:' . $face[1] . ';font-style:normal;font-display:swap;src:url("' . $src . '") format("woff2");unicode-range:' . $manifest['coverage'][$critical[$role]] . '}';
+        echo '@font-face{font-family:"' . $face[0] . '";font-weight:' . $face[1] . ';font-style:normal;font-display:swap;src:url("' . $sources[$role] . '") format("woff2");unicode-range:' . $manifest['coverage'][$critical[$role]] . '}';
     }
-    $latin = base64_encode(file_get_contents($directory . 'latin.woff2'));
-    echo '@font-face{font-family:Spectral;font-weight:400;font-style:normal;font-display:swap;src:url("data:font/woff2;base64,' . $latin . '") format("woff2");unicode-range:U+0-FF}';
+    echo '@font-face{font-family:Spectral;font-weight:400;font-style:normal;font-display:swap;src:url("' . $sources['latin'] . '") format("woff2");unicode-range:U+0-FF}';
     echo $early . $packs . 'html[lang^="zh"]{--lux-page-heading:"KingHwa Page Critical","KingHwa Current View","KingHwa Page Extra","KingHwa Old Song Site","Spectral",serif!important;--lux-zh-headline:var(--lux-page-heading)!important;--lux-zh-body:"ZhiSong Page Critical","ZhiSong Current View","ZhiSong Page Extra","LuxurEat ZhiSong Site","Spectral",serif!important}html[lang^="zh"].lux-font-pending h1{visibility:hidden}</style>';
     $requests = array(array('700 16px "KingHwa Page Critical"', $text['heading']), array('400 16px Spectral', $text['heading']));
     if ($heading_missing) $requests[] = array('700 16px "KingHwa Current View"', $needed['heading']);

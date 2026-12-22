@@ -27,8 +27,8 @@ const initHomeMarquee = (section) => {
       if (card) document.documentElement.style.setProperty('--lux-exhibition-overlap', `${parseFloat(getComputedStyle(section).paddingTop) + card.getBoundingClientRect().height / 2}px`);
     }
   };
+  // The initial resize notification arrives before paint, after layout.
   new ResizeObserver(measure).observe(set);
-  measure();
   const wrap = () => {
     if (size && (section.scrollLeft < size || section.scrollLeft >= size * 2)) {
       section.scrollLeft = size + ((section.scrollLeft - size) % size + size) % size;
