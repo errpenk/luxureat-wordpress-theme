@@ -7,6 +7,7 @@
 <title><?php echo esc_html(luxureat_static_seo_value('title')); ?></title>
 <meta name="description" content="<?php echo esc_attr(luxureat_static_seo_value('description')); ?>">
 <!-- lux:seo:end -->
+<?php luxureat_shared_head(); ?>
 <!-- lux:fonts:start -->
 <?php luxureat_chinese_font_head('blog'); ?>
 <!-- lux:fonts:end -->

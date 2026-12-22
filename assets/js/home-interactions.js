@@ -163,7 +163,20 @@ const initHomeMarquee = (section) => {
   });
 };
 const initHomeMarquees = () => {
-  document.querySelectorAll('.lux-home-testimonials, .lux-home-exhibitions').forEach(initHomeMarquee);
+  document.querySelectorAll('.lux-home-exhibitions').forEach(initHomeMarquee);
+  // Cloning a long review track triples its DOM. Keep the original links
+  // available and prepare the moving copies just before the section enters.
+  const reviews = document.querySelectorAll('.lux-home-testimonials');
+  if (!reviews.length) return;
+  if (location.hash) return reviews.forEach(initHomeMarquee);
+  const nearby = new IntersectionObserver((entries, observer) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      observer.unobserve(entry.target);
+      initHomeMarquee(entry.target);
+    }
+  }, {rootMargin: '1200px 0px'});
+  reviews.forEach(section => nearby.observe(section));
 };
 if (typeof luxAfterWelcomePhoto === 'function') luxAfterWelcomePhoto(initHomeMarquees);
 else initHomeMarquees();

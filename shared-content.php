@@ -77,7 +77,7 @@ function luxureat_shared_payload($lang) {
     );
 }
 
-// The home templates call this before their first blocking stylesheet. Other
+// Home and catalog templates call this before blocking stylesheets. Other
 // entry routes use wp_head. Keep a single localized payload in either case.
 function luxureat_shared_head() {
     static $printed = false;
