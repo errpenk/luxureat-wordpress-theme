@@ -1,0 +1,6 @@
+# Theme assets use versioned URLs. Keep dynamic PHP and HTML out of this rule.
+<IfModule mod_headers.c>
+  <FilesMatch "(?i)\.(?:css|js|mjs|woff2?|ttf|svg)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>

@@ -22,9 +22,29 @@ function luxureat_root_metadata($filename) {
         }
         return $text;
     }
-    $home = array();
-    foreach (array('zh','en') as $route) if (isset($catalog[$route]) && $catalog[$route]['indexable'] && luxureat_content_route_available($route)) { $home = luxureat_route_seo_text($route); break; }
-    return wp_json_encode(array('ard_version'=>'1.0','system_id'=>home_url('/'),'capabilities'=>array(array('name'=>$name,'description'=>$home['description'] ?? '', 'url'=>home_url('/'),'keywords'=>array(),'representativeQueries'=>array()))), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . "\n";
+    // Each entry describes an actual public, read-only search index. Never
+    // advertise a language whose home is private, missing or not indexable.
+    $entries = array();
+    foreach (array('zh', 'en') as $lang) {
+        if (empty($catalog[$lang]['indexable']) || !luxureat_content_route_available($lang)) continue;
+        $home = luxureat_route_seo_text($lang);
+        $queries = array();
+        foreach (array($lang, $lang . '/product', $lang . '/blog', $lang . '/recipe') as $route) {
+            if (empty($catalog[$route]['indexable']) || !luxureat_content_route_available($route)) continue;
+            $page = $route === $lang ? $home : luxureat_route_seo_text($route);
+            if (!empty($page['title'])) $queries[] = $page['title'];
+        }
+        $entry = array(
+            'identifier' => 'urn:air:' . parse_url(home_url('/'), PHP_URL_HOST) . ':search-' . $lang,
+            'displayName' => ($home['title'] ?? $name) . ' (' . $lang . ')',
+            'type' => 'application/json',
+            'url' => add_query_arg('view', 'quick', rest_url('luxureat/v1/search/' . $lang)),
+        );
+        if (!empty($home['description'])) $entry['description'] = $home['description'];
+        if ($queries) $entry['representativeQueries'] = array_values(array_unique($queries));
+        $entries[] = $entry;
+    }
+    return wp_json_encode(array('specVersion'=>'1.0', 'entries'=>$entries), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . "\n";
 }
 
 function luxureat_queue_root_metadata($changed = true) {

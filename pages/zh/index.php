@@ -53,7 +53,9 @@ html[lang^="en"] .lux-hero-support{font-family:"Spectral";font-weight:400;line-h
 .lux-hero-kicker{display:none!important}
 </style>
 <!-- lux:home-critical:end -->
+<?php if (!is_file(__DIR__ . '/../../home.css')): ?>
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/tailwind-home.css?v=20261205-soy-seo-performance2'); ?>">
+<?php endif; ?>
 <style>
     .fade-in-up {
         animation: fadeInUp 1s ease-out forwards;
@@ -71,9 +73,13 @@ html[lang^="en"] .lux-hero-support{font-family:"Spectral";font-weight:400;line-h
 </style>
 
 
+<?php if (is_file(__DIR__ . '/../../home.css')): ?>
+<?php luxureat_home_styles(); ?>
+<?php else: ?>
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/home-watermarks-lock.css?v=20261205-soy-seo-performance2'); ?>">
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/newsletter.css?v=20261205-soy-seo-performance2'); ?>">
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/home-editorial.css?v=' . filemtime(get_template_directory() . '/assets/css/home-editorial.css')); ?>">
+<?php endif; ?>
 <link rel="icon" type="image/png" href="<?php echo esc_url(luxureat_shared_logo_url('zh')); ?>">
 <link rel="ard" href="https://luxureat.cn/.well-known/ard.json">
 <?php wp_head(); ?>

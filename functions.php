@@ -154,7 +154,7 @@ function luxureat_page_image_hint() {
     while ($tags->next_tag('SOURCE')) {
         if ($tags->get_attribute('data-home-event-poster') === null) continue;
         $src = $tags->get_attribute('srcset');
-        if ($src) echo '<link rel="preload" as="image" media="' . esc_attr($tags->get_attribute('media')) . '" href="' . esc_url($src) . '">';
+        if ($src) echo '<link rel="preload" as="image" fetchpriority="low" media="' . esc_attr($tags->get_attribute('media')) . '" href="' . esc_url($src) . '">';
         break;
     }
 }
@@ -166,6 +166,10 @@ function luxureat_early_page_assets($route) {
     luxureat_page_image_hint();
     $directory = get_template_directory();
     $base = get_template_directory_uri();
+    if ($route === 'index' && is_file($directory . '/home.css')) {
+        echo '<link rel="preload" as="style" href="' . esc_url($base . '/home.css?ver=' . filemtime($directory . '/home.css')) . '">';
+        return;
+    }
     $styles = array(
         '/integration.css?ver=' . filemtime($directory . '/integration.css'),
         '/assets/css/tailwind-' . ($route === 'index' ? 'home' : 'site') . '.css?v=20261205-soy-seo-performance2',
@@ -174,6 +178,17 @@ function luxureat_early_page_assets($route) {
     $styles[] = '/assets/css/buttons.css?ver=' . filemtime($directory . '/assets/css/buttons.css');
     if ($route === 'index') $styles[] = '/assets/css/home-editorial.css?v=' . filemtime($directory . '/assets/css/home-editorial.css');
     foreach ($styles as $path) echo '<link rel="preload" as="style" href="' . esc_url($base . $path) . '">';
+}
+
+// The build emits the first viewport from the same rules as the complete
+// homepage. CSS stays in source order, including responsive and focus states.
+function luxureat_home_styles() {
+    $base = get_template_directory_uri();
+    $href = esc_url($base . '/home.css?ver=' . filemtime(__DIR__ . '/home.css'));
+    $first = file_get_contents(__DIR__ . '/home-first.css');
+    echo '<style data-lux-home-first>' . str_replace('__THEME__', esc_url($base), $first) . '</style>';
+    echo '<link rel="stylesheet" href="' . $href . '" media="print" onload="this.media=&#39;all&#39;">';
+    echo '<noscript><link rel="stylesheet" href="' . $href . '"></noscript>';
 }
 
 require_once __DIR__ . '/page-migration.php';
@@ -198,6 +213,7 @@ require_once __DIR__ . '/reading-metadata-upgrade.php';
 require_once __DIR__ . '/legacy-media.php';
 require_once __DIR__ . '/native-links.php';
 require_once __DIR__ . '/root-metadata.php';
+require_once __DIR__ . '/media-cache.php';
 require_once __DIR__ . '/knowledge-feed.php';
 require_once __DIR__ . '/search-submissions.php';
 require_once __DIR__ . '/inquiry-log.php';
@@ -1247,6 +1263,8 @@ function luxureat_static_filter_plugin_style($html, $handle) {
     $path = luxureat_static_current_path();
     $aliases = luxureat_static_aliases();
     $path = isset($aliases[$path]) ? $aliases[$path] : ($path === '' ? 'zh' : $path);
+    if (in_array($path, array('zh', 'en', '__home'), true) && is_file(__DIR__ . '/home.css') &&
+        in_array($handle, array('luxureat-integration', 'luxureat-buttons'), true)) return '';
     if (isset(luxureat_static_routes()[$path]) && in_array($handle, array('wc-blocks-style', 'woocommerce-inline'), true)) {
         return '';
     }
@@ -1617,7 +1635,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => 'fc3873d3e073534cbb27191ca07ae75fd56681a0',
+        'build' => 'b79cb57d30c219df6c68c800b899ac4cf88cee56',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&

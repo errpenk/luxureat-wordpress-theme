@@ -6,7 +6,7 @@
 <meta name="description" content="<?php echo esc_attr(luxureat_static_seo_value('description')); ?>">
 <!-- lux:seo:end -->
 
-<?php luxureat_early_page_assets('index'); luxureat_shared_head(); ?>
+<?php luxureat_shared_head(); luxureat_early_page_assets('index'); ?>
 <!-- lux:fonts:start -->
 <link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/NyghtSerif-home-critical.woff2?v=20261205-soy-seo-performance2'); ?>" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/Spectral-home-critical.woff2?v=20261205-soy-seo-performance2'); ?>" as="font" type="font/woff2" crossorigin>
@@ -56,7 +56,9 @@ html[lang^="en"] .lux-hero-support{font-family:"Spectral";font-weight:400;line-h
 .lux-hero-kicker{display:none!important}
 </style>
 <!-- lux:home-critical:end -->
+<?php if (!is_file(__DIR__ . '/../../home.css')): ?>
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/tailwind-home.css?v=20261205-soy-seo-performance2'); ?>">
+<?php endif; ?>
 <style>
         body {
             background-color: #131313;
@@ -92,9 +94,13 @@ html[lang^="en"] .lux-hero-support{font-family:"Spectral";font-weight:400;line-h
     </style>
 
 
+<?php if (is_file(__DIR__ . '/../../home.css')): ?>
+<?php luxureat_home_styles(); ?>
+<?php else: ?>
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/home-watermarks-lock.css?v=20261205-soy-seo-performance2'); ?>">
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/newsletter.css?v=20261205-soy-seo-performance2'); ?>">
 <link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/home-editorial.css?v=' . filemtime(get_template_directory() . '/assets/css/home-editorial.css')); ?>">
+<?php endif; ?>
 <link rel="icon" type="image/png" href="<?php echo esc_url(luxureat_shared_logo_url('en')); ?>">
 <link rel="ard" href="https://luxureat.cn/.well-known/ard.json">
 <?php wp_head(); ?>
