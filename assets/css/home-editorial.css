@@ -385,8 +385,7 @@
 .lux-home-page .lux-home-partnership-process-inner > a { width: min(220px, 100%); padding-inline: 22px; letter-spacing: .08em; }
 .lux-home-page :is(.lux-home-service-card b i, .lux-home-link-arrow, .lux-home-selected-products [data-icon="arrow_forward"]) { display: none !important; }
 .lux-home-page .lux-home-brand-logos { display: grid; width: min(840px, 100%); grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; gap: clamp(8px, 2vw, 24px); margin-top: 24px; }
-.lux-home-page .lux-home-brand-logos img { display: block; width: 100%; max-height: 72px; object-fit: contain; mix-blend-mode: screen; }
-.lux-home-page .lux-home-brand-logos a:nth-child(4) img { mix-blend-mode: normal; }
+.lux-home-page .lux-home-brand-logos img { display: block; width: 100%; max-height: 72px; object-fit: contain; filter: brightness(0) invert(1); }
 @media (max-width: 600px) { .lux-home-page .lux-home-brand-logos { gap: 6px; } .lux-home-page .lux-home-brand-logos img { max-height: 44px; } }
 
 .lux-home-page .lux-home-why { padding-top: calc(40px + clamp(72px, 8vw, 128px)); padding-bottom: calc(25px + clamp(42px, 4vw, 60px)); row-gap: 22px; }

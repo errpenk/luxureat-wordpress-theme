@@ -15408,3 +15408,24 @@ html[lang^="zh"] .lux-reader-body > .lux-waiting-for-photos {
   --lux-zh-headline: var(--lux-page-heading);
   --lux-zh-body: "ZhiSong Page Critical", "ZhiSong Current View", "ZhiSong Page Extra", "Spectral", serif;
 }
+
+/* Monochrome media on dark panels retain the uploaded artwork's alpha. */
+.lux-cert-brand-row img,
+.lux-catalogue-row:is(:first-child, .is-dark) .lux-catalogue-logo {
+  filter: brightness(0) invert(1);
+}
+.lux-catalogue-logo-link { max-width: 100%; }
+.lux-footprint-video-logo, .lux-home-hero-mark { object-fit: contain; }
+
+/* News marks need space for the reader controls and the overlapping sheet. */
+body img[src*="-news-mark"] {
+  object-fit: contain !important;
+  background-color: #000;
+}
+.lux-brand-news-hero img[src*="-news-mark"] {
+  box-sizing: border-box;
+  padding-block: min(60px, 10dvh) min(56px, 10dvh);
+}
+@media (max-width: 720px) {
+  .lux-brand-news-hero img[src*="-news-mark"] { padding-bottom: 32px; }
+}
