@@ -15014,20 +15014,6 @@ html[lang] body :is(.lux-recipe-reader, .lux-recipe-page .lux-article-page) p.lu
   .lux-academy-sidebar { overflow-y: auto; display: block; }
 }
 
-/* Let the container, including a nested reader, decide whether to offer a scroll cue. */
-.lux-reader-table-wrap { container-type: inline-size; }
-@container (width < 760px) {
-  .lux-reader-table-wrap > table::before {
-    content: "Swipe to see all specifications →";
-    display: table-caption;
-    padding: 10px 12px;
-    font: 500 14px/1.45 var(--lux-page-heading);
-    color: #07534a;
-    background: #f8f6f2;
-  }
-  html[lang^="zh"] .lux-reader-table-wrap > table::before { content: "左右滑动查看完整规格 →"; }
-}
-
 html[lang] body #lux-product-title .lux-quantity {
   white-space: nowrap;
   font: inherit !important;
