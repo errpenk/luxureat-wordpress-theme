@@ -839,7 +839,7 @@ function luxProductRecommendations(products, id, product, lang, labels, standalo
         const href = `${lang === "zh" ? "" : "/en"}/product/${encodeURIComponent(item.id)}/`;
         const link = `href="${href}"${standalone ? "" : ` data-product-open="${luxEscapeProductHtml(key)}"`}`;
         return `<article class="lux-product-recent-card">
-        <a class="lux-product-recent-media" ${link}><img loading="lazy" decoding="async" src="${luxEscapeProductHtml(item.thumbnail || item.image)}" alt="${luxEscapeProductHtml(item.imageAlt || item.title)}"></a>
+        <a class="lux-product-recent-media" ${link}><img loading="lazy" decoding="async" ${item.imageSrcset ? `srcset="${luxEscapeProductHtml(item.imageSrcset)}" sizes="auto, 240px"` : ""} src="${luxEscapeProductHtml(item.thumbnail || item.image)}" alt="${luxEscapeProductHtml(item.imageAlt || item.title)}"></a>
         <strong><a ${link}>${luxEscapeProductHtml(item.title)}</a></strong>
         <small${item.catalogOnly ? ' class="lux-product-price is-inquiry"' : ""}>${item.catalogOnly ? (lang === "zh" ? "价格请询价" : "Price on request") : `${luxEscapeProductHtml(luxProductMoney(item.currency, item.amount))} / ${luxEscapeProductHtml(item.unit)}`}</small>
         <div class="lux-product-recent-actions">

@@ -963,6 +963,17 @@ function luxureat_phone_card_hint($src, $srcset = '') {
     }, 2);
 }
 
+// Match the images inserted by the deferred catalogue scripts. Avoid
+// preloading a fixed first row when the URL selects a different list.
+function luxureat_desktop_card_hint($src, $srcset = '') {
+    if (!$src) return;
+    add_action('wp_head', function () use ($src, $srcset) {
+        echo '<link rel="preload" as="image" media="(min-width: 1024px)" href="' . esc_url($src) . '"';
+        if ($srcset) echo ' imagesrcset="' . esc_attr($srcset) . '" imagesizes="max(380px, 33vw)"';
+        echo '>';
+    }, 2);
+}
+
 function luxureat_static_assets() {
     $theme_dir = get_template_directory();
     $theme_uri = get_template_directory_uri();
@@ -1098,9 +1109,15 @@ function luxureat_static_assets() {
             wp_register_script('luxureat-product-data', false, array(), null, true);
             wp_enqueue_script('luxureat-product-data');
             $products = luxureat_product_data(strpos($path, 'en') === 0 ? 'en' : 'zh');
-            if (in_array($path, array('zh/product', 'en/product'), true) && empty($native['group']) && !isset($_GET['category']) && !isset($_GET['brand'])) {
-                foreach (array_slice((array) $products['products'], 0, 2) as $card) {
-                    luxureat_phone_card_hint($card['thumbnail'] ?: $card['image'], $card['imageSrcset']);
+            if (in_array($path, array('zh/product', 'en/product'), true) && !isset($_GET['category']) && !isset($_GET['brand']) && !isset($_GET['product'])) {
+                $group = $native['group'] ?? 'all';
+                $count = 0;
+                foreach ($products['products'] as $card) {
+                    if ($group !== 'all' && !in_array($group, $card['categories'] ?? array($card['category'] ?? ''), true)) continue;
+                    $src = $card['thumbnail'] ?: $card['image'];
+                    if ($group === 'all') luxureat_phone_card_hint($src, $card['imageSrcset']);
+                    luxureat_desktop_card_hint($src, $card['imageSrcset']);
+                    if (++$count === 2) break;
                 }
             }
             wp_add_inline_script('luxureat-product-data', 'window.LUXUREAT_PRODUCT_DATA = ' . wp_json_encode($products, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';');
@@ -1141,6 +1158,11 @@ function luxureat_static_assets() {
                 continue;
             }
             $academy = luxureat_academy_data($academy_lang);
+            if (in_array($path, array('zh/blog', 'en/blog'), true) && !isset($_GET['topic']) && !isset($_GET['q']) && !isset($_GET['article'])) {
+                $cards = (array) $academy['articles'];
+                $first = reset($cards);
+                luxureat_desktop_card_hint($first['image'] ?? '');
+            }
             $academy['topicIntros'] = luxureat_blog_index_intros($academy_lang);
             wp_add_inline_script('luxureat-academy-index', 'window.LUXUREAT_ACADEMY_DATA = ' . wp_json_encode($academy, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . '; window.LUXUREAT_ARTICLE_DATA = window.LUXUREAT_ARTICLE_DATA || {articles:{}}; Object.assign(window.LUXUREAT_ARTICLE_DATA.articles, window.LUXUREAT_ACADEMY_DATA.articles);');
             continue;
@@ -1158,6 +1180,12 @@ function luxureat_static_assets() {
             $version .= '.' . filemtime($theme_dir . '/assets/js/engagement.js');
         } elseif ($handle === 'academy') {
             $version .= '.' . filemtime($theme_dir . '/assets/js/journal.js');
+        }
+        if (in_array($path, array('zh/product', 'en/product', 'zh/blog', 'en/blog'), true) && in_array($handle, array('core', 'products', 'academy'), true)) {
+            $url = $theme_uri . '/' . $script['src'] . '?ver=' . $version;
+            add_action('wp_head', function () use ($url) {
+                echo '<link rel="preload" as="script" media="(min-width: 1024px)" href="' . esc_url($url) . '">';
+            }, 2);
         }
         wp_enqueue_script(
             'luxureat-' . $handle,
@@ -1620,7 +1648,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => 'c3c47c88e6e6b4015b38c95bdf51309f00d8cf7c',
+        'build' => '704553a0d67fdf0532507e79bfcdf1eeeecbc2cc',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&

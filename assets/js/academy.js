@@ -155,13 +155,16 @@ function initCaviarAcademy() {
     ? `blog.html?article=${encodeURIComponent(article.slug)}`
     : `${encodeURIComponent(article.slug)}/`;
 
-  const art = (article, compact = false) => article.image
-    ? `<img ${!compact && articles.indexOf(article) === 0 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async" src="${escapeHtml(window.luxImageSource(article.image, true))}" alt="${escapeHtml(article.imageAlt || article.title)}">`
-    : `<span class="lux-academy-card-art ${escapeHtml(article.artClass || "is-caviar")}" role="img" aria-label="${escapeHtml(article.imageAlt || article.title)}"></span>`;
+  const art = (article, compact = false) => {
+    if (!article.image) return `<span class="lux-academy-card-art ${escapeHtml(article.artClass || "is-caviar")}" role="img" aria-label="${escapeHtml(article.imageAlt || article.title)}"></span>`;
+    const first = !compact && article === articles[0];
+    const small = compact && article !== articles[0] && article.imageSrcset ? `srcset="${escapeHtml(article.imageSrcset)}" sizes="76px"` : "";
+    return `<img ${first ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async" ${small} src="${escapeHtml(window.luxImageSource(article.image, true))}" alt="${escapeHtml(article.imageAlt || article.title)}">`;
+  };
   list.innerHTML = articles.map((article, index) => `
     <article class="lux-academy-card lux-reader-card${article.wideCover ? " is-wide-cover" : ""}" data-academy-item data-academy-topic="${escapeHtml(article.topic || "caviar")}" data-academy-search-text="${escapeHtml(`${article.title} ${article.intro} ${article.topicLabel || ""}`.toLowerCase())}">
       <button class="lux-academy-card-media lux-reader-media" type="button" data-reader-open="${lang}-academy-${escapeHtml(article.slug)}" aria-label="${copy.read}: ${escapeHtml(article.title)}">
-        ${article.image ? `<img ${index === 0 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async" src="${escapeHtml(window.luxImageSource(article.image, true))}" alt="${escapeHtml(article.imageAlt || article.title)}">` : art(article)}
+        ${art(article)}
         <span class="lux-reader-cta">${copy.read}</span>
       </button>
       <div class="lux-academy-card-copy">
@@ -227,6 +230,17 @@ function initCaviarAcademy() {
     }
   };
   renderLatest();
+
+  // Fetch only the shared script, at low priority, while the visitor reads
+  // the list. Leave execution and the WordPress body request to user intent.
+  if (matchMedia("(min-width: 1024px)").matches && !navigator.connection?.saveData && !/(^|-)2g$/.test(navigator.connection?.effectiveType || "") && !academyReaderLoading) {
+    const hint = document.createElement("link");
+    hint.rel = "preload";
+    hint.as = "script";
+    hint.href = academyScriptUrl("journal.js");
+    hint.fetchPriority = "low";
+    document.head.append(hint);
+  }
 
   const topicNav = document.createElement("nav");
   topicNav.className = "lux-academy-topics";

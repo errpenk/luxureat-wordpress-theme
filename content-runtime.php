@@ -129,6 +129,18 @@ function luxureat_card_posts($kind, $language) {
     return $posts;
 }
 
+// List and recommendation images share the same 768px budget. Keep the
+// existing URL if WordPress has no compatible intermediate sizes.
+function luxureat_card_srcset($post_id) {
+    $id = get_post_thumbnail_id($post_id);
+    if (!$id) return '';
+    $srcset = luxureat_origin_upload_images(wp_get_attachment_image_srcset($id, 'full') ?: '');
+    $cards = array_filter(explode(', ', $srcset), function ($candidate) {
+        return preg_match('/\s(\d+)w$/', $candidate, $width) && (int) $width[1] <= 768;
+    });
+    return count($cards) > 1 ? implode(', ', $cards) : '';
+}
+
 function luxureat_academy_data($language) {
     $rows = array();
     $published = luxureat_card_posts('blog', $language);
@@ -150,6 +162,7 @@ function luxureat_academy_data($language) {
         $data['title'] = html_entity_decode(get_the_title($post), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $data['intro'] = html_entity_decode(get_the_excerpt($post), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $data['image'] = luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'medium_large') ?: '');
+        $data['imageSrcset'] = luxureat_card_srcset($post->ID);
         $data['imageAlt'] = $data['coverAlt'] ?? (string) get_post_meta(get_post_thumbnail_id($post->ID), '_wp_attachment_image_alt', true);
         $data['date'] = get_the_date('Y-m-d H:i:s', $post);
         $data['seriesDate'] = $dates[$data['slug']] ?? $data['date'];
@@ -659,11 +672,7 @@ function luxureat_product_data($language) {
         if ($post->post_status !== 'publish' || $post->post_password !== '' || get_post_meta($post->ID, '_luxureat_lang', true) !== $language) continue;
         $data = luxureat_product_record($post);
         if (!isset($data['order']) || !is_numeric($data['order'])) continue;
-        $data['imageSrcset'] = luxureat_origin_upload_images(wp_get_attachment_image_srcset(get_post_thumbnail_id($post->ID), 'full') ?: '');
-        // Keep the existing 768px card ceiling on high-density phones.
-        $data['imageSrcset'] = implode(', ', array_filter(explode(', ', $data['imageSrcset']), function ($candidate) {
-            return preg_match('/\s(\d+)w$/', $candidate, $width) && (int) $width[1] <= 768;
-        }));
+        $data['imageSrcset'] = luxureat_card_srcset($post->ID);
         $rows[] = array('id' => get_post_meta($post->ID, '_luxureat_source_id', true), 'order' => (int) $data['order'], 'data' => array_intersect_key($data, array_flip(array('id', 'sku', 'title', 'desc', 'cardDesc', 'eyebrow', 'brand', 'mainIngredients', 'unit', 'categories', 'category', 'typeKey', 'series', 'amount', 'currency', 'priceLabel', 'catalogOnly', 'available', 'stockQuantity', 'image', 'thumbnail', 'imageSrcset', 'imageAlt'))));
     }
     usort($rows, function ($a, $b) { return ($a['order'] <=> $b['order']) ?: strcmp($a['id'], $b['id']); });
