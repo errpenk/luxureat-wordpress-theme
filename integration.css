@@ -4171,17 +4171,23 @@ html[lang^="zh"] .lux-event-card-copy strong {
   margin-top: 44px;
   border-top: 1px solid #d4ccc0;
 }
-.lux-past-events-grid {
+/* Keep the responsive sources and poster together in the first grid cell. */
+.lux-recent-events-latest > .lux-event-card > picture {
+  display: block;
+  min-width: 0;
+}
+.lux-past-events-grid,
+.lux-recent-events-latest > .lux-event-card {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
 }
-@media (min-width: 901px) {
-  .lux-recent-events-latest > .lux-event-card {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
-  }
-  .lux-recent-events-latest .lux-event-card-copy { grid-column: span 2; }
+.lux-recent-events-latest .lux-event-card-copy {
+  grid-column: 2 / -1;
+  min-width: 0;
+}
+.lux-recent-events-inner .lux-event-card:is(:hover, :focus-visible) img {
+  transform: none;
 }
 .lux-past-events-grid .lux-event-card {
   grid-template-columns: minmax(0, 1fr);
@@ -4423,6 +4429,11 @@ html[lang^="zh"] .lux-event-reader-intro h2 {
 }
 @media (max-width: 640px) {
   .lux-event-gallery-grid { grid-template-columns: 1fr; }
+  .lux-recent-events-latest > .lux-event-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .lux-recent-events-latest .lux-event-card-copy { grid-column: auto; }
   .lux-past-events-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px 16px;
