@@ -96,8 +96,7 @@ function luxureat_home_exhibition_strip($content, $lang) {
                 if ($src !== '') $image = '<img loading="' . $loading . '" decoding="async" draggable="false" src="' . esc_url($src) . '" alt="' . esc_attr($card_title) . '">';
             }
             $href = luxureat_static_url($lang === 'zh' ? 'zh/brand' : 'en/brand') . '#event-' . rawurlencode($event['id']);
-            $full_poster = !empty($event['poster']) && ($event['brandCardImage'] ?? $event['cardImage'] ?? $event['image'] ?? '') === $event['poster'];
-            $cards .= '<a class="lux-home-exhibition-card"' . ($full_poster ? ' data-full-poster' : '') . ' draggable="false" href="' . esc_url($href) . '">' . $image . '<span><strong>' . esc_html($card_title) . '</strong><time datetime="' . esc_attr($event['startDate']) . '">' . esc_html($copy['date'] ?? $copy['dateIso'] ?? $event['startDate']) . '</time></span></a>';
+            $cards .= '<a class="lux-home-exhibition-card" draggable="false" href="' . esc_url($href) . '">' . $image . '<span><strong>' . esc_html($card_title) . '</strong><time datetime="' . esc_attr($event['startDate']) . '">' . esc_html($copy['date'] ?? $copy['dateIso'] ?? $event['startDate']) . '</time></span></a>';
         }
         return $match[1] . '<div class="lux-home-exhibitions-track"><div class="lux-home-exhibitions-set" data-marquee-set>' . $cards . '</div></div>' . $match[2];
     }, $content);

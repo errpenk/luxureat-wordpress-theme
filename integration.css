@@ -2766,29 +2766,9 @@ html[lang^="zh"] .lux-reader-archive-card strong {
 .lux-latest-event {
   position: relative;
   overflow: hidden;
-  /* Reserve the async carousel/map block before events.js hydrates it. */
-  min-height: 1200px;
   padding: clamp(70px, 8vw, 108px) clamp(22px, 5vw, 80px);
   background: #eeeae5;
   color: #1f2424;
-}
-.lux-latest-event::before,
-.lux-latest-event::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: clamp(56px, 7vw, 110px);
-  pointer-events: none;
-  z-index: 0;
-}
-.lux-latest-event::before {
-  top: 0;
-  background: linear-gradient(180deg, #131313 0%, rgba(19,19,19,0) 100%);
-}
-.lux-latest-event::after {
-  bottom: 0;
-  background: linear-gradient(0deg, #131313 0%, rgba(19,19,19,0) 100%);
 }
 .lux-latest-event-carousel {
   position: relative;
@@ -3636,6 +3616,7 @@ html[lang^="en"] .lux-home-maison-grid h3 { font-family: var(--lux-page-heading)
   border-top: 1px solid #111;
   border-bottom: 0;
 }
+[data-recent-events] .lux-recent-events-head { padding-block: 16px; }
 .lux-recent-events-head > span {
   max-width: 680px;
   padding-top: 0;
@@ -4192,8 +4173,23 @@ html[lang^="zh"] .lux-event-card-copy strong {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
 }
+@media (min-width: 901px) {
+  .lux-recent-events-latest > .lux-event-card {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .lux-recent-events-latest .lux-event-card-copy { grid-column: span 2; }
+}
 .lux-past-events-grid .lux-event-card {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  align-items: start;
+  gap: 20px;
+}
+.lux-recent-events-latest > .lux-event-card > img {
+  height: auto;
+  aspect-ratio: auto;
+  border: 0;
 }
 .lux-event-reader {
   width: min(1240px, calc(100% - 40px));
@@ -4287,6 +4283,7 @@ html[lang^="zh"] .lux-event-reader-intro h2 {
   font-size: 18px;
   line-height: 1.78;
 }
+.lux-event-reader-copy p + p { margin-top: 1em; }
 .lux-event-reader-copy blockquote {
   margin: 42px 0 0;
   padding-left: 24px;
@@ -4429,9 +4426,6 @@ html[lang^="zh"] .lux-event-reader-intro h2 {
   .lux-past-events-grid .lux-event-card,
   .lux-past-events-grid .lux-event-card-copy {
     min-width: 0;
-  }
-  .lux-past-events-grid .lux-event-card {
-    align-content: start;
   }
 }
 @media (max-width: 860px) {
@@ -6548,45 +6542,6 @@ html[lang^="en"] .lux-partnership-cases-grid h3 {
     linear-gradient(135deg, transparent 42%, #081817 42% 54%, transparent 54%) 2px 1px / 12px 12px no-repeat,
     #9df5ec !important;
 }
-.lux-latest-event::after { display: none; }
-.lux-latest-event .lux-meet-map {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  min-height: 0;
-  margin-top: clamp(48px, 6vw, 82px);
-  border-top: 1px solid rgba(23, 23, 21, .16);
-  background: transparent;
-  color: #171715;
-}
-.lux-latest-event .lux-meet-map::after { display: none; }
-.lux-latest-event .lux-meet-map-card {
-  display: grid;
-  width: min(100%, 760px);
-  min-height: 0;
-  margin: 0 auto;
-  padding: clamp(34px, 5vw, 64px) 0 0;
-  place-items: center;
-  align-content: start;
-  color: #171715;
-  text-align: center;
-}
-.lux-latest-event .lux-meet-map-card > span { color: #087f78; }
-.lux-latest-event .lux-meet-map-card h2 {
-  margin: 10px 0 14px;
-  color: #171715;
-}
-.lux-latest-event .lux-meet-map-card p {
-  margin: 0 0 22px;
-  color: #59615f;
-}
-.lux-latest-event .lux-meet-map-card a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: #087f78;
-  border-color: #087f78;
-}
 .lux-cert-quote-nav button:hover,
 .lux-cert-quote-nav button:focus-visible {
   background: rgba(255, 255, 255, .22);
@@ -6811,11 +6766,6 @@ html[lang^="en"] .lux-partnership-cases-grid h3 {
 }
 @media (max-width: 767px) {
   :root { --lux-catalogue-edge: 24px; }
-  .lux-latest-event .lux-meet-map { margin-top: 36px; }
-  .lux-latest-event .lux-meet-map-card {
-    width: 100%;
-    padding: 32px 0 0;
-  }
   .lux-amap-shell { min-height: 520px; }
   .lux-map-popover {
     right: 12px;
@@ -7202,62 +7152,6 @@ body.lux-academy-page .lux-pagination :is(button, select):focus-visible { outlin
   border-radius: 50%;
   object-fit: cover;
   object-position: 50% 30%;
-}
-.lux-meet-map {
-  position: relative;
-  width: 100%;
-  min-height: clamp(230px, 26vw, 360px);
-  overflow: hidden;
-  background: #e8edf0;
-}
-.lux-meet-map iframe {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  filter: saturate(.55) brightness(.94);
-}
-.lux-meet-map::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(90deg, rgba(5,12,12,.62), rgba(5,12,12,.14) 58%, rgba(5,12,12,.05));
-}
-.lux-meet-map-card {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  align-content: center;
-  width: min(440px, calc(100% - 48px));
-  min-height: inherit;
-  padding: clamp(30px, 5vw, 68px);
-  color: #f5f3ee;
-}
-.lux-meet-map-card > span {
-  color: #9df5ec;
-  font: 700 10px/1.4 var(--lux-page-heading);
-  letter-spacing: .25em;
-}
-.lux-meet-map-card h2 {
-  margin: 12px 0;
-  font: 500 clamp(38px, 5vw, 66px)/1 var(--lux-page-heading);
-}
-.lux-meet-map-card p { margin: 0 0 24px; color: #d4dddb; line-height: 1.7; }
-.lux-meet-map-card a {
-  width: max-content;
-  padding-bottom: 5px;
-  border-bottom: 1px solid #9df5ec;
-  color: #9df5ec;
-  font-weight: 700;
-}
-@media (max-width: 767px) {
-  .lux-meet-map { min-height: 430px; }
-  .lux-meet-map-card {
-    width: calc(100% - 48px);
-    padding: 28px 24px;
-  }
 }
 [data-lux-caviar-controls] {
   box-sizing: border-box;
@@ -9070,69 +8964,6 @@ body {
   }
   .lux-product-filter-panel { width: 100% !important; }
 }
-.lux-latest-event {
-  padding-bottom: 0;
-}
-.lux-latest-event:has(.lux-meet-map) {
-  min-height: 0;
-}
-.lux-latest-event .lux-meet-map {
-  width: 100vw;
-  max-width: none;
-  min-height: clamp(230px, 20vw, 260px);
-  margin-left: calc(50% - 50vw);
-  margin-top: clamp(48px, 6vw, 82px);
-  padding: 0;
-  border-top: 0;
-  background-color: #131313;
-  background-image:
-    linear-gradient(rgba(3, 14, 13, .42), rgba(3, 14, 13, .7)),
-    url("assets/media/events/exhibition-atlas-globe-poster.webp");
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-blend-mode: multiply, luminosity;
-  color: #f4f2ee;
-}
-.lux-latest-event .lux-meet-map::after {
-  display: block;
-  inset: 0 auto 0 0;
-  width: 100%;
-  height: auto;
-  z-index: 1;
-  background: linear-gradient(90deg, rgba(19,19,19,.9) 0%, rgba(19,19,19,.58) 50%, rgba(19,19,19,.5) 100%);
-}
-.lux-latest-event .lux-meet-map-card {
-  position: relative;
-  z-index: 2;
-  width: min(1180px, calc(100% - 48px));
-  min-height: inherit;
-  padding: clamp(24px, 3vw, 36px) 0;
-  place-items: start;
-  align-content: center;
-  color: #f4f2ee;
-  text-align: left;
-}
-.lux-latest-event .lux-meet-map-card h2 {
-  margin: 8px 0 10px;
-  font-size: clamp(36px, 4vw, 48px);
-  line-height: 1.08;
-  color: #f4f2ee;
-}
-.lux-latest-event .lux-meet-map-card p {
-  max-width: 620px;
-  margin: 0 0 16px;
-  color: rgba(244, 242, 238, .76);
-}
-.lux-latest-event .lux-meet-map-card .lux-narrative-link {
-  width: max-content;
-  color: #9df5ec;
-  border-color: #9df5ec;
-  border-bottom: 1px solid currentColor;
-}
-.lux-latest-event .lux-meet-map-card > span {
-  color: #9df5ec;
-}
 .lux-event-carousel-controls {
   width: max-content;
   margin: 28px auto 0;
@@ -9234,68 +9065,6 @@ body {
   .lux-event-carousel-controls {
     transform: none;
   }
-}
-.lux-latest-event .lux-meet-map-card {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 1440px;
-  margin-inline: auto;
-  padding-inline: 80px;
-}
-.lux-latest-event .lux-meet-map-card .lux-narrative-link {
-  color: #e9c349;
-  border-color: #e9c349;
-  transition: color .2s ease, border-color .2s ease;
-}
-.lux-latest-event .lux-meet-map-card .lux-narrative-link:hover,
-.lux-latest-event .lux-meet-map-card .lux-narrative-link:focus-visible {
-  color: #9df5ec;
-  border-color: #9df5ec;
-}
-.lux-meet-map-summary {
-  position: absolute;
-  z-index: 3;
-  top: 50%;
-  right: max(24px, calc((100vw - 1440px) / 2 + 80px));
-  width: min(400px, 30vw);
-  padding: 0;
-  color: #f4f2ee;
-  text-align: right;
-  transform: translateY(-50%);
-  text-shadow: none;
-}
-.lux-meet-map-summary dl {
-  display: grid;
-  gap: 12px;
-  margin: 0;
-}
-.lux-meet-map-summary dl div {
-  display: flex;
-  align-items: baseline;
-  justify-content: flex-end;
-  gap: 18px;
-}
-.lux-meet-map-summary dt {
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
-  font: 500 17px/1.4 var(--lux-page-heading);
-}
-.lux-meet-map-summary dt span {
-  min-width: 56px;
-  color: #f4f2ee;
-  font: inherit;
-  letter-spacing: normal;
-}
-.lux-meet-map-summary dd {
-  min-width: 86px;
-  margin: 0;
-  color: rgba(244,242,238,.7);
-  font-size: 12px;
-}
-.lux-meet-map-summary dd b {
-  color: #e9c349;
-  font-size: 18px;
 }
 .lux-selected-products-kicker {
   display: block;
@@ -9606,16 +9375,6 @@ body {
 .lux-market-feature:focus-visible .lux-market-card-back {
   filter: brightness(1.06);
   transform: scale(1.025);
-}
-.lux-meet-map-video {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 46%;
-  filter: saturate(.68) contrast(1.05) brightness(.58);
 }
 .lux-market-card-front > span {
   display: grid;
@@ -10031,24 +9790,6 @@ body {
   }
 }
 @media (max-width: 767px) {
-  /* Reserve the async carousel/map block before events.js hydrates it. */
-  .lux-latest-event { min-height: 1800px; }
-  .lux-latest-event .lux-meet-map {
-    background-position: center;
-    background-size: cover;
-  }
-  .lux-latest-event .lux-meet-map-card {
-    width: 100%;
-    padding-inline: 24px;
-  }
-  .lux-meet-map-summary {
-    position: relative;
-    top: auto;
-    right: auto;
-    width: auto;
-    margin: 0 24px 28px;
-    transform: none;
-  }
   .lux-product-filter-toggle {
     display: flex;
     align-items: center;
@@ -10184,9 +9925,6 @@ body {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lux-meet-map-video {
-    display: none;
-  }
   .lux-home-market-collage img {
     transition: none;
   }
@@ -11644,8 +11382,7 @@ html[lang^="en"] :is(
   .lux-home-services header > span,
   .lux-home-editorial-kicker,
   .lux-home-why-copy > span,
-  .lux-home-gifting .lux-action-copy,
-  .lux-meet-map-card > span
+  .lux-home-gifting .lux-action-copy
 ) {
   font-family: var(--lux-en-body) !important;
   font-size: 11px !important;
@@ -14669,7 +14406,7 @@ html[lang^="zh"] .lux-cert-quote-slides [data-cert-quote] {
 
 :is(.lux-hero-kicker, .lux-ms-eyebrow, .lux-home-editorial-kicker, .lux-about-program-kicker, .lux-selected-products-kicker, .lux-quote-kicker, .lux-gallery-kicker, .lux-academy-hero-kicker, .lux-home-advantages-kicker, .lux-home-topic-preview header > span, .lux-feature-intro > span, .lux-brand-promise-copy > small),
 :is(header, .lux-page-hero-content) > :is(span, small):has(+ :is(h1, h2, h3)),
-:is(span, p, small):not(.milestone):not(.lux-cms-prose *):not(.lux-reader-copy *):not(.lux-welcome-copy *):has(+ :is(h1, h2, h3)) { display: none !important; }
+:is(span, p, small):not(.milestone):not(.lux-cms-prose *):not(.lux-reader-copy *):not(.lux-event-reader-copy *):not(.lux-welcome-copy *):has(+ :is(h1, h2, h3)) { display: none !important; }
 .lux-home-timeline-steps article > span { margin: 0; font-size: 0; line-height: 0; }
 .lux-product-purchase > .lux-product-buy-link,
 .lux-product-purchase > .lux-product-quote-link { box-sizing: border-box; }
@@ -15526,17 +15263,9 @@ html[lang] body .lux-welcome-form [data-newsletter-feedback].is-success { color:
 /* The exhibition strip already provides the gap below the hero. */
 .lux-home-page .lux-home-exhibitions + .lux-latest-event {
   scroll-margin-top: 96px;
-  padding-top: clamp(16px, 2vw, 32px);
+  padding-block: clamp(16px, 2vw, 32px) clamp(36px, 5vw, 72px);
   background: #f8f7f4;
-}
-.lux-home-page .lux-home-exhibitions .lux-home-exhibition-card[data-full-poster] img {
-  object-fit: contain;
-  background: #090909;
 }
 .lux-latest-event-carousel:not(:has(.lux-event-thumbnails)) { grid-template-columns: minmax(0, 1fr); }
 .lux-latest-event .lux-event-frame img { height: auto; }
 .lux-latest-event .lux-event-copy h2 { color: #003e39; }
-.lux-recent-events-latest > .lux-event-card > img { height: auto; aspect-ratio: auto; max-height: 480px; object-fit: contain; border: 0; }
-@media (min-width: 901px) {
-  .lux-recent-events-latest > .lux-event-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-}

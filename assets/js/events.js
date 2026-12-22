@@ -12,9 +12,6 @@
   const carouselLabels = lang === "zh"
     ? { carousel: "最新活动轮播", previous: "上一个活动", next: "下一个活动", select: "切换至" }
     : { carousel: "Latest events carousel", previous: "Previous event", next: "Next event", select: "Show" };
-  const atlasLabels = lang === "zh"
-    ? { title: "各地区展会数量与月份", count: "场展览" }
-    : { title: "Exhibitions by region and month", count: "exhibitions" };
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>'"]/g, (char) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;",
   }[char]));
@@ -42,21 +39,6 @@
     previous: '<svg class="lux-lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>',
     next: '<svg class="lux-lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>',
   };
-  const monthFormatter = new Intl.DateTimeFormat(lang === "zh" ? "zh-CN" : "en", { month: lang === "zh" ? "numeric" : "short" });
-  const regionStats = [...events.reduce((stats, event) => {
-    const city = event[lang].city;
-    const current = stats.get(city) || { count: 0, months: new Set() };
-    current.count += 1;
-    current.months.add(Number(event.startDate.slice(5, 7)) - 1);
-    stats.set(city, current);
-    return stats;
-  }, new Map())]
-    .map(([city, data]) => [city, data.count, [...data.months]
-      .sort((a, b) => a - b)
-      .map((month) => monthFormatter.format(new Date(2026, month, 1)))
-      .map((month) => lang === "zh" ? month : month.toUpperCase())
-      .join(" · ")])
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   const renderSlide = (event, index) => {
     const copy = event[lang];
     const displayPoster = event.displayPoster || event.poster;
@@ -93,12 +75,6 @@
       ${events.length > 1 ? `<div class="lux-event-thumbnails" role="tablist" aria-label="${escapeHtml(carouselLabels.carousel)}">
         ${events.map((event, index) => `<button type="button" role="tab" data-event-carousel-index="${index}" aria-selected="${index === 0}" aria-label="${escapeHtml(`${carouselLabels.select} ${event[lang].title}`)}"><img width="160" height="163" loading="lazy" fetchpriority="low" decoding="async" src="${escapeHtml(event.thumbnail || event.displayPoster || event.poster)}" alt=""></button>`).join("")}
       </div>` : ""}
-    </div>
-    <div class="lux-meet-map">
-      ${window.LUXUREAT_SHARED?.eventAtlasHtml || ""}
-      <aside class="lux-meet-map-summary" aria-label="${escapeHtml(atlasLabels.title)}">
-        <dl>${regionStats.map(([city, count, months]) => `<div><dt><span>${escapeHtml(months)}</span>${escapeHtml(city)}</dt><dd><b>${count}</b> ${escapeHtml(atlasLabels.count)}</dd></div>`).join("")}</dl>
-      </aside>
     </div>`;
 
   if (location.hash === "#meet-us") section.scrollIntoView({block: "start"});

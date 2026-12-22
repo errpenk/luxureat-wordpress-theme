@@ -9,7 +9,7 @@ function luxureat_shared_roles() {
 // lookups narrow and never cache rendered blocks or public access decisions.
 function luxureat_prime_shared_blocks($lang) {
     if (isset($GLOBALS['luxureat_shared_index'][$lang]) || !in_array($lang, array('zh', 'en'), true)) return;
-    $roles = array('header-logo', 'footer-brand', 'footer-social', 'footer-contact', 'footer-bottom', 'newsletter', 'cookie-banner', 'product-wechat', 'event-atlas', 'seasonal-welcome');
+    $roles = array('header-logo', 'footer-brand', 'footer-social', 'footer-contact', 'footer-bottom', 'newsletter', 'cookie-banner', 'product-wechat', 'seasonal-welcome');
     $posts = get_posts(array(
         'post_type' => 'wp_block', 'post_status' => array_keys(get_post_stati()),
         'numberposts' => -1, 'update_post_term_cache' => false,
@@ -57,7 +57,6 @@ function luxureat_shared_payload($lang) {
         'welcomeHtml' => luxureat_shared_html('seasonal-welcome', $lang),
         'cookieHtml' => luxureat_shared_html('cookie-banner', $lang),
         'productWechatHtml' => luxureat_shared_html('product-wechat', $lang),
-        'eventAtlasHtml' => luxureat_shared_html('event-atlas', $lang),
         'endpoint' => rest_url('luxureat/v1/shared/' . $lang . '/'),
         'catalogEndpoint' => rest_url('luxureat/v1/catalog/' . $lang . '/'),
     );
