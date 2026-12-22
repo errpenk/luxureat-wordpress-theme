@@ -15354,6 +15354,18 @@ html[lang^="zh"] .lux-static-detail-links {
   aspect-ratio: 16 / 9;
   background: #070e10;
 }
+.lux-collection-film[popover] {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+html:has(.lux-collection-film[popover]) { overflow: hidden; }
 .lux-collection-film video {
   display: block;
   width: 100%;
@@ -15410,6 +15422,7 @@ html[lang^="zh"] .lux-static-detail-links {
 @media (max-width: 900px) {
   .lux-collection-feature { grid-template-columns: minmax(0, 1fr); max-width: 680px; gap: 28px; }
   .lux-collection-copy { align-items: center; text-align: center; }
-  .lux-film-controls { bottom: 5px; right: 5px; gap: 2px; }
-  .lux-film-controls button { width: 36px; height: 36px; }
+  .lux-film-controls { bottom: 5px; right: 5px; left: 5px; gap: 2px; pointer-events: none; }
+  .lux-film-controls button:first-child { margin-right: auto; }
+  .lux-film-controls button { width: 36px; height: 36px; pointer-events: auto; }
 }

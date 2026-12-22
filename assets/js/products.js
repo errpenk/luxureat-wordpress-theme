@@ -443,18 +443,32 @@ function luxCollectionPlayer(container, lang) {
     else setSound(zh ? "静音" : "Mute", speaker + "M16 8q4 4 0 8M19 5q7 7 0 14");
   });
   const expand = "M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5";
-  if (document.fullscreenEnabled) {
-    const setScreen = action(zh ? "全屏" : "Fullscreen", expand, () => {
-      const request = document.fullscreenElement ? document.exitFullscreen() : container.requestFullscreen();
-      request.catch(() => { film.controls = true; });
-    });
-    container.addEventListener("fullscreenchange", () => {
-      if (document.fullscreenElement === container) setScreen(zh ? "退出全屏" : "Exit fullscreen", "M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5");
-      else setScreen(zh ? "全屏" : "Fullscreen", expand);
-    });
-  } else if (film.webkitEnterFullscreen) {
-    action(zh ? "全屏" : "Fullscreen", expand, () => film.webkitEnterFullscreen());
-  }
+  // Keep the same video node and playback position when a webview denies fullscreen.
+  const exitIcon = "M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5";
+  const setScreen = action(zh ? "全屏" : "Fullscreen", expand, async () => {
+    if (container.hasAttribute("popover")) return container.hidePopover();
+    if (document.fullscreenElement === container) return document.exitFullscreen();
+    try {
+      if (document.fullscreenEnabled) return await container.requestFullscreen();
+      if (film.webkitEnterFullscreen) return film.webkitEnterFullscreen();
+    } catch { /* Use the viewport below. */ }
+    if (!container.showPopover) {
+      film.controls = true;
+      return;
+    }
+    container.setAttribute("popover", "auto");
+    container.showPopover();
+  });
+  const syncScreen = () => {
+    if (document.fullscreenElement === container || container.hasAttribute("popover")) {
+      setScreen(zh ? "退出全屏" : "Exit fullscreen", exitIcon);
+    } else setScreen(zh ? "全屏" : "Fullscreen", expand);
+  };
+  container.addEventListener("fullscreenchange", syncScreen);
+  container.addEventListener("toggle", event => {
+    if (event.newState === "closed") container.removeAttribute("popover");
+    syncScreen();
+  });
   film.controls = false;
   film.muted = true;
   film.addEventListener("click", toggle);
