@@ -93,11 +93,17 @@
 
     // Track early scrolling without forcing a full layout before showModal.
     let atTop = !location.hash;
-    const scrolled = () => { atTop = false; };
+    const root = document.documentElement;
+    // The parser can lay out the document before readystatechange. Apply the
+    // same offscreen containment during parsing and hand it to the open dialog.
+    const release = () => root.classList.remove("lux-welcome-pending");
+    if (atTop) root.classList.add("lux-welcome-pending");
+    const scrolled = () => { atTop = false; release(); };
     window.addEventListener("scroll", scrolled, { once: true });
     // At interactive the footer blocks exist, even if deferred JS is still downloading.
     document.addEventListener("readystatechange", () => {
       window.removeEventListener("scroll", scrolled);
+      release();
       if (luxWelcomeActive(card.dataset, Date.now())) showWelcome(card, atTop && !location.hash, releasePhoto);
       else releasePhoto?.();
     }, { once: true });

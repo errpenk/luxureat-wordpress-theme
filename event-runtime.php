@@ -121,15 +121,14 @@ function luxureat_home_exhibition_strip($content, $lang) {
             if ($card_title === '') $card_title = trim($copy['articleTitle'] ?? '');
             if ($card_title === '') $card_title = $copy['title'];
             $image = $event['cardImageHtml'];
-            $loading = $index < 3 ? 'eager' : 'lazy';
             $priority = $index === 0 ? 'auto' : 'low';
-            $sizes = ($loading === 'lazy' ? 'auto, ' : '') . '(max-width: 600px) 240px, 300px';
+            $sizes = 'auto, (max-width: 600px) 240px, 300px';
             if ($image) {
                 $image = preg_replace('/\bsizes="[^"]*"/', 'sizes="' . $sizes . '"', $image);
-                $image = str_replace('loading="lazy"', 'loading="' . $loading . '" fetchpriority="' . $priority . '"', $image);
+                $image = str_replace('loading="lazy"', 'loading="lazy" fetchpriority="' . $priority . '"', $image);
             } else {
                 $src = $event['brandCardImage'] ?? $event['cardImage'] ?? $event['image'] ?? '';
-                if ($src !== '') $image = '<img loading="' . $loading . '" fetchpriority="' . $priority . '" decoding="async" draggable="false" src="' . esc_url($src) . '" alt="' . esc_attr($card_title) . '">';
+                if ($src !== '') $image = '<img loading="lazy" fetchpriority="' . $priority . '" decoding="async" draggable="false" src="' . esc_url($src) . '" alt="' . esc_attr($card_title) . '">';
             }
             $href = luxureat_static_url($lang === 'zh' ? 'zh/brand' : 'en/brand') . '#event-' . rawurlencode($event['id']);
             $cards .= '<a class="lux-home-exhibition-card" draggable="false" href="' . esc_url($href) . '">' . $image . '<span><strong>' . esc_html($card_title) . '</strong><time datetime="' . esc_attr($event['startDate']) . '">' . esc_html($copy['date'] ?? $copy['dateIso'] ?? $event['startDate']) . '</time></span></a>';
