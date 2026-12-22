@@ -2,24 +2,32 @@
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const touchMode = matchMedia("(hover: none), (pointer: coarse)");
   const deferredBackgrounds = document.querySelectorAll([
-    ".lux-service-group > a",
     "#import-into-china .lux-ms-process article",
     ".lux-flip-orbit-front",
     "#sourcing-export .lux-ms-card",
     "#brand-digital .lux-ms-card",
     "#business-development .lux-ms-card",
   ].join(","));
+  const serviceLinks = [...document.querySelectorAll(".lux-service-group > a")];
   const revealBackground = (element) => element.classList.add("is-media-ready");
   if ("IntersectionObserver" in window) {
-    const backgroundObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        revealBackground(entry.target);
-        backgroundObserver.unobserve(entry.target);
-      });
-    }, { rootMargin: typeof luxPhoneLookahead !== "undefined" && luxPhoneLookahead ? "420px 0px 2400px" : "420px 0px" });
-    deferredBackgrounds.forEach((element) => backgroundObserver.observe(element));
+    const observeBackgrounds = (elements, ahead) => {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          revealBackground(entry.target);
+          observer.unobserve(entry.target);
+        });
+      }, { rootMargin: `420px 0px ${ahead}px` });
+      elements.forEach((element) => observer.observe(element));
+    };
+    // Keep the initial card requests small, then warm deeper sections before their reveal.
+    const phone = typeof luxPhoneLookahead !== "undefined" && luxPhoneLookahead;
+    const saveData = navigator.connection?.saveData;
+    observeBackgrounds(serviceLinks, phone ? 1200 : 420);
+    observeBackgrounds(deferredBackgrounds, saveData ? 420 : phone ? 2400 : 1200);
   } else {
+    serviceLinks.forEach(revealBackground);
     deferredBackgrounds.forEach(revealBackground);
   }
   const tapCards = [...document.querySelectorAll(".lux-import-export-page .lux-ms-card, #import-into-china .lux-ms-process article")]
@@ -32,7 +40,6 @@
       card.classList.toggle("is-tapped");
     });
   });
-  const serviceLinks = [...document.querySelectorAll(".lux-service-group > a")];
   const expandableServiceLinks = touchMode.matches && !matchMedia("(max-width: 640px)").matches;
   if (expandableServiceLinks) serviceLinks.forEach((link) => link.addEventListener("click", (event) => {
     if (link.classList.contains("is-tapped")) return;
@@ -125,17 +132,24 @@
     }).catch(() => warmedCatalogues.delete(url.href));
   };
   if ("IntersectionObserver" in window && !navigator.connection?.saveData) {
+    // A scroll through the catalogues should not queue every PDF ahead of the next images.
+    const pending = new Map();
     const warmObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        warmCatalogue(entry.target);
-        warmObserver.unobserve(entry.target);
+      entries.forEach(({ target, intersectionRatio }) => {
+        clearTimeout(pending.get(target));
+        pending.delete(target);
+        if (intersectionRatio < .25) return;
+        pending.set(target, setTimeout(() => {
+          pending.delete(target);
+          warmObserver.unobserve(target);
+          warmCatalogue(target);
+        }, 1200));
       });
-    }, { rootMargin: "600px 0px" });
+    }, { threshold: .25 });
     catalogueReaders.forEach((reader) => warmObserver.observe(reader));
   }
   catalogueReaders.forEach((reader) => {
-    reader.addEventListener("pointerenter", () => warmCatalogue(reader), { once: true });
+    if (!touchMode.matches) reader.addEventListener("pointermove", () => warmCatalogue(reader), { once: true });
     reader.addEventListener("focusin", () => warmCatalogue(reader), { once: true });
   });
   const activateCatalogueReader = (reader) => {

@@ -40,26 +40,43 @@ function luxureat_page_background_css($post, $route) {
     $css = '';
     $mobile_css = '';
     $hints = '';
+    $cards = '';
     $hero = array('china-market-insights'=>'china-market-hero', 'import-export-services'=>'china-services-hero')[basename($route)] ?? '';
+    $services = $hero === 'china-services-hero' && str_contains($GLOBALS['luxureat_font_view'] ?? '', 'lux-service-bento');
     foreach (luxureat_page_background_roles($route) as $role) {
         if (empty($mapping[$role])) continue;
         $url = luxureat_product_attachment_url($mapping[$role], 'image');
         if (is_wp_error($url)) continue;
+        $mobile = wp_get_attachment_image_url($mapping[$role], 'medium_large');
+        if ($mobile) $mobile = luxureat_origin_upload_images($mobile);
+        // The three circular controls are only 88–104px across, even on desktop.
+        if ($hero === 'china-services-hero' && $mobile && in_array($role, array('contact-global-network', 'gifting-global-partnership', 'home-partnership-fair'), true)) {
+            $url = $mobile;
+        }
         $quoted = wp_json_encode($url, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         $css .= '--lux-bg-' . $role . ':url(' . str_replace('<', '\\3c ', $quoted) . ');';
-        $mobile = wp_get_attachment_image_url($mapping[$role], 'medium_large');
         if ($hero && ($role === $hero || $role === $hero . '-mobile')) {
             $phone = $role !== $hero;
             $media = $phone ? '(max-width:640px)' : 'not all and (max-width:640px)';
-            $src = $phone && $mobile ? luxureat_origin_upload_images($mobile) : $url;
+            $src = $phone && $mobile ? $mobile : $url;
             $hints .= '<link rel="preload" as="image" fetchpriority="high" media="' . $media . '" href="' . esc_url($src) . '">';
         }
-        if ($mobile) $mobile_css .= '--lux-bg-' . $role . ':url(' . str_replace('<', '\\3c ', wp_json_encode(luxureat_origin_upload_images($mobile), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) . ');';
+        // Start only the first row before the deferred background observer runs.
+        if ($services && $role === 'service-nav-import') {
+            $cards .= '<link rel="preload" as="image" fetchpriority="low" media="(max-width:640px)" href="' . esc_url($mobile ? $mobile : $url) . '">';
+            $cards .= '<link rel="preload" as="image" fetchpriority="low" media="not all and (max-width:640px)" href="' . esc_url($url) . '">';
+        }
+        if ($services && $role === 'service-nav-sourcing') {
+            $cards .= '<link rel="preload" as="image" fetchpriority="low" media="(min-width:901px)" href="' . esc_url($url) . '">';
+        }
+        if ($mobile) $mobile_css .= '--lux-bg-' . $role . ':url(' . str_replace('<', '\\3c ', wp_json_encode($mobile, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) . ');';
     }
-    return $css === '' ? '' : $hints . '<style id="luxureat-page-backgrounds">:root{' . $css . '}@media(max-width:640px){:root{' . $mobile_css . '}}</style>';
+    return $css === '' ? '' : $hints . $cards . '<style id="luxureat-page-backgrounds">:root{' . $css . '}@media(max-width:640px){:root{' . $mobile_css . '}}</style>';
 }
 
-add_action('wp_head', function () {
+function luxureat_page_background_head() {
+    // The services templates call this before the inline font payload.
+    remove_action('wp_head', __FUNCTION__, 20);
     $route = luxureat_static_current_path();
     $aliases = luxureat_static_aliases();
     $route = $route === '' || $route === '__home' ? 'zh' : ($aliases[$route] ?? $route);
@@ -67,7 +84,8 @@ add_action('wp_head', function () {
     $pages = luxureat_migration_pages(); $page = $pages[$route] ?? null;
     if (!$page || (!luxureat_content_route_available($route) && !luxureat_migration_is_preview($route, $page))) return;
     echo luxureat_page_background_css($page, $route);
-}, 20);
+}
+add_action('wp_head', 'luxureat_page_background_head', 20);
 
 add_action('add_meta_boxes_page', function ($post) {
     if (!luxureat_page_background_roles(get_post_meta($post->ID, '_luxureat_migration_route', true))) return;

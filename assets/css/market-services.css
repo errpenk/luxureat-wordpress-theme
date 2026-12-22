@@ -1000,7 +1000,11 @@ html[lang="en"] .lux-section-flip-back :is(strong, small) { font-family: var(--l
 .lux-service-bento > .lux-service-group:nth-child(3) { grid-column: span 4; }
 .lux-service-bento > .lux-service-group:nth-child(4) { grid-column: span 4; }
 .lux-service-bento > .lux-service-group:nth-child(5) { grid-column: span 4; }
-.lux-service-bento > .lux-service-group:nth-child(1) a.is-media-ready { background-image: var(--lux-bg-service-nav-import, none); }
+/* Paint the preloaded row without waiting for deferred scripts. */
+.lux-service-bento > .lux-service-group:nth-child(1) > a { background-image: var(--lux-bg-service-nav-import, none); }
+@media (min-width: 901px) {
+  .lux-service-bento > .lux-service-group:nth-child(2) > a { background-image: var(--lux-bg-service-nav-sourcing, none); }
+}
 .lux-service-bento > .lux-service-group:nth-child(2) a.is-media-ready { background-image: var(--lux-bg-service-nav-sourcing, none); }
 .lux-service-bento > .lux-service-group:nth-child(3) a.is-media-ready { background-image: var(--lux-bg-service-nav-market-entry, none); }
 .lux-service-bento > .lux-service-group:nth-child(4) a.is-media-ready { background-image: var(--lux-bg-service-nav-brand-digital, none); }
