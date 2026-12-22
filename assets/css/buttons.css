@@ -201,7 +201,8 @@
     #featured a[data-reader-open]:not(.lux-narrative-link), .lux-ms-inline-link,
     .lux-recipe-product-link, a.border-b:not(.lux-cert-system-block *), .lux-down-hover) {
     border: 0 !important;
-    &:not(.lux-news-card .lux-narrative-link, .lux-event-detail-link, .lux-event-card[data-event-open] .lux-narrative-link) { border-bottom: 1px solid currentColor !important; }
+    &:not(.lux-news-card .lux-narrative-link, .lux-event-detail-link, .lux-event-card[data-event-open] .lux-narrative-link,
+      :where(#featured a[data-reader-open$="-harvest"])) { border-bottom: 1px solid currentColor !important; }
     text-decoration: none !important;
   }
   .lux-header.is-light-surface:not(.is-scrolled):not(.is-menu-open) {

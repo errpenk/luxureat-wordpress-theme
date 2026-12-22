@@ -1093,7 +1093,7 @@ async function initLuxReader() {
     const tocHtml = articleSections.map(([heading], index) => `<a href="#lux-reader-section-${index}">${escapeHtml(article.tocLabels?.[index] || heading)}</a>`).join("");
 
     body.innerHTML = `
-      <article class="lux-reader-layout${article.slug ? " lux-academy-reader" : ""}${seasonalReaderIds.has(id) ? " lux-seasonal-reader" : ""}${article.wideCover ? " is-wide-cover" : ""}">
+      <article data-reader-id="${escapeHtml(id)}" class="lux-reader-layout${article.slug ? " lux-academy-reader" : ""}${seasonalReaderIds.has(id) ? " lux-seasonal-reader" : ""}${article.wideCover ? " is-wide-cover" : ""}">
         <div class="lux-reader-rule"></div>
         <section class="lux-reader-hero">
           <div class="lux-reader-hero-copy">
