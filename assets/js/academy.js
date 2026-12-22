@@ -251,14 +251,13 @@ function initCaviarAcademy() {
   };
   renderLatest();
 
-  // Fetch only the shared script, at low priority, while the visitor reads
+  // Fetch only the shared script while the visitor reads
   // the list. Leave execution and the WordPress body request to user intent.
   if (matchMedia("(min-width: 1024px)").matches && !navigator.connection?.saveData && !/(^|-)2g$/.test(navigator.connection?.effectiveType || "") && !academyReaderLoading) {
     const hint = document.createElement("link");
     hint.rel = "preload";
     hint.as = "script";
     hint.href = academyScriptUrl("journal.js");
-    hint.fetchPriority = "low";
     document.head.append(hint);
   }
 
