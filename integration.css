@@ -15304,3 +15304,12 @@ html[lang^="zh"] .lux-static-detail-links {
   --lux-zh-headline: "KingHwa Page Critical", "Spectral", serif;
   --lux-zh-body: "ZhiSong Page Critical", "Spectral", serif;
 }
+
+@media (max-width: 767px) {
+  .lux-home-page .lux-latest-event .lux-event-copy h2 { text-align: center; }
+  .lux-home-page .lux-latest-event .lux-event-detail-link {
+    display: flex;
+    margin-inline: auto;
+    transform-origin: center;
+  }
+}

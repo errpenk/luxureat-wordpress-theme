@@ -1,90 +1,9 @@
 (function () {
-  window.luxResponsiveData?.(window.LUXUREAT_EVENT_DATA);
-  const section = document.querySelector("[data-latest-event]");
-  const allEvents = window.LUXUREAT_EVENT_DATA?.events || [];
-  const events = window.LUXUREAT_EVENT_UTILS?.getHomeEvents(allEvents) || [];
-  if (!section) return;
-
-  const lang = document.documentElement.lang?.startsWith("zh") ? "zh" : "en";
-  const newsIndexHref = location.protocol === "file:" || location.pathname.endsWith(".html")
-    ? "brand.html"
-    : lang === "zh" ? "/brand/" : "/en/brand/";
-  const carouselLabels = lang === "zh"
-    ? { carousel: "最新活动轮播", previous: "上一个活动", next: "下一个活动", select: "切换至" }
-    : { carousel: "Latest events carousel", previous: "Previous event", next: "Next event", select: "Show" };
-  const escapeHtml = (value) => String(value ?? "").replace(/[&<>'"]/g, (char) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;",
-  }[char]));
-  const strip = document.querySelector('[data-recent-exhibition-strip]');
-  if (strip && !strip.querySelector('.lux-home-exhibitions-set')) {
-    const recent = [...allEvents].filter((event) => event[lang]?.title)
-      .sort((a, b) => b.startDate.localeCompare(a.startDate) || a.id.localeCompare(b.id));
-    if (!recent.length) strip.hidden = true;
-    else {
-      strip.innerHTML = `<div class="lux-home-exhibitions-track"><div class="lux-home-exhibitions-set" data-marquee-set>${recent.map((event) => `<a class="lux-home-exhibition-card" draggable="false" href="${escapeHtml(`${newsIndexHref}#event-${encodeURIComponent(event.id)}`)}">${event.cardImageHtml ? event.cardImageHtml.replace(/sizes="[^"]*"/, 'sizes="auto, (max-width: 600px) 240px, 300px"') : `<img loading="lazy" decoding="async" draggable="false" src="${escapeHtml(event.brandCardImage || event.cardImage || event.image)}" alt="${escapeHtml(event[lang].cardTitle || event[lang].articleTitle || event[lang].title)}">`}<span><strong>${escapeHtml(event[lang].cardTitle || event[lang].articleTitle || event[lang].title)}</strong><time datetime="${escapeHtml(event.startDate)}">${escapeHtml(event[lang].date || event[lang].dateIso || event.startDate)}</time></span></a>`).join('')}</div></div>`;
-      strip.dispatchEvent(new Event('lux:exhibitions-ready', { bubbles: true }));
-    }
-  }
-  if (!events.length) {
-    section.hidden = true;
-    return;
-  }
-  // The strip straddles the hero. Keep the active exhibition immediately below it.
-  if (strip && section.nextElementSibling === strip) strip.after(section);
-  const formatEmphasis = (value) => escapeHtml(value).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-  const icons = {
-    location: '<svg class="lux-lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg>',
-    calendar: '<svg class="lux-lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path></svg>',
-    arrow: '<svg class="lux-lucide" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>',
-    previous: '<svg class="lux-lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>',
-    next: '<svg class="lux-lucide" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>',
-  };
-  const renderSlide = (event, index) => {
-    const copy = event[lang];
-    const displayPoster = event.displayPoster || event.poster;
-    const posterSources = event.displayPosterSrcset
-      ? `srcset="${escapeHtml(event.displayPosterSrcset)}" sizes="auto, (max-width: 767px) 100vw, 50vw"`
-      : "";
-    const mapHref = event.mapHref || `https://maps.apple.com/?q=${encodeURIComponent(event.mapQuery)}`;
-    const newsHref = `${newsIndexHref}#event-${encodeURIComponent(event.id)}`;
-    return `<article class="lux-latest-event-slide" aria-roledescription="slide" aria-label="${index + 1} / ${events.length}">
-      <div class="lux-latest-event-inner">
-        <figure class="lux-event-frame">
-          <a href="${escapeHtml(newsHref)}" data-event-open="${escapeHtml(event.id)}" aria-label="${escapeHtml(`${copy.detail}: ${copy.title}`)}"><img width="${event.displayWidth}" height="${event.displayHeight}" loading="lazy" decoding="async" ${posterSources} alt="${escapeHtml(copy.posterAlt)}" src="${escapeHtml(displayPoster)}"></a>
-        </figure>
-        <div class="lux-event-copy">
-          <h2>${escapeHtml(copy.title)}</h2>
-          ${(copy.paragraphs || []).map((paragraph) => `<p>${formatEmphasis(paragraph)}</p>`).join("")}
-          <a class="lux-event-meta" href="${escapeHtml(mapHref)}" target="_blank" rel="noopener" title="${escapeHtml(copy.mapTitle)}">${icons.location}${escapeHtml(copy.location)}</a>
-          <a class="lux-event-meta" href="${escapeHtml(event.calendar)}" title="${escapeHtml(copy.calendarTitle)}">${icons.calendar}${escapeHtml(copy.date)}</a>
-          <p><strong>${escapeHtml(copy.tagline)}</strong></p>
-          <p>${escapeHtml(copy.closing)}</p>
-          <a class="lux-narrative-link lux-event-detail-link" href="${escapeHtml(newsHref)}" data-event-open="${escapeHtml(event.id)}">${escapeHtml(copy.detail)}${icons.arrow}</a>
-        </div>
-      </div>
-    </article>`;
-  };
-
-  section.innerHTML = `
-    <div class="lux-latest-event-carousel" role="region" aria-roledescription="carousel" aria-label="${escapeHtml(carouselLabels.carousel)}">
-      <div class="lux-latest-event-viewport">
-        <div class="lux-latest-event-track">${events.map(renderSlide).join("")}</div>
-        ${events.length > 1 ? `<div class="lux-event-carousel-controls">
-          <button type="button" data-event-carousel-step="-1" aria-label="${escapeHtml(carouselLabels.previous)}">${icons.previous}</button>
-          <span aria-live="polite"><b>1</b> / ${events.length}</span>
-          <button type="button" data-event-carousel-step="1" aria-label="${escapeHtml(carouselLabels.next)}">${icons.next}</button>
-        </div>` : ""}
-      </div>
-      ${events.length > 1 ? `<div class="lux-event-thumbnails" role="tablist" aria-label="${escapeHtml(carouselLabels.carousel)}">
-        ${events.map((event, index) => `<button type="button" role="tab" data-event-carousel-index="${index}" aria-selected="${index === 0}" aria-label="${escapeHtml(`${carouselLabels.select} ${event[lang].title}`)}"><img width="160" height="163" loading="lazy" fetchpriority="low" decoding="async" src="${escapeHtml(event.thumbnail || event.displayPoster || event.poster)}" alt=""></button>`).join("")}
-      </div>` : ""}
-    </div>`;
-
-  if (location.hash === "#meet-us") section.scrollIntoView({block: "start"});
-  if (events.length < 2) return;
-  const carousel = section.querySelector(".lux-latest-event-carousel");
+  const carousel = document.querySelector("[data-latest-event] .lux-latest-event-carousel");
+  if (!carousel) return;
   const track = carousel.querySelector(".lux-latest-event-track");
   const slides = [...track.children];
+  if (slides.length < 2) return;
   const counter = carousel.querySelector(".lux-event-carousel-controls b");
   const thumbnails = [...carousel.querySelectorAll("[data-event-carousel-index]")];
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;

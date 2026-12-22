@@ -524,7 +524,7 @@ const backgroundObserver = "IntersectionObserver" in window ? new IntersectionOb
       loadLuxBackground(target);
       observer.unobserve(target);
     });
-  }, { rootMargin: luxIsMobile ? "500px" : "400px" }) : null;
+  }, { rootMargin: luxIsMobile && !luxSaveData ? "1100px 500px" : "400px" }) : null;
 const observeLuxBackground = element => {
   if (element.matches(".cooperation-banner")) return loadLuxBackground(element);
   return backgroundObserver ? backgroundObserver.observe(element) : loadLuxBackground(element);
@@ -582,7 +582,7 @@ if ("IntersectionObserver" in window) {
       target.loading = "eager";
       observer.unobserve(target);
     });
-  }, { rootMargin: luxIsMobile ? "300px 0px" : "1000px 0px" });
+  }, { rootMargin: luxIsMobile && luxSaveData ? "300px 0px" : "1000px 0px" });
   const observeImages = root => {
     const images = [...root.querySelectorAll(luxNativeLazyImages)];
     if (root.matches?.(luxNativeLazyImages)) images.push(root);
@@ -648,7 +648,6 @@ if (luxDeferredScripts) {
   };
   const loadHomeEvents = () => eventLoading ||= loadCatalog("events")
     .then(() => loadScript(deferredUrl("event-utils.js")))
-    .then(() => loadScript(deferredUrl("events.js")))
     .catch((error) => { eventLoading = null; throw error; });
   const loadDeferredScripts = () => {
     if (loading) return loading;
@@ -671,7 +670,6 @@ if (luxDeferredScripts) {
     }, { rootMargin: "600px" });
     document.querySelectorAll("[data-reader-open]").forEach((trigger) => readerObserver.observe(trigger));
   }
-  loadHomeEvents().catch(() => {});
   document.addEventListener("click", (event) => {
     const trigger = event.target.closest?.("[data-reader-open]");
     if (!trigger || loaded) return;
@@ -1003,7 +1001,7 @@ const initLuxScrollReveal = (root = document) => {
     "[hidden]", "[aria-hidden=true]", "nav", ".lux-header", ".lux-footer", ".lux-newsletter",
     ".timeline", ".lux-home-timeline", ".vision-intro-rounds", ".lux-gallery-stage", ".lux-flip-orbit", ".lux-service-bento",
     ".lux-home-service-card", ".tc-media", ".tc-contact", ".lux-advantage-item", ".lux-new-filmstrip", ".lux-cert-network-story",
-    ".lux-home-exhibition-card",
+    ".lux-home-exhibition-card", ...(matchMedia("(max-width: 767px)").matches ? ["[data-latest-event]"] : []),
     "[data-about-story]", "[data-chef-carousel]", "[data-exhibition-map]",
     ".lux-product-gallery", ".lux-product-thumb", ".lux-product-storage-gallery", ".lux-product-image-lightbox", ".lux-partnership-lightbox",
     "#sourcing-export", "#market-entry", ".cooperation-banner", ".lux-vision-parallax",

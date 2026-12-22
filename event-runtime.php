@@ -46,6 +46,8 @@ function luxureat_event_record($post) {
     $poster_id = in_array($poster_role, $featured_roles, true) ? get_post_thumbnail_id($post->ID) : ($data['mediaAttachmentIds'][$poster_role] ?? 0);
     $data['displayPosterSrcset'] = $poster_id && !empty($data[$poster_role])
         ? luxureat_origin_upload_images(wp_get_attachment_image_srcset($poster_id, 'full') ?: '') : '';
+    $data['displayPosterMobile'] = $poster_id && !empty($data[$poster_role])
+        ? luxureat_origin_upload_images(wp_get_attachment_image_url($poster_id, 'medium_large') ?: '') : '';
     $data['cardImageHtml'] = '';
     foreach (array('brandCardImage', 'cardImage', 'image') as $role) {
         if (empty($data[$role])) continue;
@@ -78,28 +80,54 @@ function luxureat_event_data($lang) {
     return array('events' => $rows);
 }
 
+function luxureat_home_active_events($events, $today) {
+    $active = array_filter($events, function ($event) use ($today) {
+        return !empty($event['endDate']) && $event['endDate'] >= $today;
+    });
+    usort($active, function ($a, $b) {
+        return strcmp($a['startDate'], $b['startDate']) ?: strcmp($a['endDate'], $b['endDate']) ?: strcmp($a['id'], $b['id']);
+    });
+    return $active;
+}
+
 function luxureat_home_exhibition_strip($content, $lang) {
-    if (strpos($content, 'data-recent-exhibition-strip') === false) return $content;
-    return preg_replace_callback('~(<section\b[^>]*\bdata-recent-exhibition-strip\b[^>]*>)\s*(</section>)~i', function ($match) use ($lang) {
-        $events = array_filter(luxureat_event_data($lang)['events'], function ($event) use ($lang) { return !empty($event[$lang]['title']) && !empty($event['startDate']); });
+    // Replace only empty, published page slots. The featured exhibition sits
+    // below the strip in the initial document, before deferred scripts run.
+    $strip = '(<section\b[^>]*\bdata-recent-exhibition-strip\b[^>]*>)\s*(</section>)';
+    $feature = '(<section\b[^>]*\bdata-latest-event\b[^>]*>)\s*</section>';
+    if (!preg_match('~' . $strip . '~i', $content) && !preg_match('~' . $feature . '~i', $content)) return $content;
+    $events = array_filter(luxureat_event_data($lang)['events'], function ($event) use ($lang) {
+        return !empty($event[$lang]['title']) && !empty($event['startDate']);
+    });
+    $content = preg_replace('~' . $feature . '\s*' . $strip . '~i', '$2$3$1</section>', $content, 1);
+    $content = preg_replace_callback('~' . $feature . '~i', function ($match) use ($lang, $events) {
+        $today = (new DateTimeImmutable('now', new DateTimeZone('Asia/Shanghai')))->format('Y-m-d');
+        $active = luxureat_home_active_events($events, $today);
+        if (!$active) return substr($match[1], 0, -1) . ' hidden></section>';
+        ob_start();
+        include __DIR__ . '/home-events.php';
+        return $match[1] . ob_get_clean() . '</section>';
+    }, $content, 1);
+    return preg_replace_callback('~' . $strip . '~i', function ($match) use ($lang, $events) {
         usort($events, function ($a, $b) { return strcmp($b['startDate'], $a['startDate']) ?: strcmp($a['id'], $b['id']); });
         if (!$events) return substr($match[1], 0, -1) . ' hidden>' . $match[2];
         $cards = '';
         foreach ($events as $index => $event) {
             $copy = $event[$lang];
-            // Match the client-side strip when the editor saves a blank optional override.
+            // A saved but blank override still uses the current article title.
             $card_title = trim($copy['cardTitle'] ?? '');
             if ($card_title === '') $card_title = trim($copy['articleTitle'] ?? '');
             if ($card_title === '') $card_title = $copy['title'];
             $image = $event['cardImageHtml'];
             $loading = $index < 3 ? 'eager' : 'lazy';
+            $priority = $index === 0 ? 'auto' : 'low';
             $sizes = ($loading === 'lazy' ? 'auto, ' : '') . '(max-width: 600px) 240px, 300px';
             if ($image) {
                 $image = preg_replace('/\bsizes="[^"]*"/', 'sizes="' . $sizes . '"', $image);
-                $image = str_replace('loading="lazy"', 'loading="' . $loading . '" fetchpriority="low"', $image);
+                $image = str_replace('loading="lazy"', 'loading="' . $loading . '" fetchpriority="' . $priority . '"', $image);
             } else {
                 $src = $event['brandCardImage'] ?? $event['cardImage'] ?? $event['image'] ?? '';
-                if ($src !== '') $image = '<img loading="' . $loading . '" fetchpriority="low" decoding="async" draggable="false" src="' . esc_url($src) . '" alt="' . esc_attr($card_title) . '">';
+                if ($src !== '') $image = '<img loading="' . $loading . '" fetchpriority="' . $priority . '" decoding="async" draggable="false" src="' . esc_url($src) . '" alt="' . esc_attr($card_title) . '">';
             }
             $href = luxureat_static_url($lang === 'zh' ? 'zh/brand' : 'en/brand') . '#event-' . rawurlencode($event['id']);
             $cards .= '<a class="lux-home-exhibition-card" draggable="false" href="' . esc_url($href) . '">' . $image . '<span><strong>' . esc_html($card_title) . '</strong><time datetime="' . esc_attr($event['startDate']) . '">' . esc_html($copy['date'] ?? $copy['dateIso'] ?? $event['startDate']) . '</time></span></a>';

@@ -146,7 +146,17 @@ function luxureat_page_image_hint() {
     static $done = false;
     if ($done || !isset($GLOBALS['luxureat_font_view'])) return;
     $done = true;
-    echo luxureat_first_view_image_preload($GLOBALS['luxureat_font_view']);
+    $content = $GLOBALS['luxureat_font_view'];
+    echo luxureat_first_view_image_preload($content);
+    // Warm just the first phone slide. The strip can reuse this WP derivative.
+    if (strpos($content, 'data-home-event-poster') === false) return;
+    $tags = new WP_HTML_Tag_Processor($content);
+    while ($tags->next_tag('SOURCE')) {
+        if ($tags->get_attribute('data-home-event-poster') === null) continue;
+        $src = $tags->get_attribute('srcset');
+        if ($src) echo '<link rel="preload" as="image" media="' . esc_attr($tags->get_attribute('media')) . '" href="' . esc_url($src) . '">';
+        break;
+    }
 }
 add_action('wp_head', 'luxureat_page_image_hint', 1);
 
@@ -984,7 +994,7 @@ function luxureat_static_assets() {
         'products' => array('src' => 'assets/js/products.js', 'dependencies' => array('product-data', 'reader-share')),
         'product-compare' => array('src' => 'assets/js/product-compare.js', 'dependencies' => array('reader-share')),
         'buy-soon' => array('src' => 'assets/js/buy-soon.js', 'dependencies' => array()),
-        'events' => array('src' => 'assets/js/events.js', 'dependencies' => array('event-data')),
+        'events' => array('src' => 'assets/js/events.js', 'dependencies' => array()),
         'gallery' => array('src' => 'assets/js/gallery.js', 'dependencies' => array('event-data', 'gallery-data')),
         'journal' => array('src' => 'assets/js/journal.js', 'dependencies' => array('journal-data', 'reader-share')),
         'academy' => array('src' => 'assets/js/academy.js', 'dependencies' => array('academy-index', 'reader-share')),
@@ -1022,6 +1032,9 @@ function luxureat_static_assets() {
         'blog/tartare' => array('image-variants', 'core', 'content-links', 'search', 'chat', 'academy-index', 'reader-share', 'academy'),
         'en/blog/tartare' => array('image-variants', 'core', 'content-links', 'search', 'chat', 'academy-index', 'reader-share', 'academy'),
     );
+    if (in_array($path, array('zh', 'en'), true) && strpos($GLOBALS['luxureat_font_view'] ?? '', 'data-event-carousel-step') !== false) {
+        $assets_by_path[$path][] = 'events';
+    }
     $native = luxureat_static_seo_catalog(false)[$path] ?? null;
     if (isset($native['group'])) $path = $native['cms_source'];
     if ($native && $native['cms_kind'] !== 'page') {
@@ -1576,7 +1589,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => 'ba3af93ee5d569a2f61c9e0113bd1d31c41da3d4',
+        'build' => 'c304c1d192ef3fb2659589bc912bfbfc742bccf7',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&
