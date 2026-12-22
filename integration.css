@@ -15402,3 +15402,9 @@ html:has(.lux-collection-film[popover]) { overflow: hidden; }
   .lux-film-controls button:first-child { margin-right: auto; }
   .lux-film-controls button { width: 36px; height: 36px; pointer-events: auto; }
 }
+
+html[lang^="zh"] .lux-reader-body > .lux-waiting-for-photos {
+  --lux-page-heading: "KingHwa Page Critical", "KingHwa Current View", "KingHwa Page Extra", "Spectral", serif;
+  --lux-zh-headline: var(--lux-page-heading);
+  --lux-zh-body: "ZhiSong Page Critical", "ZhiSong Current View", "ZhiSong Page Extra", "Spectral", serif;
+}

@@ -31,6 +31,23 @@ const applyAcademyCms = () => {
   }
 };
 applyAcademyCms();
+// Start the first two responsive body pictures as soon as the requested
+// article arrives, before mounting its text triggers additional font files.
+function warmAcademyImages(html) {
+  if (!html || !matchMedia("(min-width: 1024px)").matches || navigator.connection?.saveData || /(^|-)2g$/.test(navigator.connection?.effectiveType || "")) return;
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  const images = template.content.querySelectorAll("img[srcset]");
+  for (const image of Array.from(images).slice(0, 2)) {
+    if (image.closest("picture") || !image.srcset || !image.getAttribute("src")) continue;
+    const warm = new Image();
+    warm.fetchPriority = "high";
+    warm.sizes = "min(675px, 60vw)";
+    warm.srcset = image.srcset;
+    warm.src = image.getAttribute("src");
+  }
+}
+
 let academyIndexRequest;
 const ensureAcademyIndex = () => {
   if (window.LUXUREAT_ACADEMY_DATA || !window.LUXUREAT_ACADEMY_URL) return Promise.resolve();
@@ -69,6 +86,7 @@ const loadAcademyArticle = (id) => {
         if (!index) return false;
         window.LUXUREAT_ARTICLE_DATA ||= { articles: {} };
         window.LUXUREAT_ARTICLE_DATA.articles[id] = { ...index, ...record, sections: [] };
+        warmAcademyImages(record.cmsHtml);
         return await loadAcademyReader();
       } catch {
         return false;
@@ -155,13 +173,15 @@ function initCaviarAcademy() {
     ? `blog.html?article=${encodeURIComponent(article.slug)}`
     : `${encodeURIComponent(article.slug)}/`;
 
+  // Share the large covers already loading for nearby cards with the latest rail.
+  const nearby = new Set(articles.slice(0, 3));
   const art = (article, compact = false) => {
     if (!article.image) return `<span class="lux-academy-card-art ${escapeHtml(article.artClass || "is-caviar")}" role="img" aria-label="${escapeHtml(article.imageAlt || article.title)}"></span>`;
     const first = !compact && article === articles[0];
-    const small = compact && article !== articles[0] && article.imageSrcset ? `srcset="${escapeHtml(article.imageSrcset)}" sizes="76px"` : "";
+    const small = compact && !nearby.has(article) && article.imageSrcset ? `srcset="${escapeHtml(article.imageSrcset)}" sizes="76px"` : "";
     return `<img ${first ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async" ${small} src="${escapeHtml(window.luxImageSource(article.image, true))}" alt="${escapeHtml(article.imageAlt || article.title)}">`;
   };
-  list.innerHTML = articles.map((article, index) => `
+  list.innerHTML = articles.map(article => `
     <article class="lux-academy-card lux-reader-card${article.wideCover ? " is-wide-cover" : ""}" data-academy-item data-academy-topic="${escapeHtml(article.topic || "caviar")}" data-academy-search-text="${escapeHtml(`${article.title} ${article.intro} ${article.topicLabel || ""}`.toLowerCase())}">
       <button class="lux-academy-card-media lux-reader-media" type="button" data-reader-open="${lang}-academy-${escapeHtml(article.slug)}" aria-label="${copy.read}: ${escapeHtml(article.title)}">
         ${art(article)}

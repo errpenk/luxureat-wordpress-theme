@@ -1122,6 +1122,7 @@ function initLuxProductDetails() {
       video.removeAttribute('poster');
     });
     body.replaceChildren(template.content);
+    window.luxPrioritizeReaderImages?.(body.firstElementChild, ".lux-product-thumbs img");
     window.dispatchEvent(new Event("lux:product-rendered"));
     window.luxTrack?.("view_item", {
       currency: product.currency,
