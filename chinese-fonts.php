@@ -58,7 +58,22 @@ function luxureat_chinese_font_head($route, $detail = false) {
         $pattern = luxureat_font_range_pattern($manifest['coverage'][$file] ?? '');
         if ($pattern) $needed[$role] = preg_replace($pattern, '', $text[$role]);
     }
-    $css = file_get_contents($directory . 'fonts.css');
+    // Keep headings on their exact first-view path. Body text already in
+    // a page pack does not need an additional broad Unicode shard.
+    $packs = '';
+    $group = $detail ? 'reader' : $route . '-more';
+    foreach (array('heading'=>array('KingHwa Page Extra', 700), 'body'=>array('ZhiSong Page Extra', 400)) as $role=>$face) {
+        foreach (array('shared', 'menu', $group) as $prefix) {
+            $name = $prefix . '-' . $role . '.woff2';
+            if (!isset($manifest['versions'][$name])) continue;
+            $range = $manifest['coverage'][$name];
+            $src = esc_url($base . $name . '?v=' . $manifest['versions'][$name]);
+            $packs .= '@font-face{font-family:"' . $face[0] . '";font-weight:' . $face[1] . ';font-style:normal;font-display:swap;src:url("' . $src . '") format("woff2");unicode-range:' . $range . '}';
+            if ($role === 'body') $needed[$role] = preg_replace(luxureat_font_range_pattern($range), '', $needed[$role]);
+        }
+    }
+    $needs_ranges = preg_match('/[^\x{0000}-\x{00ff}]/u', implode('', $needed));
+    $css = $needs_ranges ? file_get_contents($directory . 'fonts.css') : '';
     preg_match_all('~@font-face\{font-family:"([^"]+)";font-weight:(\d+);[^}]*src:url\("((heading|body)-\d+\.woff2\?v=[a-f0-9]+)"\)[^}]*unicode-range:([^}]+)\}~', $css, $faces, PREG_SET_ORDER);
     $early = ''; $heading_missing = false;
     $subset = luxureat_heading_subset($needed['heading'], $directory);
@@ -95,7 +110,7 @@ function luxureat_chinese_font_head($route, $detail = false) {
     }
     $latin = base64_encode(file_get_contents($directory . 'latin.woff2'));
     echo '@font-face{font-family:Spectral;font-weight:400;font-style:normal;font-display:swap;src:url("data:font/woff2;base64,' . $latin . '") format("woff2");unicode-range:U+0-FF}';
-    echo $early . 'html[lang^="zh"]{--lux-page-heading:"KingHwa Page Critical","KingHwa Current View","KingHwa Old Song Site","Spectral",serif!important;--lux-zh-headline:var(--lux-page-heading)!important;--lux-zh-body:"ZhiSong Page Critical","ZhiSong Current View","LuxurEat ZhiSong Site","Spectral",serif!important}html[lang^="zh"].lux-font-pending h1{visibility:hidden}</style>';
+    echo $early . $packs . 'html[lang^="zh"]{--lux-page-heading:"KingHwa Page Critical","KingHwa Current View","KingHwa Page Extra","KingHwa Old Song Site","Spectral",serif!important;--lux-zh-headline:var(--lux-page-heading)!important;--lux-zh-body:"ZhiSong Page Critical","ZhiSong Current View","ZhiSong Page Extra","LuxurEat ZhiSong Site","Spectral",serif!important}html[lang^="zh"].lux-font-pending h1{visibility:hidden}</style>';
     $requests = array(array('700 16px "KingHwa Page Critical"', $text['heading']), array('400 16px Spectral', $text['heading']));
     if ($heading_missing) $requests[] = array('700 16px "KingHwa Current View"', $needed['heading']);
     $script = file_get_contents(__DIR__ . '/assets/js/chinese-font-wait.js');

@@ -1761,6 +1761,10 @@ function initLuxRecipePagination() {
   });
 }
 
+// Set the initial recipe page before journal.js fills the second page.
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initLuxRecipePagination);
+else initLuxRecipePagination();
+
 function initLuxRecipePanels() {
   const buttons = [...document.querySelectorAll("[data-recipe-panel-open]")];
   const panels = [...document.querySelectorAll("[data-recipe-panel]")];
@@ -1981,7 +1985,6 @@ document.addEventListener("DOMContentLoaded", () => {
   initLuxGiftScroller();
   initLuxPartnershipLightbox();
   initLuxRecipePanels();
-  initLuxRecipePagination();
   initLuxRecipeCtas();
   initLuxAwardLightbox();
   initLuxSectionFlips();

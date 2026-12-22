@@ -79,6 +79,8 @@ function luxureat_cms_responsive_images($content) {
                     if ($mobile && !$tags->get_attribute('data-lux-responsive-bg')) {
                         $background_id = substr(hash('sha256', $match[2]), 0, 16);
                         $tags->set_attribute('data-lux-responsive-bg', $background_id);
+                        $tags->set_attribute('data-lux-bg-phone', luxureat_origin_upload_images($mobile));
+                        $tags->set_attribute('data-lux-bg-full', $match[2]);
                         $quoted = str_replace('<', '\\3c ', wp_json_encode(luxureat_origin_upload_images($mobile), JSON_UNESCAPED_SLASHES));
                         $mobile_backgrounds .= '[data-lux-responsive-bg="' . $background_id . '"]{background-image:url(' . $quoted . ')!important}';
                     }
@@ -113,6 +115,16 @@ function luxureat_first_view_image_preload($content, $product = false) {
         // A picture's authored source selection must stay with the browser.
         if ($tag === 'PICTURE') return '';
         if ($product && ($tag !== 'IMG' || $tags->get_attribute('data-product-main-image') === null)) continue;
+        if ($tags->get_attribute('data-lux-responsive-bg')) {
+            // Use the very same URLs and breakpoint as the generated CSS.
+            $phone = $tags->get_attribute('data-lux-bg-phone');
+            $full = $tags->get_attribute('data-lux-bg-full');
+            if (!$phone || !$full) return '';
+            $hint = '<link rel="preload" as="image" fetchpriority="high"';
+            if ($phone === $full) return $hint . ' href="' . esc_url($full) . '">';
+            return $hint . ' media="(max-width:767px)" href="' . esc_url($phone) . '">'
+                . $hint . ' media="not all and (max-width:767px)" href="' . esc_url($full) . '">';
+        }
         if ($tag === 'VIDEO') {
             if (!$tags->get_attribute('poster') || !preg_match('/(?:^|\s)lux-hero-video(?:\s|$)/', (string) $tags->get_attribute('class'))) return '';
             return '<link rel="preload" as="image" fetchpriority="high" href="' . esc_url($tags->get_attribute('poster')) . '">';
@@ -148,6 +160,8 @@ function luxureat_early_page_assets($route) {
         '/integration.css?ver=' . filemtime($directory . '/integration.css'),
         '/assets/css/tailwind-' . ($route === 'index' ? 'home' : 'site') . '.css?v=20261205-soy-seo-performance2',
     );
+    $styles[] = '/assets/css/newsletter.css?v=20261205-soy-seo-performance2';
+    $styles[] = '/assets/css/buttons.css?ver=' . filemtime($directory . '/assets/css/buttons.css');
     if ($route === 'index') $styles[] = '/assets/css/home-editorial.css?v=' . filemtime($directory . '/assets/css/home-editorial.css');
     foreach ($styles as $path) echo '<link rel="preload" as="style" href="' . esc_url($base . $path) . '">';
 }
@@ -1562,7 +1576,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => '27411e08ed290c7894d94e29828ccfb31c9f47da',
+        'build' => '54072aedd812e8ca55b238ad1f0cb8ad490212b1',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&

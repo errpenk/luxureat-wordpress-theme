@@ -33,6 +33,8 @@ function luxureat_page_background_css($post, $route) {
     if (!is_array($mapping)) return '';
     $css = '';
     $mobile_css = '';
+    $hints = '';
+    $hero = array('china-market-insights'=>'china-market-hero', 'import-export-services'=>'china-services-hero')[basename($route)] ?? '';
     foreach (luxureat_page_background_roles($route) as $role) {
         if (empty($mapping[$role])) continue;
         $url = luxureat_product_attachment_url($mapping[$role], 'image');
@@ -40,9 +42,15 @@ function luxureat_page_background_css($post, $route) {
         $quoted = wp_json_encode($url, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         $css .= '--lux-bg-' . $role . ':url(' . str_replace('<', '\\3c ', $quoted) . ');';
         $mobile = wp_get_attachment_image_url($mapping[$role], 'medium_large');
+        if ($hero && ($role === $hero || $role === $hero . '-mobile')) {
+            $phone = $role !== $hero;
+            $media = $phone ? '(max-width:640px)' : 'not all and (max-width:640px)';
+            $src = $phone && $mobile ? luxureat_origin_upload_images($mobile) : $url;
+            $hints .= '<link rel="preload" as="image" fetchpriority="high" media="' . $media . '" href="' . esc_url($src) . '">';
+        }
         if ($mobile) $mobile_css .= '--lux-bg-' . $role . ':url(' . str_replace('<', '\\3c ', wp_json_encode(luxureat_origin_upload_images($mobile), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) . ');';
     }
-    return $css === '' ? '' : '<style id="luxureat-page-backgrounds">:root{' . $css . '}@media(max-width:640px){:root{' . $mobile_css . '}}</style>';
+    return $css === '' ? '' : $hints . '<style id="luxureat-page-backgrounds">:root{' . $css . '}@media(max-width:640px){:root{' . $mobile_css . '}}</style>';
 }
 
 add_action('wp_head', function () {
