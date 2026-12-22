@@ -4842,8 +4842,9 @@ html[lang^="zh"] .lux-event-reader-intro h2 {
   color: #101010;
   font-weight: 800;
 }
-[data-reader-id$="-harvest"] #lux-reader-section-0 .lux-reader-indent-quote strong {
-  color: var(--lux-action-link, #005b55);
+[data-reader-id$="-harvest"] :is(#lux-reader-section-0, #lux-reader-section-1) .lux-reader-indent-quote {
+  & > p > strong:only-child { color: var(--lux-action-link, #005b55); }
+  & > p + p:has(> strong:only-child) { padding-block-start: 1lh; }
 }
 .lux-home-hero-mark {
   display: block;
