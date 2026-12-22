@@ -7,7 +7,7 @@ const luxShareAsset = (path) => {
 window.luxInitReaderShare = (reader, body, lang, options = {}) => {
   if (reader.dataset.shareReady) return;
   reader.dataset.shareReady = "true";
-  if (!document.querySelector('link[href*="reader-share.css"]')) {
+  if (!document.querySelector('link[href*="reader-share.css"], style[data-lux-blog="reader"]')) {
     const styles = document.createElement("link");
     styles.rel = "stylesheet";
     styles.href = luxShareAsset("css/reader-share.css");

@@ -160,6 +160,7 @@ function luxureat_early_page_assets($route) {
     $directory = get_template_directory();
     $base = get_template_directory_uri();
     if ($route === 'index' && is_file($directory . '/home.css')) return;
+    if ($route === 'blog' && !empty($GLOBALS['luxureat_inline_blog'])) return;
     $styles = array(
         '/integration.css?ver=' . luxureat_asset_version($directory . '/integration.css'),
         '/assets/css/tailwind-' . ($route === 'index' ? 'home' : 'site') . '.css?v=20261205-soy-seo-performance2',
@@ -175,6 +176,18 @@ function luxureat_early_page_assets($route) {
 function luxureat_home_styles() {
     $css = file_get_contents(__DIR__ . '/home.css');
     echo '<style data-lux-home-styles>' . str_replace('__THEME__', esc_url(get_template_directory_uri()), $css) . '</style>';
+}
+
+// Only the two listing templates opt in. Never suppress the detail page
+// sheets, or the source theme's styles when built files aren't present.
+function luxureat_prepare_blog_styles() {
+    $GLOBALS['luxureat_inline_blog'] = is_readable(__DIR__ . '/blog-base.css') && is_readable(__DIR__ . '/blog-reader.css');
+}
+
+function luxureat_blog_styles($layer) {
+    $file = $layer === 'base' ? '/blog-base.css' : '/blog-reader.css';
+    $styles = str_replace('__THEME__', esc_url(get_template_directory_uri()), file_get_contents(__DIR__ . $file));
+    return '<style data-lux-blog="' . $layer . '">' . $styles . '</style>';
 }
 
 require_once __DIR__ . '/page-migration.php';
@@ -1163,10 +1176,16 @@ function luxureat_static_assets() {
             if (in_array($path, array('zh/blog', 'en/blog'), true) && !isset($_GET['topic']) && !isset($_GET['q']) && !isset($_GET['article'])) {
                 $cards = (array) $academy['articles'];
                 $first = reset($cards);
-                luxureat_desktop_card_hint($first['image'] ?? '');
+                $cover = $first['image'] ?? '';
+                luxureat_desktop_card_hint($cover);
+                // The first full card uses this exact URL even on small screens.
+                // Keep its request behind the welcome and hero until it is visible.
+                if ($cover) add_action('wp_head', function () use ($cover) {
+                    echo '<link rel="preload" as="image" media="(max-width: 767px)" fetchpriority="low" href="' . esc_url($cover) . '">';
+                }, 2);
             }
             $academy['topicIntros'] = luxureat_blog_index_intros($academy_lang);
-            wp_add_inline_script('luxureat-academy-index', 'window.LUXUREAT_ACADEMY_DATA = ' . wp_json_encode($academy, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . '; window.LUXUREAT_ARTICLE_DATA = window.LUXUREAT_ARTICLE_DATA || {articles:{}}; Object.assign(window.LUXUREAT_ARTICLE_DATA.articles, window.LUXUREAT_ACADEMY_DATA.articles);');
+            wp_add_inline_script('luxureat-academy-index', 'window.LUXUREAT_ACADEMY_DATA = ' . wp_json_encode($academy, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . '; window.LUXUREAT_ARTICLE_DATA = window.LUXUREAT_ARTICLE_DATA || {articles:{}}; Object.assign(window.LUXUREAT_ARTICLE_DATA.articles, window.LUXUREAT_ACADEMY_DATA.articles);');
             continue;
         }
         $script = $catalog[$handle];
@@ -1273,6 +1292,10 @@ function luxureat_static_filter_plugin_style($html, $handle) {
     $path = luxureat_static_current_path();
     $aliases = luxureat_static_aliases();
     $path = isset($aliases[$path]) ? $aliases[$path] : ($path === '' ? 'zh' : $path);
+    if (!empty($GLOBALS['luxureat_inline_blog'])) {
+        if ($handle === 'luxureat-integration') return luxureat_blog_styles('reader');
+        if (in_array($handle, array('luxureat-buttons', 'luxureat-reader-share'), true)) return '';
+    }
     if (in_array($path, array('zh', 'en', '__home'), true) && is_file(__DIR__ . '/home.css') &&
         in_array($handle, array('luxureat-integration', 'luxureat-buttons'), true)) return '';
     if (isset(luxureat_static_routes()[$path]) && in_array($handle, array('wc-blocks-style', 'woocommerce-inline'), true)) {
@@ -1645,7 +1668,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => '3df210b495cccb9eb1c105ec1a616532d111b590',
+        'build' => '92bd7ed7568698ae6b065ccf6c3697e6025b3b5d',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&
