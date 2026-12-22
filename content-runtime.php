@@ -214,6 +214,14 @@ function luxureat_gallery_data($language) {
     return $result;
 }
 
+function luxureat_gallery_collection_fields($copy) {
+    $fields = array('galleryTitle' => '合集标题', 'city' => '合集地点', 'subtitle' => '合集说明');
+    if (isset($copy['productUrl']) || isset($copy['blogUrl'])) {
+        $fields += array('flag' => '旗帜图标名', 'productLabel' => '产品链接文字', 'productUrl' => '产品站内路径', 'blogLabel' => '博客链接文字', 'blogUrl' => '博客站内路径');
+    }
+    return $fields;
+}
+
 add_action('add_meta_boxes_post', function ($post) {
     if (get_post_meta($post->ID, '_luxureat_kind', true) !== 'gallery') return;
     add_meta_box('luxureat-gallery-presentation', 'LuxurEat 画廊展示', function ($post) {
@@ -226,7 +234,7 @@ add_action('add_meta_boxes_post', function ($post) {
             echo '<p><label>' . esc_html($label) . '<br><input name="luxureat_gallery[' . esc_attr($key) . ']" value="' . esc_attr($data[$key] ?? '') . '"></label></p>';
         }
         echo '<p><label>地点（本语种）<br><input class="widefat" name="luxureat_gallery[place]" value="' . esc_attr($data['place'][$lang] ?? '') . '"></label></p>';
-        if (isset($data['collection'])) foreach (array('galleryTitle' => '合集标题', 'city' => '合集地点', 'subtitle' => '合集说明') as $key => $label) {
+        if (isset($data['collection'])) foreach (luxureat_gallery_collection_fields($data['collection'][$lang] ?? array()) as $key => $label) {
             echo '<p><label>' . esc_html($label) . '（本语种）<br><input class="widefat" name="luxureat_gallery[collection][' . esc_attr($key) . ']" value="' . esc_attr($data['collection'][$lang][$key] ?? '') . '"></label></p>';
         }
     }, 'post', 'normal');
@@ -253,9 +261,13 @@ function luxureat_gallery_editor_data($post, $input) {
     }
     if (isset($input['collection']) && isset($data['collection'])) {
         if (!is_array($input['collection'])) return new WP_Error('luxureat_gallery_fields', 'Invalid collection fields.');
-        foreach (array('galleryTitle', 'city', 'subtitle') as $key) if (isset($input['collection'][$key])) {
+        $lang = get_post_meta($post->ID, '_luxureat_lang', true);
+        foreach (luxureat_gallery_collection_fields($data['collection'][$lang] ?? array()) as $key => $label) if (isset($input['collection'][$key])) {
             if (!is_string($input['collection'][$key])) return new WP_Error('luxureat_gallery_fields', 'Invalid collection field.');
-            $data['collection'][get_post_meta($post->ID, '_luxureat_lang', true)][$key] = sanitize_text_field($input['collection'][$key]);
+            $value = sanitize_text_field($input['collection'][$key]);
+            if ($value !== '' && in_array($key, array('productUrl', 'blogUrl'), true) && !preg_match('~^/(?![/\\\\])\S+$~D', $value)) return new WP_Error('luxureat_gallery_fields', 'Invalid internal link.');
+            if ($key === 'flag' && $value !== '' && !preg_match('/^[a-z-]+$/D', $value)) return new WP_Error('luxureat_gallery_fields', 'Invalid flag.');
+            $data['collection'][$lang][$key] = $value;
         }
     }
     return $data;
@@ -281,7 +293,7 @@ add_action('save_post_post', function ($id, $post) {
 }, 10, 2);
 
 add_action('admin_notices', function () {
-    if (($_GET['luxureat_gallery_error'] ?? '') === '1') echo '<div class="notice notice-error"><p>画廊展示字段未保存：请检查尺寸、顺序、活动 ID 和日期。也可能已被另一窗口修改；原有展示字段已保留，请重新载入后再编辑。</p></div>';
+    if (($_GET['luxureat_gallery_error'] ?? '') === '1') echo '<div class="notice notice-error"><p>画廊展示字段未保存：请检查尺寸、顺序、活动 ID、日期、图标和站内链接。也可能已被另一窗口修改；原有展示字段已保留，请重新载入后再编辑。</p></div>';
 });
 
 function luxureat_news_date($post, $language) {

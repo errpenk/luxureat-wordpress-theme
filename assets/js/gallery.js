@@ -42,10 +42,20 @@
   const pageHref = (page) => location.protocol === "file:" || location.pathname.endsWith(".html")
     ? `${page}.html`
     : `${lang === "zh" ? "/" : "/en/"}${page}/`;
-  const relatedLinks = (collection, className, eventId = "sial-paris-2026") => {
+  const legacyCollection = (copy) => !("productUrl" in copy || "blogUrl" in copy);
+  const collectionLinks = (copy) => {
+    // Older collections predate the WordPress link fields. An explicitly empty field stays empty.
+    if (legacyCollection(copy)) {
+      return [[`${pageHref("blog")}#olive-academy`, lang === "zh" ? "橄榄油学院" : "Olive Oil Academy"], [`${pageHref("product")}?category=olive-oil#product-catalogue`, lang === "zh" ? "橄榄油产品" : "Olive Oil Products"]];
+    }
+    return [[copy.productUrl, copy.productLabel], [copy.blogUrl, copy.blogLabel]]
+      .filter(([url, label]) => label && typeof url === "string" && /^\/(?![\/\\])\S+$/.test(url));
+  };
+  const relatedLinks = (collection, className, eventId) => {
     const links = collection
-      ? [[`${pageHref("blog")}#olive-academy`, lang === "zh" ? "橄榄油学院" : "Olive Oil Academy"], [`${pageHref("product")}?category=olive-oil#product-catalogue`, lang === "zh" ? "橄榄油产品" : "Olive Oil Products"]]
+      ? collectionLinks(events.get(eventId)[lang])
       : [[eventHref({ eventId }), lang === "zh" ? "展会详情" : "Event details"], [pageHref("product"), lang === "zh" ? "我们的产品" : "Our Products"]];
+    if (!links.length) return "";
     const label = className === "lux-gallery-caption-related" ? "" : `<span>${lang === "zh" ? "相关搜索：" : "Related searches: "}</span>`;
     return `<nav class="${className}" aria-label="${lang === "zh" ? "相关搜索" : "Related searches"}">${label}${links.map(([href, name]) => `<a href="${escapeHtml(href)}">${escapeHtml(name)} <span aria-hidden="true">→</span></a>`).join("")}</nav>`;
   };
@@ -112,8 +122,11 @@
         ? `<p>${media.eventId === "sial-paris-2026" ? (lang === "zh" ? "记录 SIAL Paris 2026 巴黎展会的意大利美食与现场交流。" : "Italian food and conversations at SIAL Paris 2026.") : (lang === "zh" ? "记录 FHC 上海 2026 展台的产品品鉴与现场交流。" : "Product tastings and conversations at FHC Shanghai 2026.")}</p>`
         : `<p>${escapeHtml(placeName(media))} · ${escapeHtml(count)} ${lang === "zh" ? "条记录" : count === 1 ? "record" : "records"}</p>`;
     const related = collection || ["sial-paris-2026", "fhc-shanghai-2026"].includes(media.eventId) ? relatedLinks(collection, "lux-gallery-related", media.eventId) : "";
-    const flag = collection ? "italy.svg" : media.eventId === "sial-paris-2026" ? "france.svg" : media.eventId === "fhc-shanghai-2026" ? "china.svg" : "";
-    return `<section class="lux-gallery-event${collection ? " lux-gallery-collection" : ""}" id="${collection ? "olive-oil-origin" : escapeHtml(`event-${media.eventId}`)}" aria-label="${escapeHtml(name)}"><div class="lux-gallery-event-heading"><div>${flag ? `<img class="lux-gallery-event-flag" src="${escapeHtml(new URL(flag, flagBase).href)}" alt="" width="52" height="52">` : ""}<h2>${escapeHtml(name)}</h2>${headingDetail}</div></div><div class="lux-gallery-grid">${items.map(card).join("")}</div>${related}</section>`;
+    const copy = eventFor(media)?.[lang];
+    const legacy = collection && legacyCollection(copy);
+    const collectionFlag = /^[a-z-]+$/.test(copy?.flag || "") ? `${copy.flag}.svg` : "";
+    const flag = collection ? (legacy ? "italy.svg" : collectionFlag) : media.eventId === "sial-paris-2026" ? "france.svg" : media.eventId === "fhc-shanghai-2026" ? "china.svg" : "";
+    return `<section class="lux-gallery-event${collection ? " lux-gallery-collection" : ""}" id="${legacy ? "olive-oil-origin" : escapeHtml(`event-${media.eventId}`)}" aria-label="${escapeHtml(name)}"><div class="lux-gallery-event-heading"><div>${flag ? `<img class="lux-gallery-event-flag" src="${escapeHtml(new URL(flag, flagBase).href)}" alt="" width="52" height="52">` : ""}<h2>${escapeHtml(name)}</h2>${headingDetail}</div></div><div class="lux-gallery-grid">${items.map(card).join("")}</div>${related}</section>`;
   };
 
   const filterMatches = () => {
@@ -184,7 +197,7 @@
     const href = eventHref(media);
     const eventTitle = (eventCopy?.galleryTitle || eventCopy?.articleTitle || "").split("·")[0].trim();
     caption.innerHTML = event?.galleryCollection
-      ? `<p class="lux-gallery-chapter-title">${escapeHtml(title)}</p>${relatedLinks(true, "lux-gallery-caption-related")}`
+      ? `<p class="lux-gallery-chapter-title">${escapeHtml(title)}</p>${relatedLinks(true, "lux-gallery-caption-related", media.eventId)}`
       : `<div class="lux-gallery-caption-top">${index + 1} / ${eventSequence.length}</div><p>${escapeHtml(placeName(media))}${eventCopy?.date ? ` · ${escapeHtml(eventCopy.date)}` : ""}</p>${href ? `<a href="${escapeHtml(href)}" data-event-open="${escapeHtml(media.eventId)}">${lang === "zh" ? "了解" : "Explore"} ${escapeHtml(eventTitle)} <span aria-hidden="true">→</span></a>` : ""}`;
     previous.disabled = index <= 0;
     next.disabled = index >= eventSequence.length - 1;
