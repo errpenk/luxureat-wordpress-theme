@@ -147,6 +147,9 @@ function luxureat_render_product_detail($id, $lang) {
     <?php echo $product['trailHtml']; ?>
     <div class="lux-product-gallery<?php echo $elixir ? ' is-elixir' : (($product['category'] ?? '') === 'caviar' ? ' is-caviar' : ''); ?>">
         <?php if ($gallery): ?>
+        <?php if (!empty($product['collectionFilm'])): ?>
+        <span hidden data-collection-clip="<?php echo esc_url($product['collectionFilm']['src']); ?>" data-cover="<?php echo esc_url($product['collectionFilm']['poster']); ?>"></span>
+        <?php endif; ?>
         <div class="lux-product-thumbs" aria-label="<?php echo esc_attr($copy('产品图片', 'Product images')); ?>">
             <?php foreach (array_keys($gallery) as $index => $src): ?>
             <button type="button" class="lux-product-thumb<?php if (!$index) echo ' is-active'; ?>" data-product-gallery="<?php echo $index; ?>" aria-label="<?php echo esc_attr($product['title'] . ' ' . ($index + 1)); ?>">

@@ -1,6 +1,8 @@
 <?php
 defined('ABSPATH') || exit;
 
+require_once __DIR__ . '/collection-film.php';
+
 // Public URL contract only. The WordPress catalogue defines labels and membership.
 function luxureat_category_slugs() {
     return array('caviar'=>'caviar', 'truffle'=>'truffle', 'truffelixir'=>'flavoured-syrups',
@@ -239,7 +241,7 @@ function luxureat_category_content($content, $lang, $route) {
             return $parts[1].esc_html($guide['title']).'</h3>'.$parts[2].esc_html($guide['excerpt']).'</p><a class="'.esc_attr($parts[3]).'" href="'.esc_url($guide['url']).'">'.($lang==='zh'?'阅读指南':'Read the guide').'</a>';
         }, $m[0], 1);
     }, $content, 1);
-    return $content;
+    return luxureat_collection_film_hero($content, $current, $lang, $meta['label']);
 }
 
 function luxureat_category_redirect() {

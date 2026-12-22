@@ -802,6 +802,10 @@ function luxureat_content_body($request) {
         foreach (array('details', 'descriptionSections', 'detailDescription', 'videoIds', 'showcaseVideoIds') as $unused) unset($resolved[$unused]);
         $route = get_post_meta($post->ID, '_luxureat_route', true);
         $resolved['trailHtml'] = is_string($route) && $route !== '' ? luxureat_catalogue_trail_html($route) : '';
+        if (function_exists('luxureat_collection_film')) {
+            $film = luxureat_collection_film($resolved['category'] ?? '', $resolved['id']);
+            if ($film) $resolved['collectionFilm'] = $film;
+        }
         $fields['product'] = array_merge($resolved, array('bodySlots' => $slots));
     }
     if ($kind === 'news') $fields = array_merge(array_intersect_key($news, array_flip(array('author', 'sourceUrl'))), array(

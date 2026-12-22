@@ -405,6 +405,75 @@ function luxProductBodyHtml(html) {
 }
 
 // Bind the same controls to the WordPress permalink and the catalogue dialog.
+function luxCollectionPlayer(container, lang) {
+  const film = container.querySelector("video");
+  const zh = lang === "zh";
+  const controls = document.createElement("div");
+  controls.className = "lux-film-controls";
+  const action = (label, path, handler) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    const set = (text, icon) => {
+      button.setAttribute("aria-label", text);
+      button.title = text;
+      button.innerHTML = `<svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${icon}"/></svg>`;
+    };
+    set(label, path);
+    button.addEventListener("click", handler);
+    controls.append(button);
+    return set;
+  };
+  let visible = false;
+  let automatic = !matchMedia("(prefers-reduced-motion: reduce)").matches && !navigator.connection?.saveData;
+  const play = () => film.play().catch(() => { /* Keep the play button available on low-power devices. */ });
+  const toggle = () => {
+    automatic = film.paused;
+    if (film.paused) play();
+    else film.pause();
+  };
+  const playIcon = "M6 4l13 8-13 8z";
+  const setPlay = action(zh ? "播放" : "Play", playIcon, toggle);
+  film.addEventListener("playing", () => setPlay(zh ? "暂停" : "Pause", "M8 5v14M16 5v14"));
+  film.addEventListener("pause", () => setPlay(zh ? "播放" : "Play", playIcon));
+  const speaker = "M3 9h4l5-4v14l-5-4H3z";
+  const mute = speaker + "M16 10l5 5m0-5-5 5";
+  const setSound = action(zh ? "开启声音" : "Unmute", mute, () => { film.muted = !film.muted; });
+  film.addEventListener("volumechange", () => {
+    if (film.muted) setSound(zh ? "开启声音" : "Unmute", mute);
+    else setSound(zh ? "静音" : "Mute", speaker + "M16 8q4 4 0 8M19 5q7 7 0 14");
+  });
+  const expand = "M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5";
+  if (document.fullscreenEnabled) {
+    const setScreen = action(zh ? "全屏" : "Fullscreen", expand, () => {
+      const request = document.fullscreenElement ? document.exitFullscreen() : container.requestFullscreen();
+      request.catch(() => { film.controls = true; });
+    });
+    container.addEventListener("fullscreenchange", () => {
+      if (document.fullscreenElement === container) setScreen(zh ? "退出全屏" : "Exit fullscreen", "M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5");
+      else setScreen(zh ? "全屏" : "Fullscreen", expand);
+    });
+  } else if (film.webkitEnterFullscreen) {
+    action(zh ? "全屏" : "Fullscreen", expand, () => film.webkitEnterFullscreen());
+  }
+  film.controls = false;
+  film.muted = true;
+  film.addEventListener("click", toggle);
+  container.append(controls);
+  const sync = () => {
+    if (!visible || document.hidden || document.querySelector("dialog.lux-welcome[open], .lux-product-detail:not([hidden])")) film.pause();
+    else if (automatic && film.paused) play();
+  };
+  document.addEventListener("visibilitychange", sync);
+  document.querySelector("dialog.lux-welcome")?.addEventListener("close", sync);
+  new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= .25;
+      sync();
+    }, { threshold: .25 }).observe(container);
+  } else visible = true;
+}
+
 function luxBindProductGallery(detail, body, lang) {
   const imageLightbox = document.createElement("dialog");
   imageLightbox.className = "lux-product-image-lightbox";
@@ -568,7 +637,23 @@ function luxProductStorageControls(gallery, lang) {
 function luxProductGalleryControls(gallery, lightbox, lang) {
   const thumbs = [...gallery.querySelectorAll("[data-product-gallery]")];
   const main = gallery.querySelector(".lux-product-image");
-  if (thumbs.length < 2 || !main || gallery.querySelector(".lux-product-stage")) return;
+  if (!thumbs.length || !main || gallery.querySelector(".lux-product-stage")) return;
+  const clip = gallery.querySelector("[data-collection-clip]")?.dataset;
+  let filmThumb;
+  if (clip?.collectionClip) {
+    filmThumb = document.createElement("button");
+    filmThumb.type = "button";
+    filmThumb.className = "lux-product-thumb lux-film-thumb";
+    filmThumb.setAttribute("aria-label", lang === "zh" ? "播放系列视频" : "Play collection film");
+    const cover = new Image();
+    cover.src = clip.cover;
+    cover.alt = "";
+    filmThumb.append(cover);
+    thumbs[0].after(filmThumb);
+    thumbs.splice(1, 0, filmThumb);
+    thumbs.forEach((thumb, i) => { thumb.dataset.productGallery = String(i); });
+  }
+  if (thumbs.length < 2) return;
 
   const stage = document.createElement("div");
   stage.className = "lux-product-stage";
@@ -584,11 +669,38 @@ function luxProductGalleryControls(gallery, lightbox, lang) {
   stage.append(nav);
   const count = nav.querySelector("span");
   const rail = gallery.querySelector(".lux-product-thumbs");
+  let player;
+  const showFilm = (active) => {
+    if (!filmThumb) return;
+    if (player) player.pause();
+    const modal = lightbox.open;
+    const enlarged = lightbox.querySelector("img");
+    if (modal) enlarged.hidden = active;
+    stage.classList.toggle("showing-film", active);
+    if (!active) {
+      if (player) player.hidden = true;
+      return;
+    }
+    const next = modal ? lightbox.querySelector("video") : stage.querySelector("video");
+    player = next || document.createElement("video");
+    if (!next) stage.append(player);
+    player.controls = true;
+    player.playsInline = true;
+    player.loop = true;
+    player.muted = true;
+    player.hidden = false;
+    player.poster = clip.cover;
+    player.setAttribute("aria-label", filmThumb.getAttribute("aria-label"));
+    if (player.src !== clip.collectionClip) player.src = clip.collectionClip;
+    player.play().catch(() => {});
+  };
   let index = 0;
   const update = (current) => {
     index = (current + thumbs.length) % thumbs.length;
     const photo = thumbs[index].querySelector("img");
-    if (mainImage.src !== photo.src) {
+    const isFilm = thumbs[index] === filmThumb;
+    showFilm(isFilm);
+    if (!isFilm && mainImage.src !== photo.src) {
       mainImage.srcset = photo.srcset;
       for (const name of ["width", "height"]) {
         if (photo.hasAttribute(name)) mainImage.setAttribute(name, photo.getAttribute(name));
@@ -606,7 +718,7 @@ function luxProductGalleryControls(gallery, lightbox, lang) {
     const box = rail.getBoundingClientRect();
     const item = thumbs[index].getBoundingClientRect();
     rail.scrollTop += Math.min(0, item.top - box.top) || Math.max(0, item.bottom - box.bottom);
-    if (lightbox.open) {
+    if (lightbox.open && !isFilm) {
       const enlarged = lightbox.querySelector("img");
       enlarged.src = photo.src;
       enlarged.alt = photo.alt;
@@ -618,6 +730,7 @@ function luxProductGalleryControls(gallery, lightbox, lang) {
   nav.querySelector(".lux-product-prev").addEventListener("click", () => move(-1));
   nav.querySelector(".lux-product-next").addEventListener("click", () => move(1));
   const onKey = (event) => {
+    if (event.target?.tagName === "VIDEO") return;
     if (event.altKey || event.ctrlKey || event.metaKey || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
     event.preventDefault();
     move(event.key === "ArrowLeft" ? -1 : 1);
@@ -641,6 +754,7 @@ function luxProductGalleryControls(gallery, lightbox, lang) {
       session.abort();
       lightbox.classList.remove("is-gallery");
       stage.append(nav);
+      if (thumbs[index] === filmThumb) showFilm(true);
     }, { once: true });
   });
 }
@@ -804,6 +918,8 @@ function initLuxProductDetails() {
     }
     return;
   }
+  const feature = document.querySelector(".lux-collection-film");
+  if (feature) luxCollectionPlayer(feature, lang);
   const productData = window.LUXUREAT_PRODUCT_DATA || {};
   const galleries = productData.galleries || {};
   const products = productData.products || {};
@@ -927,6 +1043,7 @@ function initLuxProductDetails() {
         <section class="lux-product-hero">
           ${product.trailHtml || ""}
           <div class="lux-product-gallery${product.series === "TrufflElixir" ? " is-elixir" : product.category === "caviar" ? " is-caviar" : ""}">
+            ${product.collectionFilm ? `<span hidden data-collection-clip="${luxEscapeProductHtml(product.collectionFilm.src)}" data-cover="${luxEscapeProductHtml(product.collectionFilm.poster)}"></span>` : ""}
             <div class="lux-product-thumbs" aria-label="${luxEscapeProductHtml(product.title)} gallery">
               ${galleryImages.map((src, index) => `<button type="button" class="lux-product-thumb${index === 0 ? " is-active" : ""}" data-product-gallery="${index}" aria-label="${luxEscapeProductHtml(product.title)} ${index + 1}"><img loading="lazy" decoding="async" src="${luxEscapeProductHtml(src)}" alt="${luxEscapeProductHtml(product.galleryAlts?.[index] || `${product.title} ${index + 1}`)}"></button>`).join("")}
             </div>
@@ -1045,6 +1162,7 @@ function initLuxProductDetails() {
   const close = () => {
     detailRequest++;
     detailController?.abort();
+    detail.querySelector(".lux-product-stage video")?.pause();
     detail.hidden = true;
     detail.querySelector("[data-share-qr]").hidden = true;
     document.body.classList.remove("lux-reader-open");
