@@ -3752,7 +3752,8 @@ html[lang^="zh"] .lux-recent-events-head h2 {
 #mission-objectives {
   margin-top: -1px;
   border-top: 0;
-  background: #111 url("assets/media/brand/about-mission-rome.webp") center 44% / cover no-repeat;
+  /* The responsive background comes from the current WordPress section. */
+  background: #111 none center 44% / cover no-repeat;
 }
 .lux-about-program-media,
 .lux-about-program-overlay {
@@ -13310,7 +13311,6 @@ html[lang^="en"] .lux-home-partnership-process-inner > a {
   .lux-home-harvest .lux-home-editorial-frame::before {
     background-image: linear-gradient(rgba(16, 16, 16, .76), rgba(16, 16, 16, .76)), url("assets/media/brand/home-values-caviar-plating-mobile.webp?v=20261008-mobile-images-1");
   }
-  #mission-objectives { background-image: url("assets/media/brand/about-mission-rome-720.webp?v=20261008-mobile-images-1"); }
   .lux-gift-catalogue-section {
     background-image: linear-gradient(rgba(10, 10, 10, .68), rgba(10, 10, 10, .82)), url("assets/media/brand/gifting-catalogue-texture-720.webp?v=20261008-mobile-images-1");
   }

@@ -162,7 +162,11 @@ const initHomeMarquee = (section) => {
     section.scrollIntoView({ block: 'start', behavior: 'instant' });
   });
 };
-document.querySelectorAll('.lux-home-testimonials, .lux-home-exhibitions').forEach(initHomeMarquee);
+const initHomeMarquees = () => {
+  document.querySelectorAll('.lux-home-testimonials, .lux-home-exhibitions').forEach(initHomeMarquee);
+};
+if (typeof luxAfterWelcomePhoto === 'function') luxAfterWelcomePhoto(initHomeMarquees);
+else initHomeMarquees();
 document.addEventListener('lux:exhibitions-ready', (event) => initHomeMarquee(event.target));
 if (market) {
   const slides = [...market.querySelectorAll('.lux-market-slide')];
