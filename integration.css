@@ -15112,14 +15112,19 @@ html[lang] body :is(#lux-article-title,#lux-reader-title) .lux-heading-word {
 }
 
 /* Seasonal welcome. The desktop image column follows the portrait artwork. */
-html:has(.lux-welcome[open]) { overflow: hidden; }
+html:has(.lux-welcome[open]), body:has(.lux-welcome[open]) {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
 dialog.lux-welcome {
+  --welcome-limit: 92vh;
+  --welcome-photo: 0px;
   position: fixed;
+  overflow: clip;
   inset: 0;
-  width: min(940px, 92vw, max(600px, 165vh));
+  width: min(940px, 92vw, max(600px, 165svh));
   max-width: none;
-  max-height: 92vh;
-  max-height: 92dvh;
+  max-height: var(--welcome-limit);
   margin: auto;
   padding: 0;
   border: 0;
@@ -15128,11 +15133,25 @@ dialog.lux-welcome {
   box-shadow: 0 24px 80px #0005;
   overscroll-behavior: contain;
 }
+@supports (height: 1svh) {
+  dialog.lux-welcome { --welcome-limit: 92svh; }
+}
 .lux-welcome::backdrop { background: rgb(0 0 0 / 62%); backdrop-filter: blur(5px); }
 html:has(.lux-welcome[open]) .lux-cookie-banner { visibility: hidden; }
-.lux-welcome-card { display: grid; grid-template-columns: 60% 40%; }
-.lux-welcome-card > img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.lux-welcome-copy { min-width: 0; align-self: center; padding: 30px 7%; text-align: center; }
+.lux-welcome-card { display: grid; grid-template-columns: 60% 40%; max-height: var(--welcome-limit); }
+.lux-welcome-card > img { display: block; width: 100%; height: 100%; max-height: var(--welcome-limit); min-height: 0; object-fit: cover; }
+/* Short screens and zoom can scroll the form, never the frame or close control. */
+.lux-welcome-copy {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  max-height: calc(var(--welcome-limit) - var(--welcome-photo));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  align-self: center;
+  padding: 30px 7%;
+  text-align: center;
+}
 html[lang] body .lux-welcome-copy > span {
   display: inline-flex;
   align-items: center;
@@ -15214,6 +15233,7 @@ html[lang] body .lux-welcome-form [data-newsletter-feedback].is-success { color:
 .lux-welcome-social > :is(:hover, :focus-visible) { background: #eae5da; }
 .lux-welcome > button {
   position: absolute;
+  z-index: 1;
   top: 6px;
   right: 6px;
   width: 44px;
@@ -15244,9 +15264,9 @@ html[lang] body .lux-welcome-form [data-newsletter-feedback].is-success { color:
   .lux-welcome-actions { margin-top: 24px; gap: 10px; }
 }
 @media (max-width: 720px) and (orientation: portrait), (max-width: 560px) {
-  dialog.lux-welcome { width: min(420px, 92vw); }
+  dialog.lux-welcome { --welcome-photo: min(27svh, 230px); width: min(420px, 92vw); }
   .lux-welcome-card { grid-template-columns: 1fr; }
-  .lux-welcome-card > img { grid-row: 1; height: min(27vh, 230px); object-position: center 57%; }
+  .lux-welcome-card > img { grid-row: 1; height: var(--welcome-photo); object-position: center 57%; }
   html[lang] body .lux-welcome-copy h2 { margin: 12px 0 16px; font-size: 32px !important; }
   html[lang] body .lux-welcome-copy > span { gap: 10px; }
   .lux-welcome-copy > span::before, .lux-welcome-copy > span::after { width: 22px; }
@@ -15256,8 +15276,15 @@ html[lang] body .lux-welcome-form [data-newsletter-feedback].is-success { color:
   .lux-welcome-form button { padding-inline: 14px; }
 }
 @media (max-height: 640px) and (max-width: 560px) {
-  .lux-welcome-card > img { height: 21vh; }
+  dialog.lux-welcome { --welcome-photo: 21svh; }
   .lux-welcome-copy { padding-block: 12px 6px; }
+}
+
+@media (max-height: 480px) {
+  .lux-welcome-copy { padding-block: 10px 6px; }
+  html[lang] body .lux-welcome-copy h2 { font-size: 29px !important; margin: 6px 0 8px; }
+  html[lang] body .lux-welcome-copy > p { font-size: 15px !important; line-height: 1.35 !important; }
+  .lux-welcome-actions, .lux-welcome-form, .lux-welcome-social { margin-top: 8px; }
 }
 
 /* The exhibition strip already provides the gap below the hero. */
