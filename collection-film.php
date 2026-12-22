@@ -6,6 +6,7 @@ function luxureat_collection_film($group, $product_id = null) {
     if (!isset(luxureat_category_slugs()[$group])) return null;
     $value = get_option('luxureat_collection_film_' . $group, array());
     if (empty($value['video']) || empty($value['poster'])) return null;
+    if ($product_id === null && !($value['show_hero'] ?? true)) return null;
     if ($product_id !== null && !in_array($product_id, (array) ($value['items'] ?? array()), true)) return null;
     $src = luxureat_product_attachment_url($value['video'], 'video/mp4');
     $poster = luxureat_product_attachment_url($value['poster'], 'image');
@@ -60,6 +61,7 @@ function luxureat_collection_film_editor() {
     wp_nonce_field('luxureat-film-' . $group);
     echo '<input type="hidden" name="action" value="luxureat_collection_film"><input type="hidden" name="group" value="' . esc_attr($group) . '">';
     luxureat_product_editor_row('video', 0, array('_mime'=>'video','src'=>$value['video'] ?? '', 'poster'=>$value['poster'] ?? ''), array('src'=>'系列视频（MP4）','poster'=>'视频封面'), 'film');
+    echo '<p><label><input type="checkbox" name="show_hero" value="1" ' . checked($value['show_hero'] ?? true, true, false) . '> 在分类页首屏显示视频</label></p>';
     echo '<h2>同步至产品相册</h2>';
     foreach (luxureat_collection_film_choices($group) as $id=>$title) {
         echo '<p><label><input type="checkbox" name="items[]" value="' . esc_attr($id) . '" ' . checked(in_array($id, $value['items'] ?? array(), true), true, false) . '> ' . esc_html($title) . ' <code>' . esc_html($id) . '</code></label></p>';
@@ -81,7 +83,8 @@ add_action('admin_post_luxureat_collection_film', function () {
     } else {
         if (is_wp_error(luxureat_product_attachment_url($video, 'video/mp4')) || is_wp_error(luxureat_product_attachment_url($poster, 'image'))) wp_die('请同时选择媒体库中的 MP4 视频和封面图片。');
         $items = array_values(array_intersect(array_keys(luxureat_collection_film_choices($group)), (array) ($_POST['items'] ?? array())));
-        update_option($key, compact('video', 'poster', 'items'), false);
+        $show_hero = isset($_POST['show_hero']);
+        update_option($key, compact('video', 'poster', 'items', 'show_hero'), false);
     }
     $catalog = luxureat_static_seo_catalog(false);
     foreach (array('zh','en') as $lang) {

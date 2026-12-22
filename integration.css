@@ -4948,6 +4948,9 @@ html[lang^="zh"] #event-fhc-shanghai-2026 .lux-gallery-event-heading p {
 .lux-gallery-card { min-width: 0; }
 .lux-gallery-card-media { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; padding: 0; overflow: hidden; border: 0; background: #272723; color: #fff; cursor: pointer; }
 .lux-gallery-card-media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .25s ease; }
+.lux-gallery-collection .lux-gallery-wide-film:only-child { grid-column: 1 / -1; justify-self: center; width: min(100%, 768px); }
+.lux-gallery-collection .lux-gallery-wide-film:only-child .lux-gallery-card-media { aspect-ratio: auto; }
+.lux-gallery-collection .lux-gallery-wide-film:only-child .lux-gallery-card-media img { height: auto; }
 .lux-gallery-card-media:hover img { transform: scale(1.035); }
 .lux-gallery-play { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 56px; height: 56px; transform: translate(-50%,-50%); border: 1px solid rgba(255,255,255,.9); border-radius: 50%; background: rgba(0,0,0,.5); }
 .lux-gallery-play svg { width: 24px; height: 24px; margin-left: 3px; fill: currentColor; }
