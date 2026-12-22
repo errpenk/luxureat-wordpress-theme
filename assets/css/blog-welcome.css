@@ -1,0 +1,10 @@
+/* While the first-visit dialog locks scrolling, the full-height blog hero
+   covers the viewport. Keep it visible and postpone layout below it. */
+@media screen {
+  :is(.lux-welcome-pending .lux-academy-page, .lux-academy-page:has(> dialog.lux-welcome[open][data-at-top]))
+    > main > .lux-page-top-hero ~ .lux-academy-shell,
+  :is(.lux-welcome-pending .lux-academy-page, .lux-academy-page:has(> dialog.lux-welcome[open][data-at-top]))
+    > :is(.lux-newsletter, .lux-footer) {
+    display: none !important;
+  }
+}

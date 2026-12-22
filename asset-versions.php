@@ -1,6 +1,7 @@
 <?php
 defined('ABSPATH') || exit;
 return array(
+    'assets/css/blog-welcome.css' => 'd239e7285ff4',
     'assets/css/buttons.css' => 'b6897390a80b',
     'assets/css/certification.css' => 'e25490f75ac3',
     'assets/css/gallery-viewer.css' => '1eb8e35777ab',
@@ -23,8 +24,8 @@ return array(
     'assets/fonts/chinese/about-us-heading.woff2' => 'ec8af1f52aaf',
     'assets/fonts/chinese/about-us-more-body.woff2' => '813f95558c19',
     'assets/fonts/chinese/about-us-more-heading.woff2' => '1a4f2ee127be',
-    'assets/fonts/chinese/blog-body.woff2' => '42b7d10450b0',
-    'assets/fonts/chinese/blog-heading.woff2' => '08f525e3942b',
+    'assets/fonts/chinese/blog-body.woff2' => '1572d7e2a215',
+    'assets/fonts/chinese/blog-heading.woff2' => 'e79dcf780856',
     'assets/fonts/chinese/blog-more-body.woff2' => 'bc3a138dd2a0',
     'assets/fonts/chinese/blog-more-heading.woff2' => '19abbda379a7',
     'assets/fonts/chinese/brand-body.woff2' => 'f80081027377',

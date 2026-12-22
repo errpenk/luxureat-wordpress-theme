@@ -121,7 +121,10 @@ function luxureat_first_view_image_preload($content, $product = false) {
             $phone = $tags->get_attribute('data-lux-bg-phone');
             $full = $tags->get_attribute('data-lux-bg-full');
             if (!$phone || !$full) return '';
-            $hint = '<link rel="preload" as="image" fetchpriority="high"';
+            // Keep the full-screen blog background discoverable, but let the
+            // high-priority welcome photo get the first available bandwidth.
+            $priority = !empty($GLOBALS['luxureat_inline_blog']) ? 'auto' : 'high';
+            $hint = '<link rel="preload" as="image" fetchpriority="' . $priority . '"';
             if ($phone === $full) return $hint . ' href="' . esc_url($full) . '">';
             return $hint . ' media="(max-width:767px)" href="' . esc_url($phone) . '">'
                 . $hint . ' media="not all and (max-width:767px)" href="' . esc_url($full) . '">';
@@ -1668,7 +1671,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => '92bd7ed7568698ae6b065ccf6c3697e6025b3b5d',
+        'build' => '0e8156ce26e7dc3f764e150029f52ded3098073f',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&
