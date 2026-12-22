@@ -39,6 +39,9 @@
 <!-- lux:header:end -->
 
 <!-- lux:footer:start -->
+<?php if (is_readable(__DIR__ . '/../../blog-hero-links.js')) : ?>
+<script data-lux-blog-links><?php readfile(__DIR__ . '/../../blog-hero-links.js'); ?></script>
+<?php endif; ?>
 <?php echo luxureat_shared_html('newsletter', 'en'); ?>
 <footer class="lux-footer">
   <div class="lux-footer-grid">
