@@ -1,0 +1,126 @@
+(() => {
+  // Both languages share one welcome per tab. Parse in an inert template so a
+  // skipped campaign never downloads its image, even on a cached page.
+  function luxFirstVisit() {
+    const key = "luxureat_welcome_visit";
+    const navigation = performance.getEntriesByType("navigation")[0];
+    const entry = !navigation || navigation.type === "navigate";
+    try {
+      if (sessionStorage.getItem(key)) return false;
+      sessionStorage.setItem(key, "1");
+    } catch {
+      // When storage is blocked, still suppress internal navigation.
+    }
+    return entry && !document.referrer.startsWith(location.origin + "/");
+  }
+
+  function luxWelcomeActive({ start, end }, now) {
+    return Date.parse(start) <= now && now < Date.parse(end);
+  }
+
+  // Keep labels, validation messages, destinations and artwork in the native
+  // shared blocks. The delegated newsletter handler also serves this form.
+  function luxWelcomeContact(card, dismiss) {
+    const copy = card.querySelector(".lux-welcome-copy");
+    if (!copy) return;
+    const form = document.querySelector(".lux-newsletter [data-newsletter-form]")?.cloneNode(true);
+    const email = form?.querySelector('input[name="email"]');
+    if (email && form.querySelector("[data-newsletter-feedback]") && form.querySelector('button[type="submit"]')) {
+      form.className = "lux-welcome-form";
+      email.id = "lux-welcome-email";
+      const label = form.querySelector("label");
+      if (label) label.htmlFor = email.id;
+      form.reset();
+      copy.append(form);
+    }
+    const social = document.createElement("div");
+    social.className = "lux-welcome-social";
+    for (const icon of ["wechat", "rednote", "douyin"]) {
+      const source = document.querySelector(`.lux-footer-social img[src*="/${icon}.svg"]`)?.closest("a, button");
+      if (!source) continue;
+      const link = source.cloneNode(true);
+      link.setAttribute("aria-label", source.textContent.trim());
+      link.title = source.textContent.trim();
+      link.replaceChildren(link.querySelector("img"));
+      if (link.dataset.footerModal === "wechat") {
+        // Hand off to the existing, localized contact dialog outside the top layer.
+        link.addEventListener("click", dismiss);
+      }
+      social.append(link);
+    }
+    if (social.childElementCount) copy.append(social);
+  }
+
+  function prepareWelcome() {
+    const html = window.LUXUREAT_SHARED?.welcomeHtml;
+    if (!html || !window.HTMLDialogElement?.prototype.showModal || !luxFirstVisit()) return;
+    const template = document.createElement("template");
+    template.innerHTML = html;
+    const card = template.content.querySelector(".lux-welcome-card");
+    if (!card || !luxWelcomeActive(card.dataset, Date.now()) ||
+        !card.querySelector("#lux-welcome-title") || card.querySelectorAll("a[href]").length !== 2) return;
+
+    // Only an eligible first visit competes with the hero for image bandwidth.
+    const image = card.querySelector("img[src]");
+    if (image) {
+      image.loading = "eager";
+      image.fetchPriority = "high";
+      const hint = document.createElement("link");
+      hint.rel = "preload";
+      hint.as = "image";
+      hint.fetchPriority = "high";
+      if (image.srcset) hint.imageSrcset = image.srcset;
+      if (image.sizes) hint.imageSizes = image.sizes;
+      hint.href = image.getAttribute("src");
+      document.head.append(hint);
+    }
+
+    // At interactive the footer blocks exist, even if deferred JS is still downloading.
+    document.addEventListener("readystatechange", () => {
+      if (luxWelcomeActive(card.dataset, Date.now())) showWelcome(card);
+    }, { once: true });
+  }
+
+  function showWelcome(card) {
+    const dialog = document.createElement("dialog");
+    dialog.className = "lux-welcome";
+    dialog.autofocus = true;
+    dialog.dataset.luxUiTone = "light";
+    dialog.setAttribute("aria-labelledby", "lux-welcome-title");
+    dialog.setAttribute("aria-describedby", "lux-welcome-text");
+    const close = document.createElement("button");
+    close.type = "button";
+    close.setAttribute("aria-label", document.documentElement.lang.startsWith("en") ? "Close" : "关闭");
+    const dismiss = () => dialog.close();
+    close.addEventListener("click", dismiss);
+    dialog.addEventListener("click", event => {
+      if (event.target === dialog) dismiss();
+    });
+    luxWelcomeContact(card, dismiss);
+    card.querySelectorAll('button[type="submit"], button[data-footer-modal]').forEach(control => {
+      if (control.disabled) return;
+      control.disabled = true;
+      control.dataset.welcomePending = "";
+    });
+    dialog.append(close, card);
+    document.body.append(dialog);
+    dialog.showModal();
+
+    // Close before a history snapshot and expire an open dialog at the cutoff.
+    let timer;
+    const expire = () => {
+      const remaining = Date.parse(card.dataset.end) - Date.now();
+      if (remaining <= 0) dismiss();
+      else timer = setTimeout(expire, Math.min(remaining, 2147483647));
+    };
+    expire();
+    window.addEventListener("pagehide", dismiss);
+    dialog.addEventListener("close", () => {
+      clearTimeout(timer);
+      window.removeEventListener("pagehide", dismiss);
+      dialog.remove();
+    }, { once: true });
+  }
+
+  prepareWelcome();
+})();

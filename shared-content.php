@@ -62,6 +62,34 @@ function luxureat_shared_payload($lang) {
     );
 }
 
+// The home templates call this before their first blocking stylesheet. Other
+// entry routes use wp_head. Keep a single localized payload in either case.
+function luxureat_shared_head() {
+    static $printed = false;
+    if ($printed) return;
+    $printed = true;
+    $lang = strpos(luxureat_current_route(), 'en') === 0 ? 'en' : 'zh';
+    $payload = luxureat_shared_payload($lang);
+    // Use the same native candidates for the hint and the displayed image.
+    if ($payload['welcomeHtml'] !== '') {
+        $tags = new WP_HTML_Tag_Processor($payload['welcomeHtml']);
+        if ($tags->next_tag('IMG') && !$tags->get_attribute('srcset')) {
+            $image = luxureat_native_image_attributes($tags->get_attribute('src'));
+            if (!empty($image['srcset'])) {
+                $tags->set_attribute('srcset', $image['srcset']);
+                $tags->set_attribute('sizes', '(max-width: 720px) min(92vw, 420px), min(37vw, 376px)');
+                $payload['welcomeHtml'] = $tags->get_updated_html();
+            }
+        }
+    }
+    $script = 'window.LUXUREAT_SHARED = ' . wp_json_encode($payload, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';';
+    if ($payload['welcomeHtml'] !== '') {
+        $script .= "\n" . file_get_contents(__DIR__ . '/assets/js/welcome.js');
+    }
+    wp_print_inline_script_tag($script, array('id' => 'luxureat-shared-head'));
+}
+add_action('wp_head', 'luxureat_shared_head', 2);
+
 add_action('rest_api_init', function () {
     register_rest_route('luxureat/v1', '/shared/(?P<lang>zh|en)/(?P<role>privacy|cookie|terms|shipping|wechat)', array(
         'methods'=>'GET', 'permission_callback'=>'__return_true',
