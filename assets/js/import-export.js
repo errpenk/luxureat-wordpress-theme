@@ -231,7 +231,17 @@
     return queryUnits.size ? (2 * overlap) / (queryUnits.size + questionUnits.size) : 0;
   };
   const question = (detail) => detail.querySelector("summary")?.textContent.trim() || "";
+  // When the list shrinks, keep the sticky field still and put the first
+  // match below it, even if the visitor was reading well down the list.
+  const tools = input.closest(".lux-faq-tools");
+  const content = tools?.closest(".lux-faq-content");
+  const alignMobileResults = () => {
+    if (!content || !matchMedia("(max-width: 900px)").matches) return;
+    const offset = content.getBoundingClientRect().top - tools.getBoundingClientRect().top;
+    if (offset < -1) window.scrollBy({ top: offset, behavior: "instant" });
+  };
   const showOne = (detail) => {
+    alignMobileResults();
     details.forEach((item) => {
       item.hidden = item !== detail;
       item.open = item === detail;
@@ -241,6 +251,7 @@
     status.textContent = isZh ? "已显示推荐问题" : "Showing the recommended question";
   };
   const search = () => {
+    alignMobileResults();
     const query = normalize(input.value);
     clear.hidden = !query;
     suggestion.hidden = true;
