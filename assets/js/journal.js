@@ -33,7 +33,10 @@ function luxBlogRecommendations(article, index, returning) {
     return item?.slug && item.lang === lang && key === prefix + item.slug && item.slug !== slug &&
       (item.topic === topic || item.additionalSeries === topic);
   }).map(key => index[key].slug);
-  const key = "lux-blog-draw:" + slug;
+  return luxDrawThree("lux-blog-draw:" + slug, candidates, lang, returning).map(s => prefix + s);
+}
+
+function luxDrawThree(key, candidates, lang, returning) {
   let prior = luxBlogDraws.get(key);
   try { prior ||= JSON.parse(sessionStorage.getItem(key)); } catch {}
   const count = Math.min(3, candidates.length);
@@ -52,7 +55,7 @@ function luxBlogRecommendations(article, index, returning) {
   const draw = {lang, items};
   luxBlogDraws.set(key, draw);
   try { sessionStorage.setItem(key, JSON.stringify(draw)); } catch {}
-  return items.map(s => prefix + s);
+  return items;
 }
 
 
@@ -1243,7 +1246,12 @@ async function initLuxReader() {
     const copy = labels();
     const cmsHtml = window.LUXUREAT_CMS?.news?.[`${id}:${lang}`]?.cmsHtml;
     const linkedEvent = events.find((event) => event.id === item.eventId);
-    const relatedStory = brandNews.find((story) => story.id === item.relatedNewsId);
+    const alternatives = new Map(brandNews
+      .filter(story => story.id && story.id !== id && story[lang]?.title)
+      .map(story => [story.id, story]));
+    const suggested = luxDrawThree("lux-news-draw:" + id, [...alternatives.keys()], lang,
+      preserveStack || returnPosition?.id === "news:" + id).map(key => alternatives.get(key));
+    const heading = lang === "zh" ? "推荐阅读" : "Recommended reading";
     const renderMedia = (entry) => {
       if (entry.type === "video") return `<figure class="lux-brand-news-media is-video"><video controls playsinline webkit-playsinline preload="metadata" width="${item.videoWidth || 1080}" height="${item.videoHeight || 1920}" poster="${escapeHtml(item.videoPoster || item.cardImage)}"><source src="${escapeHtml(item.video)}" type="video/mp4"></video><figcaption>${lang === "zh" ? "视频来源：" : "Video source: "}${item.videoSourceUrl ? `<a href="${escapeHtml(item.videoSourceUrl)}" target="_blank" rel="noopener">arsial.lazio</a>` : "arsial.lazio"}</figcaption></figure>`;
       const alt = entry.alt?.[lang] || article.title;
@@ -1280,7 +1288,14 @@ async function initLuxReader() {
             ${(item.relatedLinks || []).filter((link) => link[`${lang}Href`].includes("?category=caviar")).map((link) => `<p><a class="lux-brand-news-source" href="${escapeHtml(link[`${lang}Href`])}">${escapeHtml(link[lang])}<svg class="lux-lucide notranslate" translate="no" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a></p>`).join("")}
             `}
             ${linkedEvent ? `<a href="${eventHref(linkedEvent.id)}" class="lux-brand-news-event-link" data-event-open="${escapeHtml(linkedEvent.id)}"><img loading="lazy" decoding="async" src="${escapeHtml(linkedEvent.thumbnail || linkedEvent.poster || linkedEvent.image)}" alt="${escapeHtml(linkedEvent.imageAlt || linkedEvent[lang].articleTitle)}"><span><small>Exhibitions &amp; Events</small><strong>${formatTitle(linkedEvent[lang].articleTitle)}</strong></span><span aria-hidden="true">→</span></a>` : ""}
-            ${relatedStory ? `<a href="${newsHref(relatedStory.id)}" class="lux-brand-news-event-link" data-news-open="${escapeHtml(relatedStory.id)}"><img loading="lazy" decoding="async" src="${escapeHtml(relatedStory.cardImage)}" alt="${escapeHtml(relatedStory.imageAlt || relatedStory[lang].title)}"><span><small>${lang === "zh" ? "相关阅读" : "Related Article"}</small><strong>${escapeHtml(relatedStory[lang].title)}</strong></span><span aria-hidden="true">→</span></a>` : ""}
+            ${suggested.length ? `<nav class="lux-brand-news-links" aria-label="${heading}">
+              <strong>${heading}</strong>
+              ${suggested.map(story => `<a href="${newsHref(story.id)}" data-news-open="${escapeHtml(story.id)}">
+                ${story.cardImage ? `<img loading="lazy" decoding="async" src="${escapeHtml(story.cardImage)}" alt="">` : "<span></span>"}
+                <span><small>${escapeHtml(story[lang].category || "")}</small><strong>${escapeHtml(story[lang].title)}</strong></span>
+                <span aria-hidden="true">→</span>
+              </a>`).join("")}
+            </nav>` : ""}
           </div>
         </div>
       </article>`;

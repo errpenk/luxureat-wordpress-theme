@@ -260,6 +260,26 @@ function luxureat_cms_payload($kind, $language = '') {
     return $result;
 }
 
+function luxureat_news_suggestions($source_id, $lang) {
+    $choices = array();
+    foreach (luxureat_news_data($lang) as $story) {
+        if (!empty($story['id']) && $story['id'] !== $source_id && !empty($story[$lang]['title'])) {
+            $choices[$story['id']] = $story;
+        }
+    }
+    if (!$choices) return;
+    shuffle($choices);
+    $heading = $lang === 'zh' ? '推荐阅读' : 'Recommended reading';
+    echo '<nav class="lux-brand-news-links" aria-label="' . esc_attr($heading) . '"><strong>' . esc_html($heading) . '</strong>';
+    foreach (array_slice($choices, 0, 3) as $story) {
+        $route = ($lang === 'zh' ? '' : 'en/') . 'news/' . $story['id'];
+        echo '<a href="' . esc_url(luxureat_static_url($route)) . '" data-news-open="' . esc_attr($story['id']) . '">';
+        echo $story['cardImage'] ? '<img loading="lazy" decoding="async" src="' . esc_url($story['cardImage']) . '" alt="">' : '<span></span>';
+        echo '<span><small>' . esc_html($story[$lang]['category'] ?? '') . '</small><strong>' . esc_html($story[$lang]['title']) . '</strong></span><span aria-hidden="true">→</span></a>';
+    }
+    echo '</nav>';
+}
+
 function luxureat_cms_detail($source_id, $lang, $kind) {
     $post = luxureat_cms_post($source_id, $lang, $kind);
     if (!$post) return false;
@@ -270,7 +290,9 @@ function luxureat_cms_detail($source_id, $lang, $kind) {
         $category = get_post_meta($post->ID, '_luxureat_news_category', true);
         echo '<main class="lux-article-page" data-text-entry="' . esc_attr($source_id) . '" data-text-kind="' . esc_attr($kind) . '"><nav class="lux-breadcrumb"><a href="' . esc_url($parent_url) . '">' . esc_html($lang === 'zh' ? '品牌新闻' : 'Brand News') . '</a><span> / </span><span>' . esc_html($title) . '</span></nav><article class="lux-brand-news-reader lux-brand-news-seo-page">';
         if ($image) echo '<figure class="lux-brand-news-hero">' . luxureat_origin_upload_images(wp_get_attachment_image(get_post_thumbnail_id($post->ID), 'large', false, array('alt' => get_post_meta(get_post_thumbnail_id($post->ID), '_wp_attachment_image_alt', true) ?: $title, 'loading' => 'eager', 'fetchpriority' => 'high', 'decoding' => 'async', 'sizes' => '(max-width: 760px) 100vw, 1100px'))) . '</figure>';
-        echo '<div class="lux-brand-news-sheet"><header><p class="lux-brand-news-meta"><span>' . esc_html(luxureat_news_date($post, $lang)) . '</span><span>' . esc_html($category) . '</span><span>LuxurEat</span></p><h1 id="lux-article-title">' . esc_html($title) . '</h1><p class="lux-brand-news-intro">' . esc_html(get_the_excerpt($post)) . '</p></header><div class="lux-brand-news-copy lux-cms-prose">' . luxureat_catalog_links(luxureat_origin_upload_images(apply_filters('the_content', $post->post_content)), $lang) . '</div></div></article></main>';
+        echo '<div class="lux-brand-news-sheet"><header><p class="lux-brand-news-meta"><span>' . esc_html(luxureat_news_date($post, $lang)) . '</span><span>' . esc_html($category) . '</span><span>LuxurEat</span></p><h1 id="lux-article-title">' . esc_html($title) . '</h1><p class="lux-brand-news-intro">' . esc_html(get_the_excerpt($post)) . '</p></header><div class="lux-brand-news-copy lux-cms-prose">' . luxureat_catalog_links(luxureat_origin_upload_images(apply_filters('the_content', $post->post_content)), $lang);
+        luxureat_news_suggestions($source_id, $lang);
+        echo '</div></div></article></main>';
         return true;
     }
     $title = get_the_title($post);
@@ -1541,7 +1563,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => '0a0f4761f46681741b179d750685f220de60c776',
+        'build' => '031e9634f89ddf416363c8e38f62fd74d97ebff4',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&

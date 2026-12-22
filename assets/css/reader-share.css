@@ -138,3 +138,14 @@ html[lang] body .lux-academy-reader .lux-reader-table-wrap th a.lux-content-link
   .lux-academy-reader .lux-reader-table-wrap table { min-width: calc(90px + (var(--lux-table-columns, 1) - 1) * 144px); }
   .lux-academy-reader .lux-reader-table-wrap tr > :first-child { width: 90px; }
 }
+
+.lux-brand-news-reader .lux-brand-news-copy ul.lux-news-services {
+  padding-inline-start: 1.5em !important;
+  margin-block: 1.25em;
+}
+.lux-brand-news-reader .lux-brand-news-copy ul.lux-news-services > li {
+  list-style: disc outside !important;
+  padding-inline-start: .25em;
+}
+.lux-news-services > li + li { margin-top: 1.1em; }
+.lux-news-services > li::marker { color: #006a64; }
