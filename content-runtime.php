@@ -194,6 +194,7 @@ function luxureat_gallery_data($language) {
         if ($data['src'] === '') continue;
         $data['poster'] = is_string($poster) ? esc_url_raw(luxureat_origin_upload_images($poster)) : '';
         $data['thumbnail'] = luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'medium_large') ?: ($data['poster'] ?: $data['src']));
+        $data['phoneThumbnail'] = luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'medium') ?: '');
         $data['id'] = get_post_meta($post->ID, '_luxureat_source_id', true);
         foreach (array('zh', 'en') as $lang) {
             $translation = luxureat_cms_post($data['id'], $lang, 'gallery');

@@ -101,10 +101,11 @@
   let eventCounts = new Map();
 
   const card = (media) => {
+    const phone = matchMedia("(max-width: 480px)").matches && media.phoneThumbnail;
     const title = media[lang].title;
     return `<article class="lux-gallery-card">
       <button type="button" class="lux-gallery-card-media" data-gallery-open="${escapeHtml(media.id)}" aria-label="${escapeHtml(`${lang === "zh" ? "查看" : "View"} ${title}`)}">
-        <img loading="lazy" decoding="async" width="${media.width}" height="${media.height}" src="${escapeHtml(window.luxImageSource(media.thumbnail || media.poster || media.thumb || media.src, true))}" alt="${escapeHtml(media.imageAlt || title)}">
+        <img loading="lazy" decoding="async" width="${media.width}" height="${media.height}" src="${escapeHtml(window.luxImageSource(phone || media.thumbnail || media.poster || media.thumb || media.src, true))}" alt="${escapeHtml(media.imageAlt || title)}">
         ${media.kind === "video" ? '<span class="lux-gallery-play" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5 19 12 8 19Z"/></svg></span>' : ""}
       </button>
     </article>`;

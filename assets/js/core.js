@@ -519,12 +519,14 @@ const loadLuxBackground = (element) => {
   delete element.dataset.luxBg;
 };
 
+// Give phones a longer lead below the fold without warming extra carousel slides.
+const luxPhoneLookahead = matchMedia("(max-width: 767px)").matches && !luxSaveData;
 const backgroundObserver = "IntersectionObserver" in window ? new IntersectionObserver((entries, observer) => {
     entries.filter(({ isIntersecting }) => isIntersecting).forEach(({ target }) => {
       loadLuxBackground(target);
       observer.unobserve(target);
     });
-  }, { rootMargin: luxIsMobile && !luxSaveData ? "1100px 500px" : "400px" }) : null;
+  }, { rootMargin: luxPhoneLookahead ? "1100px 500px 2400px" : "400px" }) : null;
 const observeLuxBackground = element => {
   if (element.matches(".cooperation-banner")) return loadLuxBackground(element);
   return backgroundObserver ? backgroundObserver.observe(element) : loadLuxBackground(element);
@@ -561,7 +563,7 @@ if ("IntersectionObserver" in window) {
       loadLuxImage(target);
       observer.unobserve(target);
     });
-  }, { rootMargin: luxIsMobile ? "600px 0px" : "1200px 0px" });
+  }, { rootMargin: luxPhoneLookahead ? "600px 0px 2400px" : luxIsMobile ? "600px 0px" : "1200px 0px" });
   luxLazyImages.forEach((image) => imageObserver.observe(image));
 } else {
   luxLazyImages.forEach(loadLuxImage);
@@ -582,7 +584,7 @@ if ("IntersectionObserver" in window) {
       target.loading = "eager";
       observer.unobserve(target);
     });
-  }, { rootMargin: luxIsMobile && luxSaveData ? "300px 0px" : "1000px 0px" });
+  }, { rootMargin: luxPhoneLookahead ? "1000px 0px 2400px" : luxIsMobile && luxSaveData ? "300px 0px" : "1000px 0px" });
   const observeImages = root => {
     const images = [...root.querySelectorAll(luxNativeLazyImages)];
     if (root.matches?.(luxNativeLazyImages)) images.push(root);
@@ -899,6 +901,10 @@ const initLuxScrollReveal = (root = document) => {
     });
   }
 
+  // Scrolling on phones must not hide already decoded images or readable text.
+  // Leave the dedicated timeline and portrait observers above intact.
+  if (matchMedia("(max-width: 767px)").matches) return;
+
   const panels = ".lux-reader-body, .lux-product-body, .lux-footer-modal-body.is-legal";
   const areas = `main, ${panels}, body > section, body > header:not(.lux-header)`;
   const textAreas = `${areas}, .lux-home-partnership-continuum, .lux-home-global-reach`;
@@ -1001,7 +1007,7 @@ const initLuxScrollReveal = (root = document) => {
     "[hidden]", "[aria-hidden=true]", "nav", ".lux-header", ".lux-footer", ".lux-newsletter",
     ".timeline", ".lux-home-timeline", ".vision-intro-rounds", ".lux-gallery-stage", ".lux-flip-orbit", ".lux-service-bento",
     ".lux-home-service-card", ".tc-media", ".tc-contact", ".lux-advantage-item", ".lux-new-filmstrip", ".lux-cert-network-story",
-    ".lux-home-exhibition-card", ...(matchMedia("(max-width: 767px)").matches ? ["[data-latest-event]"] : []),
+    ".lux-home-exhibition-card",
     "[data-about-story]", "[data-chef-carousel]", "[data-exhibition-map]",
     ".lux-product-gallery", ".lux-product-thumb", ".lux-product-storage-gallery", ".lux-product-image-lightbox", ".lux-partnership-lightbox",
     "#sourcing-export", "#market-entry", ".cooperation-banner", ".lux-vision-parallax",

@@ -118,6 +118,9 @@ add_filter('template_include', function ($template) {
     $content = luxureat_home_exhibition_strip($content, $page ? get_post_meta($page->ID, '_luxureat_lang', true) : '');
     $content = luxureat_category_links($content);
     $content = luxureat_page_image_sizes($content);
+    if (in_array($route, array('zh/about-us', 'en/about-us'), true)) {
+        $content = luxureat_about_story_section($content, substr($route, 0, 2));
+    }
     $GLOBALS['luxureat_font_view'] = $content;
     header('X-LuxurEat-Content-Source: wordpress');
     ob_start(function ($html) use ($content) { return luxureat_migration_replace($html, $content); });

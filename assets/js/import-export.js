@@ -17,7 +17,7 @@
         revealBackground(entry.target);
         backgroundObserver.unobserve(entry.target);
       });
-    }, { rootMargin: "420px 0px" });
+    }, { rootMargin: typeof luxPhoneLookahead !== "undefined" && luxPhoneLookahead ? "420px 0px 2400px" : "420px 0px" });
     deferredBackgrounds.forEach((element) => backgroundObserver.observe(element));
   } else {
     deferredBackgrounds.forEach(revealBackground);

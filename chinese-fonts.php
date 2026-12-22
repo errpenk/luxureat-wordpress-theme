@@ -67,6 +67,13 @@ function luxureat_chinese_font_head($route, $detail = false) {
             $name = $prefix . '-' . $role . '.woff2';
             if (!isset($manifest['versions'][$name])) continue;
             $range = $manifest['coverage'][$name];
+            // Page headings share some menu characters. Reserve those for the
+            // page pack so a closed phone menu doesn't cost another full font.
+            if ($prefix === 'menu' && !$detail) {
+                $page_range = $manifest['coverage'][$group . '-' . $role . '.woff2'] ?? '';
+                $range = implode(',', array_diff(explode(',', $range), explode(',', $page_range)));
+                if ($range === '') continue;
+            }
             $src = esc_url($base . $name . '?v=' . $manifest['versions'][$name]);
             $packs .= '@font-face{font-family:"' . $face[0] . '";font-weight:' . $face[1] . ';font-style:normal;font-display:swap;src:url("' . $src . '") format("woff2");unicode-range:' . $range . '}';
             if ($role === 'body') $needed[$role] = preg_replace(luxureat_font_range_pattern($range), '', $needed[$role]);

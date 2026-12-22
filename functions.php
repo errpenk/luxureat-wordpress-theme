@@ -951,6 +951,17 @@ function luxureat_static_seo_head() {
 remove_action('wp_head', 'rel_canonical');
 add_action('wp_head', 'luxureat_static_seo_head', 1);
 
+// These cards are built by deferred scripts. Use the same WP candidates in
+// the head so the first phone rows can load while the scripts are in flight.
+function luxureat_phone_card_hint($src, $srcset = '') {
+    if (!$src) return;
+    add_action('wp_head', function () use ($src, $srcset) {
+        echo '<link rel="preload" as="image" media="(max-width: 480px)" href="' . esc_url($src) . '"';
+        if ($srcset) echo ' imagesrcset="' . esc_attr($srcset) . '" imagesizes="calc(100vw - 48px)"';
+        echo '>';
+    }, 2);
+}
+
 function luxureat_static_assets() {
     $theme_dir = get_template_directory();
     $theme_uri = get_template_directory_uri();
@@ -1072,13 +1083,26 @@ function luxureat_static_assets() {
             wp_register_script('luxureat-event-utils', $theme_uri . '/assets/js/event-utils.js', array(), filemtime($theme_dir . '/assets/js/event-utils.js'), true);
             wp_register_script('luxureat-event-data', false, array('luxureat-event-utils'), null, true);
             wp_enqueue_script('luxureat-event-data');
-            wp_add_inline_script('luxureat-event-data', 'window.LUXUREAT_EVENT_DATA = ' . wp_json_encode(luxureat_event_data(strpos($path, 'en') === 0 ? 'en' : 'zh'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';');
+            $events = luxureat_event_data(strpos($path, 'en') === 0 ? 'en' : 'zh');
+            if (in_array($path, array('zh/brand', 'en/brand'), true)) {
+                $today = (new DateTimeImmutable('now', new DateTimeZone('Asia/Shanghai')))->format('Y-m-d');
+                $active = luxureat_home_active_events($events['events'], $today);
+                $first = end($active);
+                if (!empty($first['cardImageHtml'])) luxureat_phone_card_hint($first['cardImageMobile']);
+            }
+            wp_add_inline_script('luxureat-event-data', 'window.LUXUREAT_EVENT_DATA = ' . wp_json_encode($events, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';');
             continue;
         }
         if ($handle === 'product-data') {
             wp_register_script('luxureat-product-data', false, array(), null, true);
             wp_enqueue_script('luxureat-product-data');
-            wp_add_inline_script('luxureat-product-data', 'window.LUXUREAT_PRODUCT_DATA = ' . wp_json_encode(luxureat_product_data(strpos($path, 'en') === 0 ? 'en' : 'zh'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';');
+            $products = luxureat_product_data(strpos($path, 'en') === 0 ? 'en' : 'zh');
+            if (in_array($path, array('zh/product', 'en/product'), true) && empty($native['group']) && !isset($_GET['category']) && !isset($_GET['brand'])) {
+                foreach (array_slice((array) $products['products'], 0, 2) as $card) {
+                    luxureat_phone_card_hint($card['thumbnail'] ?: $card['image'], $card['imageSrcset']);
+                }
+            }
+            wp_add_inline_script('luxureat-product-data', 'window.LUXUREAT_PRODUCT_DATA = ' . wp_json_encode($products, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';');
             continue;
         }
         if ($handle === 'brand-news-data') {
@@ -1090,7 +1114,11 @@ function luxureat_static_assets() {
         if ($handle === 'gallery-data') {
             wp_register_script('luxureat-gallery-data', false, array(), null, true);
             wp_enqueue_script('luxureat-gallery-data');
-            wp_add_inline_script('luxureat-gallery-data', 'window.LUXUREAT_GALLERY_DATA = ' . wp_json_encode(luxureat_gallery_data(strpos($path, 'en') === 0 ? 'en' : 'zh'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';');
+            $gallery = luxureat_gallery_data(strpos($path, 'en') === 0 ? 'en' : 'zh');
+            if (in_array($path, array('zh/gallery', 'en/gallery'), true)) {
+                foreach (array_slice($gallery, 0, 4) as $item) luxureat_phone_card_hint($item['phoneThumbnail']);
+            }
+            wp_add_inline_script('luxureat-gallery-data', 'window.LUXUREAT_GALLERY_DATA = ' . wp_json_encode($gallery, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';');
             continue;
         }
         if ($handle === 'journal-data') {
@@ -1589,7 +1617,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => '535388ca4c8f485a7139b3c36419570b92a3a837',
+        'build' => 'fc3873d3e073534cbb27191ca07ae75fd56681a0',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&

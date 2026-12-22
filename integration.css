@@ -4102,6 +4102,8 @@ html[lang^="zh"] .lux-recent-events-head h2 {
   text-align: left;
   cursor: pointer;
 }
+.lux-event-card > picture { display: contents; }
+.lux-event-card > picture > img,
 .lux-event-card > img {
   width: 100%;
   aspect-ratio: 3 / 1;
@@ -4109,6 +4111,7 @@ html[lang^="zh"] .lux-recent-events-head h2 {
   border: 1px solid #d4ccc0;
   transition: filter .3s ease, transform .45s ease;
 }
+.lux-event-card:is(:hover, :focus-visible) > picture > img,
 .lux-event-card:hover > img,
 .lux-event-card:focus-visible > img {
   filter: brightness(.82);
@@ -4186,6 +4189,7 @@ html[lang^="zh"] .lux-event-card-copy strong {
   align-items: start;
   gap: 20px;
 }
+.lux-recent-events-latest > .lux-event-card > picture > img,
 .lux-recent-events-latest > .lux-event-card > img {
   height: auto;
   aspect-ratio: auto;

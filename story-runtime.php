@@ -121,3 +121,18 @@ function luxureat_story_card_images($content, $lang) {
         }, $tags->get_updated_html(), 1);
     }, $content);
 }
+
+function luxureat_about_story_section($content, $lang) {
+    if (!in_array($lang, array('zh', 'en'), true)) return $content;
+    return preg_replace_callback('~(<section\b[^>]*\bdata-about-story\b[^>]*>)\s*</section>~i', function ($match) use ($lang) {
+        $source = $lang . '-about';
+        $story = luxureat_story_article(luxureat_cms_post($source, $lang, 'story'));
+        if (is_wp_error($story) || $story['source'] !== $source || $story['lang'] !== $lang) {
+            // Keep the empty slot for the existing REST retry and error state.
+            return $match[0];
+        }
+        ob_start();
+        include __DIR__ . '/about-story.php';
+        return $match[1] . ob_get_clean() . '</section>';
+    }, $content, 1);
+}

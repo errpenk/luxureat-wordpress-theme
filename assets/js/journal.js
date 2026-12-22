@@ -398,7 +398,8 @@ async function initLuxReader() {
     return article;
   };
   let aboutArticle = articles[`${lang}-about`];
-  if (aboutMount && window.LUXUREAT_WP_CONTENT) {
+  const aboutRendered = aboutMount?.querySelector("[data-about-rendered]");
+  if (aboutMount && !aboutRendered && window.LUXUREAT_WP_CONTENT) {
     try { aboutArticle = await loadStoryArticle(`${lang}-about`); }
     catch { aboutArticle = undefined; aboutMount.textContent = lang === "zh" ? "品牌故事暂时无法加载，请刷新重试。" : "Brand story is temporarily unavailable. Please refresh to retry."; }
   }
@@ -443,8 +444,11 @@ async function initLuxReader() {
         <div class="lux-recent-events-latest">
           ${latest.map((event) => {
             const copy = event[lang];
+            const card = event.cardImageHtml && event.cardImageMobile
+              ? `<picture><source media="(max-width: 480px)" srcset="${escapeHtml(event.cardImageMobile)}">${event.cardImageHtml}</picture>`
+              : event.cardImageHtml;
             return copy ? `<a href="${eventHref(event.id)}" class="lux-event-card" data-event-open="${escapeHtml(event.id)}">
-              ${event.cardImageHtml || `<img loading="lazy" decoding="async" src="${escapeHtml(window.luxImageSource(event.brandCardImage || event.cardImage || event.image, true))}" alt="${escapeHtml(copy.cardTitle || copy.articleTitle)}">`}
+              ${card || `<img loading="lazy" decoding="async" src="${escapeHtml(window.luxImageSource(event.brandCardImage || event.cardImage || event.image, true))}" alt="${escapeHtml(copy.cardTitle || copy.articleTitle)}">`}
               <span class="lux-event-card-copy">
                 <small>${escapeHtml(copy.dateIso)} · ${escapeHtml(copy.city)}</small>
                 <strong>${formatTitle(copy.cardTitle || copy.articleTitle)}</strong>
@@ -588,7 +592,7 @@ async function initLuxReader() {
   renderNewsCenter();
 
   const renderAboutStory = () => {
-    if (!aboutMount || !aboutArticle) return;
+    if (!aboutMount || aboutRendered || !aboutArticle) return;
     const [titleBrand, ...titleRest] = aboutArticle.title.split("｜");
     const paragraphs = (content) => content.map((paragraph) => paragraph?.type === "html" ? paragraph.html : `<p>${escapeHtml(paragraph)}</p>`).join("");
     const dividerMedia = aboutArticle.aboutPresentation?.divider || (!window.LUXUREAT_WP_CONTENT ? {src:luxJournalAsset("media/brand/about-aquaculture-divider.webp"), alt:lang === "zh" ? "山水之间的可持续水产养殖场" : "Sustainable aquaculture among mountains and clear water", section:2} : null);
