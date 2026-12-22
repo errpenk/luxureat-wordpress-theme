@@ -2003,3 +2003,65 @@ window.luxGroupHeading = heading => {
   heading.replaceChildren(fragment);
 };
 window.luxGroupHeading(document.getElementById("lux-article-title"));
+
+// Both languages share one welcome per tab. Parse in an inert template so a
+// skipped campaign never downloads its image, even on a cached page.
+function luxFirstVisit() {
+  const key = "luxureat_welcome_visit";
+  const navigation = performance.getEntriesByType("navigation")[0];
+  const entry = !navigation || navigation.type === "navigate";
+  try {
+    if (sessionStorage.getItem(key)) return false;
+    sessionStorage.setItem(key, "1");
+  } catch {
+    // When storage is blocked, still suppress internal navigation.
+  }
+  return entry && !document.referrer.startsWith(location.origin + "/");
+}
+
+function luxWelcomeActive({ start, end }, now) {
+  return Date.parse(start) <= now && now < Date.parse(end);
+}
+
+(() => {
+  const html = window.LUXUREAT_SHARED?.welcomeHtml;
+  if (!html || !window.HTMLDialogElement?.prototype.showModal || !luxFirstVisit()) return;
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  const card = template.content.querySelector(".lux-welcome-card");
+  if (!card || !luxWelcomeActive(card.dataset, Date.now()) ||
+      !card.querySelector("#lux-welcome-title") || card.querySelectorAll("a[href]").length !== 2) return;
+
+  const dialog = document.createElement("dialog");
+  dialog.className = "lux-welcome";
+  dialog.autofocus = true;
+  dialog.dataset.luxUiTone = "light";
+  dialog.setAttribute("aria-labelledby", "lux-welcome-title");
+  dialog.setAttribute("aria-describedby", "lux-welcome-text");
+  const close = document.createElement("button");
+  close.type = "button";
+  close.setAttribute("aria-label", document.documentElement.lang.startsWith("en") ? "Close" : "关闭");
+  const dismiss = () => dialog.close();
+  close.addEventListener("click", dismiss);
+  dialog.addEventListener("click", event => {
+    if (event.target === dialog) dismiss();
+  });
+  dialog.append(close, card);
+  document.body.append(dialog);
+  dialog.showModal();
+
+  // Close before a history snapshot and expire an open dialog at the cutoff.
+  let timer;
+  const expire = () => {
+    const remaining = Date.parse(card.dataset.end) - Date.now();
+    if (remaining <= 0) dismiss();
+    else timer = setTimeout(expire, Math.min(remaining, 2147483647));
+  };
+  expire();
+  window.addEventListener("pagehide", dismiss);
+  dialog.addEventListener("close", () => {
+    clearTimeout(timer);
+    window.removeEventListener("pagehide", dismiss);
+    dialog.remove();
+  }, { once: true });
+})();

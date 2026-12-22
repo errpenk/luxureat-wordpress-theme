@@ -2,14 +2,14 @@
 defined('ABSPATH') || exit;
 
 function luxureat_shared_roles() {
-    return array('header-logo', 'footer-brand', 'footer-social', 'footer-contact', 'footer-bottom', 'privacy', 'cookie', 'terms', 'shipping', 'wechat', 'product-wechat', 'cookie-banner', 'event-atlas', 'newsletter');
+    return array('header-logo', 'footer-brand', 'footer-social', 'footer-contact', 'footer-bottom', 'privacy', 'cookie', 'terms', 'shipping', 'wechat', 'product-wechat', 'cookie-banner', 'event-atlas', 'newsletter', 'seasonal-welcome');
 }
 
 // Front-end templates need several roles. Keep isolated REST and editor
 // lookups narrow and never cache rendered blocks or public access decisions.
 function luxureat_prime_shared_blocks($lang) {
     if (isset($GLOBALS['luxureat_shared_index'][$lang]) || !in_array($lang, array('zh', 'en'), true)) return;
-    $roles = array('header-logo', 'footer-brand', 'footer-social', 'footer-contact', 'footer-bottom', 'newsletter', 'cookie-banner', 'product-wechat', 'event-atlas');
+    $roles = array('header-logo', 'footer-brand', 'footer-social', 'footer-contact', 'footer-bottom', 'newsletter', 'cookie-banner', 'product-wechat', 'event-atlas', 'seasonal-welcome');
     $posts = get_posts(array(
         'post_type' => 'wp_block', 'post_status' => array_keys(get_post_stati()),
         'numberposts' => -1, 'update_post_term_cache' => false,
@@ -53,7 +53,14 @@ function luxureat_shared_logo_url($lang) {
 
 function luxureat_shared_payload($lang) {
     luxureat_prime_shared_blocks($lang);
-    return array('cookieHtml'=>luxureat_shared_html('cookie-banner', $lang), 'productWechatHtml'=>luxureat_shared_html('product-wechat', $lang), 'eventAtlasHtml'=>luxureat_shared_html('event-atlas', $lang), 'endpoint'=>rest_url('luxureat/v1/shared/' . $lang . '/'), 'catalogEndpoint'=>rest_url('luxureat/v1/catalog/' . $lang . '/'));
+    return array(
+        'welcomeHtml' => luxureat_shared_html('seasonal-welcome', $lang),
+        'cookieHtml' => luxureat_shared_html('cookie-banner', $lang),
+        'productWechatHtml' => luxureat_shared_html('product-wechat', $lang),
+        'eventAtlasHtml' => luxureat_shared_html('event-atlas', $lang),
+        'endpoint' => rest_url('luxureat/v1/shared/' . $lang . '/'),
+        'catalogEndpoint' => rest_url('luxureat/v1/catalog/' . $lang . '/'),
+    );
 }
 
 add_action('rest_api_init', function () {

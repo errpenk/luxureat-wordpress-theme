@@ -9,6 +9,7 @@ function luxureat_knowledge_parts() {
     foreach (array('zh', 'en') as $lang) {
         $items = array_merge($items, luxureat_content_search(array('lang'=>$lang, 'knowledge'=>true))->get_data(), luxureat_knowledge_public_fields($lang));
         foreach (luxureat_shared_roles() as $role) {
+            if ($role === 'seasonal-welcome') continue; // Time-limited UI is not evergreen support content.
             $post = luxureat_shared_post($role, $lang);
             if (!$post) continue;
             $href = in_array($role, array('privacy', 'cookie', 'terms', 'shipping', 'wechat'), true) ? rest_url('luxureat/v1/shared/' . $lang . '/' . $role) : luxureat_static_url($lang);

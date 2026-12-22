@@ -14669,7 +14669,7 @@ html[lang^="zh"] .lux-cert-quote-slides [data-cert-quote] {
 
 :is(.lux-hero-kicker, .lux-ms-eyebrow, .lux-home-editorial-kicker, .lux-about-program-kicker, .lux-selected-products-kicker, .lux-quote-kicker, .lux-gallery-kicker, .lux-academy-hero-kicker, .lux-home-advantages-kicker, .lux-home-topic-preview header > span, .lux-feature-intro > span, .lux-brand-promise-copy > small),
 :is(header, .lux-page-hero-content) > :is(span, small):has(+ :is(h1, h2, h3)),
-:is(span, p, small):not(.milestone):not(.lux-cms-prose *):not(.lux-reader-copy *):has(+ :is(h1, h2, h3)) { display: none !important; }
+:is(span, p, small):not(.milestone):not(.lux-cms-prose *):not(.lux-reader-copy *):not(.lux-welcome-copy *):has(+ :is(h1, h2, h3)) { display: none !important; }
 .lux-home-timeline-steps article > span { margin: 0; font-size: 0; line-height: 0; }
 .lux-product-purchase > .lux-product-buy-link,
 .lux-product-purchase > .lux-product-quote-link { box-sizing: border-box; }
@@ -15372,4 +15372,99 @@ html[lang] body :is(#lux-article-title,#lux-reader-title) .lux-heading-word {
 }
 @media (max-width: 480px), (min-width: 721px) and (max-width: 860px) {
   .lux-catalogue-trail { font-size: 12px; gap: 5px; }
+}
+
+/* Seasonal welcome. The desktop image column follows the portrait artwork. */
+html:has(.lux-welcome[open]) { overflow: hidden; }
+dialog.lux-welcome {
+  position: fixed;
+  inset: 0;
+  width: min(940px, 92vw, max(600px, 165vh));
+  max-width: none;
+  max-height: 92vh;
+  max-height: 92dvh;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  color: #131313;
+  background: #f7f4ed;
+  box-shadow: 0 24px 80px #0005;
+  overscroll-behavior: contain;
+}
+.lux-welcome::backdrop { background: rgb(0 0 0 / 62%); backdrop-filter: blur(5px); }
+html:has(.lux-welcome[open]) .lux-cookie-banner { visibility: hidden; }
+.lux-welcome-card { display: grid; grid-template-columns: 60% 40%; }
+.lux-welcome-card > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lux-welcome-copy { align-self: center; padding: 40px 7%; text-align: center; }
+html[lang] body .lux-welcome-copy > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--lux-ui-gold);
+  font: 600 12px/1.4 var(--lux-en-body, "Spectral"), serif !important;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+}
+.lux-welcome-copy > span::before, .lux-welcome-copy > span::after {
+  content: "";
+  width: 36px;
+  height: 1px;
+  background: currentColor;
+  opacity: .6;
+}
+html[lang] body .lux-welcome-copy h2 {
+  margin: 20px 0 24px;
+  color: inherit;
+  font: 400 clamp(32px, 5vw, 48px)/1.17 var(--lux-page-heading), serif !important;
+  letter-spacing: 0;
+}
+html[lang^="zh"] body .lux-welcome-copy h2 { font-weight: 700 !important; letter-spacing: .08em; }
+.lux-welcome { --welcome-body: var(--lux-en-body); }
+:lang(zh).lux-welcome { --welcome-body: var(--lux-zh-body); }
+html[lang] body .lux-welcome-copy p {
+  margin: 0;
+  color: #45413b;
+  font: 400 18px/1.75 var(--welcome-body), serif !important;
+  text-wrap: balance;
+}
+.lux-welcome-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 380px; margin: 36px auto 0; }
+html[lang] body .lux-welcome-actions a { padding-inline: 8px; font: 600 14px/20px var(--welcome-body), serif !important; }
+.lux-welcome > button {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  color: white;
+}
+.lux-welcome > button::before, .lux-welcome > button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 24px;
+  height: 2px;
+  margin: auto;
+  background: currentColor;
+  box-shadow: 0 0 5px #0008;
+  transform: rotate(45deg);
+}
+.lux-welcome > button::after { transform: rotate(-45deg); }
+.lux-welcome > button:hover { color: var(--lux-ui-tiffany); }
+.lux-welcome > button:focus-visible { outline: 2px solid var(--lux-ui-tiffany); outline-offset: -5px; }
+@media (max-width: 900px), (max-height: 520px) {
+  .lux-welcome-copy { padding: 26px 5%; }
+  html[lang] body .lux-welcome-copy p { font-size: 16px !important; line-height: 1.5 !important; }
+  .lux-welcome-actions { margin-top: 24px; gap: 10px; }
+}
+@media (max-width: 720px) and (orientation: portrait), (max-width: 560px) {
+  dialog.lux-welcome { width: min(420px, 92vw); }
+  .lux-welcome-card { grid-template-columns: 1fr; }
+  .lux-welcome-card > img { grid-row: 1; height: min(32vh, 260px); object-position: center 62%; }
+  html[lang] body .lux-welcome-copy h2 { margin: 12px 0 16px; font-size: 32px !important; }
+  html[lang] body .lux-welcome-copy > span { gap: 10px; }
+  .lux-welcome-copy > span::before, .lux-welcome-copy > span::after { width: 22px; }
 }
