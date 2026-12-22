@@ -8858,11 +8858,6 @@ body {
 .lux-importer-qr-grid figcaption { order: -1; margin: 0 0 8px; }
 .lux-importer-invite-grid article > .lux-importer-contact,
 .lux-importer-qr-grid { align-self: end; }
-.lux-gift-catalogue-section {
-  background:
-    linear-gradient(to bottom, #ece8e1 0, rgba(236,232,225,.92) 3.5rem, rgba(10,10,10,.68) 15rem, rgba(10,10,10,.82) 100%),
-    var(--lux-bg-catalogue-texture, none) center / cover no-repeat;
-}
 .lux-cert-quote-footers { min-height: 42px; }
 .lux-cert-quote-nav button {
   width: 54px;
@@ -13308,9 +13303,6 @@ html[lang^="en"] .lux-home-partnership-process-inner > a {
   }
   .lux-home-harvest .lux-home-editorial-frame::before {
     background-image: linear-gradient(rgba(16, 16, 16, .76), rgba(16, 16, 16, .76)), url("assets/media/brand/home-values-caviar-plating-mobile.webp?v=20261008-mobile-images-1");
-  }
-  .lux-gift-catalogue-section {
-    background-image: linear-gradient(rgba(10, 10, 10, .68), rgba(10, 10, 10, .82)), var(--lux-bg-catalogue-texture, none);
   }
   .lux-collab-mosaic-lead {
     background-image: linear-gradient(rgba(208, 172, 45, .9), rgba(208, 172, 45, .9)), url("assets/media/brand/gifting-collab-lead-caviar-mobile.webp?v=20261008-mobile-images-1");
