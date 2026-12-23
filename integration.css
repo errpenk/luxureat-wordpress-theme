@@ -643,7 +643,17 @@ html:has(.lux-search-dialog[open]) { overflow: hidden; }
 .lux-search-dialog .lux-pagination button[aria-current="page"] { border-color: #087f78; color: #087f78; }
 html { scrollbar-width: none; }
 html::-webkit-scrollbar { display: none; }
-.baiduseo_linkhh_box { display: none !important; }
+.lux-footer .lux-footer-friends {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px 24px;
+  max-width: 1440px;
+  margin: 30px auto 0;
+  color: #bdc9c7;
+  font-size: 13px;
+}
+.lux-footer .lux-footer-friends a { max-width: 100%; overflow-wrap: anywhere; }
 .lux-search-status { margin: 18px 0 8px; color: #5c6662; font-size: 14px; }
 .lux-search-results {
   display: grid;

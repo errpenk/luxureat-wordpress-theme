@@ -106,6 +106,7 @@ html[lang^="en"] .lux-hero-support{font-family:"Spectral";font-weight:400;line-h
     <?php echo luxureat_shared_html('footer-social', 'zh'); ?>
     <?php echo luxureat_shared_html('footer-contact', 'zh'); ?>
   </div>
+  <?php require_once __DIR__ . '/../../footer-friends.php'; echo luxureat_footer_friends(); ?>
   <?php echo luxureat_shared_html('footer-bottom', 'zh'); ?>
 </footer>
 <!-- lux:footer:end -->
