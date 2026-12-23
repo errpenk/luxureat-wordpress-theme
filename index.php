@@ -35,6 +35,7 @@ if ($request_path === $path && isset($routes[$path])) {
 }
 
 if (!isset($routes[$path])) {
+    $GLOBALS['luxureat_not_found'] = true;
     status_header(404);
     nocache_headers();
     ?><!doctype html>
