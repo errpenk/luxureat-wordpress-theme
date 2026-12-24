@@ -14853,9 +14853,10 @@ html[lang] body .lux-caviar-empty a {
 }
 html[lang] body .lux-caviar-empty a * { color: inherit !important; }
 html[lang] body .lux-caviar-empty a:is(:hover, :focus-visible) { color: #e9c349 !important; }
-/* Product summaries start after a divider spanning the entire reader panel. */
+/* Only the product overview has a full-width divider. */
 .lux-product-summary-rule { display: block; width: 100%; height: 1px; margin: 0; border: 0; background: #b9bfbc; }
-.lux-product-story:has(+ .lux-product-summary-rule) { padding-bottom: 32px; }
+.lux-product-story:has(+ .lux-product-summary-rule),
+:is(.lux-product-story, .lux-product-summary-block):has(+ .lux-product-summary-block) { padding-bottom: 32px; }
 .lux-product-summary-block { width: min(780px, calc(100% - 48px)); margin: 0 auto; padding: 32px 0 clamp(56px, 8vw, 110px); }
 .lux-product-summary-block:has(> .lux-product-summary-table) {
   width: 100%; box-sizing: border-box; background: #fff;
@@ -14894,7 +14895,6 @@ html[lang] body .lux-caviar-empty a:is(:hover, :focus-visible) { color: #e9c349 
   .lux-product-overview-toggle { display: none; }
 }
 .lux-product-summary-table > .lux-product-label { margin: 32px 0 0; scroll-margin-top: 150px; }
-.lux-product-summary-block:has(+ .lux-product-summary-rule) { padding-bottom: 32px; }
 .lux-product-summary-block:has(> .lux-product-faq) {
   --faq-inset: clamp(56px, 6vw, 80px);
   --faq-row-padding: 16px;

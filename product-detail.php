@@ -203,7 +203,8 @@ function luxureat_render_product_detail($id, $lang) {
     </section>
     <?php foreach (array('summaryHtml', 'faqHtml') as $slot): ?>
     <?php if (!empty($product['bodySlots'][$slot])): ?>
-    <hr class="lux-product-summary-rule"><section class="lux-product-summary-block"><?php echo $product['bodySlots'][$slot]; ?></section>
+    <?php if ($slot === 'summaryHtml'): ?><hr class="lux-product-summary-rule"><?php endif; ?>
+    <section class="lux-product-summary-block"><?php echo $product['bodySlots'][$slot]; ?></section>
     <?php endif; ?>
     <?php endforeach; ?>
     </article></div></section></main>

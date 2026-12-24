@@ -1090,9 +1090,12 @@ function initLuxProductDetails() {
           ${content ? `<nav class="lux-reader-article-links" aria-label="${luxEscapeProductHtml(content.title)}">${content.links.map(([label, href]) => `<a class="lux-recipe-product-link" href="${luxEscapeProductHtml(href)}" data-lux-cta data-lux-cta-type="content" data-lux-cta-id="${luxEscapeProductHtml(product.id)}" data-lux-cta-location="product-story-related">${luxEscapeProductHtml(label)}<svg class="lux-lucide" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a>`).join("")}</nav>` : ""}
           ${product.relatedLinks ? `<nav class="lux-reader-article-links">${product.relatedLinks.map((link) => `<a class="lux-recipe-product-link" href="${luxEscapeProductHtml(link.href)}">${luxEscapeProductHtml(link.label)} ↗</a>`).join("")}</nav>` : ""}
           ${product.brochure ? `<nav class="lux-reader-article-links"><a class="lux-recipe-product-link" href="${luxEscapeProductHtml(product.brochure)}" target="_blank" rel="noopener">${localized("阅读 LuxurEat 产品目录", "Read the LuxurEat product brochure")}${documentSuffix("brochure")}<svg class="lux-lucide" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></a></nav>` : ""}`;
-    const summaryBlock = [product.bodySlots?.summaryHtml, product.bodySlots?.faqHtml]
-      .filter(Boolean)
-      .map(html => `<hr class="lux-product-summary-rule"><section class="lux-product-summary-block">${html}</section>`).join("");
+    const summaryBlock = ["summaryHtml", "faqHtml"]
+      .filter(slot => product.bodySlots?.[slot])
+      .map(slot => {
+        const divider = slot === "summaryHtml" ? '<hr class="lux-product-summary-rule">' : "";
+        return `${divider}<section class="lux-product-summary-block">${product.bodySlots[slot]}</section>`;
+      }).join("");
     const template = document.createElement('template');
     template.innerHTML = `
       <article data-inquiry-product="${luxEscapeProductHtml(product.id)}">
