@@ -155,6 +155,23 @@ function luxureat_schema_page_node_key($nodes, $type, $url) {
     return null;
 }
 
+// Align only case variants of this site's name with the WordPress value used by og:site_name.
+function luxureat_geo_website_name($schema) {
+    $nodes = $schema['@graph'] ?? array($schema);
+    if (!is_array($nodes)) return $schema;
+    $home = luxureat_static_url('zh');
+    $site = get_option('wpseo_titles', array())['website_name'] ?? get_bloginfo('name');
+    if (!is_string($site) || trim($site) === '' || !wp_parse_url($home, PHP_URL_HOST)) return $schema;
+    foreach ($nodes as $key => $node) {
+        if (($node['@type'] ?? '') !== 'WebSite' || ($node['@id'] ?? '') !== $home . '#website'
+            || ($node['url'] ?? '') !== $home || !is_string($node['name'] ?? null)
+            || $node['name'] === $site || !preg_match('/\A' . preg_quote($site, '/') . '\z/iu', $node['name'])) continue;
+        if (isset($schema['@graph'])) $schema['@graph'][$key]['name'] = $site;
+        else $schema['name'] = $site;
+    }
+    return $schema;
+}
+
 // Custom graphs repeat the site organization. Only sync an existing postal
 // field for the same office, leaving other organizations and places alone.
 function luxureat_geo_office_postcode($schema, $form) {
@@ -233,6 +250,7 @@ function luxureat_seo_geo_schema($object, $route = '') {
             else $schema = $node;
         }
     }
+    $schema = luxureat_geo_website_name($schema);
     return luxureat_geo_office_postcode($schema, $common['form'] ?? array());
 }
 
