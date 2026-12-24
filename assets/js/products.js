@@ -951,13 +951,12 @@ function luxBindProductOverview(body, lang) {
     toggle.setAttribute("aria-expanded", String(expanded));
     toggle.setAttribute("aria-label", expanded ? collapse : expand);
   };
-  setExpanded(location.hash === "#lux-product-information");
+  setExpanded(false);
   toggle.addEventListener("click", () => {
     const opening = toggle.getAttribute("aria-expanded") === "false";
     setExpanded(opening);
     if (!opening) section.scrollIntoView({ block: "start", behavior: "instant" });
   });
-  body.querySelector('.lux-product-jumps a[href="#lux-product-information"]')?.addEventListener("click", () => setExpanded(true));
 }
 
 function initLuxProductDetails() {

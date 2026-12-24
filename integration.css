@@ -14857,6 +14857,10 @@ html[lang] body .lux-caviar-empty a:is(:hover, :focus-visible) { color: #e9c349 
 .lux-product-summary-rule { display: block; width: 100%; height: 1px; margin: 0; border: 0; background: #b9bfbc; }
 .lux-product-story:has(+ .lux-product-summary-rule) { padding-bottom: 32px; }
 .lux-product-summary-block { width: min(780px, calc(100% - 48px)); margin: 0 auto; padding: 32px 0 clamp(56px, 8vw, 110px); }
+.lux-product-summary-block:has(> .lux-product-summary-table) {
+  width: 100%; box-sizing: border-box; background: #fff;
+  padding-inline: max(24px, (100% - 780px) / 2);
+}
 .lux-product-summary-block > .lux-product-summary-table { margin-top: 0; }
 .lux-reader-copy .lux-product-summary-rule { margin-top: 32px; }
 .lux-product-summary-table { scroll-margin-top: 150px; }
@@ -15149,13 +15153,15 @@ html:has(.lux-welcome[open]), body:has(.lux-welcome[open]) {
   overflow: hidden !important;
   overscroll-behavior: none;
 }
+/* The guide inherits these dimensions through its shadow host, even on repeat visits. */
+:root { --lux-dialog-width: min(940px, 92vw, max(600px, 165svh)); }
 dialog.lux-welcome {
   --welcome-limit: 92vh;
   --welcome-photo: 0px;
   position: fixed;
   overflow: clip;
   inset: 0;
-  width: min(940px, 92vw, max(600px, 165svh));
+  width: var(--lux-dialog-width);
   max-width: none;
   max-height: var(--welcome-limit);
   margin: auto;
@@ -15172,7 +15178,7 @@ dialog.lux-welcome:focus { outline: none; }
 }
 .lux-welcome::backdrop { background: rgb(0 0 0 / 62%); backdrop-filter: blur(5px); }
 html:has(.lux-welcome[open]) .lux-cookie-banner { visibility: hidden; }
-.lux-welcome-card { display: grid; grid-template-columns: 60% 40%; max-height: var(--welcome-limit); }
+.lux-welcome-card { display: grid; grid-template-columns: 60% 40%; height: var(--lux-mobile-dialog-height, auto); max-height: var(--welcome-limit); }
 .lux-welcome-card > img { display: block; width: 100%; height: 100%; max-height: var(--welcome-limit); min-height: 0; object-fit: cover; }
 /* Short screens and zoom can scroll the form, never the frame or close control. */
 .lux-welcome-copy {
@@ -15297,10 +15303,21 @@ html[lang] body .lux-welcome-form [data-newsletter-feedback].is-success { color:
   html[lang] body .lux-welcome-copy > p { font-size: 16px !important; line-height: 1.5 !important; }
   .lux-welcome-actions { margin-top: 24px; gap: 10px; }
 }
+@media (min-width: 561px) and (max-width: 960px) and (max-height: 520px) and (orientation: landscape) {
+  /* The portrait photo occupies the right 40% of the two-column card. */
+  :root { --lux-mobile-dialog-height: min(92svh, max(336px, var(--lux-dialog-width) * 8 / 15)); }
+  dialog.lux-welcome { --welcome-limit: var(--lux-mobile-dialog-height); }
+}
 @media (max-width: 720px) and (orientation: portrait), (max-width: 560px) {
-  dialog.lux-welcome { --welcome-photo: min(27svh, 230px); width: min(420px, 92vw); }
-  .lux-welcome-card { grid-template-columns: 1fr; }
-  .lux-welcome-card > img { grid-row: 1; height: var(--welcome-photo); object-position: center 57%; }
+  :root {
+    --lux-dialog-width: min(420px, 92vw);
+    --lux-dialog-photo: min(27svh, 230px);
+    --lux-dialog-copy: 375px;
+    --lux-mobile-dialog-height: min(92svh, calc(var(--lux-dialog-photo) + var(--lux-dialog-copy)));
+  }
+  dialog.lux-welcome { --welcome-limit: var(--lux-mobile-dialog-height); --welcome-photo: min(18svh, 120px); }
+  .lux-welcome-card { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
+  .lux-welcome-card > img { grid-row: 1; object-position: center 57%; }
   html[lang] body .lux-welcome-copy h2 { margin: 12px 0 16px; font-size: 32px !important; }
   html[lang] body .lux-welcome-copy > span { gap: 10px; }
   .lux-welcome-copy > span::before, .lux-welcome-copy > span::after { width: 22px; }
@@ -15309,8 +15326,15 @@ html[lang] body .lux-welcome-form [data-newsletter-feedback].is-success { color:
   .lux-welcome-form, .lux-welcome-social { margin-top: 10px; }
   .lux-welcome-form button { padding-inline: 14px; }
 }
+/* Allow for the different line breaks in the two welcome messages. */
+@media (min-width: 388px) and (max-width: 720px) {
+  :root:lang(zh) { --lux-dialog-copy: 350px; }
+}
+@media (max-width: 370px) {
+  :root:lang(en) { --lux-dialog-copy: 400px; }
+}
 @media (max-height: 640px) and (max-width: 560px) {
-  dialog.lux-welcome { --welcome-photo: 21svh; }
+  :root { --lux-dialog-photo: calc(21svh - 14px); }
   .lux-welcome-copy { padding-block: 12px 6px; }
 }
 
