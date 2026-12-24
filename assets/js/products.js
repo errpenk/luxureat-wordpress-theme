@@ -918,6 +918,48 @@ function luxPageRecommendations(page, body, lang, labels) {
   observer.observe(slot);
 }
 
+function luxBindProductOverview(body, lang) {
+  const table = body.querySelector(".lux-product-summary-table > table");
+  if (!table || typeof ResizeObserver === "undefined") return;
+  const remaining = Array.from(table.querySelectorAll(":scope > tbody > tr")).slice(4);
+  if (remaining.length < 2) return;
+
+  const section = table.parentElement;
+  const viewport = document.createElement("div");
+  viewport.id = "lux-product-overview";
+  viewport.className = "lux-product-overview";
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "lux-product-overview-toggle";
+  toggle.setAttribute("aria-controls", viewport.id);
+  toggle.innerHTML = '<svg class="lux-lucide" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  table.before(viewport, toggle);
+  viewport.append(table);
+
+  // Measure the fifth row after wrapping, font swaps and changes in reader width.
+  const observer = new ResizeObserver(() => {
+    if (!table.isConnected) return observer.disconnect();
+    viewport.style.setProperty("--preview-height", remaining[0].offsetTop + "px");
+  });
+  observer.observe(table);
+
+  const expand = lang === "zh" ? "展开产品信息表格" : "Expand product overview table";
+  const collapse = lang === "zh" ? "收起产品信息表格" : "Collapse product overview table";
+  const setExpanded = expanded => {
+    viewport.classList.toggle("is-collapsed", !expanded);
+    remaining.forEach(row => { row.inert = !expanded; });
+    toggle.setAttribute("aria-expanded", String(expanded));
+    toggle.setAttribute("aria-label", expanded ? collapse : expand);
+  };
+  setExpanded(location.hash === "#lux-product-information");
+  toggle.addEventListener("click", () => {
+    const opening = toggle.getAttribute("aria-expanded") === "false";
+    setExpanded(opening);
+    if (!opening) section.scrollIntoView({ block: "start", behavior: "instant" });
+  });
+  body.querySelector('.lux-product-jumps a[href="#lux-product-information"]')?.addEventListener("click", () => setExpanded(true));
+}
+
 function initLuxProductDetails() {
   const page = document.querySelector("[data-product-page-reader]");
   const lang = document.documentElement.lang?.startsWith("zh") ? "zh" : "en";
@@ -927,6 +969,7 @@ function initLuxProductDetails() {
   if (page) {
     const body = page.querySelector(".lux-product-body");
     if (body) {
+      luxBindProductOverview(body, lang);
       luxBindProductGallery(page, body, lang).observeGallery();
       luxPageRecommendations(page, body, lang, copy());
     }
@@ -1138,6 +1181,7 @@ function initLuxProductDetails() {
       requestAnimationFrame(syncRecentNav);
     }
     detail.hidden = false;
+    luxBindProductOverview(body, lang);
     document.body.classList.add("lux-reader-open");
     body.focus();
     body.scrollTop = 0;

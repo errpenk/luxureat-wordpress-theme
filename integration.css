@@ -14860,6 +14860,35 @@ html[lang] body .lux-caviar-empty a:is(:hover, :focus-visible) { color: #e9c349 
 .lux-product-summary-block > .lux-product-summary-table { margin-top: 0; }
 .lux-reader-copy .lux-product-summary-rule { margin-top: 32px; }
 .lux-product-summary-table { scroll-margin-top: 150px; }
+.lux-product-overview { position: relative; }
+@media screen {
+  .lux-product-overview.is-collapsed {
+    max-height: calc(var(--preview-height, 300px) + 88px);
+    overflow: hidden;
+    overflow: clip;
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 88px), transparent 100%);
+    mask-image: linear-gradient(#000 calc(100% - 88px), transparent 100%);
+  }
+}
+.lux-product-overview-toggle {
+  display: grid; place-items: center; margin: 14px auto 0; padding: 0;
+  width: 46px; height: 46px; border: 1px solid #00544e55; border-radius: 50%;
+  background: transparent; color: #00544e; cursor: pointer; overflow-anchor: none;
+}
+.lux-product-overview.is-collapsed + .lux-product-overview-toggle { margin-top: 0; }
+.lux-product-overview-toggle .lux-lucide {
+  width: 28px; height: 28px; fill: none; stroke: currentColor;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.lux-product-overview-toggle[aria-expanded="true"] .lux-lucide { transform: rotate(180deg); }
+.lux-product-overview-toggle:is(:hover, :focus-visible) { border-color: currentColor; background: #00544e0c; }
+.lux-product-overview-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .lux-product-overview-toggle .lux-lucide { transition: transform .18s ease; }
+}
+@media print {
+  .lux-product-overview-toggle { display: none; }
+}
 .lux-product-summary-table > .lux-product-label { margin: 32px 0 0; scroll-margin-top: 150px; }
 .lux-product-summary-block:has(+ .lux-product-summary-rule) { padding-bottom: 32px; }
 .lux-product-summary-block:has(> .lux-product-faq) {
