@@ -91,6 +91,10 @@ function luxureat_purchase_guide($lang) {
         $src = luxureat_purchase_image($image['id'], $role === 'photo' ? 'full' : 'medium');
         if (!$src) return null;
         $guide[$role] = array('src' => $src, 'alt' => $image['alt']);
+        if ($role === 'photo') {
+            $mobile = luxureat_origin_upload_images(wp_get_attachment_image_url($image['id'], 'medium_large') ?: '');
+            if ($mobile && $mobile !== $src) $guide[$role]['mobile'] = $mobile;
+        }
     }
     foreach ($fields['groups'] as $group) {
         $items = array();

@@ -1,6 +1,6 @@
 :host{
- --heading:var(--lux-zh-headline,"KingHwa Old Song Site"),"Songti SC","STSong",serif;
- --song:var(--lux-zh-body,"LuxurEat ZhiSong Site"),"Songti SC","STSong",serif;
+ --heading:"KingHwa Guide",var(--lux-zh-headline,"KingHwa Old Song Site"),"Songti SC","STSong",serif;
+ --song:"ZhiSong Guide",var(--lux-zh-body,"LuxurEat ZhiSong Site"),"Songti SC","STSong",serif;
  --gold:#8e6a14;--ivory:#f7f4ed;--ink:#131313;
 }
 *,*::after,*::before{box-sizing:border-box}

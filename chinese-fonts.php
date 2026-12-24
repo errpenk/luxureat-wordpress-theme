@@ -72,8 +72,8 @@ function luxureat_chinese_font_head($route, $detail = false) {
     // a page pack does not need an additional broad Unicode shard.
     $packs = '';
     $group = $detail ? 'reader' : $route . '-more';
-    foreach (array('heading'=>array('KingHwa Page Extra', 700), 'body'=>array('ZhiSong Page Extra', 400)) as $role=>$face) {
-        foreach (array('shared', 'menu', $group) as $prefix) {
+    foreach (array('heading'=>array('KingHwa', 700), 'body'=>array('ZhiSong', 400)) as $role=>$face) {
+        foreach (array('shared', 'menu', $group, 'guide-start', 'guide-order') as $prefix) {
             $name = $prefix . '-' . $role . '.woff2';
             if (!isset($manifest['versions'][$name])) continue;
             $range = $manifest['coverage'][$name];
@@ -84,9 +84,13 @@ function luxureat_chinese_font_head($route, $detail = false) {
                 $range = implode(',', array_diff(explode(',', $range), explode(',', $page_range)));
                 if ($range === '') continue;
             }
+            // Only the shadow dialog uses the guide family. Never subtract
+            // its glyphs from the current page's first-view requirements.
+            $guide = strpos($prefix, 'guide-') === 0;
+            $family = $face[0] . ($guide ? ' Guide' : ' Page Extra');
             $src = esc_url($base . $name . '?v=' . $manifest['versions'][$name]);
-            $packs .= '@font-face{font-family:"' . $face[0] . '";font-weight:' . $face[1] . ';font-style:normal;font-display:swap;src:url("' . $src . '") format("woff2");unicode-range:' . $range . '}';
-            if ($role === 'body') $needed[$role] = preg_replace(luxureat_font_range_pattern($range), '', $needed[$role]);
+            $packs .= '@font-face{font-family:"' . $family . '";font-weight:' . $face[1] . ';font-style:normal;font-display:swap;src:url("' . $src . '") format("woff2");unicode-range:' . $range . '}';
+            if (!$guide && $role === 'body') $needed[$role] = preg_replace(luxureat_font_range_pattern($range), '', $needed[$role]);
         }
     }
     $needs_ranges = preg_match('/[^\x{0000}-\x{00ff}]/u', implode('', $needed));

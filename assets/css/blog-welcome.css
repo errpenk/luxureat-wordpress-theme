@@ -1,9 +1,9 @@
-/* While the first-visit dialog locks scrolling, the full-height blog hero
-   covers the viewport. Keep it visible and postpone layout below it. */
+/* Keep the blog hero visible through the welcome-to-guide handoff.
+   The welcome node is removed by its close handler. */
 @media screen {
-  :is(.lux-welcome-pending .lux-academy-page, .lux-academy-page:has(> dialog.lux-welcome[open][data-at-top]))
+  :is(.lux-welcome-pending .lux-academy-page, .lux-academy-page:has(> dialog.lux-welcome[data-at-top], > #purchase-tab[data-auto-at-top]))
     > main > .lux-page-top-hero ~ .lux-academy-shell,
-  :is(.lux-welcome-pending .lux-academy-page, .lux-academy-page:has(> dialog.lux-welcome[open][data-at-top]))
+  :is(.lux-welcome-pending .lux-academy-page, .lux-academy-page:has(> dialog.lux-welcome[data-at-top], > #purchase-tab[data-auto-at-top]))
     > :is(.lux-newsletter, .lux-footer) {
     display: none !important;
   }

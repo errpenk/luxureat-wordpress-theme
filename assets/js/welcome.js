@@ -62,10 +62,36 @@
     if (eligible) window.addEventListener("pagehide", () => {
       eligible = false;
       delete shared.openPurchase;
+      shared.releasePurchaseLayout?.();
     }, { once: true });
     const offerPurchase = () => {
       if (!eligible || !shared.purchaseGuide || location.hash) return;
       shared.openPurchase = true;
+      // Outside a campaign the guide itself is the first visible dialog.
+      // Start its selected photo during parsing. Always release the layout
+      // guard, even if the deferred script never runs.
+      if (document.readyState === "loading") {
+        const {photo} = shared.purchaseGuide;
+        const hint = document.createElement("link");
+        hint.rel = "preload";
+        hint.as = "image";
+        hint.fetchPriority = "high";
+        hint.href = photo.mobile && matchMedia("(max-width: 720px)").matches ? photo.mobile : photo.src;
+        document.head.append(hint);
+        const root = document.documentElement;
+        const release = () => {
+          root.classList.remove("lux-welcome-pending");
+          clearTimeout(timer);
+          window.removeEventListener("scroll", release);
+          document.removeEventListener("DOMContentLoaded", release);
+          delete shared.releasePurchaseLayout;
+        };
+        const timer = setTimeout(release, 1500);
+        shared.releasePurchaseLayout = release;
+        root.classList.add("lux-welcome-pending");
+        document.addEventListener("DOMContentLoaded", release, {once:true});
+        window.addEventListener("scroll", release, {once:true});
+      }
       document.dispatchEvent(new CustomEvent("lux:purchase-ready"));
     };
     if (!html) return offerPurchase();
@@ -171,8 +197,13 @@
       clearTimeout(timer);
       window.removeEventListener("pagehide", dismissOnly);
       releasePhoto?.();
+      // Reading the scroll position while opening the guide can force
+      // layout. Keep the below-fold fonts dormant across this handoff.
+      const root = document.documentElement;
+      if (dialog.dataset.atTop !== undefined) root.classList.add("lux-welcome-pending");
       dialog.remove();
-      offerPurchase?.();
+      try { offerPurchase?.(); }
+      finally { root.classList.remove("lux-welcome-pending"); }
     }, { once: true });
   }
 
