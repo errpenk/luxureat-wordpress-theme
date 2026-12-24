@@ -46,17 +46,19 @@ dialog[open]::backdrop{animation:dim .21s ease both}
  --initial-inset:clamp(22px,6cqw,56px);
  --order-inset:1.55cqw;
  --body:clamp(15px,1.8cqw,17px);
- position:relative;display:grid;grid-template-columns:60% 40%;grid-template-rows:minmax(0,1fr);
+ position:relative;display:grid;grid-template-columns:60% minmax(0,1fr);grid-template-rows:minmax(0,1fr);
  width:100%;height:var(--lux-mobile-dialog-height,var(--frame));overflow:hidden;background:var(--ivory);
  transition:grid-template-columns var(--slide)
 }
-#purchase[data-step] .panel{grid-template-columns:70% 30%}
+#purchase[data-step] .panel{grid-template-columns:70% minmax(0,1fr)}
 #purchase .close{top:1.75cqw;right:1.75cqw}
 .visual{position:relative;grid-area:1 / 2;overflow:hidden;pointer-events:none;isolation:isolate}
-.photo-pan{position:absolute;inset:0;transform:translateX(0);transition:transform var(--slide)}
-#purchase[data-step] .photo-pan{transform:translateX(-50%)}
+/* Resolve the pan against the live grid column. The right edge stays at or
+   beyond the crop even when the column reverses partway through a slide. */
+.photo-pan{position:absolute;inset:0 -50% 0 auto;width:150%;transition:right var(--slide)}
+#purchase[data-step] .photo-pan{right:0}
 .photo-pan img{
- position:absolute;top:-1px;left:-1px;width:calc(150% + 2px);height:calc(100% + 2px);
+ position:absolute;top:-1px;left:-1px;width:calc(100% + 2px);height:calc(100% + 2px);
  max-width:none;object-fit:cover;object-position:50% 58%;user-select:none
 }
 .copy{
@@ -198,7 +200,9 @@ transition:color .18s,background .18s,border-color .18s}
  #purchase[data-step] .panel{--image-height:min(164px,calc(var(--lux-dialog-photo) * .72))}
  .visual{height:var(--image-height);min-height:var(--min-photo);transition:height var(--slide)}
  #purchase[data-step] .visual{height:min(var(--image-height),calc(92svh - var(--order-height,0px)))}
- .photo-pan img{object-position:center 59%}
+ .photo-pan{inset:0;width:auto;transform:translateX(0);transition:transform var(--slide)}
+ #purchase[data-step] .photo-pan{transform:translateX(-50%)}
+ .photo-pan img{width:calc(150% + 2px);object-position:center 59%}
  .copy{flex:1 0 auto;height:auto;max-height:calc(100% - var(--min-photo));padding:3cqw 4cqw 0}
  #purchase[data-step] .copy{flex:1 1 0}
  .emblem{gap:7.6cqw;margin-bottom:4cqw}
