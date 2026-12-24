@@ -10,7 +10,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 .tab{
  --rail:44px;
  position:fixed;top:50%;left:0;z-index:1400;transform:translateY(-50%);
- width:calc(var(--rail) + env(safe-area-inset-left));padding:8px 0 8px env(safe-area-inset-left);
+ width:calc(var(--rail) + env(safe-area-inset-left,0px));padding:8px 0 8px env(safe-area-inset-left,0px);
  background:var(--ivory);box-shadow:0 2px 10px #0002,inset 0 0 0 1px #8e6a1428;color:var(--ink);
  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;
  transition:background-color .2s,box-shadow .2s;
@@ -75,7 +75,6 @@ dialog[open]::backdrop{animation:dim .21s ease both}
 h2,p{margin:0;padding:0}
 #purchase h2{color:var(--ink);font:400 3.52cqw/1.35 var(--heading);letter-spacing:.03em;text-wrap:balance}
 #purchase h2 strong{font-weight:700}
-#purchase h2 b{font-weight:400;color:var(--gold)}
 .copy p{font:400 clamp(15px,1.92cqw,18px)/1.75 var(--song);color:#45413b;letter-spacing:.014em;
  max-width:45cqw;margin:1.75cqw auto 0;text-wrap:balance;line-break:strict}
 .copy p span{text-wrap:balance}
@@ -161,7 +160,6 @@ transition:color .18s,background .18s,border-color .18s}
 .copy :is(button,a):focus-visible{outline-offset:-4px}
 #bulk{max-width:418px}
 :host([lang="en"]) #purchase h2{font-size:clamp(22px,3cqw,29px);line-height:1.22;letter-spacing:0;font-weight:400}
-:host([lang="en"]) #purchase h2 strong{font-weight:400}
 :host([lang="en"]) #intro{font-size:clamp(15px,1.8cqw,17px);line-height:1.5;letter-spacing:0}
 :host([lang="en"]) .action{letter-spacing:0}
 :host([lang="en"]) #purchase .choices span{padding:2px;font-size:clamp(12px,1.55cqw,15px);line-height:1.12;text-wrap:balance;text-align:center;overflow-wrap:anywhere}
@@ -218,6 +216,7 @@ transition:color .18s,background .18s,border-color .18s}
  #purchase #personal-help{margin-top:4px;line-height:1.52;font-size:clamp(13px,4cqw,16px)}
  .next svg{width:17px;height:17px}
  :host([lang="en"]) #purchase h2{font-size:clamp(19px,6cqw,24px)}
+ :host([lang="en"]) #start #caviar-title{font-size:clamp(16px,5.25cqw,22px)}
  :host([lang="en"]) #intro{font-size:clamp(14px,4.1cqw,17px);line-height:1.35}
  :host([lang="en"]) #purchase #personal-help{font-size:clamp(13px,3.85cqw,15px)}
  :host([lang="en"]) #purchase .action{font-size:clamp(13px,3.85cqw,15px)}

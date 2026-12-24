@@ -82,6 +82,17 @@
     </dialog>`;
 
   const trigger = find("#trigger");
+  // Keep the tab flush with the visible edge when pinch zoom pans the viewport.
+  const viewport = window.visualViewport;
+  if (viewport) {
+    const alignTab = () => {
+      trigger.style.left = viewport.offsetLeft > 0 ? viewport.offsetLeft + "px" : "";
+      trigger.style.top = viewport.scale > 1 ? viewport.offsetTop + viewport.height / 2 + "px" : "";
+    };
+    viewport.addEventListener("scroll", alignTab, {passive:true});
+    viewport.addEventListener("resize", alignTab);
+    alignTab();
+  }
   const buy = find("#purchase");
   const wx = find("#weixin");
   const [subject, ...qualifiers] = guide.title.split(" · ");
@@ -89,10 +100,8 @@
   find("#caviar-title").textContent = subject;
   if (qualifiers.length) {
     const strong = document.createElement("strong");
-    const dot = document.createElement("b");
-    dot.textContent = " · ";
-    strong.append(dot, qualifiers.join(" · "));
-    find("#caviar-title").append(strong);
+    strong.textContent = "· " + qualifiers.join(" · ");
+    find("#caviar-title").append(" ", strong);
   }
   find("#intro").textContent = guide.intro;
   for (const [selector, image] of [[".lux", guide.logo], [".caviar", guide.partner]]) {
@@ -178,13 +187,13 @@
     find(".pager").hidden = count < 2;
     find("#personal").classList.toggle("one", count < 2);
     find("#detail").href = product.url;
-    inquiry("#ask", guide.contact, "brand-consultation", [subject, personal, product.brand, shortName, group.label]);
+    inquiry("#ask", guide.contact, "brand-consultation", [guide.title, personal, product.brand, shortName, group.label]);
     if (advance && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       find(".next svg").animate([{transform:"rotate(0deg)"}, {transform:"rotate(180deg)"}], {duration:320, easing:"ease-out"});
     }
   }
   function updateBulk() {
-    inquiry("#quote", guide.cooperation, "inquiry", [subject, bulk, use[selected("use")], cadence[selected("repeat")]]);
+    inquiry("#quote", guide.cooperation, "inquiry", [guide.title, bulk, use[selected("use")], cadence[selected("repeat")]]);
   }
   buy.addEventListener("change", event => {
     if (event.target.name === "flavors") updatePersonal();
@@ -319,27 +328,31 @@
     });
   }
 
-  function openGuide() {
+  let returnToTrigger = false;
+  function openGuide(fromKeyboard = false) {
     if (buy.open || document.querySelector("dialog[open]")) return;
+    returnToTrigger = fromKeyboard;
     const photo = find(".visual img");
     if (!photo.hasAttribute("src")) {
       photo.alt = guide.photo.alt;
       photo.src = guide.photo.src;
     }
     buy.showModal();
+    if (!fromKeyboard) buy.focus({preventScroll:true});
     trigger.setAttribute("aria-expanded", "true");
     trigger.style.visibility = "hidden";
     document.documentElement.classList.add("lux-purchase-open");
   }
-  trigger.addEventListener("click", () => {
+  trigger.addEventListener("click", event => {
     restoreSelection();
-    openGuide();
+    openGuide(event.detail === 0);
   });
   buy.addEventListener("close", () => {
     document.documentElement.classList.remove("lux-purchase-open");
     trigger.setAttribute("aria-expanded", "false");
     trigger.style.visibility = "";
-    trigger.focus({preventScroll:true});
+    // The automatic welcome has no invoking button to receive focus.
+    if (returnToTrigger) trigger.focus({preventScroll:true});
   });
   window.addEventListener("pagehide", () => {
     if (wx.open) wx.close();
