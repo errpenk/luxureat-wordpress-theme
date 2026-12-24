@@ -75,7 +75,7 @@ function luxureat_page_background_css($post, $route) {
 }
 
 function luxureat_page_background_head() {
-    // The services templates call this before the inline font payload.
+    // Market and services pages call this before the fonts and inline styles.
     remove_action('wp_head', __FUNCTION__, 20);
     $route = luxureat_static_current_path();
     $aliases = luxureat_static_aliases();
