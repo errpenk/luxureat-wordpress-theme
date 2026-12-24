@@ -14517,7 +14517,8 @@ html[lang^="zh"] body :is(#lux-search-title, .lux-search-result strong) { font-f
 .lux-product-nutrition { grid-column: auto; }
 .lux-caviar-description { display: grid; gap: 28px; }
 .lux-caviar-description > .lux-elixir-story-videos { margin-top: 0; min-width: 0; }
-.lux-caviar-description > section { margin: 0 !important; padding-top: 20px; border-top: 1px solid rgba(0,84,78,.15); }
+.lux-caviar-description > section { margin: 0 !important; padding-top: 20px; }
+.lux-caviar-description > section:not(:first-child) { border-top: 1px solid rgba(0,84,78,.15); }
 html[lang] body .lux-caviar-description :is(h3,h4) { margin: 0 0 12px; color: #00544e; font-size: 20px !important; line-height: 1.4 !important; font-weight: 700 !important; }
 .lux-caviar-description ul { margin: 0; padding-left: 1.25em; list-style: disc; }
 .lux-caviar-description li { margin: 0 0 10px; padding-left: 4px; color: #3e4947; font-weight: 400; line-height: 1.75 !important; }
@@ -14853,9 +14854,6 @@ html[lang] body .lux-caviar-empty a {
 }
 html[lang] body .lux-caviar-empty a * { color: inherit !important; }
 html[lang] body .lux-caviar-empty a:is(:hover, :focus-visible) { color: #e9c349 !important; }
-/* Only the product overview has a full-width divider. */
-.lux-product-summary-rule { display: block; width: 100%; height: 1px; margin: 0; border: 0; background: #b9bfbc; }
-.lux-product-story:has(+ .lux-product-summary-rule),
 :is(.lux-product-story, .lux-product-summary-block):has(+ .lux-product-summary-block) { padding-bottom: 32px; }
 .lux-product-summary-block { width: min(780px, calc(100% - 48px)); margin: 0 auto; padding: 32px 0 clamp(56px, 8vw, 110px); }
 .lux-product-summary-block:has(> .lux-product-summary-table) {
@@ -14863,7 +14861,6 @@ html[lang] body .lux-caviar-empty a:is(:hover, :focus-visible) { color: #e9c349 
   padding-inline: max(24px, (100% - 780px) / 2);
 }
 .lux-product-summary-block > .lux-product-summary-table { margin-top: 0; }
-.lux-reader-copy .lux-product-summary-rule { margin-top: 32px; }
 .lux-product-summary-table { scroll-margin-top: 150px; }
 .lux-product-overview { position: relative; }
 @media screen {
