@@ -7,15 +7,13 @@
 <title><?php echo esc_html(luxureat_static_seo_value('title')); ?></title>
 <meta name="description" content="<?php echo esc_attr(luxureat_static_seo_value('description')); ?>">
 <!-- lux:seo:end -->
+<?php $lux_detail = luxureat_prepare_detail('en'); ?>
 <!-- lux:fonts:start -->
-<link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/NyghtSerif-Regular.woff2?v=20261205-soy-seo-performance2'); ?>" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/Spectral-Regular.woff2?v=20261205-soy-seo-performance2'); ?>" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/MaterialSymbolsOutlined-subset.ttf?v=20261205-soy-seo-performance2'); ?>" as="font" type="font/ttf" crossorigin>
-<style data-lux-critical-fonts>@font-face{font-family:"Nyght Serif";src:url("<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/NyghtSerif-Regular.woff2?v=20261205-soy-seo-performance2'); ?>") format("woff2");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:"Spectral";src:url("<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/Spectral-Regular.woff2?v=20261205-soy-seo-performance2'); ?>") format("woff2");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:"Nyght Serif";src:url("<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/NyghtSerif-RegularItalic.woff2?v=20261205-soy-seo-performance2'); ?>") format("woff2");font-weight:400;font-style:italic;font-display:swap}@font-face{font-family:"Nyght Serif";src:url("<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/NyghtSerif-Bold.woff2?v=20261205-soy-seo-performance2'); ?>") format("woff2");font-weight:700;font-style:normal;font-display:swap}@font-face{font-family:"Spectral";src:url("<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/Spectral-Italic.woff2?v=20261205-soy-seo-performance2'); ?>") format("woff2");font-weight:400;font-style:italic;font-display:swap}@font-face{font-family:"Spectral";src:url("<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/Spectral-Light.woff2?v=20261205-soy-seo-performance2'); ?>") format("woff2");font-weight:300;font-style:normal;font-display:swap}@font-face{font-family:"Spectral";src:url("<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/Spectral-SemiBold.woff2?v=20261205-soy-seo-performance2'); ?>") format("woff2");font-weight:600;font-style:normal;font-display:swap}</style>
+<?php luxureat_early_page_assets('brand'); luxureat_english_font_head(); ?>
 <!-- lux:fonts:end -->
-<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/tailwind-site.css?v=20261205-soy-seo-performance2'); ?>">
+<?php echo luxureat_inline_style('tailwind-site'); ?>
 
-<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/newsletter.css?v=20261205-soy-seo-performance2'); ?>">
+<?php echo luxureat_inline_style('newsletter'); ?>
   <style>.lux-news-page .lux-recent-events{margin-top:0}</style>
 <?php if (!has_site_icon()) : ?><link rel="icon" type="image/png" href="<?php echo esc_url(luxureat_shared_logo_url('en')); ?>"><?php endif; ?>
 <link rel="ard" href="https://luxureat.cn/.well-known/ard.json">
@@ -33,13 +31,7 @@
   </div>
 </header>
 <!-- lux:header:end -->
-<?php
-$meta = luxureat_static_seo_catalog(false)[luxureat_current_route()] ?? null;
-if ($meta && luxureat_content_route_available(luxureat_current_route())) {
-    if ($meta['cms_kind'] === 'product') luxureat_render_product_detail($meta['cms_source'], $meta['lang']);
-    else luxureat_cms_detail($meta['cms_source'], $meta['lang'], $meta['cms_kind']);
-} else echo '<main class="lux-article-page"><p role="status">' . esc_html('Content is unavailable. Please try again later.') . '</p></main>';
-?>
+<?php echo $lux_detail; ?>
 <!-- lux:footer:start -->
 <?php echo luxureat_shared_html('newsletter', 'en'); ?>
 <footer class="lux-footer">

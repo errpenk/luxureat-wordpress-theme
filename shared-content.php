@@ -45,14 +45,16 @@ function luxureat_shared_post($role, $lang, $public = true) {
 function luxureat_shared_html($role, $lang) {
     $post = luxureat_shared_post($role, $lang);
     $html = $post ? do_blocks($post->post_content) : '';
-    if ($role !== 'footer-brand' || stripos($html, '<img') === false) return $html;
+    if ($role !== 'newsletter' && strpos($role, 'footer-') !== 0) return $html;
+    if (stripos($html, '<img') === false) return $html;
 
-    // The same mark appears in the hero. Let the footer reuse its small
-    // WordPress variant instead of competing for the original at startup.
+    // Keep src intact for the welcome dialog and guide that reuse social icons.
     $tags = new WP_HTML_Tag_Processor($html);
-    if (!$tags->next_tag('IMG')) return $html;
-    $tags->set_attribute('loading', 'lazy');
-    if (!$tags->get_attribute('srcset')) {
+    while ($tags->next_tag('IMG')) {
+        $tags->set_attribute('loading', 'lazy');
+        $tags->set_attribute('fetchpriority', 'low');
+        $tags->set_attribute('decoding', 'async');
+        if ($role !== 'footer-brand' || $tags->get_attribute('srcset')) continue;
         $attrs = luxureat_native_image_attributes($tags->get_attribute('src'));
         if (!empty($attrs['srcset'])) {
             $tags->set_attribute('srcset', $attrs['srcset']);
@@ -86,6 +88,9 @@ function luxureat_shared_head() {
     $printed = true;
     $lang = strpos(luxureat_current_route(), 'en') === 0 ? 'en' : 'zh';
     $payload = luxureat_shared_payload($lang);
+    // The header follows the inline listing styles. Start its actual logo
+    // early, using only the same eager, non-art-directed image as the header.
+    echo luxureat_first_view_image_preload(luxureat_shared_html('header-logo', $lang));
     $guide = luxureat_purchase_guide($lang);
     if ($guide) $payload['purchaseGuide'] = $guide;
     // Use the same native candidates for the hint and the displayed image.

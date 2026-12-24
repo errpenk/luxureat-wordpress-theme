@@ -156,22 +156,28 @@ function luxureat_page_image_hint() {
 }
 add_action('wp_head', 'luxureat_page_image_hint', 1);
 
-// Start the same stylesheets the template uses before streaming inline CJK
-// fonts. These hints never change stylesheet order, media, or the cascade.
+// Keep the shared sheet cached across routes and start it before fonts.
+// The smaller template and control styles stay at their original positions.
 function luxureat_early_page_assets($route) {
     luxureat_page_image_hint();
     $directory = get_template_directory();
     $base = get_template_directory_uri();
     if ($route === 'index' && is_file($directory . '/home.css')) return;
     if ($route === 'blog' && !empty($GLOBALS['luxureat_inline_blog'])) return;
-    $styles = array(
-        '/integration.css?ver=' . luxureat_asset_version($directory . '/integration.css'),
-        '/assets/css/tailwind-' . ($route === 'index' ? 'home' : 'site') . '.css?v=20261205-soy-seo-performance2',
-    );
-    $styles[] = '/assets/css/newsletter.css?v=20261205-soy-seo-performance2';
-    $styles[] = '/assets/css/buttons.css?ver=' . luxureat_asset_version($directory . '/assets/css/buttons.css');
-    if ($route === 'index') $styles[] = '/assets/css/home-editorial.css?v=' . luxureat_asset_version($directory . '/assets/css/home-editorial.css');
+    $styles = array('/integration.css?ver=' . luxureat_asset_version($directory . '/integration.css'));
+    if ($route === 'index' || ($route === 'blog' && isset($GLOBALS['luxureat_inline_blog']))) {
+        // Source theme fallback when the two listing bundles are absent.
+        $styles[] = '/assets/css/tailwind-' . ($route === 'index' ? 'home' : 'site') . '.css?v=20261205-soy-seo-performance2';
+        $styles[] = '/assets/css/newsletter.css?v=20261205-soy-seo-performance2';
+        if ($route === 'index') $styles[] = '/assets/css/home-editorial.css?v=' . luxureat_asset_version($directory . '/assets/css/home-editorial.css');
+    }
     foreach ($styles as $path) echo '<link rel="preload" as="style" href="' . esc_url($base . $path) . '">';
+}
+
+function luxureat_inline_style($name) {
+    // All callers use fixed theme file names. These styles have no relative URLs.
+    $css = file_get_contents(__DIR__ . '/assets/css/' . $name . '.css');
+    return '<style data-lux-sheet="' . esc_attr($name) . '">' . $css . '</style>';
 }
 
 // Apply one complete cascade before first paint. If the range font sheet
@@ -195,6 +201,8 @@ function luxureat_blog_styles($layer) {
 
 require_once __DIR__ . '/page-migration.php';
 require_once __DIR__ . '/chinese-fonts.php';
+require_once __DIR__ . '/english-fonts.php';
+require_once __DIR__ . '/detail-view.php';
 require_once __DIR__ . '/content-runtime.php';
 require_once __DIR__ . '/blog-intros.php';
 require_once __DIR__ . '/product-detail.php';
@@ -1105,7 +1113,12 @@ function luxureat_static_assets() {
     }
 
 
-    foreach (isset($assets_by_path[$path]) ? $assets_by_path[$path] : array('image-variants', 'core', 'content-links') as $handle) {
+    // A slow search or chat download must not hold up the catalogue scripts
+    // in the browser's ordered defer queue. Preserve their own dependencies.
+    $handles = $assets_by_path[$path] ?? array('image-variants', 'core', 'content-links');
+    $utilities = array('search', 'chat');
+    $handles = array_merge(array_diff($handles, $utilities), array_intersect($handles, $utilities));
+    foreach ($handles as $handle) {
         if (!isset($catalog[$handle])) {
             continue;
         }
@@ -1201,10 +1214,10 @@ function luxureat_static_assets() {
             return 'luxureat-' . $dependency;
         }, $script['dependencies']);
         $version = luxureat_asset_version($source);
-        if (in_array($path, array('zh/product', 'en/product', 'zh/blog', 'en/blog'), true) && in_array($handle, array('core', 'products', 'academy'), true)) {
+        if (in_array($path, array('zh/product', 'en/product', 'zh/blog', 'en/blog'), true) && in_array($handle, array('core', 'content-links', 'reader-share', 'products', 'academy'), true)) {
             $url = $theme_uri . '/' . $script['src'] . '?ver=' . $version;
             add_action('wp_head', function () use ($url) {
-                echo '<link rel="preload" as="script" media="(min-width: 1024px)" href="' . esc_url($url) . '">';
+                echo '<link rel="preload" as="script" href="' . esc_url($url) . '">';
             }, 2);
         }
         wp_enqueue_script(
@@ -1302,6 +1315,9 @@ function luxureat_static_filter_plugin_style($html, $handle) {
     }
     if (in_array($path, array('zh', 'en', '__home'), true) && is_file(__DIR__ . '/home.css') &&
         in_array($handle, array('luxureat-integration', 'luxureat-buttons'), true)) return '';
+    if (in_array($handle, array('luxureat-buttons', 'luxureat-reader-share', 'luxureat-product-compare'), true)) {
+        return luxureat_inline_style(substr($handle, strlen('luxureat-')));
+    }
     if (isset(luxureat_static_routes()[$path]) && in_array($handle, array('wc-blocks-style', 'woocommerce-inline'), true)) {
         return '';
     }
@@ -1672,7 +1688,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => '461e8dfe271e9dad851d4b44eba51d009c5050a6',
+        'build' => '52075b0783acd558dc602008fd85d6113bd14c39',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&

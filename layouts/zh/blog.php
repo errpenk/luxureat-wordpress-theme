@@ -7,13 +7,14 @@
 <title><?php echo esc_html(luxureat_static_seo_value('title')); ?></title>
 <meta name="description" content="<?php echo esc_attr(luxureat_static_seo_value('description')); ?>">
 <!-- lux:seo:end -->
+<?php $lux_detail = luxureat_prepare_detail('zh'); ?>
 <!-- lux:fonts:start -->
 <?php luxureat_chinese_font_head('blog', true); ?>
 <!-- lux:fonts:end -->
-<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/tailwind-site.css?v=20261205-soy-seo-performance2'); ?>">
+<?php echo luxureat_inline_style('tailwind-site'); ?>
 
 
-<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/newsletter.css?v=20261205-soy-seo-performance2'); ?>">
+<?php echo luxureat_inline_style('newsletter'); ?>
 <?php if (!has_site_icon()) : ?><link rel="icon" type="image/png" href="<?php echo esc_url(luxureat_shared_logo_url('zh')); ?>"><?php endif; ?>
 <link rel="ard" href="https://luxureat.cn/.well-known/ard.json">
 <?php wp_head(); ?>
@@ -30,13 +31,7 @@
   </div>
 </header>
 <!-- lux:header:end -->
-<?php
-$meta = luxureat_static_seo_catalog(false)[luxureat_current_route()] ?? null;
-if ($meta && luxureat_content_route_available(luxureat_current_route())) {
-    if ($meta['cms_kind'] === 'product') luxureat_render_product_detail($meta['cms_source'], $meta['lang']);
-    else luxureat_cms_detail($meta['cms_source'], $meta['lang'], $meta['cms_kind']);
-} else echo '<main class="lux-article-page"><p role="status">' . esc_html('内容暂时无法访问，请稍后重试。') . '</p></main>';
-?>
+<?php echo $lux_detail; ?>
 <!-- lux:footer:start -->
 <?php echo luxureat_shared_html('newsletter', 'zh'); ?>
 <footer class="lux-footer">

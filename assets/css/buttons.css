@@ -1,22 +1,4 @@
-/* One state system overrides legacy page paints without changing button placement or size. */
-@layer lux-actions {
-  :root {
-    --lux-ui-tiffany: #9df5ec;
-    --lux-ui-gold: #8e6a14;
-    --lux-ui-gold-light: #e9c349;
-    --lux-ui-gold-pressed: #6d4f0e;
-    --lux-ui-black: #131313;
-    --lux-ui-white: #fff;
-    --lux-ui-duration: .18s;
-  }
-  body {
-    --lux-action-ink: var(--lux-ui-black);
-    --lux-action-edge: var(--lux-ui-black);
-    --lux-action-surface: transparent;
-    --lux-action-link: #005b55;
-    --lux-action-link-hover: var(--lux-ui-gold);
-  }
-  :where(
+@layer lux-actions{:root{--lux-ui-tiffany:#9df5ec;--lux-ui-gold:#8e6a14;--lux-ui-gold-light:#e9c349;--lux-ui-gold-pressed:#6d4f0e;--lux-ui-black:#131313;--lux-ui-white:#fff;--lux-ui-duration:.18s;}body{--lux-action-ink:var(--lux-ui-black);--lux-action-edge:var(--lux-ui-black);--lux-action-surface:transparent;--lux-action-link:#005b55;--lux-action-link-hover:var(--lux-ui-gold);}:where(
     [data-lux-ui-tone="dark"], .lux-page-top-hero, .lux-gallery-hero, .lux-header, .lux-mobile-nav,
     .lux-dark-photo-block, .lux-gift-catalogue-section .lux-gift-nav, .lux-promo-banner, .lux-home-hero, .lux-home-project-banner,
     .lux-home-maison, .lux-home-market-system, .lux-home-selected-products,
@@ -27,36 +9,14 @@
     .lux-recipe-jump-nav, .lux-image-lightbox-frame, .lux-product-image-lightbox,
     .lux-gallery-dialog, .lux-gallery-stage, [data-chef-carousel], .lux-cert-media-nav, .lux-cert-network-story figure .lux-cert-quote-nav,
     .lux-catalogue-switch, .lux-catalogue-row:is(:first-child, .is-dark) .lux-catalogue-copy
-  ) {
-    --lux-action-ink: var(--lux-ui-white);
-    --lux-action-edge: var(--lux-ui-white);
-    --lux-action-surface: transparent;
-    --lux-action-link: var(--lux-ui-tiffany);
-    --lux-action-link-hover: var(--lux-ui-gold-light);
-  }
-  :where(
+  ){--lux-action-ink:var(--lux-ui-white);--lux-action-edge:var(--lux-ui-white);--lux-action-surface:transparent;--lux-action-link:var(--lux-ui-tiffany);--lux-action-link-hover:var(--lux-ui-gold-light);}:where(
     [data-lux-ui-tone="light"], .lux-reader, .lux-product-detail, .lux-search-dialog,
     .lux-reader-archive, .lux-reader-layout, .lux-quote-dialog, .lux-buy-soon-dialog,
     .lux-footer-modal-panel, .lux-chat-greeting, .lux-share-qr, .lux-light-glass-card, #product-filters,
     .lux-product-catalog [data-caviar-item], .lux-market-data-tabs, .lux-faq-content,
     .lux-ms-section.is-light, .lux-home-services, .lux-home-why, .lux-gallery-filters,
     .lux-catalogue-copy, .lux-news-center, .lux-recipe-library, .lux-academy-main
-  ) {
-    --lux-action-ink: var(--lux-ui-black);
-    --lux-action-edge: var(--lux-ui-black);
-    --lux-action-surface: transparent;
-    --lux-action-link: #005b55;
-    --lux-action-link-hover: var(--lux-ui-gold);
-  }
-
-  :where(.lux-catalogue-row:is(:first-child, .is-dark)) .lux-catalogue-copy {
-    --lux-action-ink: var(--lux-ui-white);
-    --lux-action-edge: var(--lux-ui-white);
-    --lux-action-link: var(--lux-ui-tiffany);
-    --lux-action-link-hover: var(--lux-ui-gold-light);
-  }
-
-  :is(
+  ){--lux-action-ink:var(--lux-ui-black);--lux-action-edge:var(--lux-ui-black);--lux-action-surface:transparent;--lux-action-link:#005b55;--lux-action-link-hover:var(--lux-ui-gold);}:where(.lux-catalogue-row:is(:first-child, .is-dark)) .lux-catalogue-copy{--lux-action-ink:var(--lux-ui-white);--lux-action-edge:var(--lux-ui-white);--lux-action-link:var(--lux-ui-tiffany);--lux-action-link-hover:var(--lux-ui-gold-light);}:is(
     .lux-button, .wp-block-button__link, .lux-vision-page .button,
     .lux-home-project-cta, .lux-home-maison-actions > a, .lux-home-why-actions > a,
     .lux-home-partnership-process-inner > a, .lux-elixir-actions > a,
@@ -82,78 +42,9 @@
     .lux-product-recent-nav button, .lux-chef-side-nav, .lux-map-reset, .lux-map-popover button,
     .lux-page-hero-scroll > a,
     .lux-menu, .lux-back-to-top, .lux-tawk-placeholder
-  ) {
-    background: var(--lux-control-bg, var(--lux-action-surface)) !important;
-    color: var(--lux-control-ink, var(--lux-action-ink)) !important;
-    border: 1px solid var(--lux-control-edge, var(--lux-action-edge)) !important;
-    box-shadow: none !important;
-    text-decoration: none !important;
-    transition: background-color var(--lux-ui-duration) ease, color var(--lux-ui-duration) ease,
+  ){background:var(--lux-control-bg, var(--lux-action-surface)) !important;color:var(--lux-control-ink, var(--lux-action-ink)) !important;border:1px solid var(--lux-control-edge, var(--lux-action-edge)) !important;box-shadow:none !important;text-decoration:none !important;transition:background-color var(--lux-ui-duration) ease, color var(--lux-ui-duration) ease,
       border-color var(--lux-ui-duration) ease, opacity var(--lux-ui-duration) ease,
-      transform var(--lux-ui-duration) ease !important;
-
-    &:is([aria-current="page"], [aria-selected="true"], [aria-pressed="true"], .is-active) {
-      --lux-control-bg: var(--lux-ui-tiffany);
-      --lux-control-ink: var(--lux-ui-black);
-      --lux-control-edge: var(--lux-ui-black);
-    }
-    @media (hover: hover) {
-      &:hover:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
-        background: var(--lux-ui-gold) !important;
-        color: var(--lux-ui-white) !important;
-        border-color: var(--lux-ui-gold) !important;
-      }
-    }
-    &:focus-visible:not(:disabled, [aria-disabled="true"]) {
-      background: var(--lux-ui-gold) !important;
-      color: var(--lux-ui-white) !important;
-      border-color: var(--lux-ui-gold) !important;
-      outline: 2px solid var(--lux-action-edge) !important;
-      outline-offset: 3px !important;
-    }
-    &:active:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
-      background: var(--lux-ui-gold-pressed) !important;
-      color: var(--lux-ui-white) !important;
-      border-color: var(--lux-ui-gold-pressed) !important;
-    }
-    &:is(:disabled, [aria-disabled="true"]) { opacity: .45 !important; cursor: not-allowed !important; }
-    &[aria-busy="true"] { cursor: wait !important; }
-    @media (prefers-reduced-motion: reduce) { transition: none !important; }
-  }
-
-  /* Only the current numbered page keeps its fill between interactions. */
-  .lux-pagination :is(button, select) {
-    background-color: transparent !important;
-    color: var(--lux-action-ink) !important;
-    transition: background-color .14s ease;
-    &:focus-visible { outline: 2px solid currentColor !important; outline-offset: -4px; }
-    &:active:enabled {
-      background-color: var(--lux-ui-tiffany) !important;
-      color: var(--lux-ui-black) !important;
-    }
-    @media (hover: hover) {
-      &:hover:enabled {
-        background-color: var(--lux-ui-tiffany) !important;
-        color: var(--lux-ui-black) !important;
-      }
-    }
-  }
-  .lux-pagination select:open {
-    background-color: var(--lux-ui-tiffany) !important;
-    color: var(--lux-ui-black) !important;
-  }
-  .lux-pagination button {
-    border: 1px solid var(--lux-action-edge) !important;
-    &:disabled { opacity: .45 !important; cursor: not-allowed; }
-    &[aria-current="page"] {
-      background-color: var(--lux-ui-tiffany) !important;
-      color: var(--lux-ui-black) !important;
-      text-decoration: none !important;
-    }
-  }
-
-  /* Filled actions stay legible on both surfaces; image hover only reveals the action. */
-  :where(
+      transform var(--lux-ui-duration) ease !important;&:is([aria-current="page"], [aria-selected="true"], [aria-pressed="true"], .is-active){--lux-control-bg:var(--lux-ui-tiffany);--lux-control-ink:var(--lux-ui-black);--lux-control-edge:var(--lux-ui-black);}@media (hover: hover){&:hover:not(:disabled, [aria-disabled="true"], [aria-busy="true"]){background:var(--lux-ui-gold) !important;color:var(--lux-ui-white) !important;border-color:var(--lux-ui-gold) !important;}}&:focus-visible:not(:disabled, [aria-disabled="true"]){background:var(--lux-ui-gold) !important;color:var(--lux-ui-white) !important;border-color:var(--lux-ui-gold) !important;outline:2px solid var(--lux-action-edge) !important;outline-offset:3px !important;}&:active:not(:disabled, [aria-disabled="true"], [aria-busy="true"]){background:var(--lux-ui-gold-pressed) !important;color:var(--lux-ui-white) !important;border-color:var(--lux-ui-gold-pressed) !important;}&:is(:disabled, [aria-disabled="true"]){opacity:.45 !important;cursor:not-allowed !important;}&[aria-busy="true"]{cursor:wait !important;}@media (prefers-reduced-motion: reduce){transition:none !important;}}.lux-pagination :is(button, select){background-color:transparent !important;color:var(--lux-action-ink) !important;transition:background-color .14s ease;&:focus-visible{outline:2px solid currentColor !important;outline-offset:-4px;}&:active:enabled{background-color:var(--lux-ui-tiffany) !important;color:var(--lux-ui-black) !important;}@media (hover: hover){&:hover:enabled{background-color:var(--lux-ui-tiffany) !important;color:var(--lux-ui-black) !important;}}}.lux-pagination select:open{background-color:var(--lux-ui-tiffany) !important;color:var(--lux-ui-black) !important;}.lux-pagination button{border:1px solid var(--lux-action-edge) !important;&:disabled{opacity:.45 !important;cursor:not-allowed;}&[aria-current="page"]{background-color:var(--lux-ui-tiffany) !important;color:var(--lux-ui-black) !important;text-decoration:none !important;}}:where(
     .lux-button--primary, .wp-block-button:not(.is-style-outline) > .wp-block-button__link,
     .lux-contact-form button[type="submit"], .lux-newsletter-form:not(.lux-home-inline-newsletter *) button,
     .lux-cookie-actions button:first-child,
@@ -162,19 +53,12 @@
     .lux-vision-page .direction-card-action, .lux-home-service-card figure > b,
     .lux-about-image-button > span, .lux-partnership-case-media > span, .lux-partner-card em,
     .lux-back-to-top, .lux-tawk-placeholder
-  ) {
-    --lux-control-bg: var(--lux-ui-tiffany);
-    --lux-control-ink: var(--lux-ui-black);
-  }
-  :where(
+  ){--lux-control-bg:var(--lux-ui-tiffany);--lux-control-ink:var(--lux-ui-black);}:where(
     .lux-reader-cta, .lux-core-shop, .lux-reader-related-cta, .lux-reader-archive-cta,
     .lux-new-recipe-cta, .lux-vision-page .direction-card-action,
     .lux-home-service-card figure > b, .lux-about-image-button > span,
     .lux-partnership-case-media > span, .lux-partner-card em
-  ) { --lux-control-edge: var(--lux-ui-white); }
-
-  /* Inline actions keep their reading flow instead of acquiring a filled box. */
-  :is(
+  ){--lux-control-edge:var(--lux-ui-white);}:is(
     .lux-narrative-link:not(.lux-home-selected-products *), .lux-home-hero-action, .lux-academy-card-copy > button,
     #featured a[data-reader-open]:not(.lux-narrative-link), .lux-ms-inline-link,
     .lux-context-link:not(.lux-cert-system-block *), a.border-b:not(.lux-cert-system-block *), .lux-recipe-product-link, .lux-down-hover,
@@ -183,73 +67,13 @@
     .lux-faq-popular button, .lux-product-filter-list button, [data-caviar-clear],
     .lux-icon-action, .lux-view-icon, .lux-info-icon, .lux-search-clear, [data-faq-clear],
     .lux-chat-greeting-close, [data-share-qr-close], [data-caviar-sort], .lux-sort-menu button
-  ) {
-    color: var(--lux-action-link) !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    transition: color var(--lux-ui-duration) ease, border-color var(--lux-ui-duration) ease !important;
-    @media (hover: hover) {
-      &:hover:not(:disabled, [aria-disabled="true"]) { color: var(--lux-action-link-hover) !important; border-color: currentColor !important; }
-    }
-    &:focus-visible { color: var(--lux-action-link-hover) !important; outline: 2px solid var(--lux-action-edge) !important; outline-offset: 3px !important; }
-    &:is([aria-pressed="true"], .is-active) { color: var(--lux-action-ink) !important; }
-    &:is([aria-pressed="true"], .is-active):not(.lux-product-filter-list button) { text-decoration: underline !important; text-underline-offset: 5px; }
-    &:is(:disabled, [aria-disabled="true"]) { opacity: .45 !important; cursor: not-allowed !important; }
-    @media (prefers-reduced-motion: reduce) { transition: none !important; }
-  }
-  :is(.lux-narrative-link:not(.lux-home-selected-products *), .lux-home-hero-action, .lux-academy-card-copy > button,
+  ){color:var(--lux-action-link) !important;background:transparent !important;box-shadow:none !important;transition:color var(--lux-ui-duration) ease, border-color var(--lux-ui-duration) ease !important;@media (hover: hover){&:hover:not(:disabled, [aria-disabled="true"]){color:var(--lux-action-link-hover) !important;border-color:currentColor !important;}}&:focus-visible{color:var(--lux-action-link-hover) !important;outline:2px solid var(--lux-action-edge) !important;outline-offset:3px !important;}&:is([aria-pressed="true"], .is-active){color:var(--lux-action-ink) !important;}&:is([aria-pressed="true"], .is-active):not(.lux-product-filter-list button){text-decoration:underline !important;text-underline-offset:5px;}&:is(:disabled, [aria-disabled="true"]){opacity:.45 !important;cursor:not-allowed !important;}@media (prefers-reduced-motion: reduce){transition:none !important;}}:is(.lux-narrative-link:not(.lux-home-selected-products *), .lux-home-hero-action, .lux-academy-card-copy > button,
     #featured a[data-reader-open]:not(.lux-narrative-link), .lux-ms-inline-link,
-    .lux-recipe-product-link, a.border-b:not(.lux-cert-system-block *), .lux-down-hover) {
-    border: 0 !important;
-    &:not(.lux-news-card .lux-narrative-link, .lux-event-detail-link, .lux-event-card[data-event-open] .lux-narrative-link,
-      :where(#featured a[data-reader-open$="-harvest"], #seasonal-notes [data-reader-archive])) { border-bottom: 1px solid currentColor !important; }
-    text-decoration: none !important;
-  }
-  .lux-header.is-light-surface:not(.is-scrolled):not(.is-menu-open) {
-    --lux-action-ink: var(--lux-ui-black);
-    --lux-action-edge: var(--lux-ui-black);
-    --lux-action-link: #005b55;
-    --lux-action-link-hover: var(--lux-ui-gold);
-  }
-  .lux-reader-share :is(button, a) {
-    border-color: var(--lux-ui-black) !important;
-    color: var(--lux-ui-black) !important;
-    background: transparent !important;
-    &:is(:hover, :focus-visible) {
-      border-color: var(--lux-ui-gold) !important;
-      background: var(--lux-ui-gold) !important;
-      color: var(--lux-ui-white) !important;
-    }
-  }
-  .lux-reader-share :is(button, a):focus-visible { outline: 2px solid var(--lux-ui-black) !important; outline-offset: 3px !important; }
-  /* Keyboard users can focus the enclosing link when the visible action is a span. */
-  :is(.direction-card-media, .lux-home-service-card, .lux-reader-archive-card):focus-visible
+    .lux-recipe-product-link, a.border-b:not(.lux-cert-system-block *), .lux-down-hover){border:0 !important;&:not(.lux-news-card .lux-narrative-link, .lux-event-detail-link, .lux-event-card[data-event-open] .lux-narrative-link,
+      :where(#featured a[data-reader-open$="-harvest"], #seasonal-notes [data-reader-archive])){border-bottom:1px solid currentColor !important;}text-decoration:none !important;}.lux-header.is-light-surface:not(.is-scrolled):not(.is-menu-open){--lux-action-ink:var(--lux-ui-black);--lux-action-edge:var(--lux-ui-black);--lux-action-link:#005b55;--lux-action-link-hover:var(--lux-ui-gold);}.lux-reader-share :is(button, a){border-color:var(--lux-ui-black) !important;color:var(--lux-ui-black) !important;background:transparent !important;&:is(:hover, :focus-visible){border-color:var(--lux-ui-gold) !important;background:var(--lux-ui-gold) !important;color:var(--lux-ui-white) !important;}}.lux-reader-share :is(button, a):focus-visible{outline:2px solid var(--lux-ui-black) !important;outline-offset:3px !important;}:is(.direction-card-media, .lux-home-service-card, .lux-reader-archive-card):focus-visible
     :is(.direction-card-action, figure > b, .lux-reader-archive-cta),
   :is(.lux-academy-card-media, .lux-reader-related-grid button, .lux-about-image-button, .lux-partnership-case-media):focus-visible
-    :is(.lux-reader-cta, .lux-reader-related-cta, span) {
-    --lux-control-bg: var(--lux-ui-gold);
-    --lux-control-ink: var(--lux-ui-white);
-    --lux-control-edge: var(--lux-ui-gold);
-  }
-  .lux-button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 24px; font: inherit; cursor: pointer; }
-
-  :where(.lux-new-recipe-cta, .lux-recipe-page .lux-reader-cta) {
-    --lux-control-bg: transparent;
-    --lux-control-ink: var(--lux-ui-white);
-    --lux-control-edge: var(--lux-ui-white);
-  }
-  :where(.lux-new-actions > :first-child) { --lux-control-bg: var(--lux-ui-white); }
-  .lux-chat-greeting > div button { --lux-control-bg: var(--lux-ui-white); }
-  #private-label a:is(.lux-down-hover, .border-b),
+    :is(.lux-reader-cta, .lux-reader-related-cta, span){--lux-control-bg:var(--lux-ui-gold);--lux-control-ink:var(--lux-ui-white);--lux-control-edge:var(--lux-ui-gold);}.lux-button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 24px;font:inherit;cursor:pointer;}:where(.lux-new-recipe-cta, .lux-recipe-page .lux-reader-cta){--lux-control-bg:transparent;--lux-control-ink:var(--lux-ui-white);--lux-control-edge:var(--lux-ui-white);}:where(.lux-new-actions > :first-child){--lux-control-bg:var(--lux-ui-white);}.lux-chat-greeting > div button{--lux-control-bg:var(--lux-ui-white);}#private-label a:is(.lux-down-hover, .border-b),
   .lux-about-program--identity .lux-about-program-lead a.lux-context-link,
   #core-services .lux-card-photo-three a.lux-context-link,
-  #italian-flavor-recipes p a.lux-context-link {
-    --lux-action-link: var(--lux-ui-tiffany);
-    --lux-action-link-hover: var(--lux-ui-gold-light);
-  }
-  .lux-partnership-cases .lux-partnership-case-source {
-    border: 0 !important;
-    text-decoration: none !important;
-  }
-
-}
+  #italian-flavor-recipes p a.lux-context-link{--lux-action-link:var(--lux-ui-tiffany);--lux-action-link-hover:var(--lux-ui-gold-light);}.lux-partnership-cases .lux-partnership-case-source{border:0 !important;text-decoration:none !important;}}

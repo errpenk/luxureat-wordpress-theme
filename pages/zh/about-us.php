@@ -6,10 +6,10 @@
 <!-- lux:fonts:start -->
 <?php luxureat_chinese_font_head('about-us'); ?>
 <!-- lux:fonts:end -->
-<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/tailwind-site.css?v=20261205-soy-seo-performance2'); ?>">
+<?php echo luxureat_inline_style('tailwind-site'); ?>
 
-<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/newsletter.css?v=20261205-soy-seo-performance2'); ?>">
-<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/journal.css?v=20261205-soy-seo-performance2-featured-layout2'); ?>">
+<?php echo luxureat_inline_style('newsletter'); ?>
+<?php echo luxureat_inline_style('journal'); ?>
 <?php if (!has_site_icon()) : ?><link rel="icon" type="image/png" href="<?php echo esc_url(luxureat_shared_logo_url('zh')); ?>"><?php endif; ?>
 <link rel="ard" href="https://luxureat.cn/.well-known/ard.json">
 <?php wp_head(); ?>

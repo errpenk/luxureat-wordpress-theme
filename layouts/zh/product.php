@@ -3,16 +3,13 @@
 <title><?php echo esc_html(luxureat_static_seo_value('title')); ?></title>
 <meta name="description" content="<?php echo esc_attr(luxureat_static_seo_value('description')); ?>">
 <!-- lux:seo:end -->
-<?php
-$lux_product_view = luxureat_product_view('zh');
-echo luxureat_first_view_image_preload($lux_product_view, true);
-?>
+<?php $lux_detail = luxureat_prepare_detail('zh'); ?>
 <!-- lux:fonts:start -->
 <?php luxureat_chinese_font_head('product', true); ?>
 <!-- lux:fonts:end -->
-<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/tailwind-site.css?v=20261205-soy-seo-performance2'); ?>">
+<?php echo luxureat_inline_style('tailwind-site'); ?>
 
-<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/newsletter.css?v=20261205-soy-seo-performance2'); ?>">
+<?php echo luxureat_inline_style('newsletter'); ?>
 <?php if (!has_site_icon()) : ?><link rel="icon" type="image/png" href="<?php echo esc_url(luxureat_shared_logo_url('zh')); ?>"><?php endif; ?>
 <link rel="ard" href="https://luxureat.cn/.well-known/ard.json">
 <?php wp_head(); ?>
@@ -28,7 +25,7 @@ echo luxureat_first_view_image_preload($lux_product_view, true);
   </div>
 </header>
 <!-- lux:header:end -->
-<?php echo $lux_product_view; ?>
+<?php echo $lux_detail; ?>
 <!-- lux:footer:start -->
 <?php echo luxureat_shared_html('newsletter', 'zh'); ?>
 <footer class="lux-footer">

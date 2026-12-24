@@ -1,0 +1,55 @@
+{
+  "latin": "U+20-FF,U+131,U+152-153,U+178,U+2BC,U+300-36F,U+1E9E,U+2000-206F,U+20AC,U+2122,U+2190-2199,U+2212,U+2260,U+2264-2265,U+FB00-FB06",
+  "extra": "U+0,U+100-130,U+132-151,U+154-177,U+179-2BB,U+2BE-2DD,U+394-4EF,U+1E02-1E97,U+1EA0-1FEE,U+2070-20AB,U+20AD-2120,U+2126-215E,U+2202-2211,U+2215-2248,U+24EA-27F7,U+A7B6",
+  "faces": [
+    [
+      "Nyght Serif",
+      400,
+      "normal",
+      "LuxDisplay-Regular.woff2",
+      "NyghtSerif-Regular.woff2"
+    ],
+    [
+      "Spectral",
+      400,
+      "normal",
+      "LuxText-Regular.woff2",
+      "Spectral-Regular.woff2"
+    ],
+    [
+      "Nyght Serif",
+      400,
+      "italic",
+      "LuxDisplay-RegularItalic.woff2",
+      "NyghtSerif-RegularItalic.woff2"
+    ],
+    [
+      "Nyght Serif",
+      700,
+      "normal",
+      "LuxDisplay-Bold.woff2",
+      "NyghtSerif-Bold.woff2"
+    ],
+    [
+      "Spectral",
+      400,
+      "italic",
+      "LuxText-Italic.woff2",
+      "Spectral-Italic.woff2"
+    ],
+    [
+      "Spectral",
+      300,
+      "normal",
+      "LuxText-Light.woff2",
+      "Spectral-Light.woff2"
+    ],
+    [
+      "Spectral",
+      600,
+      "normal",
+      "LuxText-SemiBold.woff2",
+      "Spectral-SemiBold.woff2"
+    ]
+  ]
+}
