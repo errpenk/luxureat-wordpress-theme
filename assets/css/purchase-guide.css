@@ -21,7 +21,6 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 .tab .lux{width:74%}
 .tab .caviar{width:76%}
 .tab .rule{height:1px;width:48%;background:#c9b894}
-.tab::after{content:"";position:absolute;inset:0 min(0px,calc(var(--rail) - 44px)) 0 0}
 @media(hover:hover){
 .tab:hover{box-shadow:0 4px 16px #0003,inset 0 0 0 1px #8e6a1466;background:white}
 }
@@ -166,7 +165,6 @@ transition:color .18s,background .18s,border-color .18s}
 :host([lang="en"]) #purchase #product-name{font:600 clamp(16px,2.1cqw,20px)/1.15 var(--song)}
 :host([lang="en"]) #purchase #personal-help{line-height:1.32}
 @media(max-width:900px),(max-height:520px){
- .tab{--rail:40px;padding-block:7px;gap:5px}
  .copy{padding-inline:5%}
  .copy p{max-width:49cqw;line-height:1.6;letter-spacing:0}
  #purchase .branch-actions{gap:10px}
@@ -178,8 +176,7 @@ transition:color .18s,background .18s,border-color .18s}
  .choices span{font-size:15px}
 }
 @media(max-width:720px) and (orientation:portrait),(max-width:519px),(max-width:600px) and (min-height:446px){
- .tab{--rail:36px;gap:5px;padding-block:6px;top:55%}
- .tab .lux,.tab .caviar{width:76%}
+ .tab{top:55%}
  #purchase .close{top:3px;right:3px}
  #purchase{width:min(420px,92vw)}
  .panel{
@@ -263,7 +260,7 @@ transition:color .18s,background .18s,border-color .18s}
  .pager{top:-4px}
 }
 @media(max-height:445px) and (min-width:520px){
- .tab{--rail:36px;top:54%;padding-block:6px;gap:5px}
+ .tab{top:54%}
  .copy p{font-size:14px;line-height:1.5;margin-top:6px}
  .emblem{margin-bottom:9px}
  .emblem .lux{width:37px}
@@ -332,4 +329,15 @@ transition:color .18s,background .18s,border-color .18s}
  :host([lang="en"]) #purchase #personal-help{line-height:1.18}
 }
 
+/* The narrowest reading gutter is 14px. Keep the entire hit area inside it. */
+@media(max-width:900px),(max-width:1279px) and (any-pointer:coarse){
+ .tab{--rail:24px;padding-block:6px;gap:4px;box-shadow:inset 0 0 0 1px #8e6a1440}
+ :host(:not([data-home-top])) .tab{
+  --rail:12px;height:68px;border-radius:0 6px 6px 0;
+  box-shadow:inset 0 0 0 1px #8e6a1459;
+ }
+ :host(:not([data-home-top])) .tab img{display:none}
+ :host(:not([data-home-top])) .tab .rule{width:2px;height:26px;background:var(--gold);border-radius:1px}
+ :host(:not([data-home-top])) .tab:focus-visible{outline-offset:-2px}
+}
 @media(prefers-reduced-motion:reduce){*,*::after,*::before,*::backdrop{transition:none!important;animation:none!important}}

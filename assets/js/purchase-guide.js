@@ -82,6 +82,13 @@
     </dialog>`;
 
   const trigger = find("#trigger");
+  // Only the home hero has room for both marks beside the mobile content.
+  if (document.querySelector("body.lux-home-page > .lux-home-hero")) {
+    const syncHero = () => host.toggleAttribute("data-home-top", window.scrollY <= 1);
+    window.addEventListener("scroll", syncHero, {passive:true});
+    window.addEventListener("pageshow", syncHero);
+    syncHero();
+  }
   // Keep the tab flush with the visible edge when pinch zoom pans the viewport.
   const viewport = window.visualViewport;
   if (viewport) {

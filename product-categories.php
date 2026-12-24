@@ -5,7 +5,10 @@ require_once __DIR__ . '/collection-film.php';
 
 // Virtual collections share the parent page ID and cannot use its excerpt.
 // Map only the routes whose introductions are managed as synced patterns.
-const LUXUREAT_CATEGORY_INTROS = array('caviar' => 'LuxurEat Caviar Intro ZH');
+const LUXUREAT_CATEGORY_INTROS = array(
+    'caviar' => 'LuxurEat Caviar Intro ZH',
+    'en/caviar' => 'LuxurEat Caviar Intro EN',
+);
 
 // Public URL contract only. The WordPress catalogue defines labels and membership.
 function luxureat_category_slugs() {
