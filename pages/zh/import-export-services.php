@@ -13,8 +13,8 @@
 <?php echo luxureat_inline_style('tailwind-site'); ?>
 
 <?php echo luxureat_inline_style('newsletter'); ?>
-<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/market-services.css?v=' . luxureat_asset_version(get_template_directory() . '/assets/css/market-services.css')); ?>">
-<link rel="stylesheet" href="<?php echo esc_url(get_template_directory_uri() . '/assets/css/import-export-catalogues.css?v=20261211-catalogue-layout'); ?>">
+<?php echo luxureat_inline_style('market-services'); ?>
+<?php echo luxureat_inline_style('import-export-catalogues'); ?>
 <?php if (!has_site_icon()) : ?><link rel="icon" type="image/png" href="<?php echo esc_url(luxureat_shared_logo_url('zh')); ?>"><?php endif; ?>
 <link rel="ard" href="https://luxureat.cn/.well-known/ard.json">
 <?php wp_head(); ?>

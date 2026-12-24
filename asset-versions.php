@@ -14,7 +14,7 @@ return array(
     'assets/css/mobile-sections.css' => '28e09bcbd30b',
     'assets/css/new-arrivals.css' => 'b4d575c20d9b',
     'assets/css/newsletter.css' => 'bcb7e3419cbf',
-    'assets/css/our-vision.css' => '1588342eadc8',
+    'assets/css/our-vision.css' => '4a06126745dd',
     'assets/css/product-compare.css' => 'b7340efead6d',
     'assets/css/purchase-guide.css' => 'ebbfbacfcd62',
     'assets/css/reader-share.css' => '92c6939e025a',
