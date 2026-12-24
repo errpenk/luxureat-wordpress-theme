@@ -5822,6 +5822,9 @@ html[lang^="zh"] .lux-reader-copy .lux-reader-section:first-child p:first-of-typ
 .lux-cert-hero-note.lux-hero-support strong {
   color: inherit;
 }
+.lux-page-hero-subtitle .lux-category-intro {
+  font-weight: 400;
+}
 .lux-products-main .lux-hero-kicker {
   margin-bottom: 0;
 }

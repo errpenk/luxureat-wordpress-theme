@@ -3,6 +3,10 @@ defined('ABSPATH') || exit;
 
 require_once __DIR__ . '/collection-film.php';
 
+// Virtual collections share the parent page ID and cannot use its excerpt.
+// Map only the routes whose introductions are managed as synced patterns.
+const LUXUREAT_CATEGORY_INTROS = array('caviar' => 'LuxurEat Caviar Intro ZH');
+
 // Public URL contract only. The WordPress catalogue defines labels and membership.
 function luxureat_category_slugs() {
     return array('caviar'=>'caviar', 'truffle'=>'truffle', 'truffelixir'=>'flavoured-syrups',
@@ -62,6 +66,7 @@ function luxureat_add_category_routes(&$catalog, $posts) {
     foreach ($groups as $route=>$meta) {
         if (!$meta['members'] || isset($catalog[$route])) continue;
         asort($meta['members'], SORT_NUMERIC);
+        if (isset(LUXUREAT_CATEGORY_INTROS[$route])) $meta['intro_pattern'] = LUXUREAT_CATEGORY_INTROS[$route];
         $peer = luxureat_category_route($meta['lang']==='en' ? 'zh':'en', $meta['group']);
         if (!empty($groups[$peer]['members'])) $meta['alternate'] = $peer;
         $catalog[$route] = $meta;
@@ -132,6 +137,30 @@ function luxureat_category_items($meta) {
     return $links;
 }
 
+function luxureat_category_intro($name, $count) {
+    $matches = get_posts(array(
+        'post_type'=>'wp_block', 'title'=>$name, 'post_status'=>array_keys(get_post_stati()),
+        'numberposts'=>2, 'update_post_term_cache'=>false, 'update_post_meta_cache'=>false,
+    ));
+    if (count($matches) !== 1) return '';
+    $post = $matches[0];
+    if ($post->post_status !== 'publish' || $post->post_password !== '' || strpos($post->post_content, '<?') !== false) return '';
+    $text = trim(html_entity_decode(wp_strip_all_tags($post->post_content, true), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    return str_replace('{count}', (string) $count, $text);
+}
+
+// Renaming or removing the pattern also changes page, search and metadata output.
+function luxureat_category_intro_changed($id, $post, $update = false, $before = null) {
+    if ($post->post_type !== 'wp_block') return;
+    if (!in_array($post->post_title, LUXUREAT_CATEGORY_INTROS, true) &&
+        !in_array($before->post_title ?? '', LUXUREAT_CATEGORY_INTROS, true)) return;
+    $GLOBALS['luxureat_seo_catalog'] = null;
+    if (function_exists('luxureat_queue_root_metadata')) luxureat_queue_root_metadata();
+    if (function_exists('wp_cache_clear_cache')) wp_cache_clear_cache();
+}
+add_action('wp_after_insert_post', 'luxureat_category_intro_changed', 10, 4);
+add_action('deleted_post', 'luxureat_category_intro_changed', 10, 2);
+
 function luxureat_category_text($meta) {
     $zh = $meta['lang'] === 'zh';
     $label = $meta['label'];
@@ -140,7 +169,9 @@ function luxureat_category_text($meta) {
     $site = get_option('wpseo_titles', array())['website_name'] ?? get_bloginfo('name');
     $title = $label . ($zh ? '｜' : ' | ') . $site;
     if ($count < 1) return array('title'=>$title, 'description'=>'');
-    if ($count === 1) {
+    if (isset($meta['intro_pattern'])) {
+        $description = luxureat_category_intro($meta['intro_pattern'], $count);
+    } elseif ($count === 1) {
         $catalog = luxureat_static_seo_catalog(false);
         $post = get_post($catalog[array_key_first($meta['members'])]['native_id']);
         $description = luxureat_search_summary($post);
@@ -223,8 +254,9 @@ function luxureat_category_content($content, $lang, $route) {
     $content = preg_replace_callback('~(<h1\b[^>]*>).*?(</h1>)~is', function ($m) use ($meta, $route) {
         return luxureat_catalogue_trail_html($route).$m[1].esc_html($meta['label']).$m[2];
     }, $content, 1);
-    $content = preg_replace_callback('~(<p\b[^>]*\blux-page-hero-subtitle\b[^>]*>).*?(</p>)~is', function ($m) use ($fields) {
-        return $m[1].'<span class="block">'.esc_html($fields['description']).'</span>'.$m[2];
+    $content = preg_replace_callback('~(<p\b[^>]*\blux-page-hero-subtitle\b[^>]*>).*?(</p>)~is', function ($m) use ($fields, $meta) {
+        $class = isset($meta['intro_pattern']) ? 'block lux-category-intro' : 'block';
+        return $m[1].'<span class="'.$class.'">'.esc_html($fields['description']).'</span>'.$m[2];
     }, $content, 1);
     $content = preg_replace_callback('~(<strong\b[^>]*data-caviar-count[^>]*>).*?</strong>~is', function ($m) use ($meta) {
         return $m[1].count($meta['members']).'</strong>';

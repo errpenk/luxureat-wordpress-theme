@@ -108,5 +108,5 @@ return array(
     'assets/js/reader-share.js' => '8d2415369292',
     'assets/js/search.js' => '8d2415369292',
     'assets/js/welcome.js' => '8d2415369292',
-    'integration.css' => 'b8ca5da072b6',
+    'integration.css' => 'a314080815a0',
 );
