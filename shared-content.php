@@ -2,7 +2,7 @@
 defined('ABSPATH') || exit;
 
 function luxureat_shared_roles() {
-    return array('header-logo', 'footer-brand', 'footer-social', 'footer-contact', 'footer-bottom', 'privacy', 'cookie', 'terms', 'shipping', 'wechat', 'product-wechat', 'cookie-banner', 'event-atlas', 'newsletter', 'seasonal-welcome');
+    return array('header-logo', 'footer-brand', 'footer-social', 'footer-contact', 'footer-bottom', 'privacy', 'cookie', 'terms', 'shipping', 'wechat', 'product-wechat', 'cookie-banner', 'event-atlas', 'newsletter', 'seasonal-welcome', 'purchase-guide');
 }
 
 // Front-end templates need several roles. Keep isolated REST and editor
@@ -29,6 +29,7 @@ function luxureat_prime_shared_blocks($lang) {
 }
 
 function luxureat_shared_post($role, $lang, $public = true) {
+    if ($role === 'purchase-guide') return luxureat_purchase_pattern($lang, $public);
     if (!in_array($role, luxureat_shared_roles(), true) || !in_array($lang, array('zh', 'en'), true)) return null;
     if (isset($GLOBALS['luxureat_shared_index'][$lang][$role])) {
         $matches = $GLOBALS['luxureat_shared_index'][$lang][$role];
@@ -85,6 +86,8 @@ function luxureat_shared_head() {
     $printed = true;
     $lang = strpos(luxureat_current_route(), 'en') === 0 ? 'en' : 'zh';
     $payload = luxureat_shared_payload($lang);
+    $guide = luxureat_purchase_guide($lang);
+    if ($guide) $payload['purchaseGuide'] = $guide;
     // Use the same native candidates for the hint and the displayed image.
     if ($payload['welcomeHtml'] !== '') {
         $tags = new WP_HTML_Tag_Processor($payload['welcomeHtml']);
@@ -98,10 +101,14 @@ function luxureat_shared_head() {
         }
     }
     $script = 'window.LUXUREAT_SHARED = ' . wp_json_encode($payload, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';';
-    if ($payload['welcomeHtml'] !== '') {
+    if ($guide || $payload['welcomeHtml'] !== '') {
         $script .= "\n" . file_get_contents(__DIR__ . '/assets/js/welcome.js');
     }
     wp_print_inline_script_tag($script, array('id' => 'luxureat-shared-head'));
+    if ($guide) {
+        echo '<style id="lux-purchase-shell">html.lux-purchase-open,html.lux-purchase-open body{overflow:hidden!important;overscroll-behavior:contain}body:has(dialog[open],.lux-header.is-menu-open,.lux-footer-modal:not([hidden])) #purchase-tab{visibility:hidden;pointer-events:none}</style>';
+        wp_print_script_tag(array('defer' => true, 'src' => get_template_directory_uri() . '/assets/js/purchase-guide.js?v=' . luxureat_asset_version(__DIR__ . '/assets/js/purchase-guide.js')));
+    }
 }
 add_action('wp_head', 'luxureat_shared_head', 2);
 

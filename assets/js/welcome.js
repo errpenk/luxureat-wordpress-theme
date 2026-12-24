@@ -52,13 +52,28 @@
   }
 
   function prepareWelcome() {
-    const html = window.LUXUREAT_SHARED?.welcomeHtml;
-    if (!html || !window.HTMLDialogElement?.prototype.showModal || !luxFirstVisit()) return;
+    const shared = window.LUXUREAT_SHARED;
+    const html = shared?.welcomeHtml;
+    if ((!html && !shared?.purchaseGuide) || !window.HTMLDialogElement?.prototype.showModal || !luxFirstVisit()) return;
+
+    // The guide shares the campaign's visit, not a second language-specific one.
+    // Keep a flag for deferred code if the user dismisses before it has loaded.
+    let eligible = !!shared.purchaseGuide && !location.hash;
+    if (eligible) window.addEventListener("pagehide", () => {
+      eligible = false;
+      delete shared.openPurchase;
+    }, { once: true });
+    const offerPurchase = () => {
+      if (!eligible || !shared.purchaseGuide || location.hash) return;
+      shared.openPurchase = true;
+      document.dispatchEvent(new CustomEvent("lux:purchase-ready"));
+    };
+    if (!html) return offerPurchase();
     const template = document.createElement("template");
     template.innerHTML = html;
     const card = template.content.querySelector(".lux-welcome-card");
     if (!card || !luxWelcomeActive(card.dataset, Date.now()) ||
-        !card.querySelector("#lux-welcome-title") || card.querySelectorAll("a[href]").length !== 2) return;
+        !card.querySelector("#lux-welcome-title") || card.querySelectorAll("a[href]").length !== 2) return offerPurchase();
 
     // Only an eligible first visit competes with the hero for image bandwidth.
     const image = card.querySelector("img[src]");
@@ -104,12 +119,15 @@
     document.addEventListener("readystatechange", () => {
       window.removeEventListener("scroll", scrolled);
       release();
-      if (luxWelcomeActive(card.dataset, Date.now())) showWelcome(card, atTop && !location.hash, releasePhoto);
-      else releasePhoto?.();
+      if (luxWelcomeActive(card.dataset, Date.now())) showWelcome(card, atTop && !location.hash, releasePhoto, offerPurchase);
+      else {
+        releasePhoto?.();
+        offerPurchase();
+      }
     }, { once: true });
   }
 
-  function showWelcome(card, atTop, releasePhoto) {
+  function showWelcome(card, atTop, releasePhoto, offerPurchase) {
     const dialog = document.createElement("dialog");
     dialog.className = "lux-welcome";
     dialog.autofocus = true;
@@ -120,11 +138,15 @@
     close.type = "button";
     close.setAttribute("aria-label", document.documentElement.lang.startsWith("en") ? "Close" : "关闭");
     const dismiss = () => dialog.close();
+    const dismissOnly = () => {
+      offerPurchase = null;
+      dismiss();
+    };
     close.addEventListener("click", dismiss);
     dialog.addEventListener("click", event => {
       if (event.target === dialog) dismiss();
     });
-    luxWelcomeContact(card, dismiss);
+    luxWelcomeContact(card, dismissOnly);
     card.querySelectorAll('button[type="submit"], button[data-footer-modal]').forEach(control => {
       if (control.disabled) return;
       control.disabled = true;
@@ -140,16 +162,17 @@
     let timer;
     const expire = () => {
       const remaining = Date.parse(card.dataset.end) - Date.now();
-      if (remaining <= 0) dismiss();
+      if (remaining <= 0) dismissOnly();
       else timer = setTimeout(expire, Math.min(remaining, 2147483647));
     };
     expire();
-    window.addEventListener("pagehide", dismiss);
+    window.addEventListener("pagehide", dismissOnly);
     dialog.addEventListener("close", () => {
       clearTimeout(timer);
-      window.removeEventListener("pagehide", dismiss);
+      window.removeEventListener("pagehide", dismissOnly);
       releasePhoto?.();
       dialog.remove();
+      offerPurchase?.();
     }, { once: true });
   }
 

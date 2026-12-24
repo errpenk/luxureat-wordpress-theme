@@ -207,6 +207,7 @@ require_once __DIR__ . '/event-editor.php';
 require_once __DIR__ . '/story-runtime.php';
 require_once __DIR__ . '/story-editor.php';
 require_once __DIR__ . '/page-background.php';
+require_once __DIR__ . '/purchase-guide.php';
 require_once __DIR__ . '/shared-content.php';
 require_once __DIR__ . '/collection-pages.php';
 require_once __DIR__ . '/product-categories.php';
@@ -1671,7 +1672,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => '925f79f1931ba72b38105e66eb089c7b6c498c2e',
+        'build' => 'bc475bf70c809f691c5ce98e6f53d31e71af3ce7',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&
