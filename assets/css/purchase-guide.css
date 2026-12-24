@@ -15,6 +15,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;
  transition:background-color .2s,box-shadow .2s;
 }
+/* A dedicated product page uses a fixed full-screen reader. */
+:host([data-product-page]) .tab{z-index:100001}
 .tab img,.emblem img{display:block;flex:none;height:auto;pointer-events:none;user-select:none}
 .tab .lux{width:74%}
 .tab .caviar{width:76%}

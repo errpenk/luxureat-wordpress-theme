@@ -131,7 +131,9 @@ const luxArticleReaderHref = (href) => {
 
   let departing;
   document.addEventListener('click', (event) => {
-    const link = event.target.closest?.('a[href]');
+    // Product links in the guide's shadow root need the same return path as cards.
+    const targetNode = event.target.id === 'purchase-tab' ? event.composedPath()[0] : event.target;
+    const link = targetNode.closest?.('a[href]');
     // Related article cards are buttons. Save their visual offset before
     // the reader replaces the previous article with its loading state.
     readerTrigger = event.target.closest?.('[data-reader-related]') || link;

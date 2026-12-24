@@ -8,6 +8,7 @@
   const host = document.createElement("div");
   host.id = "purchase-tab";
   host.lang = guide.lang;
+  if (document.querySelector("[data-product-page-reader]")) host.dataset.productPage = "";
   host.hidden = true;
   const root = host.attachShadow({mode: "open"});
   const find = selector => root.querySelector(selector);
@@ -21,8 +22,6 @@
   const cadence = label(["单次采购", "每周补货", "每月补货", "频率待定"], repeat);
   const tabMarks = '<img class="lux" alt=""><i class="rule" aria-hidden="true"></i><img class="caviar" alt="">';
   const navigation = (step, text) => `<div class="order-nav"><button type="button" data-view="start">${back}</button><button type="button" data-view="${step}">${text}</button></div>`;
-  // Keep same-site referrals so opening an item never starts another welcome.
-  const external = 'target="_blank" rel="noopener"';
 
   // Static controls only. All editorial fields are inserted as text or URL properties.
   root.innerHTML = `
@@ -55,8 +54,8 @@
               </div>
             </article>
             <div class="branch-actions">
-              <a class="action" id="detail" ${external}>${label("查看商品", "View product")}</a>
-              <a class="action primary" id="ask" ${external}>${label("咨询这款", "Ask about it")}</a>
+              <a class="action" id="detail">${label("查看商品", "View product")}</a>
+              <a class="action primary" id="ask">${label("咨询这款", "Ask about it")}</a>
             </div>
           </section>
           <section class="order" id="bulk" hidden aria-labelledby="bulk-title">
@@ -65,7 +64,7 @@
             <p class="hint" id="bulk-help">${label("选择采购场景和频率，再填写数量和收货地。", "Choose your business type and order frequency, then enter the quantity and delivery location.")}</p>
             <fieldset id="use"><legend>${label("采购场景", "Business type")}</legend><div class="choices"></div></fieldset>
             <fieldset id="repeat"><legend>${label("采购频率", "Order frequency")}</legend><div class="choices"></div></fieldset>
-            <a class="action primary" id="quote" ${external}>${label("填写企业询价单", "Request a quote")}</a>
+            <a class="action primary" id="quote">${label("填写企业询价单", "Request a quote")}</a>
           </section>
           <div class="social" role="group" aria-label="${label("联系我们", "Contact us")}"></div>
         </div>
@@ -123,13 +122,45 @@
   choices("repeat", repeat);
 
   const positions = guide.groups.map(() => 0);
+  const selectionKey = "luxureat_purchase_selection";
+  const selected = id => find("#" + id + " :checked")?.value;
+  function rememberSelection() {
+    const index = selected("flavors");
+    const state = {
+      view: buy.dataset.step || "start",
+      slug: guide.groups[index].items[positions[index]].slug,
+      use: selected("use"), repeat: selected("repeat")
+    };
+    try { sessionStorage.setItem(selectionKey, JSON.stringify(state)); }
+    catch { /* The controls still retain their state on this page. */ }
+  }
+  function restoreSelection() {
+    // Re-read on each manual open, including after a Back/Forward cache restore.
+    let state;
+    try { state = JSON.parse(sessionStorage.getItem(selectionKey)); }
+    catch { return; }
+    if (!state) return;
+    // Only use products that are still published in the current language.
+    const index = guide.groups.findIndex(group => group.items.some(item => item.slug === state.slug));
+    if (index >= 0) {
+      positions[index] = guide.groups[index].items.findIndex(item => item.slug === state.slug);
+      find('#flavors input[value="' + index + '"]').checked = true;
+    }
+    for (const id of ["use", "repeat"]) {
+      find("#" + id).querySelectorAll("input").forEach(radio => radio.checked = radio.value === state[id]);
+    }
+    updateBulk();
+    if (state.view === "bulk" && guide.cooperation) changeView("bulk", false);
+    else if (state.view === "personal" && index >= 0) changeView("personal", false);
+    else changeView("start", false);
+  }
   function inquiry(selector, url, anchor, fields) {
     const link = find(selector);
     link.hidden = !url;
     if (url) link.href = url + "#" + anchor + "&product=" + encodeURIComponent(fields.filter(Boolean).join(" · "));
   }
   function updatePersonal(advance = false) {
-    const index = Number(find("#flavors :checked").value);
+    const index = Number(selected("flavors"));
     const group = guide.groups[index];
     const count = group.items.length;
     if (advance) positions[index] = (positions[index] + 1) % count;
@@ -153,11 +184,17 @@
     }
   }
   function updateBulk() {
-    inquiry("#quote", guide.cooperation, "inquiry", [subject, bulk, use[find("#use :checked")?.value], cadence[find("#repeat :checked")?.value]]);
+    inquiry("#quote", guide.cooperation, "inquiry", [subject, bulk, use[selected("use")], cadence[selected("repeat")]]);
   }
-  find("#flavors").addEventListener("change", () => updatePersonal());
-  find(".next").addEventListener("click", () => updatePersonal(true));
-  find("#bulk").addEventListener("change", updateBulk);
+  buy.addEventListener("change", event => {
+    if (event.target.name === "flavors") updatePersonal();
+    else updateBulk();
+    rememberSelection();
+  });
+  find(".next").addEventListener("click", () => {
+    updatePersonal(true);
+    rememberSelection();
+  });
   updateBulk();
   if (!guide.cooperation) root.querySelectorAll('[data-view="bulk"]').forEach(button => button.hidden = true);
   function changeView(name, focus = true) {
@@ -176,7 +213,33 @@
     }
   }
   buy.querySelectorAll("[data-view]").forEach(button => {
-    button.addEventListener("click", () => changeView(button.dataset.view));
+    button.addEventListener("click", () => {
+      changeView(button.dataset.view);
+      rememberSelection();
+    });
+  });
+
+  // A fragment-only navigation won't run the form initializer a second time.
+  // Apply the new selection in place without reloading the visitor's draft.
+  buy.addEventListener("click", event => {
+    const link = event.target.closest("a.action[href]");
+    if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (link.origin !== location.origin || link.pathname !== location.pathname) return;
+    if (link.id === "detail") {
+      event.preventDefault();
+      buy.close();
+      return;
+    }
+    const section = document.getElementById(link.id === "quote" ? "inquiry" : "brand-consultation");
+    const field = section?.querySelector('[data-contact-form] [name="product_industry"]');
+    const product = new URLSearchParams(link.hash.slice(1)).get("product");
+    if (!field || !product) return;
+    event.preventDefault();
+    buy.close();
+    history.replaceState(history.state, "", link.hash);
+    field.value = product.slice(0, 120);
+    field.dispatchEvent(new Event("input", {bubbles:true}));
+    section.scrollIntoView();
   });
 
   // Destinations, labels and the account itself follow the published footer
@@ -217,7 +280,6 @@
     } else {
       if (!source.matches('a[href^="https://"]')) continue;
       link.href = source.href;
-      link.target = "_blank";
       link.rel = "noopener noreferrer";
     }
     link.dataset.app = app;
@@ -243,6 +305,10 @@
     }
   });
   wx.addEventListener("close", () => {find("#reply").textContent = "";});
+  // Escape belongs to the top dialog, even above a product reader.
+  root.addEventListener("keydown", event => {
+    if (event.key === "Escape" && (buy.open || wx.open)) event.stopPropagation();
+  });
   for (const dialog of [buy, wx]) {
     dialog.querySelector(".close").addEventListener("click", () => dialog.close());
     let outside = false;
@@ -265,12 +331,14 @@
     trigger.style.visibility = "hidden";
     document.documentElement.classList.add("lux-purchase-open");
   }
-  trigger.addEventListener("click", openGuide);
+  trigger.addEventListener("click", () => {
+    restoreSelection();
+    openGuide();
+  });
   buy.addEventListener("close", () => {
     document.documentElement.classList.remove("lux-purchase-open");
     trigger.setAttribute("aria-expanded", "false");
     trigger.style.visibility = "";
-    changeView("start", false);
     trigger.focus({preventScroll:true});
   });
   window.addEventListener("pagehide", () => {
