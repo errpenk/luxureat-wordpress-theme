@@ -1107,7 +1107,7 @@ function luxureat_static_assets() {
         if ($native['cms_kind'] === 'product') {
             // Permalinks render their own product. The full index belongs to the catalogue.
             $catalog['products']['dependencies'] = array('reader-share');
-            array_push($assets_by_path[$path], 'buy-soon', 'reader-share', 'products');
+            array_push($assets_by_path[$path], 'buy-soon', 'reader-share', 'products', 'chat');
         }
     }
     $detail_assets = array(
@@ -1704,7 +1704,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => '6d0dcbbb3e382153e67729e21cfe3f94a924eabd',
+        'build' => '91c666cc5edf3a63be5e2c17901ab582d62c774b',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&
