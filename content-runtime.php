@@ -207,6 +207,7 @@ function luxureat_gallery_data($language) {
         if ($data['src'] === '') continue;
         $data['poster'] = is_string($poster) ? esc_url_raw(luxureat_origin_upload_images($poster)) : '';
         $data['thumbnail'] = luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'medium_large') ?: ($data['poster'] ?: $data['src']));
+        $data['imageSrcset'] = luxureat_card_srcset($post->ID);
         $data['phoneThumbnail'] = luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'medium') ?: '');
         $data['id'] = get_post_meta($post->ID, '_luxureat_source_id', true);
         foreach (array('zh', 'en') as $lang) {
@@ -334,6 +335,7 @@ function luxureat_news_data($language) {
             'id' => get_post_meta($post->ID, '_luxureat_source_id', true),
             'date' => get_the_date('Y-m-d', $post),
             'cardImage' => luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'medium_large') ?: ''),
+            'imageSrcset' => luxureat_card_srcset($post->ID),
             'imageAlt' => (string) get_post_meta(get_post_thumbnail_id($post->ID), '_wp_attachment_image_alt', true),
             'eventId' => $data['eventId'] ?? '', 'relatedNewsId' => $data['relatedNewsId'] ?? '',
             $language => $copy,
@@ -856,7 +858,7 @@ function luxureat_content_body($request) {
         'title' => html_entity_decode(get_the_title($post), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
         'intro' => html_entity_decode($news['displayIntro'] ?? get_the_excerpt($post), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
         'image' => luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'full') ?: ''),
-        'imageHtml' => luxureat_origin_upload_images(wp_get_attachment_image(get_post_thumbnail_id($post->ID), 'full', false, array('alt' => $alt ?? (get_post_meta(get_post_thumbnail_id($post->ID), '_wp_attachment_image_alt', true) ?: get_the_title($post)), 'loading' => 'lazy', 'decoding' => 'async', 'sizes' => 'auto, (max-width: 767px) calc(100vw - 48px), 680px')) ?: ''),
+        'imageHtml' => luxureat_cdn_images(luxureat_origin_upload_images(wp_get_attachment_image(get_post_thumbnail_id($post->ID), 'full', false, array('alt' => $alt ?? (get_post_meta(get_post_thumbnail_id($post->ID), '_wp_attachment_image_alt', true) ?: get_the_title($post)), 'loading' => 'lazy', 'decoding' => 'async', 'sizes' => 'auto, (max-width: 767px) calc(100vw - 48px), 680px')) ?: '')),
         'cmsHtml' => luxureat_cdn_images($content),
         'imageOriginals' => $originals,
     )));

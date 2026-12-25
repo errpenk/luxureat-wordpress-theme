@@ -998,11 +998,11 @@ add_action('wp_head', 'luxureat_static_seo_head', 1);
 
 // These cards are built by deferred scripts. Use the same WP candidates in
 // the head so the first phone rows can load while the scripts are in flight.
-function luxureat_phone_card_hint($src, $srcset = '') {
+function luxureat_phone_card_hint($src, $srcset = '', $sizes = 'calc(100vw - 48px)') {
     if (!$src) return;
-    add_action('wp_head', function () use ($src, $srcset) {
+    add_action('wp_head', function () use ($src, $srcset, $sizes) {
         echo '<link rel="preload" as="image" media="(max-width: 480px)" href="' . esc_url($src) . '"';
-        if ($srcset) echo ' imagesrcset="' . esc_attr($srcset) . '" imagesizes="calc(100vw - 48px)"';
+        if ($srcset) echo ' imagesrcset="' . esc_attr($srcset) . '" imagesizes="' . esc_attr($sizes) . '"';
         echo '>';
     }, 2);
 }
@@ -1145,6 +1145,10 @@ function luxureat_static_assets() {
             wp_register_script('luxureat-event-data', false, array('luxureat-event-utils'), null, true);
             wp_enqueue_script('luxureat-event-data');
             $events = luxureat_event_data(strpos($path, 'en') === 0 ? 'en' : 'zh');
+            foreach ($events['events'] as &$event) {
+                $event['cardImageHtml'] = luxureat_cdn_images($event['cardImageHtml']);
+            }
+            unset($event);
             if (in_array($path, array('zh/brand', 'en/brand'), true)) {
                 $today = (new DateTimeImmutable('now', new DateTimeZone('Asia/Shanghai')))->format('Y-m-d');
                 $active = luxureat_home_active_events($events['events'], $today);
@@ -1183,7 +1187,7 @@ function luxureat_static_assets() {
             wp_enqueue_script('luxureat-gallery-data');
             $gallery = luxureat_gallery_data(strpos($path, 'en') === 0 ? 'en' : 'zh');
             if (in_array($path, array('zh/gallery', 'en/gallery'), true)) {
-                foreach (array_slice($gallery, 0, 4) as $item) luxureat_phone_card_hint($item['phoneThumbnail']);
+                foreach (array_slice($gallery, 0, 4) as $item) luxureat_phone_card_hint($item['phoneThumbnail'], $item['imageSrcset'], 'calc(50vw - 24px)');
             }
             wp_add_inline_script('luxureat-gallery-data', 'window.LUXUREAT_GALLERY_DATA = ' . wp_json_encode($gallery, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';');
             continue;
@@ -1211,11 +1215,13 @@ function luxureat_static_assets() {
                 $cards = (array) $academy['articles'];
                 $first = reset($cards);
                 $cover = $first['image'] ?? '';
-                luxureat_desktop_card_hint($cover);
-                // The first full card uses this exact URL even on small screens.
-                // Keep its request behind the welcome and hero until it is visible.
-                if ($cover) add_action('wp_head', function () use ($cover) {
-                    echo '<link rel="preload" as="image" media="(max-width: 767px)" fetchpriority="low" href="' . esc_url($cover) . '">';
+                $srcset = $first['imageSrcset'] ?? '';
+                luxureat_desktop_card_hint($cover, $srcset);
+                // Share the first card with the latest rail, behind the welcome and hero.
+                if ($cover) add_action('wp_head', function () use ($cover, $srcset) {
+                    echo '<link rel="preload" as="image" media="(max-width: 767px)" fetchpriority="low" href="' . esc_url($cover) . '"';
+                    if ($srcset) echo ' imagesrcset="' . esc_attr($srcset) . '" imagesizes="calc(100vw - 48px)"';
+                    echo '>';
                 }, 2);
             }
             $academy['topicIntros'] = luxureat_blog_index_intros($academy_lang);
@@ -1706,7 +1712,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => 'f3451425bf83b9311b5af0fcd7bbed3b48a490fc',
+        'build' => '80165ca294c29fa12aa6b5f8164c77e0e260f3ea',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&
