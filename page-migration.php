@@ -117,6 +117,7 @@ add_filter('template_include', function ($template) {
     $content = luxureat_story_card_images($content, $page ? get_post_meta($page->ID, '_luxureat_lang', true) : '');
     $content = luxureat_home_exhibition_strip($content, $page ? get_post_meta($page->ID, '_luxureat_lang', true) : '');
     $content = luxureat_category_links($content);
+    $GLOBALS['luxureat_product_listing'] = $published && !$preview && in_array($requested, array('zh/product', 'en/product'), true);
     $content = luxureat_page_image_sizes($content);
     if (in_array($route, array('zh/about-us', 'en/about-us'), true)) {
         $content = luxureat_about_story_section($content, substr($route, 0, 2));

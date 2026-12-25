@@ -168,6 +168,10 @@ function luxureat_chinese_font_head($route, $detail = false, $view = null) {
         . 'url\("(?<local>(?<role>heading|body)-\d+\.woff2\?v=[a-f0-9]+)"\) format\("woff2"\)'
         . '(?:,url\("(?<cdn>https://[^"]+\.woff2)"\) format\("woff2"\))?;unicode-range:(?<range>[^}]+)\}~',
         $css, $faces, PREG_SET_ORDER);
+    // Category listings reuse the product template. Only the main Chinese
+    // listing has a phone hero to protect from competing font requests.
+    $after_hero = $route === 'product' && !$detail && luxureat_current_route() === 'zh/product';
+    if ($after_hero) echo '<template data-lux-product-font-links>';
     $early = '';
     if ($subset !== '') {
         list($file, $range) = $subset;
@@ -189,7 +193,9 @@ function luxureat_chinese_font_head($route, $detail = false, $view = null) {
         }
     }
     $url = $base . 'fonts.css?v=' . luxureat_asset_version($directory . 'fonts.css');
-    echo '<link rel="stylesheet" href="' . esc_url($url) . '" media="print" onload="this.media=&#39;all&#39;"><noscript><link rel="stylesheet" href="' . esc_url($url) . '"></noscript>';
+    echo '<link rel="stylesheet" href="' . esc_url($url) . '" media="print" onload="this.media=&#39;all&#39;">';
+    $noscript = '<noscript><link rel="stylesheet" href="' . esc_url($url) . '"></noscript>';
+    if (!$after_hero) echo $noscript;
     // Share versioned faces across visits. Detail bodies still load on demand.
     $sources = array();
     foreach ($critical + array('latin'=>'latin.woff2') as $role=>$name) {
@@ -199,12 +205,20 @@ function luxureat_chinese_font_head($route, $detail = false, $view = null) {
         $media = $role === 'heading' && $paint['heading'] ? ' media="(min-width: 1280px)"' : '';
         echo '<link rel="preload" as="font" type="font/woff2" crossorigin' . $media . ' href="' . $preload . '">';
     }
+    if ($after_hero) echo '</template>' . $noscript;
     $metadata = $glyphs ? ' data-lux-heading-glyphs="' . esc_attr(implode('', $glyphs)) . '"' : '';
-    echo '<style data-lux-critical-fonts' . $metadata . '>';
+    $critical_style = '<style data-lux-critical-fonts' . $metadata . '>';
+    echo $after_hero ? '<style data-lux-product-font-faces media="(min-width: 768px), (scripting: none)">' : $critical_style;
     foreach (array('heading'=>array('KingHwa Page Critical', 700), 'body'=>array('ZhiSong Page Critical', 400)) as $role=>$face) {
         echo '@font-face{font-family:"' . $face[0] . '";font-weight:' . $face[1] . ';font-style:normal;font-display:swap;src:' . $sources[$role] . ';unicode-range:' . $manifest['coverage'][$critical[$role]] . '}';
     }
-    echo $paint['heading'] . $paint['body'];
+    if (!$after_hero) echo $paint['heading'] . $paint['body'];
     echo '@font-face{font-family:Spectral;font-weight:400;font-style:normal;font-display:swap;src:' . $sources['latin'] . ';unicode-range:U+0-FF}';
-    echo $early . $packs . 'html[lang^="zh"]{--lux-page-heading:"KingHwa Page Critical","KingHwa Current View","KingHwa Page Extra","KingHwa Old Song Site","Spectral",serif!important;--lux-zh-headline:var(--lux-page-heading)!important;--lux-zh-body:"ZhiSong Page Critical","ZhiSong Current View","ZhiSong Page Extra","LuxurEat ZhiSong Site","Spectral",serif!important}</style>';
+    echo $early . $packs;
+    // Keep exact inline glyphs active and last in source order, even after
+    // enabling the wider external faces. Never hide text while waiting.
+    if ($after_hero) echo '</style>' . $critical_style . $paint['heading'] . $paint['body'];
+    $fallback = $after_hero ? '"Songti SC","STSong","Noto Serif CJK SC",serif' : 'serif';
+    echo 'html[lang^="zh"]{--lux-page-heading:"KingHwa Page Critical","KingHwa Current View","KingHwa Page Extra","KingHwa Old Song Site","Spectral",' . $fallback . '!important;--lux-zh-headline:var(--lux-page-heading)!important;--lux-zh-body:"ZhiSong Page Critical","ZhiSong Current View","ZhiSong Page Extra","LuxurEat ZhiSong Site","Spectral",' . $fallback . '!important}</style>';
+    if ($after_hero) wp_print_inline_script_tag(file_get_contents(__DIR__ . '/assets/js/product-fonts.js'));
 }

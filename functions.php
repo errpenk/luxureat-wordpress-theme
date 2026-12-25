@@ -78,12 +78,19 @@ function luxureat_cms_responsive_images($content) {
                 if ($inline_background++ === 0) {
                     $mobile = wp_get_attachment_image_url($attributes['id'], 'large');
                     if ($mobile && !$tags->get_attribute('data-lux-responsive-bg')) {
+                        $large = luxureat_origin_upload_images($mobile);
+                        $mobile = !empty($GLOBALS['luxureat_product_listing']) ? luxureat_product_phone_hero($attributes['id'], $large) : $large;
                         $background_id = substr(hash('sha256', $match[2]), 0, 16);
                         $tags->set_attribute('data-lux-responsive-bg', $background_id);
-                        $tags->set_attribute('data-lux-bg-phone', luxureat_origin_upload_images($mobile));
+                        $tags->set_attribute('data-lux-bg-phone', $mobile);
                         $tags->set_attribute('data-lux-bg-full', $match[2]);
-                        $quoted = str_replace('<', '\\3c ', wp_json_encode(luxureat_origin_upload_images($mobile), JSON_UNESCAPED_SLASHES));
-                        $mobile_backgrounds .= '[data-lux-responsive-bg="' . $background_id . '"]{background-image:url(' . $quoted . ')!important}';
+                        $quoted = str_replace('<', '\\3c ', wp_json_encode($mobile, JSON_UNESCAPED_SLASHES));
+                        $selector = '[data-lux-responsive-bg="' . $background_id . '"]';
+                        $mobile_backgrounds .= $selector . '{background-image:url(' . $quoted . ')!important}';
+                        if ($mobile !== $large) {
+                            $backup = str_replace('<', '\\3c ', wp_json_encode($large, JSON_UNESCAPED_SLASHES));
+                            $mobile_backgrounds .= '.lux-hero-backup ' . $selector . '{background-image:url(' . $backup . ')!important}';
+                        }
                     }
                 } elseif (!$tags->get_attribute('data-lux-bg') && !$tags->get_attribute('data-lux-home-bg')) {
                     $tags->set_attribute('data-lux-bg', $match[2]);
@@ -125,8 +132,9 @@ function luxureat_first_view_image_preload($content, $product = false) {
             // high-priority welcome photo get the first available bandwidth.
             $priority = !empty($GLOBALS['luxureat_inline_blog']) ? 'auto' : 'high';
             $hint = '<link rel="preload" as="image" fetchpriority="' . $priority . '"';
-            if ($phone === $full) return $hint . ' href="' . esc_url($full) . '">';
-            return $hint . ' media="(max-width:767px)" href="' . esc_url($phone) . '">'
+            $mobile_hint = $hint . (!empty($GLOBALS['luxureat_product_listing']) ? ' data-lux-product-hero' : '');
+            if ($phone === $full) return $mobile_hint . ' href="' . esc_url($full) . '">';
+            return $mobile_hint . ' media="(max-width:767px)" href="' . esc_url($phone) . '">'
                 . $hint . ' media="not all and (max-width:767px)" href="' . esc_url($full) . '">';
         }
         if ($tag === 'VIDEO') {
@@ -152,7 +160,11 @@ function luxureat_page_image_hint() {
     $done = true;
     // The below-fold event poster has a native responsive picture. Let it
     // load near the viewport without competing with the welcome and hero.
-    echo luxureat_first_view_image_preload($GLOBALS['luxureat_font_view']);
+    $hint = luxureat_first_view_image_preload($GLOBALS['luxureat_font_view']);
+    if (!empty($GLOBALS['luxureat_product_listing']) && strpos($hint, ' data-lux-product-hero') !== false) {
+        wp_print_inline_script_tag(file_get_contents(__DIR__ . '/assets/js/product-first-view.js'));
+    }
+    echo $hint;
 }
 add_action('wp_head', 'luxureat_page_image_hint', 1);
 
@@ -169,6 +181,11 @@ function luxureat_early_page_assets($route) {
         $view = $GLOBALS['luxureat_font_view'] ?? '';
         $full = $route === 'certification' || strpos($view, 'lux-home-') !== false || strpos($view, 'lux-cert-') !== false;
         $GLOBALS['luxureat_inner_sheet'] = $full ? 'integration.css' : 'inner.css';
+        if (!$full && $route === 'product' && !empty($GLOBALS['luxureat_product_listing']) && $view !== '' &&
+            is_readable($directory . '/product-list.css') &&
+            !preg_match('~\blux-(?:about|academy|blog|brand|channel|collab|contact|event|footprint|gallery|importer|journal|market|new|news|olive|partnership|recipe|recent|topic|vision)-|\bdata-lux-deferred-scripts\b~i', $view)) {
+            $GLOBALS['luxureat_inner_sheet'] = 'product-list.css';
+        }
         return;
     }
     $styles = array('/integration.css?ver=' . luxureat_asset_version($directory . '/integration.css'));
@@ -217,6 +234,7 @@ function luxureat_blog_styles($layer) {
 require_once __DIR__ . '/image-cdn.php';
 add_action('wp_head', 'luxureat_image_cdn_head', 0);
 require_once __DIR__ . '/page-migration.php';
+require_once __DIR__ . '/product-hero.php';
 require_once __DIR__ . '/chinese-fonts.php';
 require_once __DIR__ . '/english-fonts.php';
 require_once __DIR__ . '/detail-view.php';
@@ -1168,7 +1186,7 @@ function luxureat_static_assets() {
                 foreach ($products['products'] as $card) {
                     if ($group !== 'all' && !in_array($group, $card['categories'] ?? array($card['category'] ?? ''), true)) continue;
                     $src = $card['thumbnail'] ?: $card['image'];
-                    if ($group === 'all') luxureat_phone_card_hint($src, $card['imageSrcset']);
+                    if ($group === 'all' && empty($GLOBALS['luxureat_product_listing'])) luxureat_phone_card_hint($src, $card['imageSrcset']);
                     luxureat_desktop_card_hint($src, $card['imageSrcset']);
                     if (++$count === 2) break;
                 }
@@ -1239,8 +1257,10 @@ function luxureat_static_assets() {
         $version = luxureat_asset_version($source);
         if (in_array($path, array('zh/product', 'en/product', 'zh/blog', 'en/blog'), true) && in_array($handle, array('core', 'content-links', 'reader-share', 'products', 'academy'), true)) {
             $url = $theme_uri . '/' . $script['src'] . '?ver=' . $version;
-            add_action('wp_head', function () use ($url) {
-                echo '<link rel="preload" as="script" href="' . esc_url($url) . '">';
+            $wide_only = !empty($GLOBALS['luxureat_product_listing']) && in_array($handle, array('content-links', 'reader-share'), true);
+            add_action('wp_head', function () use ($url, $wide_only) {
+                $media = $wide_only ? ' media="(min-width:768px)"' : '';
+                echo '<link rel="preload" as="script"' . $media . ' href="' . esc_url($url) . '">';
             }, 2);
         }
         wp_enqueue_script(
@@ -1712,7 +1732,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => 'a7509e0ec80d29516db22b7b17c98e87e90ad812',
+        'build' => '0137b780189e8799dcb689d778742d1c32f0cc74',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&
