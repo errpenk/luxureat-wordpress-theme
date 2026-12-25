@@ -103,7 +103,7 @@ return array(
     'assets/fonts/chinese/cooperation-heading.woff2' => '2eb42a069077',
     'assets/fonts/chinese/cooperation-more-body.woff2' => '7ac69bf19c88',
     'assets/fonts/chinese/cooperation-more-heading.woff2' => '4421cb65e3da',
-    'assets/fonts/chinese/fonts.css' => '03c6bbcf7672',
+    'assets/fonts/chinese/fonts.css' => 'f7d448ceabe7',
     'assets/fonts/chinese/gallery-body.woff2' => '6a02ca7e23eb',
     'assets/fonts/chinese/gallery-heading.woff2' => '10ff6870b54e',
     'assets/fonts/chinese/gallery-more-body.woff2' => '238b7d79477b',

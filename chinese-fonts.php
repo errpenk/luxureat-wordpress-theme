@@ -162,7 +162,12 @@ function luxureat_chinese_font_head($route, $detail = false, $view = null) {
     $subset = $paint['heading'] ? '' : luxureat_heading_subset($glyphs, $directory);
     $needs_ranges = preg_match('/[^\x{0000}-\x{00ff}]/u', $subset === '' ? implode('', $needed) : $needed['body']);
     $css = $needs_ranges ? file_get_contents($directory . 'fonts.css') : '';
-    preg_match_all('~@font-face\{font-family:"([^"]+)";font-weight:(\d+);[^}]*src:url\("((heading|body)-\d+\.woff2\?v=[a-f0-9]+)"\)[^}]*unicode-range:([^}]+)\}~', $css, $faces, PREG_SET_ORDER);
+    // The built sheet may have an absolute CDN source before the native
+    // relative one. Mirror that order for missing glyphs needed immediately.
+    preg_match_all('~@font-face\{font-family:"[^"]+";font-weight:(?<weight>\d+);[^}]*src:'
+        . '(?:url\("(?<cdn>https://[^"]+\.woff2)"\) format\("woff2"\),)?'
+        . 'url\("(?<local>(?<role>heading|body)-\d+\.woff2\?v=[a-f0-9]+)"\)[^}]*unicode-range:(?<range>[^}]+)\}~',
+        $css, $faces, PREG_SET_ORDER);
     $early = '';
     if ($subset !== '') {
         list($file, $range) = $subset;
@@ -171,14 +176,16 @@ function luxureat_chinese_font_head($route, $detail = false, $view = null) {
         $early = '@font-face{font-family:"KingHwa Current View";font-weight:700;font-style:normal;font-display:swap;src:url("' . $url . '") format("woff2");unicode-range:' . $range . '}';
     }
     foreach ($faces as $face) {
-        $role = $face[4];
+        $role = $face['role'];
         if (($role === 'heading' && $subset !== '') || $needed[$role] === '') continue;
-        if (!preg_match(luxureat_font_range_pattern($face[5]), $needed[$role])) continue;
+        if (!preg_match(luxureat_font_range_pattern($face['range']), $needed[$role])) continue;
         $family = $role === 'heading' ? 'KingHwa Current View' : 'ZhiSong Current View';
-        $url = $base . $face[3];
-        $early .= '@font-face{font-family:"' . $family . '";font-weight:' . $face[2] . ';font-style:normal;font-display:swap;src:url("' . esc_url($url) . '") format("woff2");unicode-range:' . $face[5] . '}';
+        $local = esc_url($base . $face['local']);
+        $cdn = $face['cdn'] ? esc_url($face['cdn']) : '';
+        $src = ($cdn ? 'url("' . $cdn . '") format("woff2"),' : '') . 'url("' . $local . '") format("woff2")';
+        $early .= '@font-face{font-family:"' . $family . '";font-weight:' . $face['weight'] . ';font-style:normal;font-display:swap;src:' . $src . ';unicode-range:' . $face['range'] . '}';
         if ($role === 'heading') {
-            echo '<link rel="preload" as="font" type="font/woff2" crossorigin href="' . esc_url($url) . '">';
+            echo '<link rel="preload" as="font" type="font/woff2" crossorigin href="' . ($cdn ?: $local) . '">';
         }
     }
     $url = $base . 'fonts.css?v=' . luxureat_asset_version($directory . 'fonts.css');
