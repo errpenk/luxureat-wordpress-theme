@@ -17,6 +17,7 @@ function luxureat_prepare_detail($lang) {
         : luxureat_cms_detail($source, $lang, $kind);
     $view = ob_get_clean();
     if (!$rendered) return $view;
+    $view = luxureat_cdn_images($view);
     echo luxureat_first_view_image_preload($view, $kind === 'product');
 
     // Direct links open the same reader as a card click. Overlap its native

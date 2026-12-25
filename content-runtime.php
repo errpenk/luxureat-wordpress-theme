@@ -138,7 +138,7 @@ function luxureat_card_srcset($post_id) {
     $cards = array_filter(explode(', ', $srcset), function ($candidate) {
         return preg_match('/\s(\d+)w$/', $candidate, $width) && (int) $width[1] <= 768;
     });
-    return count($cards) > 1 ? implode(', ', $cards) : '';
+    return count($cards) > 1 ? luxureat_image_candidates(implode(', ', $cards)) : '';
 }
 
 function luxureat_academy_data($language) {
@@ -824,7 +824,11 @@ function luxureat_content_body($request) {
         foreach (luxureat_product_media_roles($resolved) as $role) if ($role['type'] === 'image') $images[] = $role['url'];
         foreach (array_unique($images) as $url) {
             $attributes = luxureat_native_image_attributes($url, $image_ids[$url] ?? 0);
-            if ($attributes) $resolved['responsiveImages'][$url] = array_intersect_key($attributes, array_flip(array('width', 'height', 'srcset')));
+            if (!$attributes) continue;
+            if (!in_array($url, $resolved['videoPosters'], true)) {
+                $attributes['srcset'] = luxureat_image_candidates($attributes['srcset'] ?? '');
+            }
+            $resolved['responsiveImages'][$url] = array_intersect_key($attributes, array_flip(array('width', 'height', 'srcset')));
         }
         foreach (array('details', 'descriptionSections', 'detailDescription', 'videoIds', 'showcaseVideoIds') as $unused) unset($resolved[$unused]);
         $route = get_post_meta($post->ID, '_luxureat_route', true);
@@ -853,7 +857,7 @@ function luxureat_content_body($request) {
         'intro' => html_entity_decode($news['displayIntro'] ?? get_the_excerpt($post), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
         'image' => luxureat_origin_upload_images(get_the_post_thumbnail_url($post->ID, 'full') ?: ''),
         'imageHtml' => luxureat_origin_upload_images(wp_get_attachment_image(get_post_thumbnail_id($post->ID), 'full', false, array('alt' => $alt ?? (get_post_meta(get_post_thumbnail_id($post->ID), '_wp_attachment_image_alt', true) ?: get_the_title($post)), 'loading' => 'lazy', 'decoding' => 'async', 'sizes' => 'auto, (max-width: 767px) calc(100vw - 48px), 680px')) ?: ''),
-        'cmsHtml' => $content,
+        'cmsHtml' => luxureat_cdn_images($content),
         'imageOriginals' => $originals,
     )));
     // Revalidate after edits, including publication status changes, even for logged-in readers.

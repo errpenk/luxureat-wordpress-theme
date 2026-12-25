@@ -121,6 +121,7 @@ add_filter('template_include', function ($template) {
     if (in_array($route, array('zh/about-us', 'en/about-us'), true)) {
         $content = luxureat_about_story_section($content, substr($route, 0, 2));
     }
+    if ($published && !$preview) $content = luxureat_cdn_images($content);
     $GLOBALS['luxureat_font_view'] = $content;
     header('X-LuxurEat-Content-Source: wordpress');
     ob_start(function ($html) use ($content) { return luxureat_migration_replace($html, $content); });

@@ -214,6 +214,8 @@ function luxureat_blog_styles($layer) {
     return '<style data-lux-blog="' . $layer . '">' . $styles . '</style>';
 }
 
+require_once __DIR__ . '/image-cdn.php';
+add_action('wp_head', 'luxureat_image_cdn_head', 0);
 require_once __DIR__ . '/page-migration.php';
 require_once __DIR__ . '/chinese-fonts.php';
 require_once __DIR__ . '/english-fonts.php';
@@ -1704,7 +1706,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => '91c666cc5edf3a63be5e2c17901ab582d62c774b',
+        'build' => 'f3451425bf83b9311b5af0fcd7bbed3b48a490fc',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&
