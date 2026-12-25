@@ -11,13 +11,19 @@ function luxureat_asset_version($file) {
     return $versions[$key] ?? filemtime($file);
 }
 
-function luxureat_chinese_font_text() {
-    if (isset($GLOBALS['luxureat_font_view'])) {
-        $html = $GLOBALS['luxureat_font_view'];
+function luxureat_chinese_font_text($html = null) {
+    $html = $html ?? ($GLOBALS['luxureat_font_view'] ?? null);
+    if ($html !== null) {
         preg_match('~<h1\b[^>]*>(.*?)</h1>~is', $html, $heading, PREG_OFFSET_CAPTURE);
         $after = isset($heading[0]) ? substr($html, $heading[0][1] + strlen($heading[0][0])) : $html;
         preg_match_all('~<p\b[^>]*>(.*?)</p>~is', $after, $paragraphs);
-        $text = array('heading'=>$heading[1][0] ?? '', 'body'=>implode(' ', array_slice($paragraphs[1], 0, 2)));
+        // The academy hero has two introductory paragraphs. On other
+        // templates the second paragraph may already be a separate story.
+        $count = strpos(substr($after, 0, 400), 'lux-academy-hero-description') !== false ? 2 : 1;
+        $text = array('heading'=>$heading[1][0] ?? '', 'body'=>implode(' ', array_slice($paragraphs[1], 0, $count)));
+        if (preg_match('~<strong\b[^>]*class="lux-product-price[^"]*"[^>]*>(.*?)</strong>~is', substr($after, 0, 3000), $price)) {
+            $text['price'] = $price[1];
+        }
     } else {
         $route = luxureat_current_route();
         $meta = luxureat_static_seo_catalog(false)[$route] ?? null;
@@ -62,14 +68,48 @@ function luxureat_heading_subset($chars, $directory) {
     return array($name, implode(',', $ranges));
 }
 
-function luxureat_chinese_font_head($route, $detail = false) {
+// Only public, already rendered text can select an inline subset. The
+// maintenance tool uses these same sorted glyph sets, never a post ID or slug.
+function luxureat_first_paint_glyphs($text, $role) {
+    if (empty($text[$role]) || !preg_match('/[^\x{0000}-\x{00ff}]/u', $text[$role])) return array();
+    $extra = $role === 'heading' ? ($text['price'] ?? '') : '菜单关闭';
+    preg_match_all('/[^\x{0000}-\x{00ff}]/u', $text[$role] . $extra, $matches);
+    $chars = array_unique($matches[0]);
+    if (count($chars) > ($role === 'heading' ? 40 : 128)) return array();
+    sort($chars, SORT_STRING);
+    return $chars;
+}
+
+function luxureat_first_paint_face($directory, $text, $role) {
+    if (!function_exists('mb_ord')) return '';
+    $chars = luxureat_first_paint_glyphs($text, $role);
+    if (!$chars) return '';
+    $heading = $role === 'heading';
+    $file = $directory . 'paint/' . ($heading ? 'h-' : 'b-') . hash('sha256', implode('', $chars)) . '.woff2';
+    if (!is_readable($file) || filesize($file) > 22000) return '';
+    $data = file_get_contents($file);
+    if (!$data || substr($data, 0, 4) !== 'wOF2') return '';
+    $ranges = array_map(static function ($char) { return sprintf('U+%X', mb_ord($char, 'UTF-8')); }, $chars);
+    // Last matching range wins inside the existing family. The original
+    // external face remains available for navigation and any other glyphs.
+    $family = $heading ? 'KingHwa Page Critical' : 'ZhiSong Page Critical';
+    return '@font-face{font-family:"' . $family . '";font-weight:' . ($heading ? 700 : 400)
+        . ';font-style:normal;font-display:swap;src:url("data:font/woff2;base64,' . base64_encode($data)
+        . '") format("woff2");unicode-range:' . implode(',', $ranges) . '}';
+}
+
+function luxureat_chinese_font_head($route, $detail = false, $view = null) {
     luxureat_early_page_assets($route);
     $directory = __DIR__ . '/assets/fonts/chinese/';
     $manifest = json_decode(file_get_contents($directory . 'manifest.json'), true);
     $critical = $manifest['critical'][$route] ?? $manifest['critical']['index'];
     $base = get_template_directory_uri() . '/assets/fonts/chinese/';
-    $text = luxureat_chinese_font_text();
-    $needed = $text;
+    $text = luxureat_chinese_font_text($view);
+    $paint = array();
+    foreach (array('heading', 'body') as $role) {
+        $paint[$role] = luxureat_first_paint_face($directory, $text, $role);
+    }
+    $needed = array('heading'=>$text['heading'], 'body'=>$text['body']);
     foreach ($critical as $role=>$file) {
         $pattern = luxureat_font_range_pattern($manifest['coverage'][$file] ?? '');
         if ($pattern) $needed[$role] = preg_replace($pattern, '', $text[$role]);
@@ -100,7 +140,9 @@ function luxureat_chinese_font_head($route, $detail = false) {
         }
     }
     $glyphs = luxureat_heading_glyphs($needed['heading']);
-    $subset = luxureat_heading_subset($glyphs, $directory);
+    if ($paint['heading']) $needed['heading'] = '';
+    if ($paint['body']) $needed['body'] = '';
+    $subset = $paint['heading'] ? '' : luxureat_heading_subset($glyphs, $directory);
     $needs_ranges = preg_match('/[^\x{0000}-\x{00ff}]/u', $subset === '' ? implode('', $needed) : $needed['body']);
     $css = $needs_ranges ? file_get_contents($directory . 'fonts.css') : '';
     preg_match_all('~@font-face\{font-family:"([^"]+)";font-weight:(\d+);[^}]*src:url\("((heading|body)-\d+\.woff2\?v=[a-f0-9]+)"\)[^}]*unicode-range:([^}]+)\}~', $css, $faces, PREG_SET_ORDER);
@@ -128,14 +170,17 @@ function luxureat_chinese_font_head($route, $detail = false) {
     $sources = array();
     foreach ($critical + array('latin'=>'latin.woff2') as $role=>$name) {
         $sources[$role] = esc_url($base . $name . '?v=' . luxureat_asset_version($directory . $name));
-        if ($detail && $role === 'body') continue;
-        echo '<link rel="preload" as="font" type="font/woff2" crossorigin href="' . $sources[$role] . '">';
+        if ($role === 'body' && ($paint['body'] || $detail)) continue;
+        // The large desktop navigation still needs the base heading face.
+        $media = $role === 'heading' && $paint['heading'] ? ' media="(min-width: 1280px)"' : '';
+        echo '<link rel="preload" as="font" type="font/woff2" crossorigin' . $media . ' href="' . $sources[$role] . '">';
     }
     $metadata = $glyphs ? ' data-lux-heading-glyphs="' . esc_attr(implode('', $glyphs)) . '"' : '';
     echo '<style data-lux-critical-fonts' . $metadata . '>';
     foreach (array('heading'=>array('KingHwa Page Critical', 700), 'body'=>array('ZhiSong Page Critical', 400)) as $role=>$face) {
         echo '@font-face{font-family:"' . $face[0] . '";font-weight:' . $face[1] . ';font-style:normal;font-display:swap;src:url("' . $sources[$role] . '") format("woff2");unicode-range:' . $manifest['coverage'][$critical[$role]] . '}';
     }
+    echo $paint['heading'] . $paint['body'];
     echo '@font-face{font-family:Spectral;font-weight:400;font-style:normal;font-display:swap;src:url("' . $sources['latin'] . '") format("woff2");unicode-range:U+0-FF}';
     echo $early . $packs . 'html[lang^="zh"]{--lux-page-heading:"KingHwa Page Critical","KingHwa Current View","KingHwa Page Extra","KingHwa Old Song Site","Spectral",serif!important;--lux-zh-headline:var(--lux-page-heading)!important;--lux-zh-body:"ZhiSong Page Critical","ZhiSong Current View","ZhiSong Page Extra","LuxurEat ZhiSong Site","Spectral",serif!important}</style>';
 }

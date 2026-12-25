@@ -4,11 +4,16 @@ Chinese headings use KingHwa Old Song v3.0 by TerryWang 王廷瑞, supplied as `
 
 `chinese/fonts.css` defines the existing `KingHwa Old Song Site` and `LuxurEat ZhiSong Site` CSS families with disjoint Unicode ranges. Common characters are grouped into small ranges; the remaining ranges cover the source fonts, including characters not yet used by current WordPress content. New content therefore does not require a font rebuild. The browser requests only the ranges needed for rendered text. Existing Spectral supplies Latin characters.
 
-`chinese/*-heading.woff2` and `*-body.woff2` contain first-viewport glyphs for navigation, headings, actions and the cookie notice. Chinese pages preload the versioned heading and Latin subsets. Listing and other standard pages also preload the first-view body subset. On detail pages the browser requests the body subset as needed. Matching URLs let the browser reuse these files across pages.
+For the first paint, the theme selects compact WOFF2 subsets by the SHA-256 digest of each sorted character set. It uses the current rendered H1 and introduction, plus product price labels where present and the mobile menu controls. A two-paragraph academy introduction stays together. The files under `chinese/paint/` contain only font glyphs and have a 22,000-byte limit per face. Their CSS follows the base faces so their matching characters can render without another request. The desktop navigation still preloads the base heading font.
 
-The manifest records actual glyph coverage. Before rendering, `chinese-fonts.php` reads the current public WordPress H1 and first two paragraphs, subtracts covered glyphs, and declares only matching missing ranges early. It preloads missing heading ranges and lets CSS request body ranges on demand. This selection updates automatically after content edits, including direct article titles. The Vision page has its own compact fonts.
+Editing or clearing text changes the selection automatically. When a matching subset is unavailable, the existing versioned page fonts, exact title packs and complete ranged fonts supply the characters. All faces allow immediate fallback text via `font-display:swap`. The current WordPress visibility checks still run before selection.
 
-Every face uses `font-display:swap`. Headings and body text can render in a fallback font while the selected faces load. The complete asynchronous stylesheet supplies other characters.
+Regenerate first-paint faces from one temporary directory of public Chinese page snapshots with PHP and fontTools installed. This reuses the shipped Unicode shards, checking original outlines and widths. The snapshots remain outside the repository. Run the normal checks afterwards.
+
+```sh
+python3 tools/pack-chinese-fonts.py --first-paint /tmp/current-public-chinese-pages
+npm run check
+```
 
 The 33 MB source TTF is kept in the supplied Downloads location and Git history, rather than deployed with the web fonts. Historical standalone WOFF2 URLs remain bundled for compatibility with cached older pages; current page templates do not request them.
 

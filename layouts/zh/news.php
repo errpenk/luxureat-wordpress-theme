@@ -9,7 +9,7 @@
 <!-- lux:seo:end -->
 <?php $lux_detail = luxureat_prepare_detail('zh'); ?>
 <!-- lux:fonts:start -->
-<?php luxureat_chinese_font_head('brand', true); ?>
+<?php luxureat_chinese_font_head('brand', true, $lux_detail); ?>
 <!-- lux:fonts:end -->
 <?php echo luxureat_inline_style('tailwind-site'); ?>
 
