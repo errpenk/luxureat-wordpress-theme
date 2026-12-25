@@ -1,9 +1,1 @@
-// srcset errors do not automatically retry src. Restore the original
-// responsive candidates once, including for dynamically inserted cards.
-document.addEventListener('error', event => {
-  const img = event.target;
-  const prefix = '__LUXUREAT_CDN__';
-  if (!(img instanceof HTMLImageElement) || !img.currentSrc.startsWith(prefix) ||
-      !img.srcset.includes(prefix)) return;
-  img.srcset = img.srcset.split(prefix).join('').replace(/%3Fv%3D\d+(?=\s)/gi, '');
-}, true);
+(()=>{const t="__LUXUREAT_CDN__";const e="luxImageCdnFailed";const r=new WeakMap;const s=/^https:\/\/luxureat\.cn\/wp-content\/uploads\/\d{4}\/\d{2}\/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:jpe?g|png|webp)\?v=\d+$/i;let n=false;try{n=sessionStorage.getItem(e)==="1"}catch{}function c(t,s){const c=r.get(t);if(!c)return;clearTimeout(c.timer);r.delete(t);if(!s||t.srcset!==c.url||t.src!==c.src)return;n=true;try{sessionStorage.setItem(e,"1")}catch{}t.removeAttribute("srcset")}document.addEventListener("load",({target:t})=>c(t,false),true);document.addEventListener("error",({target:e})=>{if(!(e instanceof HTMLImageElement))return;if(r.has(e))return c(e,true);const a=e.currentSrc;if(!s.test(a)||!e.src||!e.srcset.split(",").some(t=>t.trim().startsWith(a+" ")))return;if(n){e.removeAttribute("srcset");return}const o=t+a.replace("?v=","%3Fv%3D");const u=setTimeout(()=>c(e,true),2500);r.set(e,{url:o,src:e.src,timer:u});e.srcset=o},true)})();

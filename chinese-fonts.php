@@ -98,8 +98,8 @@ function luxureat_first_paint_face($directory, $text, $role) {
         . '") format("woff2");unicode-range:' . implode(',', $ranges) . '}';
 }
 
-// Only released, byte-verified copies are eligible. A new build hash
-// immediately restores the native face until the new file is uploaded.
+// Preload only WordPress. An exact, released copy can back up the primary
+// source without making a cold visit depend on another host.
 function luxureat_chinese_font_source($directory, $base, $name, $query = null) {
     static $published;
     if (!isset($published)) {
@@ -112,7 +112,7 @@ function luxureat_chinese_font_source($directory, $base, $name, $query = null) {
     $stem = $published[$version] ?? '';
     if (!preg_match('/^[a-z-]+$/D', $stem)) return array($local, $css);
     $cdn = 'https://res.cloudinary.com/nxrm8igf/raw/upload/lux-web-' . $stem . '-' . $version . '.woff2';
-    return array($cdn, 'url("' . $cdn . '") format("woff2"),' . $css);
+    return array($local, $css . ',url("' . $cdn . '") format("woff2")');
 }
 
 function luxureat_chinese_font_head($route, $detail = false, $view = null) {
@@ -162,11 +162,11 @@ function luxureat_chinese_font_head($route, $detail = false, $view = null) {
     $subset = $paint['heading'] ? '' : luxureat_heading_subset($glyphs, $directory);
     $needs_ranges = preg_match('/[^\x{0000}-\x{00ff}]/u', $subset === '' ? implode('', $needed) : $needed['body']);
     $css = $needs_ranges ? file_get_contents($directory . 'fonts.css') : '';
-    // The built sheet may have an absolute CDN source before the native
-    // relative one. Mirror that order for missing glyphs needed immediately.
+    // Match both the local-only source sheet and the built sheet with
+    // verified backups. Keep the same source order for first-view glyphs.
     preg_match_all('~@font-face\{font-family:"[^"]+";font-weight:(?<weight>\d+);[^}]*src:'
-        . '(?:url\("(?<cdn>https://[^"]+\.woff2)"\) format\("woff2"\),)?'
-        . 'url\("(?<local>(?<role>heading|body)-\d+\.woff2\?v=[a-f0-9]+)"\)[^}]*unicode-range:(?<range>[^}]+)\}~',
+        . 'url\("(?<local>(?<role>heading|body)-\d+\.woff2\?v=[a-f0-9]+)"\) format\("woff2"\)'
+        . '(?:,url\("(?<cdn>https://[^"]+\.woff2)"\) format\("woff2"\))?;unicode-range:(?<range>[^}]+)\}~',
         $css, $faces, PREG_SET_ORDER);
     $early = '';
     if ($subset !== '') {
@@ -182,10 +182,10 @@ function luxureat_chinese_font_head($route, $detail = false, $view = null) {
         $family = $role === 'heading' ? 'KingHwa Current View' : 'ZhiSong Current View';
         $local = esc_url($base . $face['local']);
         $cdn = $face['cdn'] ? esc_url($face['cdn']) : '';
-        $src = ($cdn ? 'url("' . $cdn . '") format("woff2"),' : '') . 'url("' . $local . '") format("woff2")';
+        $src = 'url("' . $local . '") format("woff2")' . ($cdn ? ',url("' . $cdn . '") format("woff2")' : '');
         $early .= '@font-face{font-family:"' . $family . '";font-weight:' . $face['weight'] . ';font-style:normal;font-display:swap;src:' . $src . ';unicode-range:' . $face['range'] . '}';
         if ($role === 'heading') {
-            echo '<link rel="preload" as="font" type="font/woff2" crossorigin href="' . ($cdn ?: $local) . '">';
+            echo '<link rel="preload" as="font" type="font/woff2" crossorigin href="' . $local . '">';
         }
     }
     $url = $base . 'fonts.css?v=' . luxureat_asset_version($directory . 'fonts.css');

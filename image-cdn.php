@@ -1,8 +1,8 @@
 <?php
 defined('ABSPATH') || exit;
 
-// Cloudinary fetches only public WordPress renditions. Keep attachment IDs,
-// src, original links and sizes native so editors and readers agree.
+// Serve responsive renditions from WordPress. Only use the CDN for a failed
+// public candidate. Leave src and original links intact for a final retry.
 const LUXUREAT_IMAGE_CDN = 'https://res.cloudinary.com/nxrm8igf/image/fetch/f_auto/q_auto:good/';
 const LUXUREAT_IMAGE_ORIGIN = 'https://luxureat.cn/wp-content/uploads/';
 
@@ -12,8 +12,7 @@ function luxureat_image_candidates($srcset) {
     $uploads = wp_get_upload_dir();
     if (!empty($uploads['error']) || $uploads['baseurl'] . '/' !== LUXUREAT_IMAGE_ORIGIN) return $srcset;
 
-    // A changed file at the same path must have a new CDN cache key. The
-    // escaped query belongs to the source URL, not to the delivery URL.
+    // The local cache and a possible CDN retry must use the same file version.
     $pattern = '~^\s*(' . preg_quote(LUXUREAT_IMAGE_ORIGIN, '~')
         . '(\d{4}/\d{2}/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:jpe?g|png|webp)))\s+([1-9]\d*)w\s*$~iD';
     $items = explode(',', $srcset);
@@ -22,7 +21,7 @@ function luxureat_image_candidates($srcset) {
         $path = $uploads['basedir'] . '/' . $match[2];
         $stamp = is_file($path) && !is_link($path) ? @filemtime($path) : false;
         if (!$stamp) return $srcset;
-        $item = LUXUREAT_IMAGE_CDN . $match[1] . '%3Fv%3D' . $stamp . ' ' . $match[3] . 'w';
+        $item = $match[1] . '?v=' . $stamp . ' ' . $match[3] . 'w';
     }
     unset($item);
     return implode(', ', $items);
@@ -37,15 +36,14 @@ function luxureat_cdn_images($html) {
         $src = $tags->get_attribute('src');
         if (!is_string($src) || strpos($src, LUXUREAT_IMAGE_ORIGIN) !== 0) continue;
         $set = $tags->get_attribute('srcset');
-        $cdn = luxureat_image_candidates($set);
-        if ($cdn !== $set) $tags->set_attribute('srcset', $cdn);
+        $versioned = luxureat_image_candidates($set);
+        if ($versioned !== $set) $tags->set_attribute('srcset', $versioned);
     }
     return $tags->get_updated_html();
 }
 
 function luxureat_image_cdn_head() {
     if (isset($_GET['preview']) || isset($_GET['luxureat_migration_preview'])) return;
-    echo '<link rel="preconnect" href="https://res.cloudinary.com">';
     $script = file_get_contents(__DIR__ . '/assets/js/image-fallback.js');
     wp_print_inline_script_tag(str_replace('__LUXUREAT_CDN__', LUXUREAT_IMAGE_CDN, $script));
 }
