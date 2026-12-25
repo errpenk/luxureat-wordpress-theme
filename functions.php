@@ -1594,7 +1594,7 @@ add_filter('script_loader_tag', 'luxureat_static_defer_scripts', 10, 2);
 
 function luxureat_static_cache_headers($headers) {
     $headers['Content-Security-Policy'] = "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests";
-    $headers['Content-Security-Policy-Report-Only'] = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.openstreetmap.org https://*.wp.com; font-src 'self' data:; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.wp.com; frame-src 'self' https://trufflebar.com https://*.google.com; media-src 'self'; upgrade-insecure-requests";
+    $headers['Content-Security-Policy-Report-Only'] = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.openstreetmap.org https://*.wp.com https://res.cloudinary.com/nxrm8igf/image/fetch/; font-src 'self' data: https://res.cloudinary.com/nxrm8igf/raw/upload/; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.wp.com; frame-src 'self' https://trufflebar.com https://*.google.com; media-src 'self'; upgrade-insecure-requests";
     $headers['X-Frame-Options'] = 'SAMEORIGIN';
     $headers['X-Content-Type-Options'] = 'nosniff';
     $headers['Referrer-Policy'] = 'strict-origin-when-cross-origin';
@@ -1712,7 +1712,7 @@ function luxureat_static_refresh_changed_routes() {
     // WordPress permalinks when the actual ordered rewrite rules change.
     $previous = get_option('luxureat_static_route_version');
     $route_version = array(
-        'build' => '80165ca294c29fa12aa6b5f8164c77e0e260f3ea',
+        'build' => 'd63b52ac306db3b19d66b21f228a6fc590e5e9b0',
         'routes' => md5(wp_json_encode(array(luxureat_static_routes(), luxureat_static_aliases()))),
     );
     if (is_array($previous) && isset($previous['rules']) &&

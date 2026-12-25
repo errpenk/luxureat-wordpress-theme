@@ -98,6 +98,23 @@ function luxureat_first_paint_face($directory, $text, $role) {
         . '") format("woff2");unicode-range:' . implode(',', $ranges) . '}';
 }
 
+// Only released, byte-verified copies are eligible. A new build hash
+// immediately restores the native face until the new file is uploaded.
+function luxureat_chinese_font_source($directory, $base, $name, $query = null) {
+    static $published;
+    if (!isset($published)) {
+        $map = $directory . 'cdn-files.json';
+        $published = is_readable($map) ? json_decode(file_get_contents($map), true) : array();
+    }
+    $version = luxureat_asset_version($directory . $name);
+    $local = esc_url($base . $name . '?v=' . ($query ?? $version));
+    $css = 'url("' . $local . '") format("woff2")';
+    $stem = $published[$version] ?? '';
+    if (!preg_match('/^[a-z-]+$/D', $stem)) return array($local, $css);
+    $cdn = 'https://res.cloudinary.com/nxrm8igf/raw/upload/lux-web-' . $stem . '-' . $version . '.woff2';
+    return array($cdn, 'url("' . $cdn . '") format("woff2"),' . $css);
+}
+
 function luxureat_chinese_font_head($route, $detail = false, $view = null) {
     luxureat_early_page_assets($route);
     $directory = __DIR__ . '/assets/fonts/chinese/';
@@ -134,8 +151,8 @@ function luxureat_chinese_font_head($route, $detail = false, $view = null) {
             // its glyphs from the current page's first-view requirements.
             $guide = strpos($prefix, 'guide-') === 0;
             $family = $face[0] . ($guide ? ' Guide' : ' Page Extra');
-            $src = esc_url($base . $name . '?v=' . $manifest['versions'][$name]);
-            $packs .= '@font-face{font-family:"' . $family . '";font-weight:' . $face[1] . ';font-style:normal;font-display:swap;src:url("' . $src . '") format("woff2");unicode-range:' . $range . '}';
+            list(, $src) = luxureat_chinese_font_source($directory, $base, $name, $manifest['versions'][$name]);
+            $packs .= '@font-face{font-family:"' . $family . '";font-weight:' . $face[1] . ';font-style:normal;font-display:swap;src:' . $src . ';unicode-range:' . $range . '}';
             if (!$guide && $role === 'body') $needed[$role] = preg_replace(luxureat_font_range_pattern($range), '', $needed[$role]);
         }
     }
@@ -169,18 +186,18 @@ function luxureat_chinese_font_head($route, $detail = false, $view = null) {
     // Share versioned faces across visits. Detail bodies still load on demand.
     $sources = array();
     foreach ($critical + array('latin'=>'latin.woff2') as $role=>$name) {
-        $sources[$role] = esc_url($base . $name . '?v=' . luxureat_asset_version($directory . $name));
+        list($preload, $sources[$role]) = luxureat_chinese_font_source($directory, $base, $name);
         if ($role === 'body' && ($paint['body'] || $detail)) continue;
         // The large desktop navigation still needs the base heading face.
         $media = $role === 'heading' && $paint['heading'] ? ' media="(min-width: 1280px)"' : '';
-        echo '<link rel="preload" as="font" type="font/woff2" crossorigin' . $media . ' href="' . $sources[$role] . '">';
+        echo '<link rel="preload" as="font" type="font/woff2" crossorigin' . $media . ' href="' . $preload . '">';
     }
     $metadata = $glyphs ? ' data-lux-heading-glyphs="' . esc_attr(implode('', $glyphs)) . '"' : '';
     echo '<style data-lux-critical-fonts' . $metadata . '>';
     foreach (array('heading'=>array('KingHwa Page Critical', 700), 'body'=>array('ZhiSong Page Critical', 400)) as $role=>$face) {
-        echo '@font-face{font-family:"' . $face[0] . '";font-weight:' . $face[1] . ';font-style:normal;font-display:swap;src:url("' . $sources[$role] . '") format("woff2");unicode-range:' . $manifest['coverage'][$critical[$role]] . '}';
+        echo '@font-face{font-family:"' . $face[0] . '";font-weight:' . $face[1] . ';font-style:normal;font-display:swap;src:' . $sources[$role] . ';unicode-range:' . $manifest['coverage'][$critical[$role]] . '}';
     }
     echo $paint['heading'] . $paint['body'];
-    echo '@font-face{font-family:Spectral;font-weight:400;font-style:normal;font-display:swap;src:url("' . $sources['latin'] . '") format("woff2");unicode-range:U+0-FF}';
+    echo '@font-face{font-family:Spectral;font-weight:400;font-style:normal;font-display:swap;src:' . $sources['latin'] . ';unicode-range:U+0-FF}';
     echo $early . $packs . 'html[lang^="zh"]{--lux-page-heading:"KingHwa Page Critical","KingHwa Current View","KingHwa Page Extra","KingHwa Old Song Site","Spectral",serif!important;--lux-zh-headline:var(--lux-page-heading)!important;--lux-zh-body:"ZhiSong Page Critical","ZhiSong Current View","ZhiSong Page Extra","LuxurEat ZhiSong Site","Spectral",serif!important}</style>';
 }
